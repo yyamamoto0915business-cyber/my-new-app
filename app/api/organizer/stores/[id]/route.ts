@@ -14,6 +14,7 @@ import {
 import { isStoreSampleId } from "@/lib/stores/draft-shell";
 import {
   isStoreFeatureKey,
+  normalizePhotoCaptions,
   normalizeStoreFeatures,
   type StoreIntroUpdateInput,
   type StoreStatus,
@@ -40,6 +41,9 @@ function parsePatchBody(body: Record<string, unknown>): StoreIntroUpdateInput {
   }
   if (body.coverImageUrl === null || typeof body.coverImageUrl === "string") {
     patch.coverImageUrl = body.coverImageUrl;
+  }
+  if (body.photoCaptions && typeof body.photoCaptions === "object" && !Array.isArray(body.photoCaptions)) {
+    patch.photoCaptions = normalizePhotoCaptions(body.photoCaptions);
   }
   if (Array.isArray(body.galleryImages)) {
     patch.galleryImages = body.galleryImages.filter(
