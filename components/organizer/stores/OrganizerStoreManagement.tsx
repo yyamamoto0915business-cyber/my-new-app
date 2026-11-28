@@ -1002,9 +1002,10 @@ export function OrganizerStoreManagement({
             {isKitchen ? "キッチンカー紹介" : "店舗紹介"}
           </h2>
           <StoreIntroEditForm
-            key={record.id + record.updatedAt}
+            key={record.id}
             store={record}
             onSaved={onRecordChange}
+            onGoAccess={() => setActiveTab("access")}
           />
         </section>
       ) : null}
