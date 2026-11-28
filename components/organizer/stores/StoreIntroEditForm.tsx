@@ -20,6 +20,7 @@ import {
 import { cn } from "@/lib/utils";
 import {
   featureDefsForKind,
+  MAX_PHOTO_CAPTION,
   MAX_STORE_GALLERY_IMAGES,
   type StoreFeatureKey,
   type StoreIntroUpdateInput,
@@ -44,6 +45,15 @@ function initialPhotos(store: StoreRecord): string[] {
   return cover ? [cover, ...gallery.filter((u) => u !== cover)] : gallery;
 }
 
+function cleanCaptions(captions: Record<string, string>, photos: string[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const url of photos) {
+    const t = captions[url]?.trim();
+    if (t) out[url] = t;
+  }
+  return out;
+}
+
 function snapshot(v: {
   name: string;
   category: string;
@@ -51,6 +61,7 @@ function snapshot(v: {
   description: string;
   hoursLabel: string;
   photos: string[];
+  captions: Record<string, string>;
   features: StoreFeatureKey[];
 }): string {
   return JSON.stringify({ ...v, features: [...v.features].sort() });
@@ -73,6 +84,7 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
       description: store.description ?? "",
       hoursLabel: store.hoursLabel ?? "",
       photos: initialPhotos(store),
+      captions: store.photoCaptions ?? {},
       features: store.features,
     }),
     // 保存のたびに updatedAt が変わるので、それで作り直す
@@ -86,6 +98,7 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
   const [description, setDescription] = useState(initial.description);
   const [hoursLabel, setHoursLabel] = useState(initial.hoursLabel);
   const [photos, setPhotos] = useState<string[]>(initial.photos);
+  const [captions, setCaptions] = useState<Record<string, string>>(initial.captions);
   const [features, setFeatures] = useState<StoreFeatureKey[]>(initial.features);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -101,6 +114,7 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
     setDescription(initial.description);
     setHoursLabel(initial.hoursLabel);
     setPhotos(initial.photos);
+    setCaptions(initial.captions);
     setFeatures(initial.features);
     setError(null);
   }
@@ -112,7 +126,8 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
   }, [initial]);
 
   const dirty =
-    snapshot({ name, category, tagline, description, hoursLabel, photos, features }) !== snapshot(initial);
+    snapshot({ name, category, tagline, description, hoursLabel, photos, captions: cleanCaptions(captions, photos), features }) !==
+    snapshot({ ...initial, captions: cleanCaptions(initial.captions, initial.photos) });
 
   // 保存していない変更があるとき、ページを離れる前に確かめる
   useEffect(() => {
@@ -182,6 +197,7 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
       ...(isKitchen ? {} : { hoursLabel: hoursLabel.trim() || null }),
       coverImageUrl: photos[0] ?? null,
       galleryImages: photos.slice(1),
+      photoCaptions: cleanCaptions(captions, photos),
       features,
     };
     try {
@@ -246,9 +262,10 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
         title="写真"
         note={`1枚目がカバー（公開ページの一番大きい写真）になります・${photos.length}/${MAX_PHOTOS}枚`}
       >
-        <ul className="grid grid-cols-3 gap-2 tablet:grid-cols-4 min-[900px]:grid-cols-6">
+        <ul className="grid grid-cols-2 gap-2.5 tablet:grid-cols-4 min-[900px]:grid-cols-6">
           {photos.map((src, i) => (
-            <li key={src + i} className={cn("group relative aspect-square overflow-hidden rounded-[14px] border bg-[#eef2ec]", i === 0 ? "border-[#d9bc6e] ring-2 ring-[#f3e6bf]" : "border-[#e3e8e2]")}>
+            <li key={src + i} className="flex min-w-0 flex-col gap-1.5">
+              <div className={cn("group relative aspect-square overflow-hidden rounded-[14px] border bg-[#eef2ec]", i === 0 ? "border-[#d9bc6e] ring-2 ring-[#f3e6bf]" : "border-[#e3e8e2]")}>
               <Image src={src} alt="" fill sizes="160px" className="object-cover" unoptimized />
               {i === 0 ? (
                 <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-0.5 rounded-full bg-[#173f2c] px-2 py-0.5 text-[10.5px] font-bold text-[#f6ebc8]">
@@ -284,6 +301,16 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
                   <ArrowRight className="size-3.5" aria-hidden />
                 </button>
               </div>
+              </div>
+              <input
+                type="text"
+                value={captions[src] ?? ""}
+                onChange={(e) => setCaptions((prev) => ({ ...prev, [src]: e.target.value }))}
+                maxLength={MAX_PHOTO_CAPTION}
+                placeholder="一言を入れる"
+                aria-label={`写真${i + 1}の一言`}
+                className="h-9 w-full min-w-0 rounded-[10px] border border-[#e3e8e2] bg-[#fafbf9] px-2.5 text-[16px] text-[#1f2f26] outline-none placeholder:text-[#b4bdb6] focus:border-[#c9a54e] focus:bg-white min-[900px]:text-[12.5px]"
+              />
             </li>
           ))}
           {photos.length < MAX_PHOTOS ? (
@@ -313,7 +340,7 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
           }}
         />
         {photoError ? <p className="mt-2 text-[12.5px] font-bold text-red-600">{photoError}</p> : null}
-        <p className="mt-2 text-[11.5px] text-[#8a968c]">☆を押すとカバーに、矢印で順番を変えられます。外観・店内・商品など、雰囲気が伝わる写真を4〜6枚入れると、公開ページで写真が並んで見えます。</p>
+        <p className="mt-2 text-[11.5px] text-[#8a968c]">☆を押すとカバーに、矢印で順番を変えられます。写真の下に一言（例：「会議室（最大10名）」）を入れると、公開ページの写真に出ます。外観・店内・商品など、雰囲気が伝わる写真を4〜6枚入れると、公開ページで写真が並んで見えます。</p>
       </Card>
 
       {/* 紹介文 */}

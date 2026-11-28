@@ -79,6 +79,8 @@ export type StoreRecord = {
   description: string | null;
   coverImageUrl: string | null;
   galleryImages: string[];
+  /** 写真ごとの一言（写真の URL → 一言）。入れていない写真は出ない */
+  photoCaptions?: Record<string, string>;
   features: StoreFeatureKey[];
   hoursLabel: string | null;
   status: StoreStatus;
@@ -100,6 +102,7 @@ export type StoreIntroUpdateInput = {
   description?: string | null;
   coverImageUrl?: string | null;
   galleryImages?: string[];
+  photoCaptions?: Record<string, string>;
   features?: StoreFeatureKey[];
   hoursLabel?: string | null;
   status?: StoreStatus;
@@ -110,6 +113,22 @@ export type StoreIntroUpdateInput = {
   accessNote?: string | null;
   websiteUrl?: string | null;
 };
+
+export const MAX_PHOTO_CAPTION = 30;
+
+/** 写真ごとの一言を整える（今ある写真の分だけ・空は捨てる・長さをそろえる） */
+export function normalizePhotoCaptions(value: unknown, photos?: string[]): Record<string, string> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const keep = photos ? new Set(photos) : null;
+  const out: Record<string, string> = {};
+  for (const [url, text] of Object.entries(value as Record<string, unknown>)) {
+    if (typeof text !== "string") continue;
+    const t = text.trim().slice(0, MAX_PHOTO_CAPTION);
+    if (!t || (keep && !keep.has(url))) continue;
+    out[url] = t;
+  }
+  return out;
+}
 
 export function isStoreFeatureKey(v: unknown): v is StoreFeatureKey {
   return typeof v === "string" && v in STORE_FEATURE_LABEL;

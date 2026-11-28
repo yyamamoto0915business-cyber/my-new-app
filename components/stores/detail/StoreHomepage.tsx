@@ -147,6 +147,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
     return cover ? [cover, ...gallery.filter((u) => u !== cover)] : gallery;
   }, [store.coverImageUrl, store.galleryImages]);
   const cover = photos[0] ?? null;
+  const captions = store.photoCaptions ?? {};
 
   const todaySchedule = isKitchen ? findTodaySchedule(schedules) : null;
   const featuredSchedule = todaySchedule ?? schedules[0] ?? null;
@@ -343,6 +344,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                 >
                   <Image src={src} alt="" fill priority={i === 0} sizes={i === 0 ? "560px" : "280px"} className="object-cover brightness-[1.04] saturate-[1.06] transition duration-[900ms] ease-out group-hover:scale-[1.05]" unoptimized />
                   <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,250,235,0.10),transparent_45%,rgba(11,33,23,0.10))]" aria-hidden />
+                  {captions[src] ? <PhotoCaption text={captions[src]} top={i === 0} /> : null}
                 </button>
               ))}
             </div>
@@ -570,7 +572,8 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                       )}
                       aria-label={`写真${i + 1}を大きく見る`}
                     >
-                      <Image src={src} alt="" fill sizes="(max-width: 600px) 50vw, 290px" className="object-cover transition duration-[900ms] ease-out group-hover:scale-[1.05]" unoptimized />
+                      <Image src={src} alt={captions[src] ?? ""} fill sizes="(max-width: 600px) 50vw, 290px" className="object-cover transition duration-[900ms] ease-out group-hover:scale-[1.05]" unoptimized />
+                      {captions[src] ? <PhotoCaption text={captions[src]} /> : null}
                     </button>
                   ),
                 )}
@@ -709,7 +712,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
       ) : null}
 
       {lightbox !== null && photos.length > 0 ? (
-        <Lightbox photos={photos} index={lightbox} onChange={setLightbox} onClose={() => setLightbox(null)} />
+        <Lightbox photos={photos} captions={captions} index={lightbox} onChange={setLightbox} onClose={() => setLightbox(null)} />
       ) : null}
     </div>
   );
@@ -895,7 +898,35 @@ function ScheduleList({ items }: { items: StoreScheduleRecord[] }) {
   );
 }
 
-function Lightbox({ photos, index, onChange, onClose }: { photos: string[]; index: number; onChange: (i: number) => void; onClose: () => void }) {
+/** 写真の一言。大きい写真はお店のカードが下に重なるので、上に出す */
+function PhotoCaption({ text, top = false }: { text: string; top?: boolean }) {
+  if (top) {
+    return (
+      <span className="pointer-events-none absolute left-4 top-4 max-w-[70%] rounded-full bg-black/45 px-3 py-1.5 text-left backdrop-blur-sm">
+        <span className="block truncate text-[12.5px] font-bold text-white">{text}</span>
+      </span>
+    );
+  }
+  return (
+    <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 via-black/25 to-transparent px-3 pb-2.5 pt-8 text-left">
+      <span className="block truncate text-[12.5px] font-bold text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.4)]">{text}</span>
+    </span>
+  );
+}
+
+function Lightbox({
+  photos,
+  captions = {},
+  index,
+  onChange,
+  onClose,
+}: {
+  photos: string[];
+  captions?: Record<string, string>;
+  index: number;
+  onChange: (i: number) => void;
+  onClose: () => void;
+}) {
   const startX = useRef<number | null>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -935,7 +966,7 @@ function Lightbox({ photos, index, onChange, onClose }: { photos: string[]; inde
         </button>
       </div>
       <div className="relative min-h-0 flex-1">
-        <Image src={photos[index]!} alt="" fill sizes="100vw" className="object-contain" unoptimized />
+        <Image src={photos[index]!} alt={captions[photos[index]!] ?? ""} fill sizes="100vw" className="object-contain" unoptimized />
         {photos.length > 1 ? (
           <>
             <button type="button" onClick={() => onChange((index - 1 + photos.length) % photos.length)} aria-label="前の写真" className="absolute left-3 top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white tablet:flex">
@@ -947,7 +978,10 @@ function Lightbox({ photos, index, onChange, onClose }: { photos: string[]; inde
           </>
         ) : null}
       </div>
-      <div className="flex justify-center gap-1.5 overflow-x-auto px-4 pb-[calc(14px+env(safe-area-inset-bottom,0px))] pt-3">
+      <p className="min-h-[1.6em] px-4 pt-3 text-center text-[14px] font-bold text-white" aria-live="polite">
+        {captions[photos[index]!] ?? ""}
+      </p>
+      <div className="flex justify-center gap-1.5 overflow-x-auto px-4 pb-[calc(14px+env(safe-area-inset-bottom,0px))] pt-2">
         {photos.map((src, i) => (
           <button key={src + i} type="button" onClick={() => onChange(i)} aria-label={`写真${i + 1}`} className={cn("relative size-12 shrink-0 overflow-hidden rounded-[8px] border-2", i === index ? "border-[#d9bc6e]" : "border-transparent opacity-60")}>
             <Image src={src} alt="" fill sizes="48px" className="object-cover" unoptimized />

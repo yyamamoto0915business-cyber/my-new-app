@@ -8,6 +8,7 @@ import {
   normalizeStoreFeatures,
   normalizeStoreKind,
   type StoreIntroUpdateInput,
+  normalizePhotoCaptions,
   type StoreKind,
   type StoreRecord,
   type StoreStatus,
@@ -24,6 +25,7 @@ function mapRow(r: Record<string, unknown>): StoreRecord {
     description: (r.description as string | null) ?? null,
     coverImageUrl: (r.cover_image_url as string | null) ?? null,
     galleryImages: normalizeGalleryImages(r.gallery_images, MAX_STORE_GALLERY_IMAGES),
+    photoCaptions: normalizePhotoCaptions(r.photo_captions),
     features: normalizeStoreFeatures(r.features),
     hoursLabel: (r.hours_label as string | null) ?? null,
     status: (r.status as StoreStatus) ?? "draft",
@@ -176,6 +178,11 @@ export async function updateStore(
   }
   if (patch.features !== undefined) {
     updates.features = normalizeStoreFeatures(patch.features);
+  }
+  if (patch.photoCaptions !== undefined) {
+    const cover = patch.coverImageUrl !== undefined ? patch.coverImageUrl : existing.coverImageUrl;
+    const gallery = patch.galleryImages !== undefined ? patch.galleryImages : existing.galleryImages;
+    updates.photo_captions = normalizePhotoCaptions(patch.photoCaptions, [cover ?? "", ...gallery].filter(Boolean));
   }
   if (patch.hoursLabel !== undefined) updates.hours_label = patch.hoursLabel;
   if (patch.address !== undefined) updates.address = patch.address;
