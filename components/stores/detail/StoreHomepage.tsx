@@ -4,8 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  Baby,
-  CalendarDays,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -14,22 +12,17 @@ import {
   ExternalLink,
   Heart,
   Images,
-  Info,
   Instagram,
   MapPin,
   Megaphone,
   Navigation,
   Phone,
   Share2,
-  ShoppingBag,
   Store,
-  TreePalm,
   Truck,
   Armchair,
-  UtensilsCrossed,
   Wifi,
   X,
-  Zap,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { buildGoogleMapsUrl } from "@/lib/maps-url";
@@ -37,7 +30,6 @@ import {
   featureDefsForKind,
   formatStoreDateJa,
   STORE_NEWS_CATEGORY_LABEL,
-  type StoreFeatureKey,
   type StoreMenuRecord,
   type StoreNewsRecord,
   type StoreRecord,
@@ -81,32 +73,6 @@ type SectionId = "about" | "menu" | "photos" | "news" | "schedule" | "events" | 
 
 const SERIF = "var(--font-serif-display), 'Shippori Mincho', serif";
 
-function FeatureIcon({ icon }: { icon: StoreFeatureKey }) {
-  const c = "size-3.5 shrink-0";
-  switch (icon) {
-    case "wifi":
-      return <Wifi className={c} aria-hidden />;
-    case "terrace":
-    case "outdoor_ok":
-      return <TreePalm className={c} aria-hidden />;
-    case "child":
-      return <Baby className={c} aria-hidden />;
-    case "takeout":
-      return <ShoppingBag className={c} aria-hidden />;
-    case "event_stall":
-      return <CalendarDays className={c} aria-hidden />;
-    case "cashless":
-      return <CreditCard className={c} aria-hidden />;
-    case "catering":
-      return <UtensilsCrossed className={c} aria-hidden />;
-    case "power":
-      return <Zap className={c} aria-hidden />;
-    case "parking":
-      return <Navigation className={c} aria-hidden />;
-    default:
-      return <Info className={c} aria-hidden />;
-  }
-}
 
 function mapsEmbedUrl(q: string): string {
   return `https://maps.google.com/maps?q=${encodeURIComponent(q)}&hl=ja&z=16&output=embed`;
@@ -355,22 +321,8 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
   );
 
   const mapBlock = mapQuery ? (
-    <div>
-      <div className="relative aspect-[4/3] overflow-hidden rounded-[16px] border border-[#e3e8e2] bg-[#eef2ec] min-[900px]:aspect-[16/9]">
-        <iframe title={`${store.name}の地図`} src={mapsEmbedUrl(mapQuery)} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="absolute inset-0 h-full w-full border-0" />
-      </div>
-      {store.accessNote ? <p className="mt-2 text-[13px] leading-relaxed text-[#56645b]">{store.accessNote}</p> : null}
-      {mapsUrl ? (
-        <a
-          href={mapsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-2.5 flex h-11 items-center justify-center gap-1.5 rounded-[14px] border-[1.5px] border-[#d9bc6e] bg-gradient-to-b from-[#245a3e] to-[#173f2c] text-[14px] font-bold text-[#f6ebc8] shadow-[0_3px_10px_rgba(14,42,29,0.18)]"
-        >
-          <Navigation className="size-4" aria-hidden />
-          ここへの行き方（地図アプリ）
-        </a>
-      ) : null}
+    <div className="relative min-h-[240px] bg-[#eef2ec] tablet:min-h-full">
+      <iframe title={`${store.name}の地図`} src={mapsEmbedUrl(mapQuery)} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="absolute inset-0 h-full w-full border-0" />
     </div>
   ) : null;
 
@@ -574,22 +526,12 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
       </div>
 
       {/* ── 中身 ─────────────────────────────── */}
-      <div className="mx-auto mt-6 grid max-w-[1120px] gap-10 px-4 tablet:px-5 min-[900px]:grid-cols-[minmax(0,1fr)_340px] min-[900px]:gap-8 min-[900px]:px-8">
+      <div className="mx-auto mt-8 max-w-[880px] px-4 tablet:px-6 min-[900px]:mt-10">
         <div className="min-w-0 space-y-14 tablet:space-y-16">
           {/* 紹介 */}
           <section id="sh-about" aria-labelledby="sh-about-h" className="scroll-mt-[120px]">
             <SectionHead en="ABOUT" title={isKitchen ? "このキッチンカーについて" : "このお店について"} id="sh-about-h" />
-            {features.length > 0 ? (
-              <ul className="mb-4 flex flex-wrap gap-1.5">
-                {features.map((key) => (
-                  <li key={key} className="inline-flex items-center gap-1 rounded-full border border-[#e3e8e2] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#2f4a3b]">
-                    <FeatureIcon icon={key} />
-                    {featureDefs.find((d) => d.key === key)?.label ?? key}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            <div className={cn("grid gap-4", photos[1] && "tablet:grid-cols-[minmax(0,1fr)_240px] min-[900px]:grid-cols-[minmax(0,1fr)_260px]")}>
+            <div className={cn("grid gap-4", photos[1] && "tablet:grid-cols-[minmax(0,1fr)_260px] tablet:gap-7")}>
               {store.description ? (
                 <ExpandableText text={store.description} />
               ) : (
@@ -611,26 +553,53 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
             </section>
           ) : null}
 
-          {/* 写真 */}
+          {/* 写真（上で見せていない写真だけ。スマホは上が1枚なので2枚目から） */}
           {photos.length > 1 ? (
             <section id="sh-photos" aria-labelledby="sh-photos-h" className="scroll-mt-[120px]">
               <SectionHead en="GALLERY" title="写真" id="sh-photos-h" />
-              <div className="grid grid-cols-3 gap-1.5 tablet:grid-cols-4 tablet:gap-2">
-                {photos.slice(0, 9).map((src, i) => (
+              <div className="grid grid-cols-2 gap-2 tablet:grid-cols-3">
+                {photos.map((src, i) =>
+                  i === 0 ? null : (
+                    <button
+                      key={src + i}
+                      type="button"
+                      onClick={() => setLightbox(i)}
+                      className={cn(
+                        "group relative aspect-[4/3] overflow-hidden rounded-[16px] bg-[#eef2ec]",
+                        photos.length >= 5 && i < 5 && "tablet:hidden",
+                      )}
+                      aria-label={`写真${i + 1}を大きく見る`}
+                    >
+                      <Image src={src} alt="" fill sizes="(max-width: 600px) 50vw, 290px" className="object-cover transition duration-[900ms] ease-out group-hover:scale-[1.05]" unoptimized />
+                    </button>
+                  ),
+                )}
+                {photos.length >= 5 ? (
                   <button
-                    key={src + i}
                     type="button"
-                    onClick={() => setLightbox(i)}
-                    className={cn("relative aspect-square overflow-hidden rounded-[12px] bg-[#eef2ec]", i === 0 && "col-span-2 row-span-2")}
-                    aria-label={`写真${i + 1}を大きく見る`}
+                    onClick={() => setLightbox(0)}
+                    className="group relative hidden aspect-[4/3] overflow-hidden rounded-[16px] bg-[#173f2c] tablet:block"
                   >
-                    <Image src={src} alt="" fill sizes="(max-width: 600px) 33vw, 260px" className="object-cover transition duration-300 hover:scale-[1.03]" unoptimized />
-                    {i === 8 && photos.length > 9 ? (
-                      <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-[16px] font-bold text-white">+{photos.length - 9}</span>
-                    ) : null}
+                    <Image src={photos[0]!} alt="" fill sizes="290px" className="object-cover opacity-40 transition duration-[900ms] group-hover:scale-[1.05]" unoptimized />
+                    <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-white">
+                      <Images className="size-6 text-[#e9d495]" aria-hidden />
+                      <span className="text-[14px] font-bold">すべての写真</span>
+                      <span className="text-[12px] text-white/80">{photos.length}枚</span>
+                    </span>
                   </button>
-                ))}
+                ) : null}
               </div>
+              <button
+                type="button"
+                onClick={() => setLightbox(0)}
+                className={cn(
+                  "mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-[14px] border border-[#e1dccb] bg-white text-[13.5px] font-bold text-[#173f2c] hover:border-[#c9a54e]",
+                  "tablet:hidden",
+                )}
+              >
+                <Images className="size-4" aria-hidden />
+                すべての写真を見る（{photos.length}枚）
+              </button>
             </section>
           ) : null}
 
@@ -668,29 +637,24 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
             </section>
           ) : null}
 
-          {/* アクセス・お店の情報（スマホ・タブレット。PC は右の欄） */}
+          {/* アクセス・お店の情報（ここ1か所にまとめる） */}
           <section id="sh-access" aria-labelledby="sh-access-h" className="scroll-mt-[120px]">
             <SectionHead en="ACCESS" title={isKitchen ? "出店場所・情報" : "アクセス・店舗情報"} id="sh-access-h" />
-            <div className="grid gap-4 tablet:grid-cols-2 min-[900px]:hidden">
+            <div className="overflow-hidden rounded-[22px] border border-[#e6e1d2] bg-white shadow-[0_6px_22px_rgba(22,56,40,0.05)] tablet:grid tablet:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
               {mapBlock ?? (
-                <p className="rounded-[16px] border border-dashed border-[#d6ded7] bg-white px-4 py-6 text-center text-[13px] text-[#8a968c]">
+                <p className="flex min-h-[180px] items-center justify-center bg-[#f7f6f0] px-4 py-6 text-center text-[13px] text-[#8a968c]">
                   {isKitchen ? "出店場所は、予定が公開されるとここに出ます。" : "住所はまだ登録されていません。"}
                 </p>
               )}
-              <div className="rounded-[18px] border border-[#e3e8e2] bg-white px-4 py-1">{infoRows}</div>
-            </div>
-            {/* PC：地図を大きく（お店の情報は右の欄） */}
-            <div className="hidden min-[900px]:block">
-              {mapBlock ?? (
-                <p className="rounded-[16px] border border-dashed border-[#d6ded7] bg-white px-4 py-6 text-center text-[13px] text-[#8a968c]">
-                  {isKitchen ? "出店場所は、予定が公開されるとここに出ます。" : "住所はまだ登録されていません。"}
-                </p>
-              )}
+              <div className="px-5 py-2 tablet:px-6">
+                {infoRows}
+                {store.accessNote ? <p className="border-t border-[#eef1ec] py-3 text-[12.5px] leading-relaxed text-[#56645b]">{store.accessNote}</p> : null}
+              </div>
             </div>
           </section>
 
           {/* 運営 */}
-          {organizer ? (
+          {organizer && organizer.name.replace(/\s/g, "") !== store.name.replace(/\s/g, "") ? (
             <section aria-label="運営" className="rounded-[20px] border border-[#ecdcae] bg-gradient-to-br from-[#fffdf6] to-[#fbf3df] p-4 tablet:p-5">
               <p className="text-[10.5px] font-bold tracking-[0.22em] text-[#b0913f]">ORGANIZER</p>
               <Link href={`/organizers/${organizer.id}`} className="mt-2 flex items-center gap-3">
@@ -711,26 +675,6 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
           ) : null}
         </div>
 
-        {/* PC：右の欄（ついてくる） */}
-        <aside className="hidden min-[900px]:block">
-          <div className="sticky top-[calc(var(--mg-pc-top-nav-h)+64px)] space-y-4">
-            <div className="rounded-[20px] border border-[#e3e8e2] bg-white px-5 py-2 shadow-[0_4px_18px_rgba(22,56,40,0.05)]">
-              <p className="pt-3 text-[10.5px] font-bold tracking-[0.22em] text-[#b0913f]">INFORMATION</p>
-              {infoRows}
-            </div>
-            {mapsUrl ? (
-              <a
-                href={mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex h-11 items-center justify-center gap-1.5 rounded-[14px] border-[1.5px] border-[#d9bc6e] bg-gradient-to-b from-[#245a3e] to-[#173f2c] text-[14px] font-bold text-[#f6ebc8] shadow-[0_3px_10px_rgba(14,42,29,0.18)]"
-              >
-                <Navigation className="size-4" aria-hidden />
-                ここへの行き方
-              </a>
-            ) : null}
-          </div>
-        </aside>
       </div>
 
       {/* ── 最後のひと押し ───────────── */}
@@ -798,54 +742,81 @@ function ExpandableText({ text }: { text: string }) {
   );
 }
 
+/** 料金・メニューを名前から分ける（「月額」「回数券」など）。分けられないときは1つのまま */
+function groupMenu(items: StoreMenuRecord[]): { title: string | null; items: StoreMenuRecord[] }[] {
+  const rules: { title: string; re: RegExp }[] = [
+    { title: "月額プラン", re: /^月額|月会員|マンスリー/ },
+    { title: "回数券・チケット", re: /回数券|チケット|パス/ },
+  ];
+  const groups = new Map<string, StoreMenuRecord[]>();
+  for (const m of items) {
+    const hit = rules.find((r) => r.re.test(m.name));
+    const key = hit?.title ?? "__base";
+    groups.set(key, [...(groups.get(key) ?? []), m]);
+  }
+  if (groups.size <= 1) return [{ title: null, items }];
+  const order = ["__base", ...rules.map((r) => r.title)];
+  return order
+    .filter((k) => groups.has(k))
+    .map((k) => ({ title: k === "__base" ? "時間・1回の利用" : k, items: groups.get(k)! }));
+}
+
 function MenuList({ items }: { items: StoreMenuRecord[] }) {
-  const [all, setAll] = useState(false);
-  const LIMIT = 8;
-  const shown = all ? items : items.slice(0, LIMIT);
   const withPhotos = items.filter((m) => m.imageUrl).length >= Math.ceil(items.length / 2);
+  if (withPhotos) {
+    return (
+      <div className="grid grid-cols-2 gap-2.5 tablet:grid-cols-3 tablet:gap-3">
+        {items.map((m) => (
+          <article key={m.id} className="overflow-hidden rounded-[18px] border border-[#e3e8e2] bg-white">
+            <div className="relative aspect-[4/3] bg-[#eef2ec]">
+              {m.imageUrl ? <Image src={m.imageUrl} alt="" fill sizes="(max-width: 600px) 50vw, 280px" className="object-cover" unoptimized /> : null}
+            </div>
+            <div className="p-3">
+              <h3 className="line-clamp-2 text-[14px] font-bold leading-snug text-[#163828]">{m.name}</h3>
+              {m.description ? <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-[#6b776f]">{m.description}</p> : null}
+              <p className="mt-1.5 text-[15px] font-bold tabular-nums text-[#7a5f1c]">¥{m.priceYen.toLocaleString("ja-JP")}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    );
+  }
+  const groups = groupMenu(items);
   return (
-    <div>
-      {withPhotos ? (
-        <div className="grid grid-cols-2 gap-2.5 tablet:grid-cols-3 tablet:gap-3">
-          {shown.map((m) => (
-            <article key={m.id} className="overflow-hidden rounded-[18px] border border-[#e3e8e2] bg-white">
-              <div className="relative aspect-[4/3] bg-[#eef2ec]">
-                {m.imageUrl ? <Image src={m.imageUrl} alt="" fill sizes="(max-width: 600px) 50vw, 240px" className="object-cover" unoptimized /> : null}
-              </div>
-              <div className="p-3">
-                <h3 className="line-clamp-2 text-[14px] font-bold leading-snug text-[#163828]">{m.name}</h3>
-                {m.description ? <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-[#6b776f]">{m.description}</p> : null}
-                <p className="mt-1.5 text-[15px] font-bold tabular-nums text-[#7a5f1c]">¥{m.priceYen.toLocaleString("ja-JP")}</p>
-              </div>
-            </article>
-          ))}
+    <div className="space-y-7">
+      {groups.map((g) => (
+        <div key={g.title ?? "all"}>
+          {g.title ? (
+            <h3 className="mb-3 flex items-center gap-2 text-[13.5px] font-bold text-[#7a5f1c]">
+              {g.title}
+              <span className="h-px flex-1 bg-[#ebe3cc]" aria-hidden />
+            </h3>
+          ) : null}
+          <ul className="grid gap-2.5 tablet:grid-cols-2">
+            {g.items.map((m) => {
+              const strip = g.title ? m.name.replace(/^月額\s*/, "") : m.name;
+              return (
+                <li key={m.id} className="flex flex-col rounded-[18px] border border-[#e6e1d2] bg-white px-4 py-3.5 shadow-[0_2px_10px_rgba(22,56,40,0.04)]">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="min-w-0 text-[14px] font-bold leading-snug text-[#163828]">{strip}</p>
+                    {m.imageUrl ? (
+                      <span className="relative size-11 shrink-0 overflow-hidden rounded-[10px] bg-[#eef2ec]">
+                        <Image src={m.imageUrl} alt="" fill sizes="44px" className="object-cover" unoptimized />
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="mt-1.5 text-[22px] font-bold leading-none tabular-nums text-[#173f2c]" style={{ fontFamily: SERIF }}>
+                    <span className="mr-0.5 text-[14px]">¥</span>
+                    {m.priceYen.toLocaleString("ja-JP")}
+                    {g.title === "月額プラン" ? <span className="ml-0.5 text-[12px] font-semibold text-[#8a968c]">/月</span> : null}
+                  </p>
+                  {m.description ? <p className="mt-2 border-t border-dashed border-[#ebe3cc] pt-2 text-[12px] leading-relaxed text-[#6b776f]">{m.description}</p> : null}
+                </li>
+              );
+            })}
+          </ul>
         </div>
-      ) : (
-        <ul className="divide-y divide-[#eef1ec] rounded-[20px] border border-[#e3e8e2] bg-white px-4 tablet:px-6">
-          {shown.map((m) => (
-            <li key={m.id} className="flex gap-3 py-3.5">
-              <div className="min-w-0 flex-1">
-                <div className="flex items-baseline gap-2">
-                  <h3 className="min-w-0 text-[14.5px] font-bold leading-snug text-[#163828]">{m.name}</h3>
-                  <span className="min-w-[16px] flex-1 translate-y-[-3px] border-b border-dotted border-[#d6ccb0]" aria-hidden />
-                  <span className="shrink-0 text-[15px] font-bold tabular-nums text-[#7a5f1c]">¥{m.priceYen.toLocaleString("ja-JP")}</span>
-                </div>
-                {m.description ? <p className="mt-1 text-[12.5px] leading-relaxed text-[#6b776f]">{m.description}</p> : null}
-              </div>
-              {m.imageUrl ? (
-                <span className="relative size-14 shrink-0 overflow-hidden rounded-[12px] bg-[#eef2ec]">
-                  <Image src={m.imageUrl} alt="" fill sizes="56px" className="object-cover" unoptimized />
-                </span>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      )}
-      {items.length > LIMIT ? (
-        <button type="button" onClick={() => setAll((v) => !v)} className="mt-3 flex h-11 w-full items-center justify-center rounded-[14px] border border-[#dbe5dd] bg-white text-[13.5px] font-bold text-[#173f2c]">
-          {all ? "閉じる" : `すべて見る（${items.length}件）`}
-        </button>
-      ) : null}
+      ))}
     </div>
   );
 }
