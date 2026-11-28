@@ -150,9 +150,12 @@ function newsTone(category: StoreNewsRecord["category"]): string {
 
 function SectionHead({ en, title, id }: { en: string; title: string; id: string }) {
   return (
-    <div className="mb-3.5 tablet:mb-4">
-      <p className="text-[10.5px] font-bold tracking-[0.22em] text-[#b0913f]">{en}</p>
-      <h2 id={id} className="mt-0.5 text-[20px] font-semibold text-[#173f2c] tablet:text-[22px]" style={{ fontFamily: SERIF }}>
+    <div className="mb-4 tablet:mb-5">
+      <p className="flex items-center gap-2 text-[10.5px] font-bold tracking-[0.28em] text-[#b0913f]">
+        <span className="h-px w-6 bg-[#d9bc6e]" aria-hidden />
+        {en}
+      </p>
+      <h2 id={id} className="mt-1 text-[21px] font-semibold text-[#173f2c] tablet:text-[24px]" style={{ fontFamily: SERIF }}>
         {title}
       </h2>
     </div>
@@ -232,8 +235,13 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
 
   // 光っている見出しを帯の中で見える位置へ
   useEffect(() => {
-    const btn = navRef.current?.querySelector<HTMLElement>(`[data-sec="${active}"]`);
-    btn?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    // 帯の中だけを横に動かす（scrollIntoView だとページ全体が縦に動いてしまう）
+    const nav = navRef.current;
+    const btn = nav?.querySelector<HTMLElement>(`[data-sec="${active}"]`);
+    if (nav && btn) {
+      const left = btn.offsetLeft - (nav.clientWidth - btn.offsetWidth) / 2;
+      nav.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+    }
   }, [active]);
 
   async function share() {
@@ -274,6 +282,29 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
       value: features.slice(0, 3).map((k) => (featureDefs.find((d) => d.key === k)?.label ?? k).replace(/あり$/, "")).join("・"),
       icon: <Wifi className="size-3.5" aria-hidden />,
     });
+
+  // おすすめポイント（お店の入力から自動で3つまで）
+  const points: string[] = (() => {
+    const out: string[] = [];
+    const h = store.hoursLabel?.match(/(\d{1,2})[:：]\d{2}\s*[〜~～\-ー–—]\s*(\d{1,2})[:：]\d{2}/);
+    if (h) {
+      const start = Number(h[1]);
+      const end = Number(h[2]);
+      if (start <= 7) out.push(`朝${start}時から使える`);
+      else if (end >= 22) out.push("夜遅くまで使える");
+    }
+    if (/年中無休|無休/.test(store.hoursLabel ?? "")) out.push("年中無休");
+    const hasWifi = features.includes("wifi");
+    const hasPower = features.includes("power");
+    if (hasWifi && hasPower) out.push("Wi-Fi・電源完備");
+    else if (hasWifi) out.push("Wi-Fiあり");
+    else if (hasPower) out.push("電源あり");
+    if (features.includes("parking")) out.push("駐車場あり");
+    if (features.includes("child")) out.push("子ども歓迎");
+    if (features.includes("takeout")) out.push("テイクアウトOK");
+    if (/会議室/.test((store.seatsInfo ?? "") + menu.map((m) => m.name).join(" "))) out.push("会議室あり");
+    return out.slice(0, 4);
+  })();
 
   const actionBase =
     "flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[14px] border text-[13px] font-bold transition active:scale-[0.97]";
@@ -344,26 +375,27 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
   ) : null;
 
   return (
-    <div className="pb-12 min-[900px]:pb-16">
+    <div className="bg-[linear-gradient(180deg,#fbf9f3_0%,#f7f6f0_40%,#f7f9f6_100%)] pb-12 min-[900px]:pb-16">
       {/* ── 写真（スマホは1枚、タブレット・PC は大1枚＋小4枚） ───────────── */}
       <section aria-label={store.name} className="mx-auto w-full max-w-[1120px] tablet:px-5 tablet:pt-4 min-[900px]:px-8 min-[900px]:pt-6">
         <div className="relative">
           {photos.length >= 5 ? (
-            <div className="hidden h-[300px] grid-cols-4 grid-rows-2 gap-1.5 overflow-hidden rounded-[22px] tablet:grid min-[900px]:h-[360px]">
+            <div className="hidden h-[300px] grid-cols-4 grid-rows-2 gap-[3px] overflow-hidden rounded-[28px] shadow-[0_18px_40px_rgba(22,56,40,0.12)] tablet:grid min-[900px]:h-[380px]">
               {photos.slice(0, 5).map((src, i) => (
                 <button
                   key={src + i}
                   type="button"
                   onClick={() => setLightbox(i)}
-                  className={cn("relative overflow-hidden bg-[#dfe8de]", i === 0 && "col-span-2 row-span-2")}
+                  className={cn("group relative overflow-hidden bg-[#dfe8de]", i === 0 && "col-span-2 row-span-2")}
                   aria-label={`写真${i + 1}を大きく見る`}
                 >
-                  <Image src={src} alt="" fill priority={i === 0} sizes={i === 0 ? "560px" : "280px"} className="object-cover transition duration-500 hover:scale-[1.03]" unoptimized />
+                  <Image src={src} alt="" fill priority={i === 0} sizes={i === 0 ? "560px" : "280px"} className="object-cover brightness-[1.04] saturate-[1.06] transition duration-[900ms] ease-out group-hover:scale-[1.05]" unoptimized />
+                  <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,250,235,0.10),transparent_45%,rgba(11,33,23,0.10))]" aria-hidden />
                 </button>
               ))}
             </div>
           ) : null}
-          <div className={cn("relative h-[min(62vw,300px)] overflow-hidden bg-[#dfe8de] tablet:h-[320px] tablet:rounded-[22px] min-[900px]:h-[360px]", photos.length >= 5 && "tablet:hidden")}>
+          <div className={cn("relative h-[min(66vw,320px)] overflow-hidden bg-[#dfe8de] tablet:h-[340px] tablet:rounded-[28px] min-[900px]:h-[380px]", photos.length >= 5 && "tablet:hidden")}>
             {cover ? (
               <button type="button" onClick={() => setLightbox(0)} className="absolute inset-0" aria-label="写真を大きく見る">
                 <Image src={cover} alt="" fill priority sizes="(max-width: 1120px) 100vw, 1120px" className="object-cover" unoptimized />
@@ -391,20 +423,28 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
           <div className="rounded-[22px] border border-[#e6ebe5] bg-white px-4 py-4 shadow-[0_10px_30px_rgba(22,56,40,0.10)] tablet:px-6 tablet:py-5">
             <div className="flex flex-col gap-4">
               <div className="min-w-0">
-                {category ? <p className="text-[11px] font-bold tracking-[0.18em] text-[#b0913f]">{category}</p> : null}
+                {category ? (
+                  <p className="flex items-center gap-2 text-[11px] font-bold tracking-[0.24em] text-[#b0913f]">
+                    <span className="h-px w-7 bg-gradient-to-r from-[#d9bc6e] to-transparent" aria-hidden />
+                    {category}
+                  </p>
+                ) : null}
                 <h1
                   className="mt-1 text-[24px] font-semibold leading-snug text-[#163828] [overflow-wrap:anywhere] [text-wrap:balance] [word-break:keep-all] tablet:text-[30px] min-[900px]:text-[34px]"
                   style={{ fontFamily: SERIF }}
                 >
                   {store.name}
                 </h1>
-                {store.tagline ? <p className="mt-1 text-[13.5px] leading-relaxed text-[#56645b] tablet:text-[14.5px]">{store.tagline}</p> : null}
+                {store.tagline ? <p className="mt-2 text-[14.5px] leading-relaxed text-[#4f6157] tablet:text-[16px]" style={{ fontFamily: SERIF }}>{store.tagline}</p> : null}
               </div>
               <div className="flex flex-col gap-3 min-[900px]:flex-row min-[900px]:items-center min-[900px]:justify-between">
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
                   {isOpen === true ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e6f4ea] px-2.5 py-1 text-[12px] font-bold text-[#1f6a42]">
-                      <span className="size-1.5 rounded-full bg-[#2f9a5a]" aria-hidden />
+                    <span className="inline-flex items-center gap-2 rounded-full bg-[#e6f4ea] px-3 py-1 text-[12px] font-bold text-[#1f6a42]">
+                      <span className="relative flex size-2" aria-hidden>
+                        <span className="absolute inline-flex h-full w-full rounded-full bg-[#2f9a5a] opacity-60 motion-safe:animate-ping" />
+                        <span className="relative inline-flex size-2 rounded-full bg-[#2f9a5a]" />
+                      </span>
                       {isKitchen ? "本日出店" : "営業中"}
                     </span>
                   ) : isOpen === false ? (
@@ -467,14 +507,23 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
 
             {/* ── ひと目で分かる情報 ───────────── */}
             {facts.length > 0 ? (
-              <dl className={cn("mt-4 grid gap-2 border-t border-[#eef1ec] pt-4", facts.length >= 3 ? "grid-cols-2 tablet:grid-cols-4" : "grid-cols-2")}>
-                {facts.map((f) => (
-                  <div key={f.label} className="min-w-0 rounded-[14px] bg-[#f7f9f6] px-3 py-2.5">
-                    <dt className="flex items-center gap-1 text-[11px] font-bold text-[#8a7a55]">
-                      <span className="text-[#b0913f]">{f.icon}</span>
+              <dl className={cn("mt-5 grid border-t border-[#efe8d6] pt-1", facts.length >= 3 ? "grid-cols-2 tablet:grid-cols-4" : "grid-cols-2")}>
+                {facts.map((f, i) => (
+                  <div
+                    key={f.label}
+                    className={cn(
+                      "min-w-0 px-1 py-3.5 tablet:px-4",
+                      i % 2 === 1 && "border-l border-[#efe8d6] pl-3.5",
+                      i >= 2 && "border-t border-[#efe8d6] tablet:border-t-0",
+                      i >= 1 && "tablet:border-l tablet:border-[#efe8d6] tablet:pl-4",
+                      i === 0 && "tablet:pl-0",
+                    )}
+                  >
+                    <dt className="flex items-center gap-1.5 text-[10.5px] font-bold tracking-[0.08em] text-[#9a8550]">
+                      <span className="flex size-6 items-center justify-center rounded-full bg-[#fbf3dc] text-[#b0913f]">{f.icon}</span>
                       {f.label}
                     </dt>
-                    <dd className="mt-0.5 line-clamp-2 text-[13.5px] font-bold leading-snug text-[#163828]" title={f.value}>
+                    <dd className="mt-1.5 line-clamp-2 text-[15px] font-bold leading-snug text-[#163828] tablet:text-[16px]" title={f.value}>
                       {f.value}
                     </dd>
                   </div>
@@ -485,8 +534,22 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
         </div>
       </section>
 
+      {/* ── おすすめポイント ───────────── */}
+      {points.length > 0 ? (
+        <ul className="mx-auto mt-5 flex max-w-[1120px] flex-wrap justify-center gap-x-5 gap-y-2 px-4 tablet:px-5 min-[900px]:px-8">
+          {points.map((t) => (
+            <li key={t} className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#2f4a3b] tablet:text-[14px]">
+              <span className="flex size-5 items-center justify-center rounded-full bg-[#173f2c] text-[#e9d495]">
+                <Check className="size-3" strokeWidth={3} aria-hidden />
+              </span>
+              {t}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
       {/* ── 見出しの帯（ついてくる） ───────────────── */}
-      <div className="sticky top-[calc(var(--mg-mobile-top-header-h,52px)+env(safe-area-inset-top,0px))] z-30 mt-6 border-y border-[#e7ece5] bg-[#f7f9f6]/95 backdrop-blur-md min-[900px]:top-[var(--mg-pc-top-nav-h)]">
+      <div className="sticky top-[calc(var(--mg-mobile-top-header-h,52px)+env(safe-area-inset-top,0px))] z-30 mt-6 border-y border-[#ece7d8] bg-[#faf8f2]/95 backdrop-blur-md min-[900px]:top-[var(--mg-pc-top-nav-h)]">
         <div ref={navRef} className="mx-auto flex max-w-[1120px] gap-1 overflow-x-auto px-3 [scrollbar-width:none] tablet:px-5 min-[900px]:px-8 [&::-webkit-scrollbar]:hidden">
           {sections.map((s) => (
             <a
@@ -512,7 +575,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
 
       {/* ── 中身 ─────────────────────────────── */}
       <div className="mx-auto mt-6 grid max-w-[1120px] gap-10 px-4 tablet:px-5 min-[900px]:grid-cols-[minmax(0,1fr)_340px] min-[900px]:gap-8 min-[900px]:px-8">
-        <div className="min-w-0 space-y-12">
+        <div className="min-w-0 space-y-14 tablet:space-y-16">
           {/* 紹介 */}
           <section id="sh-about" aria-labelledby="sh-about-h" className="scroll-mt-[120px]">
             <SectionHead en="ABOUT" title={isKitchen ? "このキッチンカーについて" : "このお店について"} id="sh-about-h" />
@@ -669,6 +732,37 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
           </div>
         </aside>
       </div>
+
+      {/* ── 最後のひと押し ───────────── */}
+      {mapsUrl || instagram ? (
+        <section className="mx-auto mt-14 max-w-[1120px] px-4 tablet:px-5 min-[900px]:px-8">
+          <div className="relative overflow-hidden rounded-[28px] bg-[#173f2c] px-6 py-10 text-center tablet:py-14">
+            {cover ? <Image src={cover} alt="" fill sizes="1120px" className="object-cover opacity-35" unoptimized /> : null}
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(217,188,110,0.25),transparent_60%),linear-gradient(180deg,rgba(14,42,29,0.55),rgba(14,42,29,0.85))]" aria-hidden />
+            <div className="relative">
+              <p className="text-[11px] font-bold tracking-[0.3em] text-[#e9d495]">VISIT</p>
+              <p className="mt-2 text-[22px] font-semibold leading-snug text-white [text-wrap:balance] [word-break:keep-all] tablet:text-[28px]" style={{ fontFamily: SERIF }}>
+                {store.name}へ、行ってみよう
+              </p>
+              {store.hoursLabel ? <p className="mt-2 text-[13px] text-white/80">{store.hoursLabel}</p> : null}
+              <div className="mx-auto mt-6 flex max-w-[420px] flex-col gap-2.5 tablet:flex-row">
+                {mapsUrl ? (
+                  <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-[14px] bg-[#f6ebc8] text-[14px] font-bold text-[#173f2c] shadow-[0_6px_18px_rgba(0,0,0,0.2)]">
+                    <Navigation className="size-4" aria-hidden />
+                    ルートを見る
+                  </a>
+                ) : null}
+                {instagram ? (
+                  <a href={instagram} target="_blank" rel="noopener noreferrer" className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-[14px] border border-white/40 text-[14px] font-bold text-white backdrop-blur-sm hover:bg-white/10">
+                    <Instagram className="size-4" aria-hidden />
+                    Instagram
+                  </a>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {lightbox !== null && photos.length > 0 ? (
         <Lightbox photos={photos} index={lightbox} onChange={setLightbox} onClose={() => setLightbox(null)} />
