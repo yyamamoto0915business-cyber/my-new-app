@@ -49,7 +49,9 @@ export function OrganizerBottomNav() {
     // ボランティア募集の作成・編集も、下の「戻る・下書き・次へ」の帯だけにする
     pathname === "/organizer/recruitments/new" ||
     pathname === "/organizer/stores/new" ||
-    pathname === "/organizer/kitchen-cars/new";
+    pathname === "/organizer/kitchen-cars/new" ||
+    // お店・キッチンカーの管理（編集）も、下の「保存する」の帯を使うので隠す
+    /^\/organizer\/(stores|kitchen-cars)\/[^/]+\/?$/.test(pathname);
   const unread = useOrganizerUnreadCount(!hidden);
   // TEAM：スタッフには「新しく掲載」を出さない。チャットは団体のアカウント本人だけ
   const role = useOrganizerRole();
