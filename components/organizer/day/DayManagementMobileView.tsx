@@ -33,6 +33,7 @@ import {
 import { DayManagementEventSwitcher } from "./DayManagementEventSwitcher";
 import { TicketSalesAttendanceCard } from "./TicketSalesAttendanceCard";
 import { StaffStatusCard } from "./StaffStatusCard";
+import { DayGamesCard } from "./DayGamesCard";
 import { useStaffStatus } from "@/hooks/use-staff-status";
 
 type Props = {
@@ -337,6 +338,9 @@ export function DayManagementMobileView({
         </div>
       ) : null}
 
+
+      {/* このイベントのゲーム（あるときだけ）：数字と引き換え・QRポスター */}
+      {!emptyMode && eventId ? <DayGamesCard eventId={eventId} variant="mobile" /> : null}
 
       {/* タブレットでは2列：左にチケット・来場状況、右にスタッフとお知らせ */}
       <div className="flex flex-col gap-2.5 tablet:grid tablet:grid-cols-2 tablet:items-start">

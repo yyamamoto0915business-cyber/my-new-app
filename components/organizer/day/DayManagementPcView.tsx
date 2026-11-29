@@ -30,6 +30,7 @@ import {
 import { DayManagementEventSwitcher } from "./DayManagementEventSwitcher";
 import { TicketSalesAttendanceCard } from "./TicketSalesAttendanceCard";
 import { StaffStatusCard } from "./StaffStatusCard";
+import { DayGamesCard } from "./DayGamesCard";
 import { useStaffStatus } from "@/hooks/use-staff-status";
 
 type Props = {
@@ -236,6 +237,9 @@ export function DayManagementPcView({
         </div>
 
       </div>
+
+      {/* このイベントのゲーム（あるときだけ）：横に並べる細い帯 */}
+      {!emptyMode && eventId ? <DayGamesCard eventId={eventId} variant="pc" /> : null}
 
       {/* プログラム進行は仮データ（MOCK_SCHEDULE）しかなかったので外し、上段に来場状況とスタッフ、下段にお知らせを置く */}
       <div className="mg-day-mgmt-pc__sections mg-day-mgmt-pc__sections--3">
