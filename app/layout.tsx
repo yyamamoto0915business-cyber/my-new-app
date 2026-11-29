@@ -65,7 +65,7 @@ export const metadata: Metadata = {
     locale: "ja_JP",
     images: [
       {
-        url: "/brand/machiglyph_ogp.png",
+        url: "/brand/machiglyph_ogp_mascot.jpg",
         width: 1200,
         height: 630,
         alt: `${APP_NAME} - ${APP_SUBTITLE}`,
@@ -76,7 +76,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${APP_NAME} - ${APP_SUBTITLE}`,
     description: APP_TAGLINE1,
-    images: ["/brand/machiglyph_ogp.png"],
+    images: ["/brand/machiglyph_ogp_mascot.jpg"],
   },
   alternates: {
     canonical: "./",
