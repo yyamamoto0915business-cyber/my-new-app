@@ -230,6 +230,7 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
         Icon: Coins,
         title: "イベントポイント",
         text: "ゲームのクリアでポイントを配り、開催中に商品との交換や割引に使ってもらえます。",
+        plan: "GAME〜",
       },
       {
         Icon: HandHeart,
@@ -241,6 +242,7 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
         Icon: MessageCircle,
         title: "チャット・お知らせ",
         text: "参加者やスタッフに、まとめてお知らせを送ったり、1対1でやりとりしたりできます。",
+        plan: "FREE〜",
       },
       {
         Icon: Users,
@@ -344,8 +346,8 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
       },
       {
         Icon: UserPlus,
-        title: "掲載のお手伝い",
-        text: "ページづくりがむずかしいときは、ご相談ください。運営がお手伝いします。",
+        title: "掲載のご相談",
+        text: "はじめての掲載で迷ったら、お問い合わせからお気軽にご相談ください。",
         href: "/contact",
         linkLabel: "相談する",
       },
