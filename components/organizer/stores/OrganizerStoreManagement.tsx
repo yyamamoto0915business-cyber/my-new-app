@@ -198,6 +198,8 @@ export function OrganizerStoreManagement({
     mostlyEmpty || record.status !== "public" ? "intro" : "news",
   );
   const [newsFilter, setNewsFilter] = useState<NewsFilter>("all");
+  /** スマホ：タブを押して編集に入ったら、上の大きな写真とカードを1行にまとめる */
+  const [compactTop, setCompactTop] = useState(false);
   const [statusBusy, setStatusBusy] = useState(false);
   const [publishHint, setPublishHint] = useState<string | null>(null);
   const [coverUploading, setCoverUploading] = useState(false);
@@ -363,6 +365,45 @@ export function OrganizerStoreManagement({
         <h1 className="sr-only">{listingLabel}管理</h1>
       </div>
 
+      {/* スマホ：編集中は上を1行にまとめる（写真・店名・状態・プレビュー・公開） */}
+      {compactTop ? (
+        <div className="sticky top-[calc(var(--mg-mobile-top-header-h,52px)+env(safe-area-inset-top,0px)+6px)] z-20 flex items-center gap-2.5 rounded-[16px] border border-[#e3e8e2] bg-white/95 p-2 shadow-[0_4px_16px_rgba(22,56,40,0.08)] backdrop-blur-md min-[900px]:hidden">
+          <button
+            type="button"
+            onClick={() => setCompactTop(false)}
+            aria-label="写真とお店の情報を開く"
+            className="relative size-11 shrink-0 overflow-hidden rounded-[12px] bg-[#eef2ec]"
+          >
+            {heroImages[0] ? <Image src={heroImages[0]} alt="" fill sizes="44px" className="object-cover" unoptimized /> : null}
+          </button>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[13.5px] font-bold text-[#163828]">{nameUnset ? `${listingLabel}名未設定` : store.name}</p>
+            <p className={cn("text-[11px] font-bold", record.status === "public" ? "text-[#1f6a42]" : "text-[#8a968c]")}>
+              {record.status === "public" ? "● 公開中" : record.status === "draft" ? "下書き" : "非公開"}
+            </p>
+          </div>
+          <a
+            href={record.status === "public" ? publicPathForKind(record.kind, store.id) : `/stores/${record.id}/preview`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={record.status === "public" ? "公開ページを見る" : "プレビューを見る"}
+            className="flex size-10 shrink-0 items-center justify-center rounded-[12px] border border-[#e6d6a8] bg-[#fbf5e3] text-[#7a5f1c]"
+          >
+            <Eye className="size-4" aria-hidden />
+          </a>
+          {record.status !== "public" ? (
+            <button
+              type="button"
+              onClick={() => void togglePublish()}
+              disabled={statusBusy}
+              className="h-10 shrink-0 rounded-[12px] border-[1.5px] border-[#d9bc6e] bg-gradient-to-b from-[#245a3e] to-[#173f2c] px-3.5 text-[12.5px] font-bold text-[#f6ebc8] disabled:opacity-60"
+            >
+              {statusBusy ? "更新中…" : "公開する"}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
       {/* PC：ついてくる帯（戻る・店名・状態・プレビュー・公開） */}
       <div className="org-store-mgmt__pc-head">
         <div className="flex items-center gap-3 rounded-[16px] border border-[#e3e8e2] bg-white/95 px-3 py-2 shadow-[0_4px_16px_rgba(22,56,40,0.06)] backdrop-blur-md">
@@ -485,7 +526,7 @@ export function OrganizerStoreManagement({
       ) : null}
 
       {/* ヒーロー＋掲載状況 */}
-      <div className="org-store-mgmt__top is-wide">
+      <div className={cn("org-store-mgmt__top is-wide", compactTop && "max-[899px]:!hidden")}>
         <section
           className={cn(
             "org-store-mgmt__hero",
@@ -873,7 +914,7 @@ export function OrganizerStoreManagement({
       {record.status !== "public" ? (
         /* スマホ：公開までのカード。残りの項目だけを横に並べ、押すとその入力へ。下に公開ボタン */
         <section
-          className="relative overflow-hidden rounded-[20px] border border-[#e6dcc0] bg-gradient-to-br from-[#fffdf6] to-[#fbf3df] p-4 shadow-[0_2px_10px_rgba(120,90,30,0.07)] min-[900px]:hidden"
+          className={cn("relative overflow-hidden rounded-[20px] border border-[#e6dcc0] bg-gradient-to-br from-[#fffdf6] to-[#fbf3df] p-4 shadow-[0_2px_10px_rgba(120,90,30,0.07)] min-[900px]:hidden", compactTop && "hidden")}
           aria-label="公開までにやること"
         >
           {(() => {
@@ -966,7 +1007,10 @@ export function OrganizerStoreManagement({
             key={id}
             type="button"
             className={cn("org-store-mgmt__tab", activeTab === id && "is-active")}
-            onClick={() => setActiveTab(id)}
+            onClick={() => {
+              setActiveTab(id);
+              setCompactTop(true);
+            }}
             aria-current={activeTab === id ? "page" : undefined}
           >
             <Icon className="size-4" strokeWidth={2.2} aria-hidden />
@@ -997,7 +1041,7 @@ export function OrganizerStoreManagement({
       ) : null}
 
       {activeTab === "intro" ? (
-        <section className="org-store-mgmt__panel" aria-labelledby="store-intro-heading">
+        <section className="org-store-mgmt__panel max-[899px]:!border-0 max-[899px]:!bg-transparent max-[899px]:!p-0 max-[899px]:!shadow-none" aria-labelledby="store-intro-heading">
           <h2 id="store-intro-heading" className="sr-only">
             {isKitchen ? "キッチンカー紹介" : "店舗紹介"}
           </h2>

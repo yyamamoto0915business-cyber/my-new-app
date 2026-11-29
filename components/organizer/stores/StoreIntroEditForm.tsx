@@ -16,6 +16,7 @@ import {
   Sparkles,
   FileText,
   X,
+  ChevronDown,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -233,7 +234,7 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
       }}
     >
       {/* 基本 */}
-      <Card icon={<Store className="size-4" aria-hidden />} title="基本" note="公開ページの一番上に出ます">
+      <Card icon={<Store className="size-4" aria-hidden />} title="基本" note="公開ページの一番上に出ます" summary={name.trim() ? [name.trim(), category.trim()].filter(Boolean).join("・") : ""}>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 min-[900px]:grid-cols-[repeat(2,minmax(0,1fr))]">
           <Field label={nameLabel} required>
             <input type="text" value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} className={field} />
@@ -250,7 +251,7 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
           </Field>
           <div className="min-[900px]:col-span-2">
             <Field label="ひとこと（キャッチコピー）" hint="店名のすぐ下に出ます" count={tagline.length} max={120} goal={40}>
-              <input type="text" value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder="例：朝6時から使える、アーケード内のコワーキングスペース" maxLength={120} className={field} />
+              <AutoGrow value={tagline} onChange={setTagline} placeholder="例：朝6時から使える、アーケード内のコワーキングスペース" maxLength={120} minRows={1} singleLine />
             </Field>
           </div>
         </div>
@@ -344,21 +345,14 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
       </Card>
 
       {/* 紹介文 */}
-      <Card icon={<FileText className="size-4" aria-hidden />} title="紹介文" note="公開ページの「このお店について」に出ます">
+      <Card icon={<FileText className="size-4" aria-hidden />} title="紹介文" note="公開ページの「このお店について」に出ます" summary={description.trim() ? `${description.trim().length}字` : ""}>
         <Field label="" count={description.length} max={2000} goal={400}>
-          <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            rows={6}
-            placeholder={isKitchen ? "キッチンカーのこだわりや出店スタイルを書いてください" : "お店の雰囲気やこだわり、どんな人に来てほしいかを書いてください"}
-            maxLength={2000}
-            className="w-full resize-y rounded-[12px] border border-[#dfe6e0] bg-white px-3.5 py-3 text-[16px] leading-relaxed text-[#1f2f26] outline-none transition focus:border-[#c9a54e] focus:ring-2 focus:ring-[#f3e6bf] min-[900px]:text-[14.5px]"
-          />
+          <AutoGrow value={description} onChange={setDescription} placeholder={isKitchen ? "キッチンカーのこだわりや出店スタイルを書いてください" : "お店の雰囲気やこだわり、どんな人に来てほしいかを書いてください"} maxLength={2000} minRows={4} />
         </Field>
       </Card>
 
       {/* 営業・場所 */}
-      <Card icon={<Clock className="size-4" aria-hidden />} title="営業・場所" note="公開ページの「ひと目で分かる情報」に出ます">
+      <Card icon={<Clock className="size-4" aria-hidden />} title="営業・場所" note="公開ページの「ひと目で分かる情報」に出ます" summary={isKitchen ? "" : hoursLabel.trim()}>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 min-[900px]:grid-cols-[repeat(2,minmax(0,1fr))]">
           {!isKitchen ? (
             <Field label="営業時間" hint="「10:00〜18:00」のように書くと、営業中かどうかが自動で出ます">
@@ -383,7 +377,12 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
       </Card>
 
       {/* 設備・特徴 */}
-      <Card icon={<Sparkles className="size-4" aria-hidden />} title="設備・特徴" note="当てはまるものを選ぶと、公開ページに出ます">
+      <Card
+        icon={<Sparkles className="size-4" aria-hidden />}
+        title="設備・特徴"
+        note="当てはまるものを選ぶと、公開ページに出ます"
+        summary={features.map((k) => (featureDefs.find((d) => d.key === k)?.label ?? k).replace(/あり$/, "")).join("・")}
+      >
         <div className="flex flex-wrap gap-2">
           {featureDefs.map((f) => {
             const on = features.includes(f.key);
@@ -409,7 +408,7 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
       {/* 保存の帯（変えたところがあるときだけ、下についてくる） */}
       <div
         className={cn(
-          "sticky bottom-[calc(76px+env(safe-area-inset-bottom,0px))] z-20 transition-all min-[900px]:bottom-3",
+          "sticky bottom-[calc(10px+env(safe-area-inset-bottom,0px))] z-20 transition-all min-[900px]:bottom-3",
           dirty || saving || error || savedFlash ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0",
         )}
         aria-live="polite"
@@ -435,18 +434,103 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
   );
 }
 
-function Card({ icon, title, note, children }: { icon: React.ReactNode; title: string; note?: string; children: React.ReactNode }) {
+/**
+ * まとまりのカード。スマホでは、入力済み（summary がある）なら1行にたたんで始め、押すと開く。PC はいつも開いている。
+ */
+function Card({
+  icon,
+  title,
+  note,
+  summary,
+  children,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  note?: string;
+  summary?: string;
+  children: React.ReactNode;
+}) {
+  const collapsible = summary !== undefined;
+  const [open, setOpen] = useState(!summary);
+  const closed = collapsible && !open;
   return (
     <section className="rounded-[20px] border border-[#e3e8e2] bg-white p-4 shadow-[0_2px_10px_rgba(22,56,40,0.04)] min-[900px]:p-5">
-      <div className="mb-3 flex items-center gap-2">
+      <div className={cn("flex items-center gap-2", closed ? "max-[899px]:mb-0" : "", "mb-3")}>
         <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#fbf5e3] text-[#b0913f]">{icon}</span>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h3 className="text-[14.5px] font-bold text-[#163828]">{title}</h3>
-          {note ? <p className="truncate text-[11.5px] text-[#8a968c]">{note}</p> : null}
+          {closed && summary ? (
+            <p className="truncate text-[12px] font-semibold text-[#2f6b47] min-[900px]:hidden">✓ {summary}</p>
+          ) : null}
+          {note ? <p className={cn("truncate text-[11.5px] text-[#8a968c]", closed && "max-[899px]:hidden")}>{note}</p> : null}
         </div>
+        {collapsible ? (
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={!closed}
+            className="flex h-9 shrink-0 items-center gap-0.5 rounded-full px-2.5 text-[12px] font-bold text-[#1f5e3a] min-[900px]:hidden"
+          >
+            {closed ? "直す" : "閉じる"}
+            <ChevronDown className={cn("size-4 transition", !closed && "rotate-180")} aria-hidden />
+          </button>
+        ) : null}
       </div>
-      {children}
+      <div className={cn(closed && "max-[899px]:hidden")}>{children}</div>
     </section>
+  );
+}
+
+/** 書いた分だけ高さが伸びる入力欄（箱の中でスクロールしない） */
+function AutoGrow({
+  value,
+  onChange,
+  placeholder,
+  maxLength,
+  minRows,
+  singleLine = false,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  maxLength?: number;
+  minRows: number;
+  singleLine?: boolean;
+}) {
+  const ref = useRef<HTMLTextAreaElement | null>(null);
+  const fit = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    // たたんだカードの中（見えていない）では測れないので、そのままにする
+    if (el.scrollHeight > 0) el.style.height = `${el.scrollHeight + 2}px`;
+  };
+  useEffect(fit, [value]);
+  // カードを開いたとき・幅が変わったときに測り直す
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    let w = el.clientWidth;
+    const ro = new ResizeObserver(() => {
+      if (el.clientWidth !== w) {
+        w = el.clientWidth;
+        fit();
+      }
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <textarea
+      ref={ref}
+      value={value}
+      rows={minRows}
+      onChange={(e) => onChange(singleLine ? e.target.value.replace(/\n/g, "") : e.target.value)}
+      onKeyDown={singleLine ? (e) => e.key === "Enter" && e.preventDefault() : undefined}
+      placeholder={placeholder}
+      maxLength={maxLength}
+      className="block w-full resize-none overflow-hidden rounded-[12px] border border-[#dfe6e0] bg-white px-3.5 py-2.5 text-[16px] leading-relaxed text-[#1f2f26] outline-none transition focus:border-[#c9a54e] focus:ring-2 focus:ring-[#f3e6bf] min-[900px]:text-[14.5px]"
+    />
   );
 }
 
