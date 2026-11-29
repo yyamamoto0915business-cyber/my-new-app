@@ -112,8 +112,8 @@ export function readStoredQuiz(settings: unknown): StoredQuiz | null {
   const rewards = [
     rewardsRaw.coupon === true
       ? couponName
-        ? `クーポン：${couponName}${couponDetail ? `（${couponDetail}）` : ""}`
-        : "クーポンを受け取れます。"
+        ? `クリア特典：${couponName}${couponDetail ? `（${couponDetail}）` : ""}`
+        : "クリア特典を受け取れます。"
       : "",
     rewardsRaw.prize === true
       ? prizeName

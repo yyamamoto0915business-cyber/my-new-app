@@ -57,7 +57,7 @@ export const ORGANIZER_GAME_TYPES: readonly OrganizerGameType[] = [
   },
   {
     id: "coupon",
-    label: "クーポンラリー",
+    label: "お店めぐりラリー",
     description: "巡った先で特典を受け取れます",
     available: true,
   },

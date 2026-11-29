@@ -74,8 +74,8 @@ export function readStoredMystery(settings: unknown): StoredMysteryPlay | null {
   const rewards = [
     mystery.couponOn
       ? mystery.couponName
-        ? `クーポン：${mystery.couponName}${mystery.couponDetail ? `（${mystery.couponDetail}）` : ""}`
-        : "クーポンを受け取れます。"
+        ? `クリア特典：${mystery.couponName}${mystery.couponDetail ? `（${mystery.couponDetail}）` : ""}`
+        : "クリア特典を受け取れます。"
       : "",
     mystery.prizeOn
       ? mystery.prizeName

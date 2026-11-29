@@ -89,8 +89,8 @@ export function readStoredCheckin(settings: unknown): StoredCheckinPlay | null {
   const rewards = [
     checkin.couponOn
       ? checkin.couponName
-        ? `クーポン：${checkin.couponName}${checkin.couponDetail ? `（${checkin.couponDetail}）` : ""}`
-        : "クーポンを受け取れます。"
+        ? `クリア特典：${checkin.couponName}${checkin.couponDetail ? `（${checkin.couponDetail}）` : ""}`
+        : "クリア特典を受け取れます。"
       : "",
     pointAmount > 0 ? `${pointAmount}ポイントが残ります。` : "",
     checkin.prizeOn

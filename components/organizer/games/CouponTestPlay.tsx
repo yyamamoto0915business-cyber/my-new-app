@@ -35,7 +35,7 @@ export function CouponTestPlay({
   const [done, setDone] = useState<string[]>([]);
   const [finished, setFinished] = useState(false);
 
-  const title = name.trim() || "クーポンラリー";
+  const title = name.trim() || "お店めぐりラリー";
   const active = visible.find((store) => store.key === activeKey) ?? null;
   const collected = visible.filter((store) => done.includes(store.key));
 
@@ -65,7 +65,7 @@ export function CouponTestPlay({
           <h2>{title}</h2>
           {description.trim() ? <p>{description.trim()}</p> : null}
           <p className="play-game__meta">
-            {visible.length}店舗 · {needed}店舗でクーポン
+            {visible.length}店舗 · {needed}店舗で特典
           </p>
           {oncePerPerson ? <p className="game-test__meta">1人1回です。</p> : null}
           <button type="button" className="play-start__go" onClick={() => setStarted(true)}>
@@ -75,10 +75,10 @@ export function CouponTestPlay({
       ) : finished ? (
         <div className="play-game__card">
           <p className="game-test__kicker">クリア</p>
-          <h2>クーポン獲得</h2>
+          <h2>特典獲得</h2>
           <p>
             {done.length}店舗をまわりました。
-            {autoGrant ? "クーポンを受け取れます。" : "会場でクーポンを受け取れます。"}
+            {autoGrant ? "クリア特典を受け取れます。" : "会場でクリア特典を受け取れます。"}
           </p>
           {collected.map((store) => (
             <p key={store.key} className="game-test__reward">
@@ -86,7 +86,7 @@ export function CouponTestPlay({
               {store.offer ? ` · ${store.offer}` : ""}
             </p>
           ))}
-          {noStack ? <p className="game-test__meta">クーポンの併用はできません。</p> : null}
+          {noStack ? <p className="game-test__meta">特典の併用はできません。</p> : null}
           <button type="button" className="play-start__go" onClick={reset}>
             はじめから
           </button>

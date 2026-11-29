@@ -4,6 +4,7 @@ import { Eye } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { readStorePreview } from "@/lib/stores/store-preview";
 import { StoreHomepage } from "@/components/stores/detail/StoreHomepage";
+import { listPublicStoreCoupons } from "@/lib/stores/coupons";
 
 /** 下書きのお店のプレビュー（リンクを知っている人だけ。検索には出さない） */
 export const dynamic = "force-dynamic";
@@ -23,6 +24,7 @@ export default async function StorePreviewPage({ params }: { params: Promise<{ t
   if (!admin) notFound();
   const data = await readStorePreview(admin, token);
   if (!data) notFound();
+  const coupons = await listPublicStoreCoupons(admin, data.store.id);
 
   return (
     <main className="min-h-[70vh] bg-[#f7f9f6]">
@@ -39,6 +41,8 @@ export default async function StorePreviewPage({ params }: { params: Promise<{ t
         menu={data.menu}
         schedules={data.schedules}
         organizer={data.organizer}
+        coupons={coupons}
+        preview
       />
     </main>
   );

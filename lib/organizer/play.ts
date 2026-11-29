@@ -2841,7 +2841,7 @@ export async function markOrganizerCouponUsed(
   { ok: true; player: OrganizerCouponPlayer } | { ok: false; status: number; error: string }
 > {
   const desk = await listOrganizerCouponPlayers(supabase, gameId);
-  if (!desk.enabled) return { ok: false, status: 400, error: "このゲームにクーポンはありません" };
+  if (!desk.enabled) return { ok: false, status: 400, error: "このゲームにクリア特典はありません" };
   if (!desk.ready) return { ok: false, status: 503, error: "使用記録の準備ができていません" };
   const target = desk.players.find((player) => player.id === playerId);
   if (!target) return { ok: false, status: 409, error: "クリアした参加者が見つかりません" };

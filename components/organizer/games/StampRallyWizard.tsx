@@ -2353,7 +2353,7 @@ export function StampRallyWizard() {
                 <input
                   value={experience.reward.label}
                   maxLength={40}
-                  placeholder="例: まち歩きクーポン"
+                  placeholder="例: まち歩き特典"
                   onChange={(e) =>
                     patchExperience((current) => ({
                       ...current,

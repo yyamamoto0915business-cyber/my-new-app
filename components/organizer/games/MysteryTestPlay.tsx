@@ -37,7 +37,7 @@ export function MysteryTestPlay({
   const title = name.trim() || "謎解き街歩き";
   const current = visible[index] ?? null;
   const rewards = [
-    couponOn ? "クーポンを受け取れます。" : "",
+    couponOn ? "クリア特典を受け取れます。" : "",
     prizeOn ? "景品を受け取れます。" : "",
   ].filter(Boolean);
 

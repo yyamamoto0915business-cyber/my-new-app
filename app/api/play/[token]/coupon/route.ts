@@ -4,7 +4,7 @@ import { readPlayUserId } from "@/lib/organizer/play-user";
 
 type Params = { params: Promise<{ token: string }> };
 
-/** POST: 参加中のクーポンラリーで、その店に寄ったことを残す */
+/** POST: 参加中のお店めぐりラリーで、その店に寄ったことを残す */
 export async function POST(request: NextRequest, { params }: Params) {
   const { token } = await params;
   if (!token || token.length < 8) {

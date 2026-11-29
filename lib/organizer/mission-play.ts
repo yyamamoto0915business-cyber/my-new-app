@@ -134,7 +134,7 @@ export function readStoredMission(settings: unknown): StoredMissionPlay | null {
     body.rewards && typeof body.rewards === "object" ? (body.rewards as Record<string, unknown>) : {};
   const prizePlace = typeof body.prizePlace === "string" ? body.prizePlace.trim().slice(0, 40) : "";
   const rewards = [
-    rewardsRaw.coupon === true ? "クーポンを受け取れます。" : "",
+    rewardsRaw.coupon === true ? "クリア特典を受け取れます。" : "",
     rewardsRaw.points === true ? "ポイントが残ります。" : "",
     rewardsRaw.stamp === true ? "スタンプが残ります。" : "",
     prizePlace ? `${prizePlace}で受け取れます。` : "",

@@ -134,7 +134,7 @@ const TABS: Record<GamePreviewKind, PreviewTab[]> = {
   coupon: [
     START_TAB,
     { id: "play", label: "お店", screen: "play" },
-    { id: "open", label: "クーポン", screen: "play", detail: "open" },
+    { id: "open", label: "特典", screen: "play", detail: "open" },
     REWARD_TAB,
   ],
   checkin: [
@@ -164,7 +164,7 @@ function sampleDone(total: number, view: GamePreviewView, needed: number, focus?
 }
 
 /**
- * 好きな順に選べる一覧のゲーム（ミッション・フォト・チェックイン・クーポン）。
+ * 好きな順に選べる一覧のゲーム（ミッション・フォト・チェックイン・特典）。
  * 済んだ項目は開けないので、プレイ中はどれも済んでいないことにして、すべての項目の画面を開いて直せるようにする。
  */
 function listDone(total: number, view: GamePreviewView, needed: number, focus?: number): number[] {

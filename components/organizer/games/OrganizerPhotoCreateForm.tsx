@@ -819,14 +819,14 @@ export function OrganizerPhotoCreateForm() {
                 </RewardCard>
                 <RewardCard
                   icon={Gift}
-                  title="クーポン"
-                  desc="クリアした人に、1人ずつ違うコードのクーポンを出します"
+                  title="クリア特典（割引など）"
+                  desc="クリアした人に、1人ずつ違うコードのクリア特典（割引など）を出します"
                   on={couponOn}
                   onChange={setCouponOn}
                 >
                   <RewardFields
                     fields={[
-                      { label: "クーポンの名前", value: couponName, onChange: setCouponName, max: 40, placeholder: "例：コーヒー1杯無料" },
+                      { label: "特典の名前", value: couponName, onChange: setCouponName, max: 40, placeholder: "例：コーヒー1杯無料" },
                       { label: "内容・使い方", value: couponDetail, onChange: setCouponDetail, max: 80, placeholder: "例：参加店でお会計のときに見せてください" },
                     ]}
                     note="使ったかどうかは、ゲームの管理画面で記録できます。"
@@ -910,11 +910,11 @@ export function OrganizerPhotoCreateForm() {
                   spots.some((spot) => spot.name.trim() && !spot.place.trim())
                     ? { text: "場所が未入力のスポットがあります", to: "spots" as StepId }
                     : null,
-                  couponOn && !couponName.trim() ? { text: "クーポンの名前が未入力です（空でも公開できます）", to: "rules" as StepId } : null,
+                  couponOn && !couponName.trim() ? { text: "特典の名前が未入力です（空でも公開できます）", to: "rules" as StepId } : null,
                   prizeOn && !prizeName.trim() ? { text: "景品の名前が未入力です（空でも公開できます）", to: "rules" as StepId } : null,
                 ].filter((item): item is { text: string; to: StepId } => item != null);
                 const rewardText =
-                  [pointsOn ? `${points}pt` : "", couponOn ? `クーポン${couponName.trim() ? `「${couponName.trim()}」` : ""}` : "", prizeOn ? `景品${prizeName.trim() ? `「${prizeName.trim()}」` : ""}` : ""]
+                  [pointsOn ? `${points}pt` : "", couponOn ? `クリア特典${couponName.trim() ? `「${couponName.trim()}」` : ""}` : "", prizeOn ? `景品${prizeName.trim() ? `「${prizeName.trim()}」` : ""}` : ""]
                     .filter(Boolean)
                     .join("・") || "なし";
                 const rows: { label: string; value: string; to: StepId }[] = [

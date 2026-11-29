@@ -19,7 +19,7 @@ const TABS: { id: TabId; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "spots", label: "スポット", icon: MapPin },
   { id: "questions", label: "問題", icon: HelpCircle },
   { id: "hours", label: "時間帯", icon: Clock },
-  { id: "rewards", label: "特典・クーポン", icon: Ticket },
+  { id: "rewards", label: "クリア特典", icon: Ticket },
   { id: "survey", label: "アンケート", icon: MessageCircle },
 ];
 

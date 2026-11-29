@@ -85,7 +85,7 @@ const KIND_ICONS: Record<MissionKindId, LucideIcon> = {
 };
 
 const REWARD_OPTIONS: { id: "coupon" | "points" | "stamp"; label: string; blurb: string }[] = [
-  { id: "coupon", label: "クーポン付与", blurb: "クリア時にクーポンをプレゼント" },
+  { id: "coupon", label: "クリア特典", blurb: "クリア時に特典をプレゼント" },
   { id: "points", label: "ポイント付与", blurb: "クリア時にポイントを付与" },
   { id: "stamp", label: "スタンプラリー", blurb: "スタンプを集める達成にします" },
 ];

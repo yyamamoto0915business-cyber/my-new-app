@@ -89,7 +89,7 @@ export const GAME_LOOK_CHARACTERS: { url: string; label: string }[] = [
   { url: "/organizer/games/hub-mascot-photo.png", label: "カメラ" },
   { url: "/organizer/games/hub-mascot-quiz.png", label: "はてな" },
   { url: "/organizer/games/hub-mascot-mystery.png", label: "なぞとき" },
-  { url: "/organizer/games/hub-mascot-coupon.png", label: "クーポン" },
+  { url: "/organizer/games/hub-mascot-coupon.png", label: "お店めぐり" },
 ];
 
 /** テーマの見本に使う背景（もとの色は薄い灰色） */

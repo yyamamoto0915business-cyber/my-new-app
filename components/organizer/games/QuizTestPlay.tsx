@@ -70,7 +70,7 @@ export function QuizTestPlay({ name, description, questions, clearCount, rewards
   }
 
   const rewardLines = [
-    rewards.coupon ? "クーポンを受け取れます。" : "",
+    rewards.coupon ? "クリア特典を受け取れます。" : "",
     rewards.prize ? "景品と引き換えできます。" : "",
     rewards.ranking ? "順位は、公開したあとの画面で見られます。" : "",
   ].filter(Boolean);

@@ -81,8 +81,8 @@ export function readStoredPhoto(settings: unknown): PublicPhotoPlay | null {
     pointAmount > 0 ? `${pointAmount}ポイントが残ります。` : "",
     rewardsRaw.coupon === true
       ? couponName
-        ? `クーポン：${couponName}${couponDetail ? `（${couponDetail}）` : ""}`
-        : "クーポンを受け取れます。"
+        ? `クリア特典：${couponName}${couponDetail ? `（${couponDetail}）` : ""}`
+        : "クリア特典を受け取れます。"
       : "",
     rewardsRaw.prize === true
       ? prizeName

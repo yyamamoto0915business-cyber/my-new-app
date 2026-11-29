@@ -1,4 +1,4 @@
-/* クーポンラリー作成の参加店舗の行。globals.css の .org-coupon__* と合わせて使う。 */
+/* お店めぐりラリー作成の参加店舗の行。globals.css の .org-coupon__* と合わせて使う。 */
 
 .org-coupon__srows {
   display: grid;

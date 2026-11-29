@@ -86,7 +86,7 @@ const EXACT: Record<string, string> = {
   "謎解き街歩き": "Mystery walk",
   "ミッション": "Mission",
   "フォトラリー": "Photo rally",
-  "クーポンラリー": "Coupon rally",
+  "お店めぐりラリー": "Shop-hopping rally",
   "チェックイン": "Check-in",
   "スタンプ": "Stamp",
   "ゴール": "Goal",
@@ -117,15 +117,15 @@ const EXACT: Record<string, string> = {
   "撮影スポット": "Photo spot",
   "ラリーをはじめる": "Start the rally",
   "コンプリート！": "Complete!",
-  "クーポンを受け取れます。": "You can collect a coupon.",
-  "会場でクーポンを受け取れます。": "Collect your coupon at the venue.",
+  "クリア特典を受け取れます。": "You can collect a reward.",
+  "会場でクリア特典を受け取れます。": "Collect your reward at the venue.",
   "順位は、結果の画面で見られます。": "Your rank is on the results screen.",
   "ポイントが残ります。": "Points will be saved.",
   "スタンプが残ります。": "A stamp will be saved.",
   "景品を受け取れます。": "You can collect a prize.",
   "景品と引き換えできます。": "You can redeem a prize.",
   "会場で受け取れます。": "Collect it at the venue.",
-  "クーポンの併用はできません。": "Coupons can’t be combined.",
+  "特典の併用はできません。": "Rewards can’t be combined.",
   "リンクをコピーしました": "Link copied",
   "共有できませんでした": "Couldn’t share",
   // ゲーム（謎解き・ミッション・フォト・チェックインなど）で増えた文言
@@ -155,7 +155,7 @@ const EXACT: Record<string, string> = {
   "イベントに申し込んだアカウントでログインしてください": "Log in with the account you registered for the event with",
   "JPEG・PNG・WEBP の写真を送ってください": "Please send a JPEG, PNG, or WEBP photo",
   "おめでとう！": "Congratulations!",
-  "このゲームにクーポンはありません": "This game has no coupon",
+  "このゲームにクリア特典はありません": "This game has no reward",
   "この場所に着くと、謎が出ます。": "The puzzle appears when you reach this place.",
   "この謎へ": "Go to this puzzle",
   "その場所に着いてから答えてください": "Answer after you reach the place",
@@ -164,7 +164,7 @@ const EXACT: Record<string, string> = {
   "クリアした参加者が見つかりません": "No cleared participant found",
   "クリア条件を達成！": "Clear goal reached!",
   "クリア！": "Cleared!",
-  "クーポンのコード": "Coupon code",
+  "クリア特典のコード": "Reward code",
   "タップして解く": "Tap to solve",
   "マップ": "Map",
   "使用済みにできませんでした": "Couldn’t mark as used",
@@ -206,8 +206,8 @@ const EXACT: Record<string, string> = {
 const PATTERNS: { re: RegExp; en: (match: RegExpMatchArray) => string }[] = [
   // クリア画面の特典（主催者が書いた名前はそのまま）
   {
-    re: /^クーポン：(.+?)(?:（(.+)）)?$/,
-    en: (match) => `Coupon: ${match[1]}${match[2] ? ` (${match[2]})` : ""}`,
+    re: /^クリア特典：(.+?)(?:（(.+)）)?$/,
+    en: (match) => `Reward: ${match[1]}${match[2] ? ` (${match[2]})` : ""}`,
   },
   {
     re: /^景品：(.+?)(?:（受け取り場所：(.+)）)?$/,
@@ -258,8 +258,8 @@ const PATTERNS: { re: RegExp; en: (match: RegExpMatchArray) => string }[] = [
     en: (match) => `Reward: ${match[1]}`,
   },
   {
-    re: /^クーポン：(.+)$/,
-    en: (match) => `Coupon: ${match[1]}`,
+    re: /^クリア特典：(.+)$/,
+    en: (match) => `Reward: ${match[1]}`,
   },
   {
     re: /^ポイント：(.+)$/,
@@ -383,7 +383,7 @@ export function playCopy(locale: Locale) {
     quizDone: en ? "Quiz complete" : "クイズ完了",
     missionDone: en ? "Missions complete" : "ミッション完了",
     photoDone: en ? "Photos complete" : "フォト完了",
-    couponDone: en ? "Coupon earned" : "クーポン獲得",
+    couponDone: en ? "Reward earned" : "特典獲得",
     checkinDone: en ? "Check-in complete" : "チェックイン完了",
     mysteryDone: en ? "Mystery complete" : "謎解き完了",
     correctCount: en ? "correct" : "正解",
@@ -464,7 +464,7 @@ export function playCopy(locale: Locale) {
       return en ? `${count} spots · clear with ${clear} or more` : `${count}か所 · ${clear}か所以上でクリア`;
     },
     couponMeta(count: number, needed: number) {
-      return en ? `${count} shops · coupon at ${needed}` : `${count}店舗 · ${needed}店舗でクーポン`;
+      return en ? `${count} shops · reward at ${needed}` : `${count}店舗 · ${needed}店舗で特典`;
     },
     checkinMeta(count: number, needed: number) {
       return en ? `${count} spots · clear with ${needed} or more` : `${count}か所 · ${needed}か所以上でクリア`;

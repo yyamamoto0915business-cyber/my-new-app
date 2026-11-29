@@ -425,7 +425,7 @@ export type GameRewardKind = (typeof GAME_REWARD_KINDS)[number];
 
 export const GAME_REWARD_KIND_LABEL: Record<GameRewardKind, string> = {
   name: "名前だけ",
-  coupon: "クーポン",
+  coupon: "クリア特典",
   points: "ポイント",
   badge: "バッジ",
 };
