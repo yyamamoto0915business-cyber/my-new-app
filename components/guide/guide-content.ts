@@ -41,7 +41,7 @@ export type GuideFeature = {
   Icon: LucideIcon;
   title: string;
   text: string;
-  /** 使えるプラン（主催者向けだけ） */
+  /** 使えるプラン（主催者・お店向けだけ） */
   plan?: string;
   href?: string;
   linkLabel?: string;
@@ -52,7 +52,6 @@ export type GuideFaq = { q: string; a: string };
 export type GuideCta = { label: string; href: string };
 
 export type GuideSection = {
-  kicker: string;
   title: string;
   lead: string;
   ctas: [GuideCta, GuideCta];
@@ -65,31 +64,18 @@ export type GuideSection = {
 
 export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
   join: {
-    kicker: "FOR PARTICIPANTS",
     title: "まちのイベントに、参加しよう",
-    lead: "イベントやお店をさがして、申し込み、当日はスマホひとつで受付。ゲームで遊んで、ポイントや特典も。見るだけなら登録はいりません。",
+    lead: "さがして、申し込んで、当日はスマホで受付。見るだけなら登録はいりません。",
     ctas: [
       { label: "イベントをさがす", href: "/events" },
       { label: "無料で登録する", href: "/auth?tab=signup" },
     ],
-    stepsTitle: "参加するまでの流れ",
+    stepsTitle: "参加の流れ",
     steps: [
-      {
-        title: "さがす",
-        text: "イベント・お店・キッチンカーを、地域やジャンルでさがせます。",
-      },
-      {
-        title: "申し込む",
-        text: "無料のアカウントで「参加する」。参加費のあるイベントは、その場でカードなどで支払えます。",
-      },
-      {
-        title: "参加パスで受付",
-        text: "申し込むと参加パスが届きます。会場ではパスのQRを見せるだけで受付が終わります。",
-      },
-      {
-        title: "遊んで、もらう",
-        text: "会場のQRを読むとゲームが始まります。クリアすると、ポイントやクリア特典がもらえます。",
-      },
+      { title: "さがす", text: "地域やジャンルで、イベントやお店をさがす" },
+      { title: "申し込む", text: "無料のアカウントで申し込み。参加費はカードなどで" },
+      { title: "受付", text: "届いた参加パスのQRを、会場で見せるだけ" },
+      { title: "遊ぶ", text: "会場のQRでゲーム。クリアでポイントや特典" },
     ],
     featuresTitle: "できること",
     features: [
@@ -97,7 +83,7 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
         group: "さがす・申し込む",
         Icon: Search,
         title: "イベント・お店をさがす",
-        text: "お祭り・マルシェ・講座から、まちのお店やキッチンカーの出店情報まで。",
+        text: "お祭り・マルシェ・講座から、お店やキッチンカーまで。",
         href: "/events",
         linkLabel: "さがす",
       },
@@ -105,15 +91,23 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
         group: "さがす・申し込む",
         Icon: QrCode,
         title: "参加パス",
-        text: "申し込んだイベントのパスがまとまります。受付のQRもここから出せます。",
+        text: "申し込んだイベントのパスと、受付のQRがここに。",
         href: "/pass",
-        linkLabel: "参加パスを開く",
+        linkLabel: "開く",
+      },
+      {
+        group: "さがす・申し込む",
+        Icon: Bookmark,
+        title: "保存",
+        text: "気になるイベントやお店を保存して、あとで見返せます。",
+        href: "/saved",
+        linkLabel: "開く",
       },
       {
         group: "会場で楽しむ",
         Icon: Gamepad2,
         title: "ゲームで遊ぶ",
-        text: "スタンプラリー・クイズ・謎解き街歩きなど。会場のQRを読むか、コードを入れて始めます。",
+        text: "スタンプラリーやクイズなど。会場のQRかコードで始めます。",
         href: "/play/code",
         linkLabel: "コードで始める",
       },
@@ -121,31 +115,23 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
         group: "会場で楽しむ",
         Icon: Coins,
         title: "イベントポイント",
-        text: "ゲームをクリアするともらえます。そのイベントの開催中に、商品との交換や割引に使えます。",
+        text: "ゲームのクリアでもらえて、開催中に交換や割引に使えます。",
         href: "/points",
-        linkLabel: "ポイントを見る",
+        linkLabel: "開く",
       },
       {
         group: "会場で楽しむ",
         Icon: Ticket,
         title: "お店のクーポン",
-        text: "お店・キッチンカーのページで受け取って、お店で見せて使います。1人1回ずつです。",
+        text: "お店のページで受け取り、お店で見せて使います。",
       },
       {
         group: "活動に関わる",
         Icon: HandHeart,
         title: "ボランティアに応募",
-        text: "受付・誘導・設営など、役割をえらんで応募。主催者とはチャットでやりとりできます。",
+        text: "受付・誘導・設営など、役割をえらんで応募できます。",
         href: "/volunteer",
         linkLabel: "募集を見る",
-      },
-      {
-        group: "さがす・申し込む",
-        Icon: Bookmark,
-        title: "保存して、あとで見る",
-        text: "気になるイベントやお店を保存しておけば、あとからすぐに見返せます。",
-        href: "/saved",
-        linkLabel: "保存したもの",
       },
     ],
     faqs: [
@@ -177,102 +163,89 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
   },
 
   host: {
-    kicker: "FOR ORGANIZERS",
     title: "イベントを、ひらこう",
-    lead: "掲載から申し込みの受付、当日の受付・レジ・ゲームまで、ひとつの管理画面で。スマホだけでも運営できます。まずは無料のFREEプランから。",
+    lead: "掲載から当日の受付・レジ・ゲームまで、ひとつの管理画面で。スマホだけでも運営できます。",
     ctas: [
       { label: "主催者として登録する", href: "/organizer/register" },
-      { label: "ログインして管理画面へ", href: "/auth?next=%2Forganizer" },
+      { label: "ログインする", href: "/auth?next=%2Forganizer" },
     ],
-    stepsTitle: "主催するまでの流れ",
+    stepsTitle: "主催の流れ",
     steps: [
-      {
-        title: "主催者登録",
-        text: "無料のアカウントを作り、団体名やお問い合わせ先を登録します。",
-      },
-      {
-        title: "掲載する",
-        text: "イベント・お店・キッチンカー・ボランティア募集を作ります。下書きで保存して、あとから仕上げられます。",
-      },
-      {
-        title: "当日を回す",
-        text: "参加パスのQRで受付。レジでの販売や、ゲームの景品の引き換えも「当日の受付」の画面からできます。",
-      },
-      {
-        title: "ふりかえる",
-        text: "参加した人の数やゲームの結果を見て、次のイベントに生かせます。",
-      },
+      { title: "登録", text: "無料で主催者登録。団体名と連絡先を入れる" },
+      { title: "掲載", text: "イベントや募集を作る。下書き保存もできる" },
+      { title: "当日", text: "QRで受付。レジや景品の引き換えも同じ画面で" },
+      { title: "ふりかえり", text: "参加した人の数やゲームの結果を見る" },
     ],
-    featuresTitle: "主催者ができること",
+    featuresTitle: "できること",
     features: [
       {
         group: "掲載・申し込み",
         Icon: CalendarDays,
         title: "掲載の管理",
-        text: "イベント・お店・キッチンカー・ボランティア募集を、まとめて作って管理できます。",
+        text: "イベント・お店・キッチンカー・募集をまとめて管理。",
         plan: "FREE〜",
       },
       {
         group: "掲載・申し込み",
         Icon: ClipboardList,
-        title: "申し込み・参加者の管理",
-        text: "定員や参加費、申し込み時の質問を決めて受付。参加者の一覧もすぐに見られます。",
+        title: "申し込みの管理",
+        text: "定員・参加費・質問を決めて受付。参加者の一覧も。",
+        plan: "FREE〜",
+      },
+      {
+        group: "掲載・申し込み",
+        Icon: HandHeart,
+        title: "ボランティア募集",
+        text: "役割ごとに募集して、応募の確認までアプリで。",
         plan: "FREE〜",
       },
       {
         group: "当日の運営",
         Icon: ScanLine,
         title: "当日の受付",
-        text: "参加パスのQRを読むだけで受付。このイベントのゲームの様子や、景品の引き換えもここで。",
+        text: "参加パスのQRを読むだけ。景品の引き換えもここで。",
         plan: "FREE〜",
       },
       {
         group: "当日の運営",
         Icon: CreditCard,
         title: "レジ・当日販売",
-        text: "現金・スマホ払い（Apple Pay / Google Pay）・iPhoneのカードタッチに対応。イベントポイントでの割引もできます。",
+        text: "現金・スマホ払い・iPhoneのカードタッチに対応。",
         plan: "STANDARD〜",
       },
       {
         group: "盛り上げる",
         Icon: Gamepad2,
-        title: "ゲームをつくる",
-        text: "スタンプラリーやクイズなど、参加型のゲームをかんたんに作れます。QRポスターも印刷できます。",
+        title: "ゲーム",
+        text: "スタンプラリーやクイズなど11種類。QRポスターも印刷できます。",
         plan: "GAME〜",
       },
       {
         group: "盛り上げる",
         Icon: Coins,
         title: "イベントポイント",
-        text: "ゲームのクリアでポイントを配り、開催中に商品との交換や割引に使ってもらえます。",
+        text: "ゲームのクリアで配り、開催中に交換や割引に。",
         plan: "GAME〜",
-      },
-      {
-        group: "掲載・申し込み",
-        Icon: HandHeart,
-        title: "ボランティア・スタッフ募集",
-        text: "役割ごとに募集を作り、応募の確認から当日の連絡までアプリの中で完結します。",
-        plan: "FREE〜",
       },
       {
         group: "連絡・チーム・お金",
         Icon: MessageCircle,
         title: "チャット・お知らせ",
-        text: "参加者やスタッフに、まとめてお知らせを送ったり、1対1でやりとりしたりできます。",
+        text: "参加者やスタッフに、まとめて連絡できます。",
         plan: "FREE〜",
       },
       {
         group: "連絡・チーム・お金",
         Icon: Users,
         title: "チームで運営",
-        text: "5人までメンバーを招待して、管理者・編集者・スタッフに役割を分けられます。",
+        text: "5人まで招待して、役割を分けて運営できます。",
         plan: "TEAM",
       },
       {
         group: "連絡・チーム・お金",
         Icon: Wallet,
         title: "売上の受け取り",
-        text: "参加費やレジの売上は、売上受取の設定（Stripe）をすると口座で受け取れます。",
+        text: "Stripeの設定をすると、参加費やレジの売上を口座へ。",
       },
     ],
     faqs: [
@@ -300,80 +273,67 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
   },
 
   store: {
-    kicker: "FOR SHOPS & KITCHEN CARS",
     title: "お店のことを、まちに届けよう",
-    lead: "お店やキッチンカーのページを作って、メニューやお知らせを自分で更新。クーポンを配ったり、イベントの日にレジや受付を使ったりもできます。",
+    lead: "お店のページを作って、メニューやお知らせを自分で更新。クーポンも配れます。",
     ctas: [
       { label: "お店を掲載する", href: "/organizer/register" },
       { label: "掲載を相談する", href: "/contact" },
     ],
     stepsTitle: "はじめかた",
     steps: [
-      {
-        title: "ページを作る",
-        text: "写真・メニュー・料金・営業時間・アクセスを登録します。FREEプランなら1件まで無料です。",
-      },
-      {
-        title: "お知らせを出す",
-        text: "新メニューやお休み、出店の予定を、いつでも自分で更新できます。",
-      },
-      {
-        title: "クーポンを配る",
-        text: "「はじめての方」「学生割引」など、先着の数や期間を決めて配れます。",
-      },
-      {
-        title: "イベントにも参加",
-        text: "お店でワークショップを開いたり、まちのゲームのスポットになったりできます。",
-      },
+      { title: "ページを作る", text: "写真・メニュー・営業時間などを登録" },
+      { title: "お知らせ", text: "新メニューやお休みを、いつでも更新" },
+      { title: "クーポン", text: "先着の数と期間を決めて配る" },
+      { title: "イベント", text: "ワークショップやゲームのスポットにも" },
     ],
-    featuresTitle: "お店・キッチンカーができること",
+    featuresTitle: "できること",
     features: [
       {
         group: "お店を伝える",
         Icon: Store,
         title: "お店のページ",
-        text: "写真・メニュー・料金表・アクセス・営業時間に、電話・道案内・Instagramへのボタンもつきます。",
+        text: "写真・メニュー・料金・アクセス。電話や道案内のボタンも。",
         plan: "FREE〜",
       },
       {
         group: "お店を伝える",
         Icon: Truck,
         title: "キッチンカーの出店情報",
-        text: "出店のスケジュールや場所を載せて、「今日どこにいるか」を伝えられます。",
+        text: "出店の予定と場所で「今日どこにいるか」を伝えます。",
         plan: "FREE〜",
       },
       {
         group: "お店を伝える",
         Icon: Megaphone,
         title: "お知らせ",
-        text: "新メニュー・お休み・イベントのお知らせを、お店のページにすぐ出せます。",
+        text: "新メニューやお休みを、お店のページにすぐ出せます。",
         plan: "FREE〜",
       },
       {
         group: "お客さんを呼ぶ",
         Icon: Ticket,
         title: "クーポン",
-        text: "お客さんはページで受け取り、お店で見せて使います。無人のお店なら、お客さんが自分で「使う」を押す形にもできます。",
+        text: "お客さんが受け取り、お店で見せて使います。無人のお店にも。",
         plan: "FREE〜",
-      },
-      {
-        group: "会計・相談",
-        Icon: CreditCard,
-        title: "レジ",
-        text: "現金・スマホ払い・iPhoneのカードタッチで会計できます。売上はまとめて確認できます。",
-        plan: "STANDARD〜",
       },
       {
         group: "お客さんを呼ぶ",
         Icon: CalendarDays,
         title: "イベント・ゲーム",
-        text: "ワークショップなどのイベントを掲載して当日受付。お店めぐりラリーのスポットとして、お客さんを呼ぶこともできます。",
+        text: "イベントの当日受付や、お店めぐりラリーのスポットに。",
+      },
+      {
+        group: "会計・相談",
+        Icon: CreditCard,
+        title: "レジ",
+        text: "現金・スマホ払い・iPhoneのカードタッチで会計。",
+        plan: "STANDARD〜",
       },
       {
         group: "会計・相談",
         Icon: UserPlus,
         title: "掲載のご相談",
-        text: "はじめての掲載で迷ったら、お問い合わせからお気軽にご相談ください。",
+        text: "はじめての掲載で迷ったら、お気軽にご相談ください。",
         href: "/contact",
         linkLabel: "相談する",
       },
