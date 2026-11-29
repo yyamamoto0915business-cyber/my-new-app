@@ -134,7 +134,7 @@ export function OrganizerPhotoPreview({
               {rewards.coupon ? (
                 <li>
                   <Gift className="h-4 w-4" aria-hidden />
-                  クーポン
+                  クリア特典
                 </li>
               ) : null}
               {rewards.prize ? (

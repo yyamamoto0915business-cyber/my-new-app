@@ -195,7 +195,7 @@ export function PlayMystery({ token, mystery, progress, onProgress, previewOpen,
           <>
             {/* 何のコードかが分かるように。クーポンがなく景品だけのときは、景品の引き換えコード。 */}
             <p className="game-test__kicker" style={{ margin: "0.8rem 0 0" }}>
-              {copy.msg(rewards.some((line) => line.startsWith("クーポン")) ? "クーポンのコード" : "景品の引き換えコード")}
+              {copy.msg(rewards.some((line) => line.startsWith("クリア特典")) ? "クリア特典のコード" : "景品の引き換えコード")}
             </p>
             <p className="play-clear__code">{progress.rewardCode}</p>
             <p className="play-clear__code-note">{copy.showCode}</p>

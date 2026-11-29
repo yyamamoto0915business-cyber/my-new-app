@@ -114,7 +114,7 @@ export async function POST(request: NextRequest) {
   const typeMeta = getOrganizerGameType(typeRaw);
   if (!typeMeta.available) {
     return NextResponse.json(
-      { error: `${typeMeta.label}は準備中です。いまはスタンプラリー、クイズラリー、謎解き街歩き、ミッション、フォトラリー、クーポンラリー、チェックインを作成できます。` },
+      { error: `${typeMeta.label}は準備中です。いまはスタンプラリー、クイズラリー、謎解き街歩き、ミッション、フォトラリー、お店めぐりラリー、チェックインを作成できます。` },
       { status: 400 }
     );
   }

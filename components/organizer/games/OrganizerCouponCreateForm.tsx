@@ -60,14 +60,14 @@ import { GamePublishSuccess } from "@/components/organizer/games/GamePublishSucc
 import "./coupon-create.css";
 
 /** 欄ははじめ空にし、例は薄い灰色の見本として出す（前は例の文が入っていて、消してから書く手間があった） */
-const EXAMPLE_NAME = "まちなかグルメクーポンラリー";
-const EXAMPLE_DESCRIPTION = "まちなかの対象店舗をめぐってクーポンを集めよう！グルメ・ショッピング・体験など、さまざまなお店で使えるお得なクーポンがもらえます。";
+const EXAMPLE_NAME = "まちなかグルメお店めぐりラリー";
+const EXAMPLE_DESCRIPTION = "まちなかの対象店舗をめぐって特典を集めよう！グルメ・ショッピング・体験など、さまざまなお店で使えるお得な特典がもらえます。";
 
 
 const STEPS = [
   { id: "basic", label: "基本情報" },
   { id: "pass", label: "参加パス" },
-  { id: "stores", label: "店舗・クーポン" },
+  { id: "stores", label: "店舗・特典" },
   { id: "rules", label: "取得・利用条件" },
   { id: "publish", label: "確認・公開" },
 ] as const;
@@ -77,7 +77,7 @@ type StepId = (typeof STEPS)[number]["id"];
 const SHELL_STEPS: GameCreateStep[] = [
   { label: STEPS[0].label, short: "基本", icon: PenLine },
   { label: STEPS[1].label, short: "参加パス", icon: Ticket },
-  { label: STEPS[2].label, short: "クーポン", icon: Store },
+  { label: STEPS[2].label, short: "特典", icon: Store },
   { label: STEPS[3].label, short: "条件", icon: ListChecks },
   { label: STEPS[4].label, short: "公開", icon: Rocket },
 ];
@@ -138,7 +138,7 @@ export function OrganizerCouponCreateForm() {
   const [maxCount, setMaxCount] = useState(500);
   const [firstCome, setFirstCome] = useState(true);
   const [autoGrant, setAutoGrant] = useState(true);
-  // クーポン独自の参加対象（buyers / category）は使わず、いつも anyone。絞り込みは playAudience（全ゲーム共通）で行う。
+  // 特典独自の参加対象（buyers / category）は使わず、いつも anyone。絞り込みは playAudience（全ゲーム共通）で行う。
   const [audience] = useState<CouponAudience>("anyone");
   const [playAudience, setPlayAudience] = useState<GameAudienceChoice>("anyone");
   const [participation, setParticipation] = useState<GameParticipationChoice>("onsite");
@@ -216,10 +216,10 @@ export function OrganizerCouponCreateForm() {
   const safeWinCount = Math.min(Math.max(winCount, 1), maxWinCount);
   const ruleSentence =
     winMode === "all"
-      ? `参加店舗${namedStores.length}店をすべてまわると、クーポンがもらえます`
+      ? `参加店舗${namedStores.length}店をすべてまわると、特典がもらえます`
       : winMode === "visits"
-        ? `${safeWinCount}店舗を訪れると、クーポンがもらえます`
-        : `${safeWinCount}スポットを達成すると、クーポンがもらえます`;
+        ? `${safeWinCount}店舗を訪れると、特典がもらえます`
+        : `${safeWinCount}スポットを達成すると、特典がもらえます`;
   const eventHint = useMemo(() => {
     if (loadingEvents) return "イベントを読み込み中です";
     if (events.length === 0) return "先にイベントを掲載すると、対象を選べます";
@@ -262,7 +262,7 @@ export function OrganizerCouponCreateForm() {
       const problem = periodProblem(startDate, endDate);
       if (problem) return problem;
     }
-    if (id === "rules" && useStart && useEnd && useEnd < useStart) return "クーポンの利用終了日は開始日より後にしてください";
+    if (id === "rules" && useStart && useEnd && useEnd < useStart) return "特典の利用終了日は開始日より後にしてください";
     if (id === "pass" && (playAudience === "event" || playAudience === "pass") && !eventId) return "参加できる人を絞るときは、対象イベントを選んでください";
     if (id === "stores" && namedStores.length === 0) return "参加店舗を1つ以上追加してください";
     return null;
@@ -334,7 +334,7 @@ export function OrganizerCouponCreateForm() {
           description: description.trim(),
           startsAt: toIsoFromDateTime(startDate, startTime),
           endsAt: toIsoFromDateTime(endDate, endTime),
-          // 作るとき（POST）だけ使う。上書き（PUT）ではスポットに触らない（クーポンは設定の店舗で遊ぶ）。
+          // 作るとき（POST）だけ使う。上書き（PUT）ではスポットに触らない（特典は設定の店舗で遊ぶ）。
           spots: namedStores.map((store) => ({ name: store.name.trim(), kind: "stamp" })),
           coupon: settingsBody,
           look,
@@ -363,19 +363,19 @@ export function OrganizerCouponCreateForm() {
     (playAudience === "event" || playAudience === "pass") && !eventId
       ? { text: "参加できる人を絞るときは、対象イベントを選んでください", to: "basic" as StepId }
       : null,
-    useStart && useEnd && useEnd < useStart ? { text: "クーポンの利用終了日が開始日より前です", to: "rules" as StepId } : null,
+    useStart && useEnd && useEnd < useStart ? { text: "特典の利用終了日が開始日より前です", to: "rules" as StepId } : null,
   ].filter((item): item is { text: string; to: StepId } => Boolean(item));
   const noOfferStores = namedStores.filter((store) => !store.offer.trim());
   const warnings = [
     !description.trim() ? { text: "説明文が空です。どんなラリーか一言あると参加しやすくなります", to: "basic" as StepId } : null,
     noOfferStores.length > 0
-      ? { text: `クーポン内容が未設定の店舗が${noOfferStores.length}店あります（${noOfferStores.map((store) => store.name.trim()).join("・")}）`, to: "stores" as StepId }
+      ? { text: `特典内容が未設定の店舗が${noOfferStores.length}店あります（${noOfferStores.map((store) => store.name.trim()).join("・")}）`, to: "stores" as StepId }
       : null,
     stores.length > namedStores.length
       ? { text: `店舗名のない店舗が${stores.length - namedStores.length}件あります。名前を入れるか、削除してください`, to: "stores" as StepId }
       : null,
     useStart && useEnd && (useStart > endDate || useEnd < startDate)
-      ? { text: "クーポンを使える期間が、開催期間と重なっていません", to: "rules" as StepId }
+      ? { text: "特典を使える期間が、開催期間と重なっていません", to: "rules" as StepId }
       : null,
   ].filter((item): item is { text: string; to: StepId } => Boolean(item));
 
@@ -385,10 +385,10 @@ export function OrganizerCouponCreateForm() {
     return (
       <div className="org-coupon">
         <GamePublishSuccess
-          typeLabel="クーポンラリー"
+          typeLabel="お店めぐりラリー"
           card={gameCardItem({
             type: "coupon",
-            typeLabel: "クーポンラリー",
+            typeLabel: "お店めぐりラリー",
             name,
             startDate,
             event: events.find((item) => item.id === eventId) ?? null,
@@ -401,7 +401,7 @@ export function OrganizerCouponCreateForm() {
 
   return (
     <GameCreateShell
-      title="クーポンラリー作成"
+      title="お店めぐりラリー作成"
       steps={SHELL_STEPS}
       step={stepIndex}
       onStep={(index) => {
@@ -417,7 +417,7 @@ export function OrganizerCouponCreateForm() {
       preview={
         <GamePhonePreview
             kind="coupon"
-            typeLabel="クーポンラリー"
+            typeLabel="お店めぐりラリー"
             name={name}
             description={description}
             settings={settingsBody}
@@ -431,7 +431,7 @@ export function OrganizerCouponCreateForm() {
                 image={cardImage}
                 fallbackImage={gameTypeCover("coupon")}
                 name={name}
-                typeLabel="クーポンラリー"
+                typeLabel="お店めぐりラリー"
                 startAt={startDate ? `${startDate}T00:00:00+09:00` : null}
                   endAt={endDate ? `${endDate}T23:59:00+09:00` : null}
                 participation={participation}
@@ -446,7 +446,7 @@ export function OrganizerCouponCreateForm() {
           {step === "basic" ? (
             <section className="org-coupon__card">
               {/* 見出しは上のステップ表示に出ているので、ここでは説明だけにする。 */}
-              <p style={{ marginTop: 0 }}>クーポンラリーの基本的な情報を設定しましょう。</p>
+              <p style={{ marginTop: 0 }}>お店めぐりラリーの基本的な情報を設定しましょう。</p>
               <div className="org-coupon__grid">
                 <label className="org-coupon__field org-coupon__field--wide">
                   <span>
@@ -589,9 +589,9 @@ export function OrganizerCouponCreateForm() {
               <div className="org-coupon__card-head">
                 <div>
                   <h2>
-                    参加店舗・クーポン設定
+                    参加店舗・特典設定
                   </h2>
-                  <p>クーポンラリーに参加する店舗と、各店舗のクーポンを設定しましょう。</p>
+                  <p>お店めぐりラリーに参加する店舗と、各店舗の特典を設定しましょう。</p>
                 </div>
               </div>
               {stores.length === 0 ? (
@@ -612,7 +612,7 @@ export function OrganizerCouponCreateForm() {
                           <Image src={store.imageUrl} alt="" width={120} height={90} unoptimized />
                           <span className="org-coupon__srow-text">
                             <strong>{store.name.trim() || "新しい店舗"}</strong>
-                            <em className={cn(!store.offer.trim() && "is-empty")}>{store.offer.trim() || "クーポン未設定"}</em>
+                            <em className={cn(!store.offer.trim() && "is-empty")}>{store.offer.trim() || "特典未設定"}</em>
                             <small>
                               {store.category}・{store.limit}枚{store.condition.trim() ? `・${store.condition.trim()}` : ""}
                             </small>
@@ -644,7 +644,7 @@ export function OrganizerCouponCreateForm() {
                               </select>
                             </label>
                             <label>
-                              クーポン内容
+                              特典内容
                               <input
                                 value={store.offer}
                                 onChange={(e) => updateStore(store.key, { offer: e.target.value })}
@@ -743,14 +743,14 @@ export function OrganizerCouponCreateForm() {
                 <strong>{ruleSentence}</strong>
                 <span>
                   {oncePerPerson ? "1人1回まで" : "何回でも利用可"}
-                  {noStack ? "・他のクーポンと併用不可" : ""}
+                  {noStack ? "・他の特典と併用不可" : ""}
                   ・{maxCount > 0 ? `${firstCome ? "先着" : "上限"}${maxCount.toLocaleString()}枚` : "枚数の上限なし"}
                 </span>
               </div>
 
               <div className="org-coupon__rule">
                 <h3>もらえる条件</h3>
-                <ul className="org-coupon__radios" role="radiogroup" aria-label="クーポンがもらえる条件">
+                <ul className="org-coupon__radios" role="radiogroup" aria-label="特典がもらえる条件">
                   {COUPON_WIN_MODES.map((mode) => {
                     const on = winMode === mode.id;
                     return (
@@ -804,7 +804,7 @@ export function OrganizerCouponCreateForm() {
               <div className="org-coupon__rule">
                 <h3>使えるルール</h3>
                 <RuleSwitch checked={oncePerPerson} onChange={setOncePerPerson} label="1人1回まで" hint="同じ人が何度も使えないようにします" />
-                <RuleSwitch checked={noStack} onChange={setNoStack} label="他のクーポンと併用不可" />
+                <RuleSwitch checked={noStack} onChange={setNoStack} label="他の特典と併用不可" />
                 <div className="org-coupon__use-period">
                   <span>使える期間</span>
                   <div>
@@ -972,7 +972,7 @@ export function OrganizerCouponCreateForm() {
 
               <div className="org-coupon__rv">
                 <div className="org-coupon__rv-head">
-                  <h3>参加店舗とクーポン（{namedStores.length}店）</h3>
+                  <h3>参加店舗と特典（{namedStores.length}店）</h3>
                   <button type="button" className="org-coupon__rv-edit" onClick={() => goTo("stores")}>
                     変更
                   </button>
@@ -982,7 +982,7 @@ export function OrganizerCouponCreateForm() {
                     {namedStores.map((store) => (
                       <li key={store.key}>
                         <b>{store.name.trim()}</b>
-                        <em className={cn(!store.offer.trim() && "is-empty")}>{store.offer.trim() || "クーポン未設定"}</em>
+                        <em className={cn(!store.offer.trim() && "is-empty")}>{store.offer.trim() || "特典未設定"}</em>
                         <small>{store.limit}枚</small>
                       </li>
                     ))}
@@ -1039,7 +1039,7 @@ export function OrganizerCouponCreateForm() {
               </div>
               <GameCardSetup
                 type="coupon"
-                typeLabel="クーポンラリー"
+                typeLabel="お店めぐりラリー"
                 name={name}
                 startDate={startDate}
                 event={events.find((item) => item.id === eventId) ?? null}

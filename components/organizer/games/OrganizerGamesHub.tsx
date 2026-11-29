@@ -84,8 +84,8 @@ const HUB_TYPES: {
   {
     id: "coupon",
     theme: "coupon",
-    label: "クーポンラリー",
-    blurb: "スポットを巡ってクーポンをゲット",
+    label: "お店めぐりラリー",
+    blurb: "スポットを巡って特典をゲット",
     icon: "/organizer/games/game-type-coupon.png?v=hub4",
     cover: "/organizer/games/game-cover-stamp.png?v=hub2",
   },
@@ -255,7 +255,7 @@ const PC_TEMPLATES: {
   { id: "lottery", label: "抽選", mascot: "/organizer/games/loading-mascot-3.png", extra: true },
   { id: "survey", label: "アンケート", mascot: "/organizer/games/loading-mascot-3.png", extra: true },
   { id: "tournament", label: "トーナメント表", mascot: "/organizer/games/loading-mascot-3.png", extra: true },
-  { id: "coupon", label: "クーポンラリー", mascot: "/organizer/games/hub-mascot-coupon.png", extra: true },
+  { id: "coupon", label: "お店めぐりラリー", mascot: "/organizer/games/hub-mascot-coupon.png", extra: true },
   {
     id: "checkin",
     label: "チェックイン",

@@ -163,8 +163,8 @@ export function OrganizerCheckinCreateForm() {
   // デジタルスタンプ・受け取り方法・配布上限は、参加者の画面では使っていない（保存の形だけ残す）。
   const stampOn = false;
   const [prizeOn, setPrizeOn] = useState(false);
-  const [couponName, setCouponName] = useState("まち歩き応援クーポン");
-  const [couponDetail, setCouponDetail] = useState("対象店舗で使える 10%OFF クーポンです。まち歩きのあと、ぜひお立ち寄りください！");
+  const [couponName, setCouponName] = useState("まち歩き応援特典");
+  const [couponDetail, setCouponDetail] = useState("対象店舗で使える 10%OFF の特典です。まち歩きのあと、ぜひお立ち寄りください！");
   const [prizeName, setPrizeName] = useState("");
   const [prizePlace, setPrizePlace] = useState("");
   const [placePickKey, setPlacePickKey] = useState<string | null>(null);
@@ -863,14 +863,14 @@ export function OrganizerCheckinCreateForm() {
                 </RewardCard>
                 <RewardCard
                   icon={Gift}
-                  title="クーポン"
-                  desc="クリアした人に、1人ずつ違うコードのクーポンを出します"
+                  title="クリア特典（割引など）"
+                  desc="クリアした人に、1人ずつ違うコードのクリア特典（割引など）を出します"
                   on={couponOn}
                   onChange={setCouponOn}
                 >
                   <RewardFields
                     fields={[
-                      { label: "クーポンの名前", value: couponName, onChange: setCouponName, max: 40, placeholder: "例：まち歩き応援クーポン" },
+                      { label: "特典の名前", value: couponName, onChange: setCouponName, max: 40, placeholder: "例：まち歩き応援特典" },
                       { label: "内容・使い方", value: couponDetail, onChange: setCouponDetail, max: 80, placeholder: "例：対象店舗で 10%OFF" },
                     ]}
                     note="使ったかどうかは、ゲームの管理画面で記録できます。"
@@ -1038,7 +1038,7 @@ export function OrganizerCheckinCreateForm() {
                     <div>
                       <dt>達成特典</dt>
                       <dd>
-                        {[couponOn ? couponName || "クーポン" : null, pointsOn ? `${points}ポイント` : null, stampOn ? "スタンプ" : null]
+                        {[couponOn ? couponName || "クリア特典" : null, pointsOn ? `${points}ポイント` : null, stampOn ? "スタンプ" : null]
                           .filter(Boolean)
                           .join(" / ") || "未設定"}
                       </dd>

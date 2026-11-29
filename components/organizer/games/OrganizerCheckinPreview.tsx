@@ -152,14 +152,14 @@ export function OrganizerCheckinPreview({
                 <div className="org-checkin__coupon-card">
                   <Ticket className="h-4 w-4" aria-hidden />
                   <div>
-                    <strong>{couponName.trim() || "まち歩き応援クーポン"}</strong>
-                    <span>{couponDetail.trim() || "対象店舗で使えるクーポン"}</span>
+                    <strong>{couponName.trim() || "まち歩き応援特典"}</strong>
+                    <span>{couponDetail.trim() || "対象店舗で使える特典"}</span>
                   </div>
                 </div>
               ) : null}
               <strong className="org-checkin__reward-title">達成特典</strong>
               <ul className="org-checkin__reward-list">
-                {couponOn ? <li>{couponName.trim() || "まち歩き応援クーポン"}</li> : null}
+                {couponOn ? <li>{couponName.trim() || "まち歩き応援特典"}</li> : null}
                 {pointsOn ? <li>{points}ポイント</li> : null}
                 {stampOn ? <li>デジタルスタンプ</li> : null}
                 {!couponOn && !pointsOn && !stampOn ? <li>特典はまだ設定されていません</li> : null}

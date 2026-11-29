@@ -651,14 +651,14 @@ export function OrganizerQuizCreateForm() {
               />
               <RewardCard
                 icon={Gift}
-                title="クーポン付与"
-                desc="クリアした人に、1人ずつ違うコードのクーポンを出します"
+                title="クリア特典（割引など）"
+                desc="クリアした人に、1人ずつ違うコードのクリア特典（割引など）を出します"
                 on={couponOn}
                 onChange={setCouponOn}
               >
                 <RewardFields
                   fields={[
-                    { label: "クーポンの名前", value: couponName, onChange: setCouponName, max: 40, placeholder: "例：コーヒー1杯無料" },
+                    { label: "特典の名前", value: couponName, onChange: setCouponName, max: 40, placeholder: "例：コーヒー1杯無料" },
                     { label: "内容・使い方", value: couponDetail, onChange: setCouponDetail, max: 80, placeholder: "例：参加店でお会計のときに見せてください" },
                   ]}
                   note="使ったかどうかは、ゲームの管理画面で記録できます。"

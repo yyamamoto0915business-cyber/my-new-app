@@ -75,7 +75,7 @@ export type PlayProgress = {
     done: number[];
     rewards: string[];
   };
-  /** クーポンラリーで寄った店。 */
+  /** お店めぐりラリーで寄った店。 */
   coupon?: {
     needed: number;
     done: number[];

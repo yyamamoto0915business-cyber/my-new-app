@@ -83,7 +83,7 @@ export function CheckinTestPlay({
   }
 
   const rewardLines = [
-    couponOn && couponName.trim() ? couponName.trim() : couponOn ? "クーポンを受け取れます。" : "",
+    couponOn && couponName.trim() ? couponName.trim() : couponOn ? "クリア特典を受け取れます。" : "",
     pointsOn ? `${points}ポイントが残ります。` : "",
     stampOn ? "スタンプが残ります。" : "",
     prizeOn ? "景品を受け取れます。" : "",

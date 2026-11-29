@@ -75,7 +75,7 @@ export function PlayCoupon({ token, coupon, progress, onProgress, previewOpen }:
             <p className="play-clear__code-note">{copy.showCode}</p>
           </>
         ) : (
-          <p>{copy.msg(autoGrant ? "クーポンを受け取れます。" : "会場でクーポンを受け取れます。")}</p>
+          <p>{copy.msg(autoGrant ? "クリア特典を受け取れます。" : "会場でクリア特典を受け取れます。")}</p>
         )}
         {collected.map((store) => (
           <RewardLine key={store.index} text={store.name}>
@@ -83,7 +83,7 @@ export function PlayCoupon({ token, coupon, progress, onProgress, previewOpen }:
             {store.offer ? ` · ${store.offer}` : ""}
           </RewardLine>
         ))}
-        {noStack ? <p className="game-test__meta">{copy.msg("クーポンの併用はできません。")}</p> : null}
+        {noStack ? <p className="game-test__meta">{copy.msg("特典の併用はできません。")}</p> : null}
       </div>
     );
   }

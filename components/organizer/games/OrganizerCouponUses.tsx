@@ -52,7 +52,7 @@ export function OrganizerCouponUses({ gameId, gameType }: { gameId: string; game
   if (desk && !desk.enabled) return null;
 
   async function markUsed(player: CouponPlayer) {
-    if (!window.confirm(`${player.nickname}さんのクーポンを使用済みにします。よろしいですか？`)) return;
+    if (!window.confirm(`${player.nickname}さんのクリア特典を引き換え済みにします。よろしいですか？`)) return;
     setSavingId(player.id);
     setError(null);
     try {
@@ -83,8 +83,8 @@ export function OrganizerCouponUses({ gameId, gameType }: { gameId: string; game
 
   return (
     <section className="org-game-editor__panel">
-      <h2>クーポンの使用</h2>
-      <p>クリアした人がコードを見せたら、使用済みにします。参加者の画面も「使用済み」に変わります。</p>
+      <h2>クリア特典の引き換え</h2>
+      <p>クリアした人がコードを見せたら、引き換え済みにします。参加者の画面も「使用済み」に変わります。</p>
       {desk && !desk.ready ? <p className="org-game-editor__empty">使用記録の準備ができていません。</p> : null}
       {desk?.ready && desk.players.length === 0 ? (
         <p className="org-game-editor__empty">まだクリアした人はいません。</p>

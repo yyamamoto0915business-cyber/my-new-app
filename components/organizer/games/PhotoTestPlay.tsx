@@ -51,7 +51,7 @@ export function PhotoTestPlay({
 
   const rewardLines = [
     rewards.points ? `${points}ポイントが残ります。` : "",
-    rewards.coupon ? "クーポンを受け取れます。" : "",
+    rewards.coupon ? "クリア特典を受け取れます。" : "",
     rewards.prize ? "景品を受け取れます。" : "",
   ].filter(Boolean);
 

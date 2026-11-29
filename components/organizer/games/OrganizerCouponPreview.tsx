@@ -42,8 +42,8 @@ export function OrganizerCouponPreview({
   tab,
   onTab,
 }: Props) {
-  const title = name.trim() || "クーポンラリー";
-  const lead = description.trim() || "お店をめぐってクーポンを集め、まちの魅力をもっと楽しもう！";
+  const title = name.trim() || "お店めぐりラリー";
+  const lead = description.trim() || "お店をめぐって特典を集め、まちの魅力をもっと楽しもう！";
   const shown = stores.filter((store) => store.name.trim()).slice(0, 4);
   const win = couponWinLabel(winMode, winCount, shown.length || stores.length);
 
@@ -88,8 +88,8 @@ export function OrganizerCouponPreview({
                   <span key={tag}>#{tag}</span>
                 ))}
               </div>
-              <b>クーポンラリーに参加する</b>
-              <strong>このクーポンラリーの楽しみ方</strong>
+              <b>お店めぐりラリーに参加する</b>
+              <strong>このお店めぐりラリーの楽しみ方</strong>
               <ol>
                 <li>
                   <MapPin className="h-3.5 w-3.5" aria-hidden />
@@ -97,7 +97,7 @@ export function OrganizerCouponPreview({
                 </li>
                 <li>
                   <Ticket className="h-3.5 w-3.5" aria-hidden />
-                  クーポンを集める
+                  特典を集める
                 </li>
                 <li>
                   <Gift className="h-3.5 w-3.5" aria-hidden />
@@ -120,24 +120,24 @@ export function OrganizerCouponPreview({
                     <div>
                       <strong>{store.name}</strong>
                       <span>
-                        {store.category} ・ {store.offer.trim() || "クーポン未設定"}
+                        {store.category} ・ {store.offer.trim() || "特典未設定"}
                       </span>
                     </div>
                   </li>
                 ))}
               </ul>
             )}
-            <b>クーポンラリーに参加する</b>
+            <b>お店めぐりラリーに参加する</b>
           </div>
         ) : null}
         {tab === "rules" ? (
           <div className="org-coupon__screen is-list">
-            <h3>クーポンを集めてまちをもっとおトクに</h3>
+            <h3>特典を集めてまちをもっとおトクに</h3>
             <p>{win}</p>
             <strong>利用条件</strong>
             <ul className="org-coupon__rule-list">
               <li>{oncePerPerson ? "1人1回まで利用可能" : "回数制限なし"}</li>
-              <li>{noStack ? "他のクーポンと併用不可" : "他のクーポンと併用できる"}</li>
+              <li>{noStack ? "他の特典と併用不可" : "他の特典と併用できる"}</li>
               {useStart && useEnd ? (
                 <li>
                   利用期間 {useStart.replaceAll("-", "/")} 〜 {useEnd.replaceAll("-", "/")}
@@ -146,7 +146,7 @@ export function OrganizerCouponPreview({
             </ul>
             {shown[0] ? (
               <p className="org-coupon__screen-empty">
-                獲得できるクーポン例：{shown[0].name} / {shown[0].offer}
+                獲得できる特典例：{shown[0].name} / {shown[0].offer}
               </p>
             ) : null}
           </div>

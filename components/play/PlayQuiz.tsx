@@ -159,7 +159,7 @@ export function PlayQuiz({ token, quiz, progress, onProgress, previewCorrect }: 
           <>
             {/* 何のコードかが分かるように。クーポンがなく景品だけのときは、景品の引き換えコード。 */}
             <p className="game-test__kicker" style={{ margin: "0.8rem 0 0" }}>
-              {copy.msg(rewards.some((line) => line.startsWith("クーポン")) ? "クーポンのコード" : "景品の引き換えコード")}
+              {copy.msg(rewards.some((line) => line.startsWith("クリア特典")) ? "クリア特典のコード" : "景品の引き換えコード")}
             </p>
             <p className="play-clear__code">{progress.rewardCode}</p>
             <p className="play-clear__code-note">{copy.showCode}</p>
@@ -168,7 +168,7 @@ export function PlayQuiz({ token, quiz, progress, onProgress, previewCorrect }: 
         {rewards
           .filter((line) => {
             if (progress.quizRank && line === "順位は、結果の画面で見られます。") return false;
-            if ((progress.rewardCode || progress.rewardUsed) && line === "クーポンを受け取れます。") return false;
+            if ((progress.rewardCode || progress.rewardUsed) && line === "クリア特典を受け取れます。") return false;
             return true;
           })
           .map((line) => (

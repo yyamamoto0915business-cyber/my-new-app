@@ -86,7 +86,7 @@ export function MissionTestPlay({
   }
 
   const rewardLines = [
-    rewards.coupon ? "クーポンを受け取れます。" : "",
+    rewards.coupon ? "クリア特典を受け取れます。" : "",
     rewards.points ? "ポイントが残ります。" : "",
     rewards.stamp ? "スタンプが残ります。" : "",
     prizePlace.trim() ? `${prizePlace.trim()}で受け取れます。` : "",
