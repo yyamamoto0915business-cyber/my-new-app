@@ -36,6 +36,8 @@ export function parseGuideTab(value: string | string[] | undefined): GuideTabId 
 export type GuideStep = { title: string; text: string };
 
 export type GuideFeature = {
+  /** まとまりの見出し（同じ見出しのものを1つにまとめて出す） */
+  group: string;
   Icon: LucideIcon;
   title: string;
   text: string;
@@ -92,6 +94,7 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
     featuresTitle: "できること",
     features: [
       {
+        group: "さがす・申し込む",
         Icon: Search,
         title: "イベント・お店をさがす",
         text: "お祭り・マルシェ・講座から、まちのお店やキッチンカーの出店情報まで。",
@@ -99,6 +102,7 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
         linkLabel: "さがす",
       },
       {
+        group: "さがす・申し込む",
         Icon: QrCode,
         title: "参加パス",
         text: "申し込んだイベントのパスがまとまります。受付のQRもここから出せます。",
@@ -106,6 +110,7 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
         linkLabel: "参加パスを開く",
       },
       {
+        group: "会場で楽しむ",
         Icon: Gamepad2,
         title: "ゲームで遊ぶ",
         text: "スタンプラリー・クイズ・謎解き街歩きなど。会場のQRを読むか、コードを入れて始めます。",
@@ -113,6 +118,7 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
         linkLabel: "コードで始める",
       },
       {
+        group: "会場で楽しむ",
         Icon: Coins,
         title: "イベントポイント",
         text: "ゲームをクリアするともらえます。そのイベントの開催中に、商品との交換や割引に使えます。",
@@ -120,11 +126,13 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
         linkLabel: "ポイントを見る",
       },
       {
+        group: "会場で楽しむ",
         Icon: Ticket,
         title: "お店のクーポン",
         text: "お店・キッチンカーのページで受け取って、お店で見せて使います。1人1回ずつです。",
       },
       {
+        group: "活動に関わる",
         Icon: HandHeart,
         title: "ボランティアに応募",
         text: "受付・誘導・設営など、役割をえらんで応募。主催者とはチャットでやりとりできます。",
@@ -132,6 +140,7 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
         linkLabel: "募集を見る",
       },
       {
+        group: "さがす・申し込む",
         Icon: Bookmark,
         title: "保存して、あとで見る",
         text: "気になるイベントやお店を保存しておけば、あとからすぐに見返せます。",
@@ -197,60 +206,70 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
     featuresTitle: "主催者ができること",
     features: [
       {
+        group: "掲載・申し込み",
         Icon: CalendarDays,
         title: "掲載の管理",
         text: "イベント・お店・キッチンカー・ボランティア募集を、まとめて作って管理できます。",
         plan: "FREE〜",
       },
       {
+        group: "掲載・申し込み",
         Icon: ClipboardList,
         title: "申し込み・参加者の管理",
         text: "定員や参加費、申し込み時の質問を決めて受付。参加者の一覧もすぐに見られます。",
         plan: "FREE〜",
       },
       {
+        group: "当日の運営",
         Icon: ScanLine,
         title: "当日の受付",
         text: "参加パスのQRを読むだけで受付。このイベントのゲームの様子や、景品の引き換えもここで。",
         plan: "FREE〜",
       },
       {
+        group: "当日の運営",
         Icon: CreditCard,
         title: "レジ・当日販売",
         text: "現金・スマホ払い（Apple Pay / Google Pay）・iPhoneのカードタッチに対応。イベントポイントでの割引もできます。",
         plan: "STANDARD〜",
       },
       {
+        group: "盛り上げる",
         Icon: Gamepad2,
         title: "ゲームをつくる",
         text: "スタンプラリーやクイズなど、参加型のゲームをかんたんに作れます。QRポスターも印刷できます。",
         plan: "GAME〜",
       },
       {
+        group: "盛り上げる",
         Icon: Coins,
         title: "イベントポイント",
         text: "ゲームのクリアでポイントを配り、開催中に商品との交換や割引に使ってもらえます。",
         plan: "GAME〜",
       },
       {
+        group: "掲載・申し込み",
         Icon: HandHeart,
         title: "ボランティア・スタッフ募集",
         text: "役割ごとに募集を作り、応募の確認から当日の連絡までアプリの中で完結します。",
         plan: "FREE〜",
       },
       {
+        group: "連絡・チーム・お金",
         Icon: MessageCircle,
         title: "チャット・お知らせ",
         text: "参加者やスタッフに、まとめてお知らせを送ったり、1対1でやりとりしたりできます。",
         plan: "FREE〜",
       },
       {
+        group: "連絡・チーム・お金",
         Icon: Users,
         title: "チームで運営",
         text: "5人までメンバーを招待して、管理者・編集者・スタッフに役割を分けられます。",
         plan: "TEAM",
       },
       {
+        group: "連絡・チーム・お金",
         Icon: Wallet,
         title: "売上の受け取り",
         text: "参加費やレジの売上は、売上受取の設定（Stripe）をすると口座で受け取れます。",
@@ -310,41 +329,48 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
     featuresTitle: "お店・キッチンカーができること",
     features: [
       {
+        group: "お店を伝える",
         Icon: Store,
         title: "お店のページ",
         text: "写真・メニュー・料金表・アクセス・営業時間に、電話・道案内・Instagramへのボタンもつきます。",
         plan: "FREE〜",
       },
       {
+        group: "お店を伝える",
         Icon: Truck,
         title: "キッチンカーの出店情報",
         text: "出店のスケジュールや場所を載せて、「今日どこにいるか」を伝えられます。",
         plan: "FREE〜",
       },
       {
+        group: "お店を伝える",
         Icon: Megaphone,
         title: "お知らせ",
         text: "新メニュー・お休み・イベントのお知らせを、お店のページにすぐ出せます。",
         plan: "FREE〜",
       },
       {
+        group: "お客さんを呼ぶ",
         Icon: Ticket,
         title: "クーポン",
         text: "お客さんはページで受け取り、お店で見せて使います。無人のお店なら、お客さんが自分で「使う」を押す形にもできます。",
         plan: "FREE〜",
       },
       {
+        group: "会計・相談",
         Icon: CreditCard,
         title: "レジ",
         text: "現金・スマホ払い・iPhoneのカードタッチで会計できます。売上はまとめて確認できます。",
         plan: "STANDARD〜",
       },
       {
+        group: "お客さんを呼ぶ",
         Icon: CalendarDays,
         title: "イベント・ゲーム",
         text: "ワークショップなどのイベントを掲載して当日受付。お店めぐりラリーのスポットとして、お客さんを呼ぶこともできます。",
       },
       {
+        group: "会計・相談",
         Icon: UserPlus,
         title: "掲載のご相談",
         text: "はじめての掲載で迷ったら、お問い合わせからお気軽にご相談ください。",
