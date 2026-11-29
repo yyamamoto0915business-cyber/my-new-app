@@ -173,13 +173,13 @@ export type StoreNewsCategory =
 
 export type StoreNewsStatus = "public" | "ended" | "draft";
 
+/** お知らせの種類。クーポンは「クーポン」タブで作るので、ここからは外した（前のデータの表示は STORE_NEWS_CATEGORY_LABEL に残す） */
 export const STORE_NEWS_CATEGORY_DEFS: {
   key: StoreNewsCategory;
   label: string;
 }[] = [
   { key: "sale", label: "セール・特売" },
   { key: "new_item", label: "新商品・新メニュー" },
-  { key: "coupon", label: "クーポン" },
   { key: "business", label: "営業時報" },
 ];
 
@@ -190,7 +190,6 @@ export const KITCHEN_CAR_NEWS_CATEGORY_DEFS: {
 }[] = [
   { key: "sale", label: "セール・特売" },
   { key: "new_item", label: "新商品・新メニュー" },
-  { key: "coupon", label: "クーポン" },
   { key: "stall", label: "出店情報" },
   { key: "business", label: "営業時報" },
 ];

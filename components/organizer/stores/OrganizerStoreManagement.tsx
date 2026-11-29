@@ -33,6 +33,7 @@ import {
   Eye,
   Check,
   Images,
+  Ticket,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { StoreIntroEditForm } from "@/components/organizer/stores/StoreIntroEditForm";
@@ -40,6 +41,7 @@ import { StoreAccessEditForm } from "@/components/organizer/stores/StoreAccessEd
 import { StoreNewsEditForm } from "@/components/organizer/stores/StoreNewsEditForm";
 import { StoreMenuPanel } from "@/components/organizer/stores/StoreMenuPanel";
 import { StoreSchedulePanel } from "@/components/organizer/stores/StoreSchedulePanel";
+import { StoreCouponsPanel } from "@/components/organizer/stores/StoreCouponsPanel";
 import {
   type OrganizerStore,
   type StoreFeature,
@@ -70,7 +72,7 @@ import {
 import { buildStoreHeroHighlights } from "@/lib/stores/hero-highlights";
 import { StoreHeroHighlightCards } from "@/components/stores/StoreHeroHighlightCards";
 
-type StoreTab = "intro" | "news" | "menu" | "access" | "schedule";
+type StoreTab = "intro" | "news" | "menu" | "coupon" | "access" | "schedule";
 
 type NewsFilter = "all" | StoreNewsCategory;
 
@@ -85,6 +87,7 @@ function tabsForKind(kind: StoreRecord["kind"]) {
       Icon: kind === "kitchen_car" ? Truck : Store,
     },
     { id: "menu", label: "メニュー・商品", short: "メニュー", Icon: UtensilsCrossed },
+    { id: "coupon", label: "クーポン", short: "クーポン", Icon: Ticket },
   ];
   if (kind === "kitchen_car") {
     base.push({ id: "schedule", label: "出店スケジュール", short: "出店予定", Icon: CalendarDays });
@@ -722,7 +725,7 @@ export function OrganizerStoreManagement({
                   items={heroHighlights}
                   onSelect={(id) => {
                     if (id === "menu") setActiveTab("menu");
-                    else if (id === "coupon") setActiveTab("news");
+                    else if (id === "coupon") setActiveTab("coupon");
                     else setActiveTab("access");
                   }}
                 />
@@ -1061,6 +1064,8 @@ export function OrganizerStoreManagement({
           onMenuChange={onMenuChange}
         />
       ) : null}
+
+      {activeTab === "coupon" ? <StoreCouponsPanel storeId={record.id} storeStatus={record.status} /> : null}
 
       {activeTab === "schedule" && isKitchen && onSchedulesChange ? (
         <StoreSchedulePanel

@@ -44,6 +44,8 @@ import {
   todayIsoDate,
 } from "@/lib/stores/schedule-view";
 import type { StoreLinkedEventView } from "@/lib/stores/store-linked-events";
+import type { PublicStoreCoupon } from "@/lib/stores/coupon-shared";
+import { StoreCoupons } from "@/components/stores/detail/StoreCoupons";
 
 /**
  * お店・キッチンカーの公開ページ（ホームページ型）。
@@ -67,6 +69,10 @@ type Props = {
   events?: StoreLinkedEventView[];
   schedules?: StoreScheduleRecord[];
   organizer?: StoreHomepageOrganizer | null;
+  /** 公開中のクーポン（なければ出さない） */
+  coupons?: PublicStoreCoupon[];
+  /** プレビュー（公開前）：クーポンは受け取れない */
+  preview?: boolean;
 };
 
 type SectionId = "about" | "menu" | "photos" | "news" | "schedule" | "events" | "access" | "owner";
@@ -128,7 +134,7 @@ function SectionHead({ en, title, id }: { en: string; title: string; id: string 
   );
 }
 
-export function StoreHomepage({ store, news, menu, events = [], schedules = [], organizer = null }: Props) {
+export function StoreHomepage({ store, news, menu, events = [], schedules = [], organizer = null, coupons = [], preview = false }: Props) {
   const isKitchen = store.kind === "kitchen_car";
   const [fav, setFav] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -532,6 +538,9 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
           ))}
         </ul>
       ) : null}
+
+      {/* ── クーポン（あるときだけ） ───────────── */}
+      <StoreCoupons storeId={store.id} storeName={store.name} coupons={coupons} preview={preview || store.status !== "public"} />
 
       {/* ── 見出しの帯（ついてくる） ───────────────── */}
       <div className="sticky top-[calc(var(--mg-mobile-top-header-h,52px)+env(safe-area-inset-top,0px))] z-30 mt-5 border-y border-[#ece7d8] bg-[#faf8f2]/95 backdrop-blur-md min-[900px]:top-[var(--mg-pc-top-nav-h)]">

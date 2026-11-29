@@ -1,6 +1,8 @@
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { StoreHomepage } from "@/components/stores/detail/StoreHomepage";
+import { listPublicStoreCoupons } from "@/lib/stores/coupons";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getStoreHomepageOrganizer } from "@/lib/stores/store-homepage-organizer";
 import { getStoreForPublicPage } from "@/lib/stores/get-store-for-public-page";
 
@@ -26,7 +28,11 @@ export default async function PublicStorePage({ params }: Props) {
   if (data.store.kind === "kitchen_car") {
     redirect(`/kitchen-cars/${id}`);
   }
-  const organizer = await getStoreHomepageOrganizer(data.store.organizerId);
+  const admin = createAdminClient();
+  const [organizer, coupons] = await Promise.all([
+    getStoreHomepageOrganizer(data.store.organizerId),
+    admin ? listPublicStoreCoupons(admin, data.store.id) : Promise.resolve([]),
+  ]);
 
   return (
     <main className="min-h-[70vh] bg-[#f7f9f6]">
@@ -37,6 +43,7 @@ export default async function PublicStorePage({ params }: Props) {
         menu={data.menu}
         events={data.events}
         organizer={organizer}
+        coupons={coupons}
       />
     </main>
   );
