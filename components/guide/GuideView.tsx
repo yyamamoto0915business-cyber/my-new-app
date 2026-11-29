@@ -11,8 +11,18 @@ import {
 
 const GREEN = "#173f2c";
 /** 本文の文字色（うすすぎると読みにくいので濃いめ） */
-const BODY = "text-[#45403a]";
-const CARD = "rounded-2xl border border-[#e6e1d3] bg-white";
+const BODY = "text-[#3a3631]";
+/** 項目の名前（緑ではなく黒に近い色にして、本文と見分けやすく） */
+const INK = "text-[#1f1d1a]";
+/** まとまりごとの色（ひと目で区切りがわかるように） */
+const ACCENTS = [
+  { fg: "#2f7d4e", bg: "#e6f3ea" },
+  { fg: "#b0701c", bg: "#fbf0dc" },
+  { fg: "#2f6fa8", bg: "#e6f0fa" },
+  { fg: "#b8476b", bg: "#fbe8ee" },
+] as const;
+type Accent = (typeof ACCENTS)[number];
+const CARD = "rounded-2xl border border-[#e3ded2] bg-white shadow-[0_1px_2px_rgba(31,29,26,0.04)]";
 
 /**
  * 使い方ガイド。タブは ?tab=join|host|store で切りかえる（営業で「お店向け」だけ送れるように）。
@@ -29,7 +39,8 @@ export function GuideView({ tab }: { tab: GuideTabId }) {
   const groupCols = groups.size >= 4 ? "min-[900px]:grid-cols-4" : "min-[900px]:grid-cols-3";
 
   return (
-    <div className="min-h-full bg-[#f7f5ef] pb-28 text-[#2c2a28] min-[900px]:pb-14">
+    // relative z-[1]：サイト全体の模様（body::before）を文字の上に重ねない
+    <div className="relative z-[1] min-h-full bg-[#f4f3ef] pb-28 text-[#1f1d1a] min-[900px]:pb-14">
       {/* ── 上の帯：タイトル・タブ・この種類のはじめに ── */}
       <header style={{ background: GREEN }}>
         <div className="mx-auto max-w-[1120px] px-4 pb-6 pt-5 tablet:px-8 min-[900px]:pb-7 min-[900px]:pt-7">
@@ -101,7 +112,7 @@ export function GuideView({ tab }: { tab: GuideTabId }) {
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#173f2c] font-serif text-[12px] font-semibold text-[#f6ebc8]">
                     {i + 1}
                   </span>
-                  <p className="text-[15px] font-bold text-[#173f2c]">{step.title}</p>
+                  <p className={`text-[15px] font-bold ${INK}`}>{step.title}</p>
                 </div>
                 <p className={`mt-1.5 text-[13px] leading-[1.65] tablet:text-[13.5px] ${BODY}`}>{step.text}</p>
               </li>
@@ -112,16 +123,25 @@ export function GuideView({ tab }: { tab: GuideTabId }) {
         {/* ── できること（まとまりごとに1枚。PC は横に並べる） ── */}
         <Section title={section.featuresTitle}>
           <div className={`grid gap-3 tablet:grid-cols-2 ${groupCols}`}>
-            {[...groups.entries()].map(([group, items]) => (
-              <div key={group} className={`${CARD} p-4`}>
-                <p className="text-[12.5px] font-bold tracking-[0.04em] text-[#9a7a2a]">{group}</p>
-                <ul className="mt-2 divide-y divide-[#f0ece2]">
-                  {items.map((f) => (
-                    <FeatureRow key={f.title} feature={f} />
-                  ))}
-                </ul>
-              </div>
-            ))}
+            {[...groups.entries()].map(([group, items], gi) => {
+              const accent = ACCENTS[gi % ACCENTS.length];
+              return (
+                <div key={group} className={`${CARD} overflow-hidden`}>
+                  <p
+                    className="flex items-center gap-2 px-4 py-2.5 text-[13.5px] font-bold"
+                    style={{ background: accent.bg, color: accent.fg }}
+                  >
+                    <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: accent.fg }} />
+                    {group}
+                  </p>
+                  <ul className="divide-y divide-[#f0ece2] px-4 pb-3.5 pt-1">
+                    {items.map((f) => (
+                      <FeatureRow key={f.title} feature={f} accent={accent} />
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
           </div>
         </Section>
 
@@ -187,16 +207,19 @@ function PlanBadge({ plan }: { plan: string }) {
   );
 }
 
-function FeatureRow({ feature }: { feature: GuideFeature }) {
+function FeatureRow({ feature, accent }: { feature: GuideFeature; accent: Accent }) {
   const { Icon, title, text, plan, href, linkLabel } = feature;
   return (
-    <li className="flex gap-3 py-3 first:pt-1 last:pb-0">
-      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#eef3ef] text-[#173f2c]">
+    <li className="flex gap-3 py-3 last:pb-0">
+      <span
+        className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+        style={{ background: accent.bg, color: accent.fg }}
+      >
         <Icon className="h-[18px] w-[18px]" aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-          <p className="text-[14.5px] font-bold text-[#173f2c]">{title}</p>
+          <p className={`text-[15px] font-bold ${INK}`}>{title}</p>
           {plan ? <PlanBadge plan={plan} /> : null}
         </div>
         <p className={`mt-0.5 text-[13px] leading-[1.65] ${BODY}`}>
