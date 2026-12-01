@@ -40410,3 +40410,85 @@ html[data-mg-vt="tab"]::view-transition-new(root) {
 .org-store-mgmt__cover-add:disabled {
   opacity: 0.6;
 }
+
+/* キッチンカーの出店予定（スマホ）：1件を横並びの2行に。押すと編集、右に状態と削除 */
+.org-store-mgmt__schedule-card {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.6rem 0.55rem 0.55rem;
+}
+.org-store-mgmt__schedule-card-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 0.7rem;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.org-store-mgmt__schedule-card-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 3.1rem;
+  flex: none;
+  border-radius: 0.7rem;
+  background: #f1f6f2;
+  padding: 0.35rem 0;
+  color: #1f5e3a;
+}
+.org-store-mgmt__schedule-card-day b {
+  font-size: 1.15rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.org-store-mgmt__schedule-card-day small {
+  font-size: 0.62rem;
+  font-weight: 650;
+  color: #5c7a66;
+}
+.org-store-mgmt__schedule-card-main .org-store-mgmt__schedule-card-title {
+  display: block;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.org-store-mgmt__schedule-card-main .org-store-mgmt__schedule-card-meta {
+  display: block;
+  margin: 0.15rem 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.org-store-mgmt__schedule-card-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
+  flex: none;
+}
+.org-store-mgmt__schedule-card-del {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  border: 1px solid #ecdcdc;
+  background: #fff;
+  color: #b5483b;
+}
+.org-store-mgmt__schedule-card-del:disabled {
+  opacity: 0.6;
+}
+.org-store-mgmt__schedule-cards {
+  grid-template-columns: minmax(0, 1fr);
+}
+.org-store-mgmt__schedule-card {
+  min-width: 0;
+}

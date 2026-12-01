@@ -227,6 +227,15 @@ function ScheduleEditForm({
   );
 }
 
+/** 出店予定のカードの日付（「16」と「12月・水」） */
+function scheduleDayParts(iso: string): { day: string; week: string } {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? "");
+  if (!m) return { day: "—", week: "" };
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const w = "日月火水木金土"[d.getDay()];
+  return { day: String(Number(m[3])), week: `${Number(m[2])}月・${w}` };
+}
+
 export function StoreSchedulePanel({
   storeId,
   schedules,
@@ -475,10 +484,28 @@ export function StoreSchedulePanel({
       <ul className="org-store-mgmt__schedule-cards">
         {filtered.map((s) => (
           <li key={s.id} className="org-store-mgmt__schedule-card">
-            <div className="org-store-mgmt__schedule-card-top">
-              <span className="org-store-mgmt__schedule-card-date">
-                {formatStoreDateJa(s.eventDate)}
+            {/* 押すと編集。日付のかたまり｜名前と「場所・時間」の2行 */}
+            <button
+              type="button"
+              className="org-store-mgmt__schedule-card-main"
+              onClick={() => {
+                setEditingId(s.id);
+                setMode("edit");
+              }}
+              aria-label={`${s.eventName}を編集`}
+            >
+              <span className="org-store-mgmt__schedule-card-day" aria-hidden>
+                <b>{scheduleDayParts(s.eventDate).day}</b>
+                <small>{scheduleDayParts(s.eventDate).week}</small>
               </span>
+              <span className="min-w-0 flex-1 text-left">
+                <span className="org-store-mgmt__schedule-card-title">{s.eventName}</span>
+                <span className="org-store-mgmt__schedule-card-meta">
+                  {[s.location, formatTimeRange(s.startTime, s.endTime), s.stallArea].filter(Boolean).join(" · ")}
+                </span>
+              </span>
+            </button>
+            <div className="org-store-mgmt__schedule-card-side">
               <span
                 className={cn(
                   "inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold",
@@ -487,31 +514,14 @@ export function StoreSchedulePanel({
               >
                 {STORE_SCHEDULE_STATUS_LABEL[s.status]}
               </span>
-            </div>
-            <p className="org-store-mgmt__schedule-card-title">{s.eventName}</p>
-            {s.location ? (
-              <p className="org-store-mgmt__schedule-card-loc">{s.location}</p>
-            ) : null}
-            <p className="org-store-mgmt__schedule-card-meta">
-              {formatTimeRange(s.startTime, s.endTime)}
-              {s.stallArea ? ` · ${s.stallArea}` : ""}
-            </p>
-            <div className="org-store-mgmt__schedule-card-actions">
               <button
                 type="button"
-                onClick={() => {
-                  setEditingId(s.id);
-                  setMode("edit");
-                }}
-              >
-                編集
-              </button>
-              <button
-                type="button"
+                className="org-store-mgmt__schedule-card-del"
                 disabled={deletingId === s.id}
                 onClick={() => void handleDelete(s.id)}
+                aria-label={`${s.eventName}を削除`}
               >
-                削除
+                {deletingId === s.id ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Trash2 className="size-4" aria-hidden />}
               </button>
             </div>
           </li>
