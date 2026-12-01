@@ -533,14 +533,15 @@ export function OrganizerStoreManagement({
         <section
           className={cn(
             "org-store-mgmt__hero",
-            !hasCover && "is-empty",
-            hasCover && "is-split",
+            "is-split",
+            !hasCover && "is-nophoto",
           )}
           aria-label={isKitchen ? "キッチンカープロフィール" : "店舗プロフィール"}
         >
-          {hasCover ? (
-            <>
-              <div className="org-store-mgmt__hero-media">
+          <>
+              <div className={cn("org-store-mgmt__hero-media", !hasCover && "is-noimage")}>
+                {hasCover ? (
+                <>
                 {/* 縦長の写真でも左右が灰色にならないよう、同じ写真をぼかして敷く */}
                 <Image
                   src={heroSrc}
@@ -613,7 +614,28 @@ export function OrganizerStoreManagement({
                     </div>
                   </>
                 ) : null}
+                </>
+                ) : (
+                  <button
+                    type="button"
+                    className="org-store-mgmt__cover-add"
+                    onClick={() => coverInputRef.current?.click()}
+                    disabled={coverUploading}
+                  >
+                    {coverUploading ? (
+                      <Loader2 className="size-4 animate-spin" strokeWidth={2.2} aria-hidden />
+                    ) : (
+                      <ImageIcon className="size-4" strokeWidth={2.2} aria-hidden />
+                    )}
+                    {coverUploading ? "アップロード中…" : "カバー写真を追加"}
+                  </button>
+                )}
               </div>
+              {coverError ? (
+                <p className="org-store-mgmt__cover-error px-4 pt-2" role="alert">
+                  {coverError}
+                </p>
+              ) : null}
 
               <div className="org-store-mgmt__hero-info">
                 <div className="org-store-mgmt__hero-info-top">
@@ -633,12 +655,7 @@ export function OrganizerStoreManagement({
                         <Clock className="size-3" strokeWidth={2.2} aria-hidden />
                         {store.hoursLabel}
                       </span>
-                    ) : (
-                      <span className="org-store-mgmt__hours is-chip is-muted">
-                        <Clock className="size-3" strokeWidth={2.2} aria-hidden />
-                        営業時間未設定
-                      </span>
-                    )}
+                    ) : null}
                   </div>
                   <button
                     type="button"
@@ -662,24 +679,15 @@ export function OrganizerStoreManagement({
                       : "店舗名未設定"
                     : store.name}
                 </h2>
-                <p
-                  className={cn(
-                    "org-store-mgmt__category",
-                    !store.category && "is-placeholder",
-                  )}
-                >
-                  <Tag className="size-3" strokeWidth={2.2} aria-hidden />
-                  {store.category?.trim() || "カテゴリ未設定"}
-                </p>
-                <p
-                  className={cn(
-                    "org-store-mgmt__tagline",
-                    !store.tagline && "is-placeholder",
-                  )}
-                >
-                  {store.tagline?.trim() ||
-                    "紹介文を入力すると、ここに表示されます"}
-                </p>
+                {store.category?.trim() ? (
+                  <p className="org-store-mgmt__category">
+                    <Tag className="size-3" strokeWidth={2.2} aria-hidden />
+                    {store.category.trim()}
+                  </p>
+                ) : null}
+                {store.tagline?.trim() ? (
+                  <p className="org-store-mgmt__tagline">{store.tagline.trim()}</p>
+                ) : null}
 
                 {/* ひと目で中身が分かる札：住所・メニュー・写真 */}
                 <ul className="mt-2.5 flex flex-wrap gap-1.5 text-[12px] font-semibold text-[#3f5146]">
@@ -689,17 +697,21 @@ export function OrganizerStoreManagement({
                       <span className="truncate">{record.address}</span>
                     </li>
                   ) : null}
+                  {menuRecords.length > 0 ? (
                   <li>
                     <button type="button" onClick={() => setActiveTab("menu")} className="inline-flex items-center gap-1 rounded-full border border-[#e3e8e2] bg-[#f7f9f6] px-2.5 py-1 hover:border-[#c9a54e]">
                       <UtensilsCrossed className="size-3.5 text-[#b0913f]" aria-hidden />
                       メニュー {menuRecords.length}件
                     </button>
                   </li>
+                  ) : null}
+                  {heroImages.length > 0 ? (
                   <li className="inline-flex items-center gap-1 rounded-full border border-[#e3e8e2] bg-[#f7f9f6] px-2.5 py-1">
                     <Images className="size-3.5 text-[#b0913f]" aria-hidden />
                     写真 {heroImages.length}枚
                   </li>
-                  {isKitchen ? (
+                  ) : null}
+                  {isKitchen && scheduleRecords.length > 0 ? (
                     <li>
                       <button type="button" onClick={() => setActiveTab("schedule")} className="inline-flex items-center gap-1 rounded-full border border-[#e3e8e2] bg-[#f7f9f6] px-2.5 py-1 hover:border-[#c9a54e]">
                         <CalendarDays className="size-3.5 text-[#b0913f]" aria-hidden />
@@ -731,117 +743,6 @@ export function OrganizerStoreManagement({
                 />
               </div>
             </>
-          ) : (
-            <>
-              <div className="org-store-mgmt__hero-deco" aria-hidden />
-              <div className="org-store-mgmt__hero-empty">
-                <div className="org-store-mgmt__hero-main">
-                  <div className="org-store-mgmt__hero-meta">
-                    {store.publishStatus === "public" ? (
-                      <span className="org-store-mgmt__badge is-public">公開中</span>
-                    ) : store.publishStatus === "draft" ? (
-                      <span className="org-store-mgmt__badge is-draft">
-                        <FileText className="size-3" strokeWidth={2.2} aria-hidden />
-                        下書き
-                      </span>
-                    ) : (
-                      <span className="org-store-mgmt__badge is-private">非公開</span>
-                    )}
-                    {store.hoursLabel ? (
-                      <span className="org-store-mgmt__hours is-chip">
-                        <Clock className="size-3" strokeWidth={2.2} aria-hidden />
-                        {store.hoursLabel}
-                      </span>
-                    ) : (
-                      <span className="org-store-mgmt__hours is-chip is-muted">
-                        <Clock className="size-3" strokeWidth={2.2} aria-hidden />
-                        営業時間未設定
-                      </span>
-                    )}
-                  </div>
-
-                  <h2
-                    className={cn(
-                      "org-store-mgmt__name",
-                      nameUnset && "is-placeholder",
-                    )}
-                  >
-                    {nameUnset
-                    ? isKitchen
-                      ? "キッチンカー名未設定"
-                      : "店舗名未設定"
-                    : store.name}
-                  </h2>
-                  <p
-                    className={cn(
-                      "org-store-mgmt__category",
-                      !store.category && "is-placeholder",
-                    )}
-                  >
-                    <Tag className="size-3" strokeWidth={2.2} aria-hidden />
-                    {store.category?.trim() || "カテゴリ未設定"}
-                  </p>
-                  <p
-                    className={cn(
-                      "org-store-mgmt__tagline",
-                      !store.tagline && "is-placeholder",
-                    )}
-                  >
-                    {store.tagline?.trim() ||
-                      "紹介文を入力すると、ここに表示されます"}
-                  </p>
-                </div>
-
-                <div className="org-store-mgmt__hero-empty-side">
-                  <button
-                    type="button"
-                    className="org-store-mgmt__edit-btn"
-                    onClick={() => setActiveTab("intro")}
-                  >
-                    <Pencil className="size-3.5" strokeWidth={2.2} aria-hidden />
-                    編集
-                  </button>
-                  <button
-                    type="button"
-                    className="org-store-mgmt__cover-slot"
-                    onClick={() => coverInputRef.current?.click()}
-                    disabled={coverUploading}
-                    aria-label="カバー写真を選択"
-                  >
-                    <Image
-                      src={
-                        isKitchen
-                          ? "/organizer/listings/illust-kitchen-car.png"
-                          : "/organizer/listings/illust-store.png"
-                      }
-                      alt=""
-                      width={220}
-                      height={150}
-                      className="org-store-mgmt__cover-illust"
-                      unoptimized
-                    />
-                    <span className="org-store-mgmt__cover-unset">
-                      {coverUploading ? (
-                        <Loader2
-                          className="size-3.5 animate-spin"
-                          strokeWidth={2.2}
-                          aria-hidden
-                        />
-                      ) : (
-                        <ImageIcon className="size-3.5" strokeWidth={2.2} aria-hidden />
-                      )}
-                      {coverUploading ? "アップロード中…" : "カバー写真を追加"}
-                    </span>
-                  </button>
-                  {coverError ? (
-                    <p className="org-store-mgmt__cover-error" role="alert">
-                      {coverError}
-                    </p>
-                  ) : null}
-                </div>
-              </div>
-            </>
-          )}
           <input
             ref={coverInputRef}
             type="file"
@@ -970,24 +871,27 @@ export function OrganizerStoreManagement({
                     })}
                   </ul>
                 ) : null}
-                <button
-                  type="button"
-                  onClick={() => void togglePublish()}
-                  disabled={statusBusy}
-                  className="mt-3 flex h-12 w-full items-center justify-center gap-1.5 rounded-[14px] border-[1.5px] border-[#d9bc6e] bg-gradient-to-b from-[#245a3e] to-[#173f2c] text-[15px] font-bold text-[#f6ebc8] shadow-[0_4px_12px_rgba(14,42,29,0.22)] disabled:opacity-60"
-                >
-                  {statusBusy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-                  {publishLabel}
-                </button>
-                <a
-                  href={`/stores/${record.id}/preview`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-2 flex h-10 w-full items-center justify-center gap-1.5 rounded-[12px] border border-[#e6d6a8] bg-white text-[13px] font-bold text-[#7a5f1c]"
-                >
-                  <Eye className="size-4" aria-hidden />
-                  公開したときの見た目を見る（プレビュー）
-                </a>
+                <div className="mt-3 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void togglePublish()}
+                    disabled={statusBusy}
+                    className="flex h-12 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[14px] border-[1.5px] border-[#d9bc6e] bg-gradient-to-b from-[#245a3e] to-[#173f2c] text-[15px] font-bold text-[#f6ebc8] shadow-[0_4px_12px_rgba(14,42,29,0.22)] disabled:opacity-60"
+                  >
+                    {statusBusy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
+                    {publishLabel}
+                  </button>
+                  <a
+                    href={`/stores/${record.id}/preview`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="公開したときの見た目を見る（プレビュー）"
+                    className="flex h-12 shrink-0 items-center justify-center gap-1 rounded-[14px] border border-[#e6d6a8] bg-white px-3.5 text-[13px] font-bold text-[#7a5f1c]"
+                  >
+                    <Eye className="size-4" aria-hidden />
+                    プレビュー
+                  </a>
+                </div>
                 {left > 0 ? (
                   <p className="mt-1.5 text-center text-[11px] text-[#8a7a55]">
                     名前があれば公開できます。あとから足しても大丈夫です
