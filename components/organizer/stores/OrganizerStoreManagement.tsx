@@ -338,7 +338,7 @@ export function OrganizerStoreManagement({
     { key: "name", label: isKitchen ? "キッチンカー名" : "店舗名", done: !nameUnset, required: true, onGo: goIntro },
     { key: "cover", label: "カバー写真", done: Boolean(record.coverImageUrl?.trim()), onGo: () => coverInputRef.current?.click() },
     { key: "intro", label: "紹介文", done: Boolean(record.tagline?.trim() || record.description?.trim()), onGo: goIntro },
-    { key: "hours", label: "営業時間", done: Boolean(record.hoursLabel?.trim()), onGo: goIntro },
+    { key: "hours", label: "営業時間", done: Boolean(record.hoursLabel?.trim()), onGo: isKitchen ? () => setActiveTab("access") : goIntro },
     { key: "menu", label: "メニュー", done: menuRecords.length > 0, onGo: () => setActiveTab("menu") },
     isKitchen
       ? { key: "schedule", label: "出店の予定", done: scheduleRecords.length > 0, onGo: () => setActiveTab("schedule") }
@@ -377,7 +377,13 @@ export function OrganizerStoreManagement({
             aria-label="写真とお店の情報を開く"
             className="relative size-11 shrink-0 overflow-hidden rounded-[12px] bg-[#eef2ec]"
           >
-            {heroImages[0] ? <Image src={heroImages[0]} alt="" fill sizes="44px" className="object-cover" unoptimized /> : null}
+            {heroImages[0] ? (
+              <Image src={heroImages[0]} alt="" fill sizes="44px" className="object-cover" unoptimized />
+            ) : (
+              <span className="flex size-full items-center justify-center text-[#8aa093]">
+                {isKitchen ? <Truck className="size-5" aria-hidden /> : <Store className="size-5" aria-hidden />}
+              </span>
+            )}
           </button>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13.5px] font-bold text-[#163828]">{nameUnset ? `${listingLabel}名未設定` : store.name}</p>
@@ -1186,17 +1192,6 @@ function NewsPanel({
               ? "出店のお知らせや新メニューを書くと、公開ページに載ります。"
               : "セールや新メニューのお知らせを書くと、店舗ページに載ります。"}
           </p>
-          <button
-            type="button"
-            className="org-store-mgmt__create-btn mt-1"
-            onClick={() => {
-              setMode("create");
-              setEditingId(null);
-            }}
-          >
-            <Plus className="size-3.5" strokeWidth={2.6} aria-hidden />
-            最初のニュースを書く
-          </button>
         </div>
       ) : (
         <>

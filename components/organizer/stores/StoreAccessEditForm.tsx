@@ -56,7 +56,7 @@ export function StoreAccessEditForm({
     setSavedFlash(false);
 
     const body: StoreIntroUpdateInput = {
-      hoursLabel: hoursLabel.trim() || null,
+      ...(isKitchen ? { hoursLabel: hoursLabel.trim() || null } : {}),
       ...(isKitchen
         ? {}
         : { address: address.trim() || null }),
@@ -164,16 +164,19 @@ export function StoreAccessEditForm({
       ) : null}
 
       <div className="org-store-intro__grid">
-        <label className="org-store-intro__field">
-          <span>{isKitchen ? "標準の営業時間" : "営業時間"}</span>
-          <input
-            type="text"
-            value={hoursLabel}
-            onChange={(e) => setHoursLabel(e.target.value)}
-            placeholder="例: 平日 10:00～18:00 / 土日 9:00～19:00"
-            maxLength={80}
-          />
-        </label>
+        {/* お店の営業時間は「紹介」のタブで入れる（同じ項目を2か所で直せないように）。キッチンカーはここで入れる */}
+        {isKitchen ? (
+          <label className="org-store-intro__field">
+            <span>標準の営業時間</span>
+            <input
+              type="text"
+              value={hoursLabel}
+              onChange={(e) => setHoursLabel(e.target.value)}
+              placeholder="例: 平日 10:00～18:00 / 土日 9:00～19:00"
+              maxLength={80}
+            />
+          </label>
+        ) : null}
 
         <label className="org-store-intro__field">
           <span>電話番号</span>
