@@ -227,7 +227,7 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
 
   return (
     <form
-      className="space-y-4"
+      className="space-y-3 min-[900px]:space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
         void save();
@@ -261,7 +261,7 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
       <Card
         icon={<Images className="size-4" aria-hidden />}
         title="写真"
-        note={`1枚目がカバー（公開ページの一番大きい写真）になります・${photos.length}/${MAX_PHOTOS}枚`}
+        note={`1枚目がカバーになります・${photos.length}/${MAX_PHOTOS}枚`}
       >
         <ul className="grid grid-cols-2 gap-2.5 tablet:grid-cols-4 min-[900px]:grid-cols-6">
           {photos.map((src, i) => (
@@ -315,12 +315,15 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
             </li>
           ))}
           {photos.length < MAX_PHOTOS ? (
-            <li>
+            <li className={cn(photos.length === 0 && "col-span-full")}>
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
                 disabled={uploading}
-                className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-[14px] border-2 border-dashed border-[#d6ccb0] bg-[#fffcf3] text-[12px] font-bold text-[#8a6d1f] transition hover:border-[#c9a54e] disabled:opacity-60"
+                className={cn(
+                  "flex w-full items-center justify-center gap-1 rounded-[14px] border-2 border-dashed border-[#d6ccb0] bg-[#fffcf3] text-[12px] font-bold text-[#8a6d1f] transition hover:border-[#c9a54e] disabled:opacity-60",
+                  photos.length === 0 ? "h-14 flex-row gap-1.5 text-[13px]" : "aspect-square flex-col",
+                )}
               >
                 {uploading ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <ImagePlus className="size-5" aria-hidden />}
                 {uploading ? "アップロード中…" : "写真を足す"}
@@ -341,13 +344,15 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
           }}
         />
         {photoError ? <p className="mt-2 text-[12.5px] font-bold text-red-600">{photoError}</p> : null}
-        <p className="mt-2 text-[11.5px] text-[#8a968c]">☆を押すとカバーに、矢印で順番を変えられます。写真の下に一言（例：「会議室（最大10名）」）を入れると、公開ページの写真に出ます。外観・店内・商品など、雰囲気が伝わる写真を4〜6枚入れると、公開ページで写真が並んで見えます。</p>
+        {photos.length > 0 ? (
+          <p className="mt-2 text-[11.5px] text-[#8a968c]">☆でカバーに、矢印で順番を変えられます。写真の下の一言は公開ページに出ます。4〜6枚あると、雰囲気がよく伝わります。</p>
+        ) : null}
       </Card>
 
       {/* 紹介文 */}
       <Card icon={<FileText className="size-4" aria-hidden />} title="紹介文" note="公開ページの「このお店について」に出ます" summary={description.trim() ? `${description.trim().length}字` : ""}>
         <Field label="" count={description.length} max={2000} goal={400}>
-          <AutoGrow value={description} onChange={setDescription} placeholder={isKitchen ? "キッチンカーのこだわりや出店スタイルを書いてください" : "お店の雰囲気やこだわり、どんな人に来てほしいかを書いてください"} maxLength={2000} minRows={4} />
+          <AutoGrow value={description} onChange={setDescription} placeholder={isKitchen ? "キッチンカーのこだわりや出店スタイルを書いてください" : "お店の雰囲気やこだわり、どんな人に来てほしいかを書いてください"} maxLength={2000} minRows={3} />
         </Field>
       </Card>
 
@@ -454,8 +459,8 @@ function Card({
   const [open, setOpen] = useState(!summary);
   const closed = collapsible && !open;
   return (
-    <section className="rounded-[20px] border border-[#e3e8e2] bg-white p-4 shadow-[0_2px_10px_rgba(22,56,40,0.04)] min-[900px]:p-5">
-      <div className={cn("flex items-center gap-2", closed ? "max-[899px]:mb-0" : "", "mb-3")}>
+    <section className="rounded-[18px] border border-[#e3e8e2] bg-white p-3.5 shadow-[0_2px_10px_rgba(22,56,40,0.04)] min-[900px]:rounded-[20px] min-[900px]:p-5">
+      <div className={cn("flex items-center gap-2", closed ? "max-[899px]:mb-0" : "", "mb-2.5 min-[900px]:mb-3")}>
         <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#fbf5e3] text-[#b0913f]">{icon}</span>
         <div className="min-w-0 flex-1">
           <h3 className="text-[14.5px] font-bold text-[#163828]">{title}</h3>
