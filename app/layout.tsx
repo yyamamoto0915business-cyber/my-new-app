@@ -103,6 +103,12 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* 日本語フォントはビルドで取らず、開いたときに読む（上のコメント） */}
         <link rel="stylesheet" href={JP_FONTS_HREF} />
+        {/* iOS アプリの中では html に mg-app を付ける（長押しでリンクの中身やSafariで開くメニューを出さないため） */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "if(navigator.userAgent.indexOf('MachiGlyphApp')>-1)document.documentElement.classList.add('mg-app')",
+          }}
+        />
       </head>
       <body className="font-sans antialiased min-h-screen-dvh bg-[#f3f4f1]">
         <LanguageProvider>

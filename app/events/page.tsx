@@ -225,13 +225,25 @@ function EventsPageContent() {
     urlTags,
   ]);
 
+  // 開いたとたんに位置情報を聞かない（何のためか分からず、断られやすい）。
+  // すでに許可されているときだけ取り、まだなら「現在地」のボタンを押したときに聞く
   useEffect(() => {
-    if (!navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition(
-      (p) => setUserPos({ lat: p.coords.latitude, lng: p.coords.longitude }),
-      () => {},
-      { enableHighAccuracy: false }
-    );
+    if (!navigator.geolocation || !navigator.permissions?.query) return;
+    let alive = true;
+    navigator.permissions
+      .query({ name: "geolocation" as PermissionName })
+      .then((st) => {
+        if (!alive || st.state !== "granted") return;
+        navigator.geolocation.getCurrentPosition(
+          (p) => setUserPos({ lat: p.coords.latitude, lng: p.coords.longitude }),
+          () => {},
+          { enableHighAccuracy: false }
+        );
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
   }, []);
 
   const filteredEvents = useMemo(() => {

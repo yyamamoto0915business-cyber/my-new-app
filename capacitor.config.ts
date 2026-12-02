@@ -23,6 +23,8 @@ const config: CapacitorConfig = {
     // 上の余白は Web 側の env(safe-area-inset-top) で取るので、アプリ側では足さない
     contentInset: "never",
     appendUserAgent: "MachiGlyphApp",
+    // 長押しでリンクの中身（プレビュー）を出さない（次のアプリの版から）
+    allowsLinkPreview: false,
   },
   plugins: {
     SplashScreen: {
