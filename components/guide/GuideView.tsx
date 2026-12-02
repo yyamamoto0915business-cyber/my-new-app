@@ -93,9 +93,10 @@ export function GuideView({ tab }: { tab: GuideTabId }) {
 
         {/* ── はじめかた：番号・ひとこと・本物の画面（スマホは縦、広い画面は横に並べる） ── */}
         <Section title={section.stepsTitle}>
-          <ol className="grid gap-2.5 tablet:grid-cols-2 min-[900px]:grid-cols-4">
+          {/* スマホは横にスライド（縦に積むと長くなるため）。広い画面は4つ横並び */}
+          <ol className="-mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden tablet:mx-0 tablet:grid tablet:grid-cols-2 tablet:overflow-visible tablet:px-0 min-[900px]:grid-cols-4">
             {section.steps.map((step, i) => (
-              <li key={step.title} className={`flex items-center gap-3 overflow-hidden px-3.5 py-3 ${CARD} min-[900px]:flex-col min-[900px]:items-start`}>
+              <li key={step.title} className={`flex w-[78%] shrink-0 snap-start items-center gap-3 overflow-hidden px-3.5 py-3 ${CARD} tablet:w-auto min-[900px]:flex-col min-[900px]:items-start`}>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#173f2c] font-serif text-[13px] font-semibold text-[#f6ebc8]">
@@ -114,31 +115,16 @@ export function GuideView({ tab }: { tab: GuideTabId }) {
               </li>
             ))}
           </ol>
-          {section.steps.some((st) => st.image) ? (
-            <p className="mt-1.5 text-right text-[11.5px] text-[#8a857c]">画面は見本です</p>
-          ) : null}
+          <p className="mt-1.5 flex justify-between text-[11.5px] text-[#8a857c]">
+            <span className="tablet:invisible">横にスライドできます →</span>
+            {section.steps.some((st) => st.image) ? <span>画面は見本です</span> : null}
+          </p>
         </Section>
 
         {/* ── できること：アイコンと名前のタイル。押すと説明が開く ── */}
         <Section title={section.featuresTitle}>
-          <div className="space-y-4">
-            {[...groups.entries()].map(([group, items], gi) => {
-              const accent = ACCENTS[gi % ACCENTS.length];
-              return (
-                <div key={group}>
-                  <p className="mb-1.5 flex items-center gap-1.5 text-[13px] font-bold" style={{ color: accent.fg }}>
-                    <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: accent.fg }} />
-                    {group}
-                  </p>
-                  <ul className="grid grid-cols-2 gap-2 tablet:grid-cols-3 min-[900px]:grid-cols-4">
-                    {items.map((f) => (
-                      <FeatureTile key={f.title} feature={f} accent={accent} />
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
-          </div>
+          {/* 最初の6つだけ出し、残りは押すと開く（長くならないように） */}
+          <FeatureTiles groups={[...groups.entries()]} />
         </Section>
 
         {tab === "host" ? <GameTypes /> : null}
@@ -147,7 +133,7 @@ export function GuideView({ tab }: { tab: GuideTabId }) {
         {/* ── よくある質問（PC は2列） ── */}
         <Section title="よくある質問">
           <div className="grid gap-2 min-[900px]:grid-cols-2 min-[900px]:items-start">
-            {section.faqs.map((faq) => (
+            {section.faqs.slice(0, 3).map((faq) => (
               <details key={faq.q} className={`group ${CARD}`}>
                 <summary className="flex min-h-[52px] cursor-pointer list-none items-center gap-2.5 px-4 py-2.5 [&::-webkit-details-marker]:hidden">
                   <span className="text-[13px] font-bold text-[#c9a54e]">Q</span>
@@ -161,6 +147,26 @@ export function GuideView({ tab }: { tab: GuideTabId }) {
               </details>
             ))}
           </div>
+          {section.faqs.length > 3 ? (
+            <details className="group/more mt-2">
+              <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-center gap-1 rounded-full border border-[#e0dbcd] bg-white text-[13.5px] font-bold text-[#2f6b4a] [&::-webkit-details-marker]:hidden">
+                ほかの質問を見る（{section.faqs.length - 3}）
+                <ChevronDown className="h-4 w-4 transition-transform group-open/more:rotate-180" aria-hidden />
+              </summary>
+              <div className="mt-2 grid gap-2 min-[900px]:grid-cols-2 min-[900px]:items-start">
+                {section.faqs.slice(3).map((faq) => (
+                  <details key={faq.q} className={`group ${CARD}`}>
+                    <summary className="flex min-h-[52px] cursor-pointer list-none items-center gap-2.5 px-4 py-2.5 [&::-webkit-details-marker]:hidden">
+                      <span className="text-[13px] font-bold text-[#c9a54e]">Q</span>
+                      <span className="flex-1 text-[14.5px] font-semibold leading-snug">{faq.q}</span>
+                      <ChevronDown className="h-4 w-4 shrink-0 text-[#8a857c] transition-transform group-open:rotate-180" aria-hidden />
+                    </summary>
+                    <p className={`px-4 pb-4 pl-[38px] text-[14px] leading-[1.8] ${BODY}`}>{faq.a}</p>
+                  </details>
+                ))}
+              </div>
+            </details>
+          ) : null}
           <p className={`mt-4 flex flex-wrap items-center gap-x-1 text-[14px] ${BODY}`}>
             解決しないときは
             <Link
@@ -187,6 +193,35 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       </h3>
       {children}
     </section>
+  );
+}
+
+/** できること：最初の6つだけ出し、残りは「ほかにもできること」で開く。まとまりの見出しは小さく */
+function FeatureTiles({ groups }: { groups: [string, GuideFeature[]][] }) {
+  const all = groups.flatMap(([group, items], gi) => items.map((f) => ({ f, accent: ACCENTS[gi % ACCENTS.length], group })));
+  const first = all.slice(0, 6);
+  const rest = all.slice(6);
+  return (
+    <>
+      <ul className="grid grid-cols-2 gap-2 tablet:grid-cols-3 min-[900px]:grid-cols-4">
+        {first.map(({ f, accent }) => (
+          <FeatureTile key={f.title} feature={f} accent={accent} />
+        ))}
+      </ul>
+      {rest.length > 0 ? (
+        <details className="group/more mt-2">
+          <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-center gap-1 rounded-full border border-[#e0dbcd] bg-white text-[13.5px] font-bold text-[#2f6b4a] [&::-webkit-details-marker]:hidden">
+            ほかにもできること（{rest.length}）
+            <ChevronDown className="h-4 w-4 transition-transform group-open/more:rotate-180" aria-hidden />
+          </summary>
+          <ul className="mt-2 grid grid-cols-2 gap-2 tablet:grid-cols-3 min-[900px]:grid-cols-4">
+            {rest.map(({ f, accent }) => (
+              <FeatureTile key={f.title} feature={f} accent={accent} />
+            ))}
+          </ul>
+        </details>
+      ) : null}
+    </>
   );
 }
 
@@ -231,8 +266,17 @@ function FeatureTile({ feature, accent }: { feature: GuideFeature; accent: Accen
 function GameTypes() {
   const types = ORGANIZER_GAME_TYPES.filter((t) => t.available);
   return (
-    <Section title={`つくれるゲーム（${types.length}種類）`}>
-      <div className={`${CARD} p-4`}>
+    <Section title="つくれるゲーム">
+      <details className={`group ${CARD}`}>
+        <summary className="flex min-h-[56px] cursor-pointer list-none items-center gap-2.5 px-4 py-3 [&::-webkit-details-marker]:hidden">
+          <span className="flex-1 text-[14.5px] font-semibold leading-snug">
+            スタンプラリー・クイズなど{types.length}種類
+            <span className="block text-[12.5px] font-normal text-[#6b665e]">参加する人は、会場のQRを読むだけ</span>
+          </span>
+          <span className="shrink-0 text-[13px] font-bold text-[#2f6b4a]">一覧</span>
+          <ChevronDown className="h-4 w-4 shrink-0 text-[#8a857c] transition-transform group-open:rotate-180" aria-hidden />
+        </summary>
+        <div className="px-4 pb-4">
         <ul className="flex flex-wrap gap-1.5">
           {types.map((t) => (
             <li
@@ -244,10 +288,8 @@ function GameTypes() {
             </li>
           ))}
         </ul>
-        <p className={`mt-3 text-[13px] leading-relaxed ${BODY}`}>
-          参加する人は、スマホで会場のQRを読むだけで始められます。
-        </p>
-      </div>
+        </div>
+      </details>
     </Section>
   );
 }
