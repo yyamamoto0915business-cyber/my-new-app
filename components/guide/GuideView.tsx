@@ -241,7 +241,7 @@ function FeatureTiles({ groups }: { groups: [string, GuideFeature[]][] }) {
   const rest = all.slice(6);
   return (
     <>
-      <ul className="grid grid-cols-2 gap-2 tablet:grid-cols-3 min-[900px]:grid-cols-4">
+      <ul className={`divide-y divide-[#efebe0] ${CARD} tablet:grid tablet:grid-cols-2 tablet:divide-y-0`}>
         {first.map(({ f, accent }) => (
           <FeatureTile key={f.title} feature={f} accent={accent} />
         ))}
@@ -252,7 +252,7 @@ function FeatureTiles({ groups }: { groups: [string, GuideFeature[]][] }) {
             ほかにもできること（{rest.length}）
             <ChevronDown className="h-4 w-4 transition-transform group-open/more:rotate-180" aria-hidden />
           </summary>
-          <ul className="mt-2 grid grid-cols-2 gap-2 tablet:grid-cols-3 min-[900px]:grid-cols-4">
+          <ul className={`mt-2 divide-y divide-[#efebe0] ${CARD} tablet:grid tablet:grid-cols-2 tablet:divide-y-0`}>
             {rest.map(({ f, accent }) => (
               <FeatureTile key={f.title} feature={f} accent={accent} />
             ))}
@@ -267,25 +267,23 @@ function FeatureTile({ feature, accent }: { feature: GuideFeature; accent: Accen
   const { Icon, title, text, plan, href, linkLabel } = feature;
   // 「FREE〜」はほとんど全部につくので出さない。有料のものだけ札をつける
   const paid = plan && !plan.startsWith("FREE") ? plan.replace("〜", "") : null;
+  // 1行に1つ。名前とひとことをいつも見せる（押して開く手間をなくす）
   return (
-    <li className="min-w-0 has-[details[open]]:col-span-2">
-      <details className={`group h-full ${CARD}`}>
-        <summary className="flex min-h-[54px] cursor-pointer list-none items-center gap-2 px-2.5 py-2.5 [&::-webkit-details-marker]:hidden">
-          <span
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
-            style={{ background: accent.bg, color: accent.fg }}
-          >
-            <Icon className="h-4 w-4" aria-hidden />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className={`block text-[13.5px] font-bold leading-tight ${INK}`}>{title}</span>
-            {paid ? (
-              <span className="mt-0.5 inline-block rounded-full bg-[#f6ebc8] px-1.5 py-px text-[10.5px] font-bold text-[#6e5312]">{paid}</span>
-            ) : null}
-          </span>
-          <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#a39e93] transition-transform group-open:rotate-180" aria-hidden />
-        </summary>
-        <p className={`px-3 pb-3 text-[13.5px] leading-[1.7] ${BODY}`}>
+    <li className="flex min-w-0 items-center gap-3 px-3.5 py-3">
+      <span
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+        style={{ background: accent.bg, color: accent.fg }}
+      >
+        <Icon className="h-[18px] w-[18px]" aria-hidden />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="flex items-center gap-1.5">
+          <span className={`text-[14.5px] font-bold leading-snug ${INK}`}>{title}</span>
+          {paid ? (
+            <span className="shrink-0 rounded-full bg-[#f6ebc8] px-1.5 py-px text-[10.5px] font-bold text-[#6e5312]">{paid}</span>
+          ) : null}
+        </p>
+        <p className={`mt-0.5 text-[13px] leading-[1.55] ${BODY}`}>
           {text}
           {href && linkLabel ? (
             <>
@@ -296,7 +294,7 @@ function FeatureTile({ feature, accent }: { feature: GuideFeature; accent: Accen
             </>
           ) : null}
         </p>
-      </details>
+      </div>
     </li>
   );
 }

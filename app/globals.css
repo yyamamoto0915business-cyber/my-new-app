@@ -40492,3 +40492,14 @@ html[data-mg-vt="tab"]::view-transition-new(root) {
 .org-store-mgmt__schedule-card {
   min-width: 0;
 }
+
+/* iOS アプリの中：ボタンやリンクを長押ししても、リンクの中身・「Safariで開く」のメニューを出さない。
+   ボタンの文字が選ばれて青くなるのも止める（入力欄と本文は選べるまま） */
+html.mg-app a,
+html.mg-app button,
+html.mg-app [role="button"],
+html.mg-app img {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
