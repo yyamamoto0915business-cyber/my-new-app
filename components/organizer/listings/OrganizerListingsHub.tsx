@@ -218,9 +218,7 @@ export function OrganizerListingsHub() {
           </p>
         </div>
         <Link
-          href="/guide"
-          target="_blank"
-          rel="noopener noreferrer"
+          href="/organizer/guide"
           className="org-listings-hub__guide-btn"
         >
           掲載ガイドラインを見る

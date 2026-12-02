@@ -28,7 +28,19 @@ const CARD = "rounded-2xl border border-[#e3ded2] bg-white shadow-[0_1px_2px_rgb
  * 使い方ガイド。タブは ?tab=join|host|store で切りかえる（営業で「お店向け」だけ送れるように）。
  * スクロールを減らすため、説明は短く・PC では横に並べる。
  */
-export function GuideView({ tab }: { tab: GuideTabId }) {
+export function GuideView({
+  tab,
+  basePath = "/guide",
+  defaultTab = "join",
+}: {
+  tab: GuideTabId;
+  /** 主催者の画面の中で出すときは /organizer/guide（帯とナビを変えないため） */
+  basePath?: string;
+  /** ?tab なしで開くタブ */
+  defaultTab?: GuideTabId;
+}) {
+  // 主催者の画面の中では上に別のメニューがあるので、タブを貼り付けない（下に潜ってしまうため）
+  const stickyTabs = basePath === "/guide";
   const section = GUIDE_SECTIONS[tab];
 
   // 同じ見出しのものを、最初に出てきた順でまとめる
@@ -43,7 +55,7 @@ export function GuideView({ tab }: { tab: GuideTabId }) {
       {/* ── タブ（上に貼り付けて、スクロールしても切りかえられる） ── */}
       <nav
         aria-label="ガイドの種類"
-        className="sticky top-[calc(var(--mg-mobile-top-header-h,52px)+env(safe-area-inset-top,0px))] z-20 border-b border-[#e6e1d3] bg-[#f4f3ef]/95 backdrop-blur min-[900px]:top-[var(--mg-pc-top-nav-h,52px)]"
+        className={`${stickyTabs ? "sticky top-[calc(var(--mg-mobile-top-header-h,52px)+env(safe-area-inset-top,0px))] z-20" : ""} border-b border-[#e6e1d3] bg-[#f4f3ef]/95 backdrop-blur min-[900px]:top-[var(--mg-pc-top-nav-h,52px)]`}
       >
         <div className="mx-auto grid max-w-[1120px] grid-cols-3 gap-1.5 px-4 py-2 tablet:px-8 min-[900px]:max-w-[640px]">
           {GUIDE_TABS.map((t) => {
@@ -51,7 +63,7 @@ export function GuideView({ tab }: { tab: GuideTabId }) {
             return (
               <Link
                 key={t.id}
-                href={t.id === "join" ? "/guide" : `/guide?tab=${t.id}`}
+                href={t.id === defaultTab ? basePath : `${basePath}?tab=${t.id}`}
                 scroll={false}
                 replace
                 aria-current={active ? "page" : undefined}
@@ -99,22 +111,32 @@ export function GuideView({ tab }: { tab: GuideTabId }) {
             {section.steps.map((step, i) => (
               <li key={step.title} className={`w-[78%] shrink-0 snap-start overflow-hidden ${CARD} tablet:w-auto`}>
                 <StepBody href={step.href}>
-                <div className="min-w-0 flex-1">
+                {step.image ? (
+                  // スマホの形（黒い縁・角丸）を大きく置き、下はカードの端で切る。ひと目でスマホの画面とわかるように
+                  <div className="relative h-[210px] w-full shrink-0 overflow-hidden border-b border-[#ece7da] bg-gradient-to-b from-[#eef3ee] to-[#e4ebe4] min-[900px]:h-[230px]">
+                    <div className="absolute left-1/2 top-4 h-[400px] w-[184px] -translate-x-1/2 overflow-hidden rounded-[28px] border-[5px] border-[#232a25] bg-white shadow-[0_10px_24px_rgba(23,63,44,0.22)]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={step.image}
+                        alt={`${step.title}の画面`}
+                        loading="lazy"
+                        className="absolute left-0 block w-full max-w-none"
+                        // 大事なところが見えるよう、画面を少しスクロールした位置から見せる（高さに対する割合）
+                        style={{ top: 0, height: "auto", transform: `translateY(-${(step.imageTop ?? 0) * 100}%)` }}
+                      />
+                    </div>
+                  </div>
+                ) : null}
+                <div className="min-w-0 px-3.5 py-3">
                   <div className="flex items-center gap-2">
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#173f2c] font-serif text-[13px] font-semibold text-[#f6ebc8]">
                       {i + 1}
                     </span>
                     <p className={`text-[16px] font-bold ${INK}`}>{step.title}</p>
+                    {step.href ? <span className="ml-auto text-[12.5px] font-bold text-[#2f6b4a]">開く ›</span> : null}
                   </div>
                   <p className={`mt-1 text-[14px] leading-[1.65] ${BODY}`}>{step.text}</p>
-                  {step.href ? <p className="mt-1 text-[12.5px] font-bold text-[#2f6b4a]">開く ›</p> : null}
                 </div>
-                {step.image ? (
-                  <div className="h-[128px] w-[84px] shrink-0 overflow-hidden rounded-[13px] border-[3px] border-[#2a302b] bg-white min-[900px]:h-[220px] min-[900px]:w-full min-[900px]:rounded-[18px]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={step.image} alt={`${step.title}の画面`} loading="lazy" className="h-full w-full object-cover object-top" />
-                  </div>
-                ) : null}
                 </StepBody>
               </li>
             ))}
@@ -190,7 +212,7 @@ export function GuideView({ tab }: { tab: GuideTabId }) {
 
 /** はじめかたの1枚。リンクがあれば、押すとその画面へ（できることと重ねないため、リンクはここに持たせる） */
 function StepBody({ href, children }: { href?: string; children: React.ReactNode }) {
-  const cls = "flex h-full items-center gap-3 px-3.5 py-3 min-[900px]:flex-col min-[900px]:items-start";
+  const cls = "flex h-full flex-col";
   return href ? (
     <Link href={href} className={`${cls} active:bg-[#f7f5ef]`}>
       {children}
