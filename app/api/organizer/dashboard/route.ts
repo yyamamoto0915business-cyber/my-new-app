@@ -54,7 +54,7 @@ export type DashboardEvent = Omit<Event, "status"> & {
 
 export type DashboardTodo = {
   id: string;
-  type: "unread" | "pending_application" | "approval_waiting" | "day_of";
+  type: "unread" | "pending_application" | "approval_waiting" | "day_of" | "profile";
   title: string;
   eventId?: string;
   recruitmentId?: string;
@@ -185,6 +185,12 @@ async function buildSupabaseDashboard(
         .select("stripe_status, manual_grant_active, manual_grant_plan, manual_grant_expires_at")
         .eq("organizer_id", organizerId)
         .maybeSingle(),
+      // プロフィールが整っているか（アイコンと紹介文）。登録のときは名前だけ聞くので、あとで整えてもらう
+      supabase
+        .from("organizer_profiles")
+        .select("avatar_url, short_bio, bio")
+        .eq("organizer_id", organizerId)
+        .maybeSingle(),
     ]),
   ]);
 
@@ -296,6 +302,19 @@ async function buildSupabaseDashboard(
       };
     })
   );
+
+  // アイコンも紹介文もまだのときだけ、プロフィールを整える案内を出す（整えたら消える）
+  const profileRow = (organizerRow[2] as SbResult<{ avatar_url?: string | null; short_bio?: string | null; bio?: string | null }>).data;
+  const hasAvatar = Boolean(profileRow?.avatar_url?.trim());
+  const hasBio = Boolean(profileRow?.short_bio?.trim() || profileRow?.bio?.trim());
+  if (!hasAvatar && !hasBio) {
+    todos.push({
+      id: "profile",
+      type: "profile",
+      title: "プロフィールを整えましょう（アイコン・紹介文）",
+      href: "/organizer/settings/profile",
+    });
+  }
 
   if (unreadMessages > 0) {
     todos.unshift({

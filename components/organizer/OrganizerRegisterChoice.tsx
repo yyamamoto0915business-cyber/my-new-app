@@ -1,12 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowRight,
-  Building2,
   CalendarDays,
   Flag,
   HandHeart,
@@ -17,12 +15,10 @@ import {
   Store,
   Ticket,
   Trophy,
-  User,
   UserCog,
 } from "lucide-react";
 import { useSupabaseUser } from "@/hooks/use-supabase-user";
 
-type RegisterAs = "individual" | "organization";
 
 const BG_SRC = "/organizer/register-bg-hd.jpg";
 
@@ -36,45 +32,6 @@ const FEATURES: { Icon: LucideIcon; title: string; desc: string }[] = [
   { Icon: MessageCircle, title: "参加者とメッセージ", desc: "質問や相談に直接答えられる" },
 ];
 
-const CHOICES: {
-  as: RegisterAs;
-  Icon: LucideIcon;
-  title: string;
-  lead: string;
-  points: string[];
-  badge?: string;
-  /** アイコン・ボタンの色 */
-  tone: { icon: string; ring: string; button: string; shadow: string };
-}[] = [
-  {
-    as: "individual",
-    Icon: User,
-    title: "個人として登録",
-    lead: "自分の名前や活動名ではじめる",
-    points: ["ひとりでイベントを開きたい", "地域活動・ボランティアをはじめたい"],
-    badge: "はじめての方に",
-    tone: {
-      icon: "bg-[#eaf4ee] text-[#2e8a5a]",
-      ring: "hover:border-[#9cc9ad]",
-      button: "bg-[#2e8a5a] hover:bg-[#277a4f]",
-      shadow: "shadow-[0_4px_14px_rgba(46,138,90,0.28)]",
-    },
-  },
-  {
-    as: "organization",
-    Icon: Building2,
-    title: "団体として登録",
-    lead: "団体・サークル・お店の名前ではじめる",
-    points: ["チームでイベントを運営している", "団体として活動を発信したい"],
-    tone: {
-      icon: "bg-[#eaf1fb] text-[#2b6cc4]",
-      ring: "hover:border-[#9dbbe6]",
-      button: "bg-[#2b6cc4] hover:bg-[#2459a3]",
-      shadow: "shadow-[0_4px_14px_rgba(43,108,196,0.25)]",
-    },
-  },
-];
-
 const SAFETY: { Icon: LucideIcon; label: string }[] = [
   { Icon: UserCog, label: "公開する連絡先は自分で選べる" },
   { Icon: Flag, label: "困った投稿・相手は通報・ブロック" },
@@ -82,28 +39,34 @@ const SAFETY: { Icon: LucideIcon; label: string }[] = [
 ];
 
 /**
- * 未登録ユーザー向け：個人／団体の選択 → 登録API → プロフィール編集へ
- * スマホでは縦に並べ、PC では左右2列。
+ * 未登録ユーザー向け：表示する名前を1つ入れて登録 →「新しく掲載」へ。
+ * 個人・団体・お店で分けない（どれを選んでも中身は同じで、迷わせるだけだったため）。
  */
 export function OrganizerRegisterChoice() {
-  const router = useRouter();
   const { user } = useSupabaseUser();
-  const [loading, setLoading] = useState<RegisterAs | null>(null);
+  const [name, setName] = useState("");
+  const [touched, setTouched] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSelect = async (registerAs: RegisterAs) => {
-    setError(null);
-    setLoading(registerAs);
-    try {
-      const displayName =
-        (user?.user_metadata?.display_name as string | undefined) ??
-        (user?.user_metadata?.name as string | undefined) ??
-        user?.email?.split("@")[0] ??
-        null;
-      const organizationName =
-        displayName?.trim() ||
-        (registerAs === "individual" ? "新しい活動者" : "新しい団体");
+  // 名前の初期値（利用者として使っている名前）
+  useEffect(() => {
+    if (touched || !user) return;
+    const meta = user.user_metadata ?? {};
+    const initial = ((meta.display_name as string | undefined) ?? (meta.name as string | undefined) ?? "").trim();
+    if (initial) setName(initial.slice(0, 60));
+  }, [user, touched]);
 
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const organizationName = name.trim();
+    if (!organizationName) {
+      setError("表示する名前を入れてください");
+      return;
+    }
+    setError(null);
+    setLoading(true);
+    try {
       const res = await fetch("/api/organizer/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -111,15 +74,15 @@ export function OrganizerRegisterChoice() {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "登録に失敗しました");
-      router.push(`/organizer/settings/profile?as=${registerAs}`);
-      router.refresh();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "登録に失敗しました");
-      setLoading(null);
+      // 主催者の画面は登録状態をサーバーで見るので、ページごと開き直す
+      window.location.assign("/organizer/new");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "登録に失敗しました");
+      setLoading(false);
     }
   };
 
-  const busy = loading !== null;
+  const busy = loading;
 
   return (
     <div className="relative -mx-4 -my-2 overflow-hidden sm:-mx-6 min-[900px]:-mx-6 min-[900px]:-my-2.5">
@@ -153,70 +116,54 @@ export function OrganizerRegisterChoice() {
           </p>
         </header>
 
-        <section aria-labelledby="register-kind-heading" className="mt-6">
-          <h2 id="register-kind-heading" className="mb-2.5 text-[13px] font-bold text-[#1e3828]">
-            登録のしかたを選ぶ
-          </h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {CHOICES.map((c) => (
-              <article
-                key={c.as}
-                className={`flex flex-col rounded-[18px] border border-[#e3e8e2] bg-white p-4 shadow-[0_6px_24px_rgba(30,56,40,0.06)] transition ${c.tone.ring} min-[900px]:p-5`}
-              >
-                <div className="flex items-start gap-3">
-                  <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${c.tone.icon}`} aria-hidden>
-                    <c.Icon className="h-5 w-5" strokeWidth={2} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <h3 className="text-[16px] font-bold text-[#1e3828]">{c.title}</h3>
-                      {c.badge ? (
-                        <span className="rounded-full bg-[#fff4d6] px-2 py-[2px] text-[10.5px] font-semibold text-[#8a6510]">
-                          {c.badge}
-                        </span>
-                      ) : null}
-                    </div>
-                    <p className="mt-0.5 text-[12px] text-[#6a7a70]">{c.lead}</p>
-                  </div>
-                </div>
-                <ul className="mt-3 space-y-1.5 pl-1">
-                  {c.points.map((p) => (
-                    <li key={p} className="flex items-start gap-2 text-[12.5px] leading-[1.6] text-[#3a4a40]">
-                      <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#b9c9bf]" aria-hidden />
-                      {p}
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => handleSelect(c.as)}
-                  className={`mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-[14px] font-semibold text-white transition active:translate-y-px disabled:opacity-50 ${c.tone.button} ${c.tone.shadow}`}
-                >
-                  {loading === c.as ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                      登録しています…
-                    </>
-                  ) : (
-                    <>
-                      {c.title}する
-                      <ArrowRight className="h-4 w-4" aria-hidden />
-                    </>
-                  )}
-                </button>
-              </article>
-            ))}
-          </div>
-          {error && (
-            <p className="mt-3 text-center text-sm text-red-600" role="alert">
+        <form onSubmit={handleRegister} className="mx-auto mt-6 max-w-[520px] rounded-[18px] border border-[#e3e8e2] bg-white p-4 shadow-[0_6px_24px_rgba(30,56,40,0.06)] min-[900px]:p-5">
+          <label htmlFor="organizer-name" className="block text-[14px] font-bold text-[#1e3828]">
+            表示する名前
+          </label>
+          <p className="mt-0.5 text-[12px] leading-[1.6] text-[#6a7a70]">
+            団体名・活動名・お店の名前、どれでも大丈夫です。あとから変えられます。
+          </p>
+          <input
+            id="organizer-name"
+            type="text"
+            value={name}
+            onChange={(e) => {
+              setTouched(true);
+              setName(e.target.value);
+              setError(null);
+            }}
+            maxLength={60}
+            placeholder="例：まちマルシェ実行委員会"
+            autoComplete="organization"
+            enterKeyHint="go"
+            className="mt-2.5 h-12 w-full rounded-xl border border-[#dfe6e0] bg-[#fafbf9] px-3.5 text-[16px] text-[#1e3828] outline-none placeholder:text-[#a3b0a7] focus:border-[#2e8a5a] focus:bg-white"
+          />
+          {error ? (
+            <p className="mt-2 text-sm text-red-600" role="alert">
               {error}
             </p>
-          )}
-          <p className="mt-2.5 text-center text-[11.5px] leading-[1.6] text-[#7a8a80]">
-            表示名や個人／団体の見せ方は、あとからプロフィールで変えられます。
+          ) : null}
+          <button
+            type="submit"
+            disabled={busy}
+            className="mt-3.5 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-[#2e8a5a] px-5 text-[15px] font-bold text-white shadow-[0_4px_14px_rgba(46,138,90,0.28)] transition hover:bg-[#277a4f] active:translate-y-px disabled:opacity-50"
+          >
+            {busy ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                登録しています…
+              </>
+            ) : (
+              <>
+                無料ではじめる
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </>
+            )}
+          </button>
+          <p className="mt-2 text-center text-[11.5px] leading-[1.6] text-[#7a8a80]">
+            このあと、すぐに掲載を作れます。アイコンや紹介文は、あとから主催者のプロフィールで。
           </p>
-        </section>
+        </form>
 
         <section aria-labelledby="register-features-heading" className="mt-7">
           <h2 id="register-features-heading" className="mb-2.5 text-[13px] font-bold text-[#1e3828]">
