@@ -96,7 +96,8 @@ export function GuideView({ tab }: { tab: GuideTabId }) {
           {/* スマホは横にスライド（縦に積むと長くなるため）。広い画面は4つ横並び */}
           <ol className="-mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden tablet:mx-0 tablet:grid tablet:grid-cols-2 tablet:overflow-visible tablet:px-0 min-[900px]:grid-cols-4">
             {section.steps.map((step, i) => (
-              <li key={step.title} className={`flex w-[78%] shrink-0 snap-start items-center gap-3 overflow-hidden px-3.5 py-3 ${CARD} tablet:w-auto min-[900px]:flex-col min-[900px]:items-start`}>
+              <li key={step.title} className={`w-[78%] shrink-0 snap-start overflow-hidden ${CARD} tablet:w-auto`}>
+                <StepBody href={step.href}>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#173f2c] font-serif text-[13px] font-semibold text-[#f6ebc8]">
@@ -105,6 +106,7 @@ export function GuideView({ tab }: { tab: GuideTabId }) {
                     <p className={`text-[16px] font-bold ${INK}`}>{step.title}</p>
                   </div>
                   <p className={`mt-1 text-[14px] leading-[1.65] ${BODY}`}>{step.text}</p>
+                  {step.href ? <p className="mt-1 text-[12.5px] font-bold text-[#2f6b4a]">開く ›</p> : null}
                 </div>
                 {step.image ? (
                   <div className="h-[128px] w-[84px] shrink-0 overflow-hidden rounded-[13px] border-[3px] border-[#2a302b] bg-white min-[900px]:h-[220px] min-[900px]:w-full min-[900px]:rounded-[18px]">
@@ -112,6 +114,7 @@ export function GuideView({ tab }: { tab: GuideTabId }) {
                     <img src={step.image} alt={`${step.title}の画面`} loading="lazy" className="h-full w-full object-cover object-top" />
                   </div>
                 ) : null}
+                </StepBody>
               </li>
             ))}
           </ol>
@@ -181,6 +184,18 @@ export function GuideView({ tab }: { tab: GuideTabId }) {
         </Section>
       </div>
     </div>
+  );
+}
+
+/** はじめかたの1枚。リンクがあれば、押すとその画面へ（できることと重ねないため、リンクはここに持たせる） */
+function StepBody({ href, children }: { href?: string; children: React.ReactNode }) {
+  const cls = "flex h-full items-center gap-3 px-3.5 py-3 min-[900px]:flex-col min-[900px]:items-start";
+  return href ? (
+    <Link href={href} className={`${cls} active:bg-[#f7f5ef]`}>
+      {children}
+    </Link>
+  ) : (
+    <div className={cls}>{children}</div>
   );
 }
 

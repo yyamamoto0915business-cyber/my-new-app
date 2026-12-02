@@ -1,21 +1,14 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Bookmark,
-  CalendarDays,
   ClipboardList,
   Coins,
   CreditCard,
   Gamepad2,
   HandHeart,
-  Megaphone,
   MessageCircle,
-  QrCode,
-  ScanLine,
-  Search,
-  Store,
   Ticket,
   Truck,
-  UserPlus,
   Users,
   Wallet,
 } from "lucide-react";
@@ -34,7 +27,7 @@ export function parseGuideTab(value: string | string[] | undefined): GuideTabId 
 }
 
 /** image：その手順の本物の画面（見本データ。public/guide/） */
-export type GuideStep = { title: string; text: string; image?: string };
+export type GuideStep = { title: string; text: string; image?: string; href?: string };
 
 export type GuideFeature = {
   /** まとまりの見出し（同じ見出しのものを1つにまとめて出す） */
@@ -73,29 +66,13 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
     ],
     stepsTitle: "参加の流れ",
     steps: [
-      { title: "さがす", text: "地域やジャンルで、イベントやお店をさがす", image: "/guide/join-1.webp" },
+      { title: "さがす", text: "地域やジャンルで、イベントやお店をさがす", image: "/guide/join-1.webp", href: "/events" },
       { title: "申し込む", text: "無料のアカウントで申し込み。参加費はカードなどで", image: "/guide/join-2.webp" },
-      { title: "受付", text: "届いた参加パスのQRを、会場で見せるだけ", image: "/guide/join-3.webp" },
-      { title: "遊ぶ", text: "会場のQRでゲーム。クリアでポイントや特典", image: "/guide/join-4.webp" },
+      { title: "受付", text: "届いた参加パスのQRを、会場で見せるだけ", image: "/guide/join-3.webp", href: "/pass" },
+      { title: "遊ぶ", text: "会場のQRでゲーム。クリアでポイントや特典", image: "/guide/join-4.webp", href: "/?kind=game" },
     ],
     featuresTitle: "できること",
     features: [
-      {
-        group: "さがす・申し込む",
-        Icon: Search,
-        title: "イベント・お店をさがす",
-        text: "お祭り・マルシェ・講座から、お店やキッチンカーまで。",
-        href: "/events",
-        linkLabel: "さがす",
-      },
-      {
-        group: "さがす・申し込む",
-        Icon: QrCode,
-        title: "参加パス",
-        text: "申し込んだイベントのパスと、受付のQRがここに。",
-        href: "/pass",
-        linkLabel: "開く",
-      },
       {
         group: "さがす・申し込む",
         Icon: Bookmark,
@@ -103,14 +80,6 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
         text: "気になるイベントやお店を保存して、あとで見返せます。",
         href: "/saved",
         linkLabel: "開く",
-      },
-      {
-        group: "会場で楽しむ",
-        Icon: Gamepad2,
-        title: "ゲームで遊ぶ",
-        text: "スタンプラリーやクイズなど。会場のQRかコードで始めます。",
-        href: "/play/code",
-        linkLabel: "コードで始める",
       },
       {
         group: "会場で楽しむ",
@@ -181,13 +150,6 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
     features: [
       {
         group: "掲載・申し込み",
-        Icon: CalendarDays,
-        title: "掲載の管理",
-        text: "イベント・お店・キッチンカー・募集をまとめて管理。",
-        plan: "FREE〜",
-      },
-      {
-        group: "掲載・申し込み",
         Icon: ClipboardList,
         title: "申し込みの管理",
         text: "定員・参加費・質問を決めて受付。参加者の一覧も。",
@@ -198,13 +160,6 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
         Icon: HandHeart,
         title: "ボランティア募集",
         text: "役割ごとに募集して、応募の確認までアプリで。",
-        plan: "FREE〜",
-      },
-      {
-        group: "当日の運営",
-        Icon: ScanLine,
-        title: "当日の受付",
-        text: "参加パスのQRを読むだけ。景品の引き換えもここで。",
         plan: "FREE〜",
       },
       {
@@ -251,10 +206,6 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
     ],
     faqs: [
       {
-        q: "無料で主催できますか？",
-        a: "はい。FREEプランなら、公開中の掲載1件まで無料です。たくさん掲載したいときは、STANDARDプラン（月額980円）から掲載数の制限がなくなります。",
-      },
-      {
         q: "参加費を受け取るには？",
         a: "管理画面の「売上受取設定」で、Stripeとつなぐと受け取れます。プランとは別の設定です。",
       },
@@ -291,37 +242,10 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
     features: [
       {
         group: "お店を伝える",
-        Icon: Store,
-        title: "お店のページ",
-        text: "写真・メニュー・料金・アクセス。電話や道案内のボタンも。",
-        plan: "FREE〜",
-      },
-      {
-        group: "お店を伝える",
         Icon: Truck,
         title: "キッチンカーの出店情報",
         text: "出店の予定と場所で「今日どこにいるか」を伝えます。",
         plan: "FREE〜",
-      },
-      {
-        group: "お店を伝える",
-        Icon: Megaphone,
-        title: "お知らせ",
-        text: "新メニューやお休みを、お店のページにすぐ出せます。",
-        plan: "FREE〜",
-      },
-      {
-        group: "お客さんを呼ぶ",
-        Icon: Ticket,
-        title: "クーポン",
-        text: "お客さんが受け取り、お店で見せて使います。無人のお店にも。",
-        plan: "FREE〜",
-      },
-      {
-        group: "お客さんを呼ぶ",
-        Icon: CalendarDays,
-        title: "イベント・ゲーム",
-        text: "イベントの当日受付や、お店めぐりラリーのスポットに。",
       },
       {
         group: "会計・相談",
@@ -330,20 +254,8 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
         text: "現金・スマホ払い・iPhoneのカードタッチで会計。",
         plan: "STANDARD〜",
       },
-      {
-        group: "会計・相談",
-        Icon: UserPlus,
-        title: "掲載のご相談",
-        text: "はじめての掲載で迷ったら、お気軽にご相談ください。",
-        href: "/contact",
-        linkLabel: "相談する",
-      },
     ],
     faqs: [
-      {
-        q: "費用はかかりますか？",
-        a: "FREEプランなら、公開中の掲載1件まで無料です。レジを使うときや、たくさん掲載したいときはSTANDARDプラン（月額980円）が必要です。",
-      },
       {
         q: "ページの内容は自分で変えられますか？",
         a: "はい。管理画面から、写真・メニュー・料金・営業時間・お知らせをいつでも変えられます。",
