@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSearchParamsNoSuspend } from "@/lib/use-search-params-no-suspend";
 import { createClient } from "@/lib/supabase/client";
 import { signUpWithEmail } from "@/app/auth/actions";
+import { SIGNUP_NEXT_KEY } from "@/lib/signup-next";
 import { AuthPcPageLayout } from "@/components/auth/pc/AuthPcPageLayout";
 import { AuthPcHeroPanel } from "@/components/auth/pc/AuthPcHeroPanel";
 import { AuthPcFormContent } from "@/components/auth/pc/AuthPcFormContent";
@@ -184,6 +185,13 @@ function AuthPageContent() {
     }
     setSignupError(null);
     setSignupLoading(true);
+    // 確認メールのリンクは元の画面を覚えていないので、登録の前にいた画面を端末に覚えておく（初回の画面が戻す）
+    try {
+      if (returnTo !== "/") window.localStorage.setItem(SIGNUP_NEXT_KEY, returnTo);
+      else window.localStorage.removeItem(SIGNUP_NEXT_KEY);
+    } catch {
+      /* ignore */
+    }
 
     const result = await signUpWithEmail({
       email: signupEmail.trim().toLowerCase(),
@@ -206,7 +214,7 @@ function AuthPageContent() {
     // メール確認が無効（自動確認）でセッションが発行済みなら、そのままオンボーディングへ。
     // full navigation で Cookie セッションをクライアント／middleware に確実に反映させる。
     if (result.emailConfirmationRequired === false) {
-      window.location.assign("/onboarding");
+      window.location.assign(returnTo !== "/" ? `/onboarding?next=${encodeURIComponent(returnTo)}` : "/onboarding");
       return;
     }
 

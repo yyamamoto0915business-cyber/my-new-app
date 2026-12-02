@@ -15,6 +15,8 @@ export function getSiteFooterVisibility(pathname: string): SiteFooterVisibility 
   if (isMessagesConversationRoute(pathname)) return "hidden";
   if (pathname.startsWith("/profile/edit")) return "hidden";
   if (pathname === "/auth" || pathname.startsWith("/auth/")) return "hidden";
+  // 初回の画面は、選ぶことに集中してもらう（下の帯がカードに重なっていた）
+  if (pathname === "/onboarding") return "hidden";
   if (pathname === "/organizer" || pathname.startsWith("/organizer/")) {
     return "hidden";
   }
