@@ -28,7 +28,19 @@ const CARD = "rounded-2xl border border-[#e3ded2] bg-white shadow-[0_1px_2px_rgb
  * 使い方ガイド。タブは ?tab=join|host|store で切りかえる（営業で「お店向け」だけ送れるように）。
  * スクロールを減らすため、説明は短く・PC では横に並べる。
  */
-export function GuideView({ tab }: { tab: GuideTabId }) {
+export function GuideView({
+  tab,
+  basePath = "/guide",
+  defaultTab = "join",
+}: {
+  tab: GuideTabId;
+  /** 主催者の画面の中で出すときは /organizer/guide（帯とナビを変えないため） */
+  basePath?: string;
+  /** ?tab なしで開くタブ */
+  defaultTab?: GuideTabId;
+}) {
+  // 主催者の画面の中では上に別のメニューがあるので、タブを貼り付けない（下に潜ってしまうため）
+  const stickyTabs = basePath === "/guide";
   const section = GUIDE_SECTIONS[tab];
 
   // 同じ見出しのものを、最初に出てきた順でまとめる
@@ -43,7 +55,7 @@ export function GuideView({ tab }: { tab: GuideTabId }) {
       {/* ── タブ（上に貼り付けて、スクロールしても切りかえられる） ── */}
       <nav
         aria-label="ガイドの種類"
-        className="sticky top-[calc(var(--mg-mobile-top-header-h,52px)+env(safe-area-inset-top,0px))] z-20 border-b border-[#e6e1d3] bg-[#f4f3ef]/95 backdrop-blur min-[900px]:top-[var(--mg-pc-top-nav-h,52px)]"
+        className={`${stickyTabs ? "sticky top-[calc(var(--mg-mobile-top-header-h,52px)+env(safe-area-inset-top,0px))] z-20" : ""} border-b border-[#e6e1d3] bg-[#f4f3ef]/95 backdrop-blur min-[900px]:top-[var(--mg-pc-top-nav-h,52px)]`}
       >
         <div className="mx-auto grid max-w-[1120px] grid-cols-3 gap-1.5 px-4 py-2 tablet:px-8 min-[900px]:max-w-[640px]">
           {GUIDE_TABS.map((t) => {
@@ -51,7 +63,7 @@ export function GuideView({ tab }: { tab: GuideTabId }) {
             return (
               <Link
                 key={t.id}
-                href={t.id === "join" ? "/guide" : `/guide?tab=${t.id}`}
+                href={t.id === defaultTab ? basePath : `${basePath}?tab=${t.id}`}
                 scroll={false}
                 replace
                 aria-current={active ? "page" : undefined}
