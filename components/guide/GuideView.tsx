@@ -99,22 +99,29 @@ export function GuideView({ tab }: { tab: GuideTabId }) {
             {section.steps.map((step, i) => (
               <li key={step.title} className={`w-[78%] shrink-0 snap-start overflow-hidden ${CARD} tablet:w-auto`}>
                 <StepBody href={step.href}>
-                <div className="min-w-0 flex-1">
+                {step.image ? (
+                  // 画面はカードの上半分に大きく。大事なところが見える高さで切り取る（Safari でもゆがまないよう、画像に直接指定）
+                  <div className="relative h-[200px] w-full shrink-0 overflow-hidden border-b border-[#ece7da] bg-[#eef1ec] min-[900px]:h-[220px]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={step.image}
+                      alt={`${step.title}の画面`}
+                      loading="lazy"
+                      className="absolute inset-0 block h-full w-full"
+                      style={{ objectFit: "cover", objectPosition: step.imageFocus ?? "50% 0%" }}
+                    />
+                  </div>
+                ) : null}
+                <div className="min-w-0 px-3.5 py-3">
                   <div className="flex items-center gap-2">
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#173f2c] font-serif text-[13px] font-semibold text-[#f6ebc8]">
                       {i + 1}
                     </span>
                     <p className={`text-[16px] font-bold ${INK}`}>{step.title}</p>
+                    {step.href ? <span className="ml-auto text-[12.5px] font-bold text-[#2f6b4a]">開く ›</span> : null}
                   </div>
                   <p className={`mt-1 text-[14px] leading-[1.65] ${BODY}`}>{step.text}</p>
-                  {step.href ? <p className="mt-1 text-[12.5px] font-bold text-[#2f6b4a]">開く ›</p> : null}
                 </div>
-                {step.image ? (
-                  <div className="h-[128px] w-[84px] shrink-0 overflow-hidden rounded-[13px] border-[3px] border-[#2a302b] bg-white min-[900px]:h-[220px] min-[900px]:w-full min-[900px]:rounded-[18px]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={step.image} alt={`${step.title}の画面`} loading="lazy" className="h-full w-full object-cover object-top" />
-                  </div>
-                ) : null}
                 </StepBody>
               </li>
             ))}
@@ -190,7 +197,7 @@ export function GuideView({ tab }: { tab: GuideTabId }) {
 
 /** はじめかたの1枚。リンクがあれば、押すとその画面へ（できることと重ねないため、リンクはここに持たせる） */
 function StepBody({ href, children }: { href?: string; children: React.ReactNode }) {
-  const cls = "flex h-full items-center gap-3 px-3.5 py-3 min-[900px]:flex-col min-[900px]:items-start";
+  const cls = "flex h-full flex-col";
   return href ? (
     <Link href={href} className={`${cls} active:bg-[#f7f5ef]`}>
       {children}
