@@ -41,8 +41,8 @@ const CHOICES: {
     role: "ATTENDEE",
     Icon: Gamepad2,
     title: "ゲームで遊ぶ",
-    desc: "会場のQRやコードで、スタンプラリーなどに参加",
-    href: "/play/code",
+    desc: "近くのスタンプラリーやクイズ。参加コードからも",
+    href: "/?kind=game",
     tone: "bg-amber-50 text-amber-600 ring-amber-100 dark:bg-amber-950/40 dark:text-amber-300 dark:ring-amber-900",
   },
   {
@@ -308,9 +308,21 @@ export default function OnboardingPage() {
   return (
     <div className="min-h-screen-dvh bg-[var(--mg-paper)] dark:bg-zinc-950">
       <div className="mx-auto w-full max-w-xl px-5 pt-[max(1.75rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] tablet:py-12">
-        <p className="text-[11px] font-semibold tracking-[0.25em] text-[var(--accent)] uppercase">MachiGlyph</p>
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-[11px] font-semibold tracking-[0.25em] text-[var(--accent)] uppercase">MachiGlyph</p>
+          {/* 急いでいる人のために、上にも「あとで」を置く */}
+          <button
+            type="button"
+            onClick={handleSkip}
+            disabled={busy}
+            className="flex h-8 items-center gap-0.5 rounded-full px-2 text-[12.5px] font-semibold text-zinc-500 hover:text-zinc-800 disabled:opacity-50 dark:text-zinc-400"
+          >
+            あとで
+            <ChevronRight className="h-4 w-4" aria-hidden />
+          </button>
+        </div>
         <h1 className="mt-2 font-serif text-[1.6rem] font-semibold leading-snug text-zinc-900 tablet:text-3xl dark:text-zinc-50">ようこそ、MachiGlyph へ</h1>
-        <p className="mt-1.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">ふたつだけ教えてください。あとからマイページで変えられます。</p>
+        <p className="mt-1.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">名前と地域を教えてください。どちらも、あとからマイページで変えられます。</p>
 
         <div className="mt-4">{profileFields}</div>
 

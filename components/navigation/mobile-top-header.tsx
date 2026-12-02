@@ -157,6 +157,8 @@ export function MobileTopHeader({ className }: Props) {
           </div>
           <span className="min-w-0 flex-1" aria-hidden />
 
+          {/* 初めての画面では、モードの切り替えとお知らせを出さない（始めたばかりの人が迷わないように） */}
+          {pathname === "/onboarding" ? null : (
           <div className="flex shrink-0 items-center justify-end gap-1.5">
             <Link
               href={organizerArea ? "/" : ORGANIZER_MOBILE_HOME_HREF}
@@ -175,6 +177,7 @@ export function MobileTopHeader({ className }: Props) {
             {/* 開発者だけに出る管理画面ボタン（ほかの人には何も出ない） */}
             {organizerArea ? <OrganizerAccountMenu compact /> : null}
           </div>
+          )}
         </div>
 
         {/* 2行目：まちの情報｜みんなの投稿（利用者側だけ） */}
