@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ChevronDown, Mail } from "lucide-react";
 import { ORGANIZER_CATALOG_PLANS } from "@/lib/organizer-plans";
+import { StepsSliderDots } from "@/components/guide/StepsSliderDots";
 import { ORGANIZER_GAME_TYPES } from "@/lib/organizer/game-types";
 import {
   GUIDE_SECTIONS,
@@ -94,7 +95,7 @@ export function GuideView({ tab }: { tab: GuideTabId }) {
         {/* ── はじめかた：番号・ひとこと・本物の画面（スマホは縦、広い画面は横に並べる） ── */}
         <Section title={section.stepsTitle}>
           {/* スマホは横にスライド（縦に積むと長くなるため）。広い画面は4つ横並び */}
-          <ol className="-mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden tablet:mx-0 tablet:grid tablet:grid-cols-2 tablet:overflow-visible tablet:px-0 min-[900px]:grid-cols-4">
+          <ol id={`guide-steps-${tab}`} className="-mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden tablet:mx-0 tablet:grid tablet:grid-cols-2 tablet:overflow-visible tablet:px-0 min-[900px]:grid-cols-4">
             {section.steps.map((step, i) => (
               <li key={step.title} className={`w-[78%] shrink-0 snap-start overflow-hidden ${CARD} tablet:w-auto`}>
                 <StepBody href={step.href}>
@@ -118,10 +119,10 @@ export function GuideView({ tab }: { tab: GuideTabId }) {
               </li>
             ))}
           </ol>
-          <p className="mt-1.5 flex justify-between text-[11.5px] text-[#8a857c]">
-            <span className="tablet:invisible">横にスライドできます →</span>
-            {section.steps.some((st) => st.image) ? <span>画面は見本です</span> : null}
-          </p>
+          <div className="mt-1 flex items-center justify-between text-[11.5px] text-[#8a857c]">
+            <StepsSliderDots targetId={`guide-steps-${tab}`} count={section.steps.length} />
+            {section.steps.some((st) => st.image) ? <span className="tablet:ml-auto">画面は見本です</span> : null}
+          </div>
         </Section>
 
         {/* ── できること：アイコンと名前のタイル。押すと説明が開く ── */}

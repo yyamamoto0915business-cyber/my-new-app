@@ -141,10 +141,10 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
     ],
     stepsTitle: "主催の流れ",
     steps: [
-      { title: "登録", text: "無料で主催者登録。団体名と連絡先を入れる" },
+      { title: "登録", text: "無料で主催者登録。表示する名前を入れるだけ", image: "/guide/host-1.webp" },
       { title: "掲載", text: "イベントや募集を作る。下書き保存もできる", image: "/guide/host-2.webp" },
       { title: "当日", text: "QRで受付。レジや景品の引き換えも同じ画面で", image: "/guide/host-3.webp" },
-      { title: "ふりかえり", text: "参加した人の数やゲームの結果を見る" },
+      { title: "ふりかえり", text: "参加した人の数や売上を、グラフで見る", image: "/guide/host-4.webp" },
     ],
     featuresTitle: "できること",
     features: [
@@ -234,9 +234,9 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
     stepsTitle: "はじめかた",
     steps: [
       { title: "ページを作る", text: "写真・メニュー・営業時間などを登録", image: "/guide/store-1.webp" },
-      { title: "お知らせ", text: "新メニューやお休みを、いつでも更新" },
+      { title: "お知らせ", text: "新メニューやお休みを、いつでも更新", image: "/guide/store-2.webp" },
       { title: "クーポン", text: "先着の数と期間を決めて配る", image: "/guide/store-3.webp" },
-      { title: "イベント", text: "ワークショップやゲームのスポットにも" },
+      { title: "イベント", text: "お店めぐりラリーのスポットにも。特典で来店のきっかけに", image: "/guide/store-4.webp" },
     ],
     featuresTitle: "できること",
     features: [
