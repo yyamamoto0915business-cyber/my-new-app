@@ -100,16 +100,19 @@ export function GuideView({ tab }: { tab: GuideTabId }) {
               <li key={step.title} className={`w-[78%] shrink-0 snap-start overflow-hidden ${CARD} tablet:w-auto`}>
                 <StepBody href={step.href}>
                 {step.image ? (
-                  // 画面はカードの上半分に大きく。大事なところが見える高さで切り取る（Safari でもゆがまないよう、画像に直接指定）
-                  <div className="relative h-[200px] w-full shrink-0 overflow-hidden border-b border-[#ece7da] bg-[#eef1ec] min-[900px]:h-[220px]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={step.image}
-                      alt={`${step.title}の画面`}
-                      loading="lazy"
-                      className="absolute inset-0 block h-full w-full"
-                      style={{ objectFit: "cover", objectPosition: step.imageFocus ?? "50% 0%" }}
-                    />
+                  // スマホの形（黒い縁・角丸）を大きく置き、下はカードの端で切る。ひと目でスマホの画面とわかるように
+                  <div className="relative h-[210px] w-full shrink-0 overflow-hidden border-b border-[#ece7da] bg-gradient-to-b from-[#eef3ee] to-[#e4ebe4] min-[900px]:h-[230px]">
+                    <div className="absolute left-1/2 top-4 h-[400px] w-[184px] -translate-x-1/2 overflow-hidden rounded-[28px] border-[5px] border-[#232a25] bg-white shadow-[0_10px_24px_rgba(23,63,44,0.22)]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={step.image}
+                        alt={`${step.title}の画面`}
+                        loading="lazy"
+                        className="absolute left-0 block w-full max-w-none"
+                        // 大事なところが見えるよう、画面を少しスクロールした位置から見せる（高さに対する割合）
+                        style={{ top: 0, height: "auto", transform: `translateY(-${(step.imageTop ?? 0) * 100}%)` }}
+                      />
+                    </div>
                   </div>
                 ) : null}
                 <div className="min-w-0 px-3.5 py-3">

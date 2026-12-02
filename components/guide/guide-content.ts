@@ -27,8 +27,8 @@ export function parseGuideTab(value: string | string[] | undefined): GuideTabId 
 }
 
 /** image：その手順の本物の画面（見本データ。public/guide/） */
-/** imageFocus：画面のどの高さを見せるか（object-position。既定は上） */
-export type GuideStep = { title: string; text: string; image?: string; imageFocus?: string; href?: string };
+/** imageTop：画面をどこまでスクロールした位置から見せるか（画面の高さに対する割合。既定は0＝上から） */
+export type GuideStep = { title: string; text: string; image?: string; imageTop?: number; href?: string };
 
 export type GuideFeature = {
   /** まとまりの見出し（同じ見出しのものを1つにまとめて出す） */
@@ -68,8 +68,8 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
     stepsTitle: "参加の流れ",
     steps: [
       { title: "さがす", text: "地域やジャンルで、イベントやお店をさがす", image: "/guide/join-1.webp", href: "/events" },
-      { title: "申し込む", text: "無料のアカウントで申し込み。参加費はカードなどで", image: "/guide/join-2.webp", imageFocus: "50% 38%" },
-      { title: "受付", text: "届いた参加パスのQRを、会場で見せるだけ", image: "/guide/join-3.webp", imageFocus: "50% 58%", href: "/pass" },
+      { title: "申し込む", text: "無料のアカウントで申し込み。参加費はカードなどで", image: "/guide/join-2.webp", imageTop: 0.17 },
+      { title: "受付", text: "届いた参加パスのQRを、会場で見せるだけ", image: "/guide/join-3.webp", imageTop: 0.4, href: "/pass" },
       { title: "遊ぶ", text: "会場のQRでゲーム。クリアでポイントや特典", image: "/guide/join-4.webp", href: "/?kind=game" },
     ],
     featuresTitle: "できること",
@@ -142,10 +142,10 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
     ],
     stepsTitle: "主催の流れ",
     steps: [
-      { title: "登録", text: "無料で主催者登録。表示する名前を入れるだけ", image: "/guide/host-1.webp", imageFocus: "50% 40%" },
-      { title: "掲載", text: "イベントや募集を作る。下書き保存もできる", image: "/guide/host-2.webp", imageFocus: "50% 45%" },
+      { title: "登録", text: "無料で主催者登録。表示する名前を入れるだけ", image: "/guide/host-1.webp", imageTop: 0.19 },
+      { title: "掲載", text: "イベントや募集を作る。下書き保存もできる", image: "/guide/host-2.webp", imageTop: 0.42 },
       { title: "当日", text: "QRで受付。レジや景品の引き換えも同じ画面で", image: "/guide/host-3.webp" },
-      { title: "ふりかえり", text: "参加した人の数や売上を、グラフで見る", image: "/guide/host-4.webp", imageFocus: "50% 48%" },
+      { title: "ふりかえり", text: "参加した人の数や売上を、グラフで見る", image: "/guide/host-4.webp", imageTop: 0.22 },
     ],
     featuresTitle: "できること",
     features: [
@@ -234,10 +234,10 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
     ],
     stepsTitle: "はじめかた",
     steps: [
-      { title: "ページを作る", text: "写真・メニュー・営業時間などを登録", image: "/guide/store-1.webp", imageFocus: "50% 34%" },
+      { title: "ページを作る", text: "写真・メニュー・営業時間などを登録", image: "/guide/store-1.webp", imageTop: 0.25 },
       { title: "お知らせ", text: "新メニューやお休みを、いつでも更新", image: "/guide/store-2.webp" },
       { title: "クーポン", text: "先着の数と期間を決めて配る", image: "/guide/store-3.webp" },
-      { title: "イベント", text: "お店めぐりラリーのスポットにも。特典で来店のきっかけに", image: "/guide/store-4.webp", imageFocus: "50% 52%" },
+      { title: "イベント", text: "お店めぐりラリーのスポットにも。特典で来店のきっかけに", image: "/guide/store-4.webp", imageTop: 0.34 },
     ],
     featuresTitle: "できること",
     features: [
