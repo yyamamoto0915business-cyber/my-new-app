@@ -33,7 +33,8 @@ export function parseGuideTab(value: string | string[] | undefined): GuideTabId 
   return v === "host" || v === "store" ? v : "join";
 }
 
-export type GuideStep = { title: string; text: string };
+/** image：その手順の本物の画面（見本データ。public/guide/） */
+export type GuideStep = { title: string; text: string; image?: string };
 
 export type GuideFeature = {
   /** まとまりの見出し（同じ見出しのものを1つにまとめて出す） */
@@ -72,10 +73,10 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
     ],
     stepsTitle: "参加の流れ",
     steps: [
-      { title: "さがす", text: "地域やジャンルで、イベントやお店をさがす" },
-      { title: "申し込む", text: "無料のアカウントで申し込み。参加費はカードなどで" },
-      { title: "受付", text: "届いた参加パスのQRを、会場で見せるだけ" },
-      { title: "遊ぶ", text: "会場のQRでゲーム。クリアでポイントや特典" },
+      { title: "さがす", text: "地域やジャンルで、イベントやお店をさがす", image: "/guide/join-1.webp" },
+      { title: "申し込む", text: "無料のアカウントで申し込み。参加費はカードなどで", image: "/guide/join-2.webp" },
+      { title: "受付", text: "届いた参加パスのQRを、会場で見せるだけ", image: "/guide/join-3.webp" },
+      { title: "遊ぶ", text: "会場のQRでゲーム。クリアでポイントや特典", image: "/guide/join-4.webp" },
     ],
     featuresTitle: "できること",
     features: [
@@ -172,8 +173,8 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
     stepsTitle: "主催の流れ",
     steps: [
       { title: "登録", text: "無料で主催者登録。団体名と連絡先を入れる" },
-      { title: "掲載", text: "イベントや募集を作る。下書き保存もできる" },
-      { title: "当日", text: "QRで受付。レジや景品の引き換えも同じ画面で" },
+      { title: "掲載", text: "イベントや募集を作る。下書き保存もできる", image: "/guide/host-2.webp" },
+      { title: "当日", text: "QRで受付。レジや景品の引き換えも同じ画面で", image: "/guide/host-3.webp" },
       { title: "ふりかえり", text: "参加した人の数やゲームの結果を見る" },
     ],
     featuresTitle: "できること",
@@ -281,9 +282,9 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
     ],
     stepsTitle: "はじめかた",
     steps: [
-      { title: "ページを作る", text: "写真・メニュー・営業時間などを登録" },
+      { title: "ページを作る", text: "写真・メニュー・営業時間などを登録", image: "/guide/store-1.webp" },
       { title: "お知らせ", text: "新メニューやお休みを、いつでも更新" },
-      { title: "クーポン", text: "先着の数と期間を決めて配る" },
+      { title: "クーポン", text: "先着の数と期間を決めて配る", image: "/guide/store-3.webp" },
       { title: "イベント", text: "ワークショップやゲームのスポットにも" },
     ],
     featuresTitle: "できること",
