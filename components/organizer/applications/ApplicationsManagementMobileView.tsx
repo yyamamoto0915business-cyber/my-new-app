@@ -360,36 +360,36 @@ export function ApplicationsManagementMobileView({
     <div className="flex min-h-screen-dvh flex-col gap-3 bg-[linear-gradient(180deg,#fbf9f3_0%,#f7f6f0_40%,#f7f9f6_100%)] px-3.5 pb-28 pt-3">
       {/* ── 募集のカード（写真・題名・状態・ボタン） ───────────── */}
       <header className="overflow-hidden rounded-[22px] border border-[#e6e1d2] bg-white shadow-[0_6px_20px_rgba(22,56,40,0.07)]">
-        {photo ? (
-          // 縦長の画像でも切れないよう、同じ写真をぼかして敷き、上に全体を収める（お店の管理画面と同じ）
-          <div className="relative h-[168px] overflow-hidden bg-[#eef2ec]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photo} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-2xl" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photo} alt="" className="absolute inset-0 h-full w-full object-contain" />
-          </div>
-        ) : (
-          // 写真がないとき：お店・キッチンカーの管理画面と同じ点線の「カバー写真を追加」
-          <div className="bg-[#faf7ee] p-2">
-            <button
-              type="button"
-              onClick={onEdit}
-              className="flex h-[64px] w-full items-center justify-center gap-1.5 rounded-[14px] border-[1.5px] border-dashed border-[#d6ccb0] bg-[#fffcf3] text-[13px] font-bold text-[#8a6d1f]"
-            >
-              <ImageIcon className="h-4 w-4" aria-hidden />
-              カバー写真を追加
-            </button>
-          </div>
-        )}
-        <div className="px-4 pb-4 pt-3">
-          <p className="flex items-center gap-2 text-[10.5px] font-bold tracking-[0.2em] text-[#b0913f]">
-            <span className="h-px w-5 bg-[#d9bc6e]" aria-hidden />
+        <div className="px-4 pb-4 pt-3.5">
+          <div className="flex items-start gap-3">
+            {/* 写真は題名の左に小さく（縦の長さを減らす）。ないときは点線の「写真を追加」 */}
+            {photo ? (
+              <span className="relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-[14px] bg-[#eef2ec]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={onEdit}
+                className="flex h-[76px] w-[76px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[14px] border-[1.5px] border-dashed border-[#d6ccb0] bg-[#fffcf3] text-[10.5px] font-bold leading-tight text-[#8a6d1f]"
+              >
+                <ImageIcon className="h-4 w-4" aria-hidden />
+                写真を
+                <br />
+                追加
+              </button>
+            )}
+            <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-2 text-[10.5px] font-bold tracking-[0.16em] text-[#b0913f]">
             {vendor ? "出店者募集" : "スタッフ募集"}・応募の管理
           </p>
-          <h1 className="mt-1 text-[20px] font-semibold leading-snug text-[#163828] [overflow-wrap:anywhere] [word-break:keep-all]" style={{ fontFamily: SERIF }}>
+          <h1 className="mt-0.5 text-[18px] font-semibold leading-snug text-[#163828] [overflow-wrap:anywhere] [word-break:keep-all]" style={{ fontFamily: SERIF }}>
             {recruitmentTitle}
           </h1>
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] font-semibold text-[#3f5248]">
+            </div>
+          </div>
+          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] font-semibold text-[#3f5248]">
             <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-bold", statusPill.className)}>{statusPill.label}</span>
             <span className="inline-flex items-center gap-1">
               <Calendar className="h-3.5 w-3.5 text-[#b0913f]" aria-hidden />
@@ -596,11 +596,11 @@ export function ApplicationsManagementMobileView({
               </button>
             </div>
           ) : (
-            <div className="flex flex-col items-center rounded-[20px] border border-[#ebeee8] bg-white px-6 py-9 text-center">
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#f4f1e6] text-[#b0913f]">
-                <Inbox className="h-6 w-6" aria-hidden />
+            <div className="flex flex-col items-center rounded-[20px] border border-[#ebeee8] bg-white px-5 py-5 text-center">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#f4f1e6] text-[#b0913f]">
+                <Inbox className="h-5 w-5" aria-hidden />
               </span>
-              <p className="mt-3 text-[16px] font-semibold text-[#163828]" style={{ fontFamily: SERIF }}>
+              <p className="mt-2 text-[15px] font-semibold text-[#163828]" style={{ fontFamily: SERIF }}>
                 {status === "draft" ? "公開すると、ここに申し込みが届きます" : "まだ申し込みはありません"}
               </p>
               <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#7b877f]">
