@@ -420,6 +420,8 @@ function OrganizerRecruitmentDetailContent({
           recruitmentId={resolvedId}
           recruitmentTitle={recruitment.title}
           recruitmentDescription={recruitment.description}
+          recruitmentType={recruitment.type ?? null}
+          recruitmentStatus={recruitment.status}
           eventTitle={(recruitment as { events?: { title?: string } | null }).events?.title ?? null}
           startAt={recruitment.start_at}
           endAt={recruitment.end_at}

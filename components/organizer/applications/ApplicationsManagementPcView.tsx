@@ -1,16 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   Calendar,
   Check,
   ChevronDown,
-  ChevronRight,
   Clock,
+  Copy,
+  Eye,
+  Inbox,
+  LayoutGrid,
   MessageCircle,
   Pencil,
   Search,
   Send,
+  UserRound,
   Users,
   X,
 } from "lucide-react";
@@ -23,6 +28,14 @@ import {
   ApplicationFormAnswerSections,
   getApplicationFormViewModel,
 } from "./ApplicationFormAnswerSections";
+
+/**
+ * 主催者：1つの募集に届いた申し込みを見て、承認・却下・連絡する画面（PC）。
+ * 上：募集の帯（状態・見た目を確かめる・編集）と4つの数字 → 下：申し込みの一覧｜選んだ人の詳しい情報。
+ * スタッフ（ボランティア）募集と出店者募集の両方で使う（言葉だけ変える）。
+ */
+
+const SERIF = "var(--font-serif-display), 'Shippori Mincho', serif";
 
 const QUICK_NOTIFY_MESSAGES = [
   {
@@ -52,6 +65,10 @@ type Props = {
   recruitmentId: string;
   recruitmentTitle: string;
   recruitmentDescription?: string;
+  /** 'vendor' なら出店者募集 */
+  recruitmentType?: string | null;
+  /** draft / public / closed */
+  recruitmentStatus?: string | null;
   eventTitle?: string | null;
   startAt?: string | null;
   endAt?: string | null;
@@ -83,11 +100,11 @@ type Props = {
 };
 
 const AVATAR_COLORS = [
-  "bg-[#dce8f4] text-[#2B3A6B]",
-  "bg-[#e8f0e4] text-[#3a633d]",
-  "bg-[#f5ebe0] text-[#8b5a2b]",
-  "bg-[#ede8f5] text-[#5a4a7a]",
-  "bg-[#f0e8dc] text-[#6b5344]",
+  "bg-[#e6efe8] text-[#24523a]",
+  "bg-[#f6ecd5] text-[#8a6a1f]",
+  "bg-[#e9eef6] text-[#33507a]",
+  "bg-[#f3e6ea] text-[#8a3f58]",
+  "bg-[#ece8f4] text-[#5a4a7a]",
 ];
 
 function initialsFromName(name: string): string {
@@ -111,23 +128,16 @@ function resolveDisplayName(app: Application): string {
 function formatApplicationDate(iso: string | null | undefined): string {
   if (!iso) return "—";
   const d = new Date(iso);
-  const date = d.toLocaleDateString("ja-JP", {
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-  });
-  const time = d.toLocaleTimeString("ja-JP", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
+  const date = d.toLocaleDateString("ja-JP", { month: "numeric", day: "numeric" });
+  const time = d.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", hour12: false });
   return `${date} ${time}`;
 }
 
 function formatEventDate(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "日にち未定";
   const d = new Date(iso);
   return d.toLocaleDateString("ja-JP", {
+    timeZone: "UTC",
     year: "numeric",
     month: "numeric",
     day: "numeric",
@@ -139,28 +149,19 @@ function formatTimeRange(startAt: string | null | undefined, endAt: string | nul
   const start =
     startAt && typeof startAt === "string" && startAt.length > 10 ? startAt.slice(11, 16) : "";
   const end = endAt && typeof endAt === "string" && endAt.length > 10 ? endAt.slice(11, 16) : "";
-  if (start && end) return `${start} - ${end}`;
-  if (start) return start;
-  return "—";
+  if (start && end) return `${start}〜${end}`;
+  if (start) return `${start}〜`;
+  return "時間未定";
 }
 
 function statusMeta(status: string): { label: string; className: string } {
-  if (status === "pending") {
-    return { label: "未確認", className: "border-amber-200/90 bg-amber-50/90 text-amber-800" };
-  }
-  if (status === "on_hold") {
-    return { label: "保留", className: "border-yellow-200 bg-yellow-50 text-yellow-800" };
-  }
-  if (status === "checked_in") {
-    return { label: "到着済み", className: "border-emerald-200/80 bg-emerald-50/90 text-emerald-800" };
-  }
-  if (status === "accepted" || status === "confirmed") {
-    return { label: "承認済み", className: "border-emerald-200/80 bg-emerald-50/90 text-emerald-800" };
-  }
-  if (status === "rejected") {
-    return { label: "却下", className: "border-red-200/80 bg-red-50/90 text-red-700" };
-  }
-  return { label: status, className: "border-[#e8e6e0] bg-[#f5f4f0] text-[#6b6762]" };
+  if (status === "pending") return { label: "未確認", className: "bg-[#fbe7dc] text-[#b04c22]" };
+  if (status === "on_hold") return { label: "保留", className: "bg-[#fbf3dc] text-[#8a6a1f]" };
+  if (status === "checked_in") return { label: "到着済み", className: "bg-[#e6f4ea] text-[#1f6a42]" };
+  if (status === "accepted" || status === "confirmed")
+    return { label: "承認済み", className: "bg-[#e6f4ea] text-[#1f6a42]" };
+  if (status === "rejected") return { label: "見送り", className: "bg-[#f1efea] text-[#7b766c]" };
+  return { label: status, className: "bg-[#f1efea] text-[#6b6762]" };
 }
 
 function ApplicantListItem({
@@ -168,6 +169,7 @@ function ApplicantListItem({
   index,
   selected,
   checked,
+  roleLabel,
   onToggleCheck,
   onSelect,
 }: {
@@ -175,16 +177,15 @@ function ApplicantListItem({
   index: number;
   selected: boolean;
   checked: boolean;
+  roleLabel: string;
   onToggleCheck: () => void;
   onSelect: () => void;
 }) {
   const name = resolveDisplayName(application);
-  const email = application.user?.email ?? "";
   const meta = statusMeta(application.status);
   const avatarColor = AVATAR_COLORS[index % AVATAR_COLORS.length];
-  const message = application.message?.trim() || "メッセージ未入力";
-  const roleLabel = application.role_assigned?.trim() || "未指定";
-  const isAcceptedStaff =
+  const message = application.message?.trim();
+  const isAccepted =
     application.status === "accepted" ||
     application.status === "confirmed" ||
     application.status === "checked_in";
@@ -192,7 +193,10 @@ function ApplicantListItem({
 
   return (
     <article
-      className={cn("mg-apps-split__list-item", selected && "is-selected")}
+      className={cn(
+        "relative cursor-pointer border-b border-[#f0ede4] px-4 py-3 transition-colors last:border-b-0",
+        selected ? "bg-[#f4f8f3]" : "hover:bg-[#fbfaf6]",
+      )}
       onClick={onSelect}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -202,8 +206,10 @@ function ApplicantListItem({
       }}
       role="button"
       tabIndex={0}
+      aria-pressed={selected}
     >
-      <div className="flex items-start gap-2.5">
+      {selected ? <span className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-[#c9a54e]" aria-hidden /> : null}
+      <div className="flex items-start gap-3">
         <input
           type="checkbox"
           checked={checked}
@@ -212,56 +218,25 @@ function ApplicantListItem({
             onToggleCheck();
           }}
           onClick={(e) => e.stopPropagation()}
-          className="mt-1 h-3.5 w-3.5 rounded border-[#d0d6cc]"
+          className="mt-3 h-3.5 w-3.5 rounded border-[#d0d6cc] accent-[#173f2c]"
           aria-label={`${name}を選択`}
         />
-        <div
-          className={cn(
-            "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-bold",
-            avatarColor
-          )}
-        >
+        <div className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[13px] font-bold", avatarColor)}>
           {initialsFromName(name)}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="truncate text-[13px] font-semibold text-[#1a2818]">{name}</p>
-              {email ? (
-                <p className="mt-0.5 truncate text-[11px] text-[#8a9e80]" title={email}>
-                  {email}
-                </p>
-              ) : null}
-            </div>
-            <span className={cn("shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium", meta.className)}>
-              {meta.label}
-            </span>
+          <div className="flex items-center justify-between gap-2">
+            <p className="truncate text-[14px] font-bold text-[#163828]">{name}</p>
+            <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold", meta.className)}>{meta.label}</span>
           </div>
-          <p className="mt-1.5 text-[11px] text-[#6b7569]">
-            希望役割: {roleLabel}
-            <span className="mx-1.5 text-[#d0d6cc]">·</span>
-            応募日時: {formatApplicationDate(application.created_at)}
-            {isAcceptedStaff ? (
-              <>
-                <span className="mx-1.5 text-[#d0d6cc]">·</span>
-                <span className={arrived ? "font-medium text-[#3a7a28]" : "text-[#c4891a]"}>
-                  {arrived ? "到着済" : "未到着"}
-                </span>
-              </>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11.5px] text-[#7b877f]">
+            <span className="font-semibold text-[#3f6250]">{roleLabel}</span>
+            <span>{formatApplicationDate(application.created_at)}</span>
+            {isAccepted ? (
+              <span className={arrived ? "font-bold text-[#1f6a42]" : "font-bold text-[#b07a1a]"}>{arrived ? "到着済み" : "未到着"}</span>
             ) : null}
           </p>
-          <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-[#6b7569]">{message}</p>
-          <button
-            type="button"
-            className="mt-1.5 inline-flex items-center gap-0.5 text-[11px] font-medium text-[#2B3A6B] hover:underline"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelect();
-            }}
-          >
-            詳細
-            <ChevronRight className="h-3 w-3" aria-hidden />
-          </button>
+          {message ? <p className="mt-1 line-clamp-1 text-[12px] text-[#5f6d64]">{message}</p> : null}
         </div>
       </div>
     </article>
@@ -272,6 +247,7 @@ function DetailPanel({
   application,
   recruitmentTimeLabel,
   formConfig,
+  vendor,
   onAccept,
   onReject,
   onHold,
@@ -282,6 +258,7 @@ function DetailPanel({
   application: Application | null;
   recruitmentTimeLabel: string;
   formConfig?: ApplicationFormConfig | null;
+  vendor: boolean;
   onAccept: (appId: string) => void;
   onReject: (appId: string) => void;
   onHold: (appId: string) => void;
@@ -298,11 +275,15 @@ function DetailPanel({
 
   if (!application) {
     return (
-      <div className="mg-apps-split__detail flex min-h-0 items-center justify-center px-6 py-16 text-center">
-        <div>
-          <p className="text-[13px] font-medium text-[#526448]">応募者を選択してください</p>
-          <p className="mt-1 text-[11px] text-[#8a9e80]">左の一覧から詳細を確認できます</p>
-        </div>
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-8 text-center">
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#f4f1e6] text-[#b0913f]">
+          <UserRound className="h-6 w-6" aria-hidden />
+        </span>
+        <p className="mt-3 text-[14px] font-bold text-[#163828]">申し込んだ人を選ぶと、ここに出ます</p>
+        <p className="mt-1 text-[12px] leading-relaxed text-[#7b877f]">
+          {vendor ? "屋号・売るもの・電源などの回答を見て、" : "回答を見て、"}
+          承認・見送り・メッセージができます
+        </p>
       </div>
     );
   }
@@ -329,169 +310,126 @@ function DetailPanel({
     }
   };
 
+  const btn = "inline-flex h-10 items-center justify-center gap-1.5 rounded-[12px] px-4 text-[13px] font-bold transition";
+
   return (
-    <div className="mg-apps-split__detail flex min-h-0 flex-col">
-      <div className="shrink-0 border-b border-[#f0f2ec] px-4 py-3">
-        <div className="flex items-start gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e8f0e4] text-[12px] font-bold text-[#3a633d]">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="shrink-0 border-b border-[#f0ede4] px-5 py-4">
+        <div className="flex items-start gap-3">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#e6efe8] text-[16px] font-bold text-[#24523a]">
             {initialsFromName(name)}
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-[15px] font-semibold text-[#1a2818]">{name}</h2>
-              <span className={cn("rounded-full border px-2 py-0.5 text-[10px] font-medium", meta.className)}>
-                {meta.label}
-              </span>
+              <h2 className="text-[18px] font-semibold text-[#163828]" style={{ fontFamily: SERIF }}>
+                {name}
+              </h2>
+              <span className={cn("rounded-full px-2 py-0.5 text-[10.5px] font-bold", meta.className)}>{meta.label}</span>
               {isAccepted ? (
-                <span
-                  className={cn(
-                    "rounded-full border px-2 py-0.5 text-[10px] font-medium",
-                    arrived
-                      ? "border-emerald-200/80 bg-emerald-50 text-emerald-800"
-                      : "border-amber-200/80 bg-amber-50 text-amber-800"
-                  )}
-                >
-                  {arrived ? "到着済" : "未到着"}
+                <span className={cn("rounded-full px-2 py-0.5 text-[10.5px] font-bold", arrived ? "bg-[#e6f4ea] text-[#1f6a42]" : "bg-[#fbf3dc] text-[#8a6a1f]")}>
+                  {arrived ? "到着済み" : "未到着"}
                 </span>
               ) : null}
             </div>
-            {email ? <p className="mt-0.5 truncate text-[11px] text-[#8a9e80]">{email}</p> : null}
-            <p className="mt-0.5 text-[10px] text-[#b0bab0]">
-              応募日時: {formatApplicationDate(application.created_at)}
-              {arrived ? (
-                <>
-                  <span className="mx-1 text-[#d0d6cc]">·</span>
-                  到着 {formatApplicationDate(application.checked_in_at)}
-                </>
-              ) : null}
+            {email ? <p className="mt-0.5 truncate text-[12px] text-[#7b877f]">{email}</p> : null}
+            <p className="mt-0.5 text-[11px] text-[#a3aba5]">
+              申し込み {formatApplicationDate(application.created_at)}
+              {arrived ? `・到着 ${formatApplicationDate(application.checked_in_at)}` : ""}
             </p>
           </div>
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 space-y-3.5 overflow-y-auto px-4 py-3">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
         <div className="grid grid-cols-2 gap-2">
-          <div className="rounded-lg border border-[#f0f2ec] bg-[#fafcf8] px-2.5 py-2">
-            <p className="text-[10px] font-medium text-[#6b7569]">希望役割</p>
-            <p className="mt-0.5 text-[12px] font-medium text-[#1a2818]">{roleLabel}</p>
+          <div className="rounded-[12px] bg-[#f7f6f1] px-3 py-2.5">
+            <p className="text-[10.5px] font-bold text-[#9a8550]">{vendor ? "出店の種類" : "希望の役割"}</p>
+            <p className="mt-0.5 text-[13.5px] font-bold text-[#163828]">{roleLabel}</p>
           </div>
-          <div className="rounded-lg border border-[#f0f2ec] bg-[#fafcf8] px-2.5 py-2">
-            <p className="text-[10px] font-medium text-[#6b7569]">募集時間帯</p>
-            <p className="mt-0.5 text-[12px] font-medium text-[#1a2818]">{recruitmentTimeLabel}</p>
+          <div className="rounded-[12px] bg-[#f7f6f1] px-3 py-2.5">
+            <p className="text-[10.5px] font-bold text-[#9a8550]">{vendor ? "出店の時間" : "活動の時間"}</p>
+            <p className="mt-0.5 text-[13.5px] font-bold text-[#163828]">{recruitmentTimeLabel}</p>
           </div>
         </div>
 
-        <ApplicationFormAnswerSections
-          application={application}
-          formConfig={formConfig}
-        />
+        <ApplicationFormAnswerSections application={application} formConfig={formConfig} />
 
         <section>
-          <h3 className="text-[11px] font-semibold text-[#526448]">応募メッセージ</h3>
-          <p className="mt-1.5 whitespace-pre-wrap rounded-lg border border-[#f0f2ec] bg-white px-2.5 py-2 text-[12px] leading-relaxed text-[#3a3428]">
-            {message || "メッセージはまだ入力されていません。"}
+          <h3 className="text-[12px] font-bold text-[#3f6250]">{vendor ? "ひとこと" : "応募メッセージ"}</h3>
+          <p className="mt-1.5 whitespace-pre-wrap rounded-[12px] border border-[#efece3] bg-white px-3 py-2.5 text-[13px] leading-relaxed text-[#2b3a31]">
+            {message || "メッセージはありません。"}
           </p>
         </section>
 
         <section>
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-[11px] font-semibold text-[#526448]">メモ (主催者用)</h3>
-            <span className="text-[10px] tabular-nums text-[#b0bab0]">{memo.length} / 500</span>
+            <h3 className="text-[12px] font-bold text-[#3f6250]">メモ（主催者だけが見られます）</h3>
+            <span className="text-[10.5px] tabular-nums text-[#a3aba5]">{memo.length} / 500</span>
           </div>
           <textarea
             value={memo}
             onChange={(e) => setMemo(e.target.value.slice(0, 500))}
             onBlur={() => {
-              if ((application.organizer_memo ?? "") !== memo) {
-                void handleSaveMemo();
-              }
+              if ((application.organizer_memo ?? "") !== memo) void handleSaveMemo();
             }}
-            placeholder="メモを入力 (この内容は応募者には表示されません)"
+            placeholder="例：去年も出店・電源2口ほしい"
             rows={2}
-            className="mg-apps-mgmt-pc__textarea mt-1.5 w-full resize-y"
+            className="mt-1.5 w-full resize-y rounded-[12px] border border-[#e6e2d6] bg-[#fdfcf8] px-3 py-2 text-[13px] outline-none focus:border-[#173f2c] focus:bg-white"
           />
-          {saving ? <p className="mt-1 text-[10px] text-[#8a9e80]">保存中…</p> : null}
+          {saving ? <p className="mt-1 text-[11px] text-[#8a968c]">保存しています…</p> : null}
         </section>
       </div>
 
-      <div className="shrink-0 border-t border-[#f0f2ec] px-4 py-2.5">
+      <div className="shrink-0 border-t border-[#f0ede4] bg-[#fbfaf6] px-5 py-3">
         <div className="flex flex-wrap gap-2">
           {isPending ? (
             <>
               <button
                 type="button"
                 onClick={() => onAccept(application.id)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#3d6b2f] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-[#345a28]"
+                className={cn(btn, "flex-1 border-[1.5px] border-[#d9bc6e] bg-gradient-to-b from-[#245a3e] to-[#173f2c] text-[#f6ebc8] shadow-[0_3px_10px_rgba(14,42,29,0.18)]")}
               >
-                <Check className="h-3.5 w-3.5" aria-hidden />
+                <Check className="h-4 w-4" aria-hidden />
                 承認する
               </button>
-              <button
-                type="button"
-                onClick={() => onHold(application.id)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#e8c96a] bg-[#fffbeb] px-3 py-1.5 text-[12px] font-semibold text-[#8a6a10] hover:bg-[#fef3c7]"
-              >
-                <Clock className="h-3.5 w-3.5" aria-hidden />
+              <button type="button" onClick={() => onHold(application.id)} className={cn(btn, "border border-[#ecdcae] bg-[#fffbf0] text-[#8a6a1f] hover:bg-[#fbf3dc]")}>
+                <Clock className="h-4 w-4" aria-hidden />
                 保留
               </button>
-              <button
-                type="button"
-                onClick={() => onReject(application.id)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#f0b8b0] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#a33a2c] hover:bg-[#fef0ee]"
-              >
-                <X className="h-3.5 w-3.5" aria-hidden />
-                却下
+              <button type="button" onClick={() => onReject(application.id)} className={cn(btn, "border border-[#e6e2d6] bg-white text-[#7b4a3a] hover:bg-[#fdf3ef]")}>
+                <X className="h-4 w-4" aria-hidden />
+                見送る
               </button>
             </>
           ) : null}
           {canMarkArrived ? (
-            <button
-              type="button"
-              onClick={() => onCheckIn?.(application.id)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#b5dba0] bg-[#f4faef] px-3 py-1.5 text-[12px] font-semibold text-[#2a7530] hover:bg-[#eaf6e2]"
-            >
-              <Check className="h-3.5 w-3.5" aria-hidden />
+            <button type="button" onClick={() => onCheckIn?.(application.id)} className={cn(btn, "border border-[#b8dfc5] bg-[#eef8f1] text-[#1f6a42]")}>
+              <Check className="h-4 w-4" aria-hidden />
               到着を記録
             </button>
           ) : null}
-          {isAccepted ? (
-            <button
-              type="button"
-              onClick={() => onChat(application.user_id)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#3d6b2f] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-[#345a28]"
-            >
-              <MessageCircle className="h-3.5 w-3.5" aria-hidden />
-              チャットで連絡
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => onChat(application.user_id)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#e8e6e0] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#3a3428] hover:bg-[#fafaf8]"
-            >
-              <MessageCircle className="h-3.5 w-3.5" aria-hidden />
-              チャット
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => onChat(application.user_id)}
+            className={cn(
+              btn,
+              isAccepted
+                ? "flex-1 border-[1.5px] border-[#d9bc6e] bg-gradient-to-b from-[#245a3e] to-[#173f2c] text-[#f6ebc8]"
+                : "border border-[#dbe5dd] bg-white text-[#173f2c] hover:bg-[#f4f8f3]",
+            )}
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden />
+            {isAccepted ? "メッセージで連絡" : "メッセージ"}
+          </button>
           {isRejected ? (
-            <button
-              type="button"
-              onClick={() => onAccept(application.id)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#e8e6e0] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#3a3428] hover:bg-[#fafaf8]"
-            >
-              <Check className="h-3.5 w-3.5" aria-hidden />
+            <button type="button" onClick={() => onAccept(application.id)} className={cn(btn, "border border-[#dbe5dd] bg-white text-[#173f2c]")}>
+              <Check className="h-4 w-4" aria-hidden />
               承認に戻す
             </button>
           ) : null}
         </div>
-        {isPending || isAccepted ? (
-          <p className="mt-1.5 text-[10px] text-[#8a9e80]">
-            {isPending
-              ? "※ 承認すると参加者にお知らせが届き、参加パスが利用できます。"
-              : canMarkArrived
-                ? "※ 当日は参加パス提示が基本です。必要なら主催側で到着を記録できます。"
-                : "※ 個別連絡はチャット、一斉連絡は左の通知欄をご利用ください。"}
-          </p>
+        {isPending ? (
+          <p className="mt-2 text-[11px] text-[#8a968c]">承認すると、相手にお知らせが届きます。</p>
         ) : null}
       </div>
     </div>
@@ -501,6 +439,8 @@ function DetailPanel({
 export function ApplicationsManagementPcView({
   recruitmentId,
   recruitmentTitle,
+  recruitmentType,
+  recruitmentStatus,
   eventTitle,
   startAt,
   endAt,
@@ -533,173 +473,305 @@ export function ApplicationsManagementPcView({
   const [checkedIds, setCheckedIds] = useState<Set<string>>(new Set());
   const [bulkMessage, setBulkMessage] = useState("");
   const [bulkOpen, setBulkOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [publishing, setPublishing] = useState(false);
 
+  const vendor = recruitmentType === "vendor";
+  const status = recruitmentStatus ?? "public";
   const selected =
     filteredApplications.find((a) => a.id === selectedId) ?? filteredApplications[0] ?? null;
 
   const unconfirmedCount = pendingCount + onHoldCount;
-  const roleSummary = (roles ?? []).map((r) => r.name).filter(Boolean).join("・") || "—";
+  const roleSummary = (roles ?? []).map((r) => r.name).filter(Boolean).join("・");
+  const slotsTotal = (roles ?? []).reduce((a, r) => a + (Number(r.count) || 0), 0);
+  const limit = capacity && capacity > 0 ? capacity : slotsTotal > 0 ? slotsTotal : null;
   const timeLabel = formatTimeRange(startAt, endAt);
+  const publicPath = `/volunteer/${recruitmentId}`;
 
   const allVisibleChecked =
-    filteredApplications.length > 0 &&
-    filteredApplications.every((a) => checkedIds.has(a.id));
+    filteredApplications.length > 0 && filteredApplications.every((a) => checkedIds.has(a.id));
 
   const acceptedCheckedUserIds = filteredApplications
     .filter(
       (a) =>
         checkedIds.has(a.id) &&
-        (a.status === "accepted" || a.status === "confirmed" || a.status === "checked_in")
+        (a.status === "accepted" || a.status === "confirmed" || a.status === "checked_in"),
     )
     .map((a) => a.user_id);
 
   const notifyTargetLabel =
     acceptedCheckedUserIds.length > 0
-      ? `選択中 ${acceptedCheckedUserIds.length}名へ送信`
-      : `承認済み全員（${acceptedCount}名）へ送信`;
+      ? `選んだ ${acceptedCheckedUserIds.length}人に送ります`
+      : `承認した全員（${acceptedCount}人）に送ります`;
 
   const handleSendNotify = async () => {
     const content = bulkMessage.trim();
     if (!content) return;
-    const result = await onBulkSend(
-      content,
-      acceptedCheckedUserIds.length > 0 ? acceptedCheckedUserIds : undefined
-    );
+    const result = await onBulkSend(content, acceptedCheckedUserIds.length > 0 ? acceptedCheckedUserIds : undefined);
     if (result !== false) setBulkMessage("");
+  };
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}${publicPath}`);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* noop */
+    }
+  };
+
+  const publish = async () => {
+    if (publishing) return;
+    if (!window.confirm("この募集を公開しますか？まちの情報に載り、申し込みを受け付けます。")) return;
+    setPublishing(true);
+    try {
+      const res = await fetch(`/api/recruitments/${recruitmentId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "public" }),
+      });
+      if (!res.ok) {
+        const json = (await res.json().catch(() => ({}))) as { error?: string };
+        window.alert(json.error ?? "公開に失敗しました");
+        return;
+      }
+      window.location.reload();
+    } finally {
+      setPublishing(false);
+    }
   };
 
   const statusTabs = [
     { key: "all" as const, label: "すべて", count: total },
     { key: "pending" as const, label: "未確認", count: unconfirmedCount },
     { key: "accepted" as const, label: "承認済み", count: acceptedCount },
-    { key: "rejected" as const, label: "却下", count: rejectedCount },
+    { key: "rejected" as const, label: "見送り", count: rejectedCount },
   ];
 
+  const stats: { label: string; value: string; sub?: string; tone?: "alert"; Icon: typeof Users; bar?: number }[] = [
+    { label: "申し込み", value: `${total}`, sub: "件", Icon: Inbox },
+    { label: "未確認", value: `${unconfirmedCount}`, sub: "件", Icon: Clock, tone: unconfirmedCount > 0 ? "alert" : undefined },
+    { label: "承認済み", value: `${acceptedCount}`, sub: vendor ? "店" : "人", Icon: Check },
+    limit
+      ? {
+          label: vendor ? "区画の埋まり" : "定員の埋まり",
+          value: `${acceptedCount} / ${limit}`,
+          sub: vendor ? "区画" : "人",
+          Icon: vendor ? LayoutGrid : Users,
+          bar: Math.min(1, acceptedCount / limit),
+        }
+      : { label: "見送り", value: `${rejectedCount}`, sub: "件", Icon: X },
+  ];
+
+  const statusPill =
+    status === "draft"
+      ? { label: "下書き", className: "bg-[#fbf3dc] text-[#8a6a1f]" }
+      : status === "closed"
+        ? { label: "終了", className: "bg-[#f1efea] text-[#6b6762]" }
+        : { label: "公開中", className: "bg-[#e6f4ea] text-[#1f6a42]" };
+
   return (
-    <div
-      className="mg-apps-mgmt-pc flex min-h-0 w-full flex-1 flex-col gap-2 overflow-hidden"
-      data-apps-mgmt
-    >
-      <div className="shrink-0 space-y-1.5">
+    <div className="mg-apps-mgmt-pc flex min-h-0 w-full flex-1 flex-col gap-2.5 overflow-hidden" data-apps-mgmt>
+      <div className="shrink-0 space-y-2.5">
         <Breadcrumb
           className="text-[12px]"
           items={[
-            { label: "募集の管理", href: "/organizer/recruitments" },
-            { label: recruitmentTitle, href: `/organizer/recruitments/${recruitmentId}` },
-            { label: "応募確認" },
+            { label: "掲載管理", href: "/organizer/listings?kind=volunteer" },
+            { label: recruitmentTitle },
           ]}
         />
 
-        <header className="mg-apps-mgmt-pc__header">
-          <p className="mg-apps-mgmt-pc__eyebrow">応募管理</p>
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-            <h1 className="mg-apps-mgmt-pc__title !mt-0">{recruitmentTitle}</h1>
-            <button type="button" onClick={onEdit} className="mg-apps-mgmt-pc__btn-edit shrink-0">
-              <Pencil className="h-3 w-3 shrink-0" aria-hidden />
-              募集を編集
-            </button>
-          </div>
-          <p className="mg-apps-mgmt-pc__meta-line flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
-            {eventTitle?.trim() || roleSummary !== "—" ? (
-              <span className="text-[#8a9e80]">{eventTitle?.trim() || roleSummary}</span>
-            ) : null}
-            <span className="inline-flex items-center gap-1">
-              <Calendar className="h-3 w-3 text-[#8a9e80]" aria-hidden />
-              {formatEventDate(startAt)}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <Clock className="h-3 w-3 text-[#8a9e80]" aria-hidden />
-              {timeLabel}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <Users className="h-3 w-3 text-[#8a9e80]" aria-hidden />
-              応募 {total}
-              {capacity != null && capacity > 0 ? (
-                <>
-                  <span className="text-[#c5d4c0]">·</span>
-                  定員 {capacity}
-                </>
-              ) : null}
-              <span className="text-[#c5d4c0]">·</span>
-              <span className={unconfirmedCount > 0 ? "font-semibold text-[#c45a1a]" : undefined}>
-                未確認 {unconfirmedCount}
+        {/* ── 募集の帯 ───────────── */}
+        <header className="relative overflow-hidden rounded-[22px] border border-[#e6e1d2] bg-[linear-gradient(110deg,#fffdf8_0%,#fbf7ec_55%,#f4efe0_100%)] px-6 py-4 shadow-[0_6px_22px_rgba(22,56,40,0.06)]">
+          <div
+            className="pointer-events-none absolute inset-y-0 right-0 w-[42%] bg-[url('/organizer/applications/hero-spring-market-pc.png')] bg-cover bg-center opacity-90 [mask-image:linear-gradient(90deg,transparent,#000_45%)]"
+            aria-hidden
+          />
+          <div className="relative max-w-[62%]">
+            <p className="flex items-center gap-2 text-[10.5px] font-bold tracking-[0.24em] text-[#b0913f]">
+              <span className="h-px w-6 bg-[#d9bc6e]" aria-hidden />
+              {vendor ? "出店者募集" : "スタッフ募集"} ・ 応募の管理
+            </p>
+            <div className="mt-1.5 flex items-center gap-2.5">
+              <h1 className="min-w-0 text-[24px] font-semibold leading-snug text-[#163828] [text-wrap:balance]" style={{ fontFamily: SERIF }}>
+                {recruitmentTitle}
+              </h1>
+              <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-[11.5px] font-bold", statusPill.className)}>{statusPill.label}</span>
+            </div>
+            <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] font-semibold text-[#3f5248]">
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar className="h-3.5 w-3.5 text-[#b0913f]" aria-hidden />
+                {formatEventDate(startAt)}
               </span>
-            </span>
-          </p>
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5 text-[#b0913f]" aria-hidden />
+                {timeLabel}
+              </span>
+              {eventTitle?.trim() || roleSummary ? (
+                <span className="inline-flex min-w-0 items-center gap-1.5">
+                  <LayoutGrid className="h-3.5 w-3.5 shrink-0 text-[#b0913f]" aria-hidden />
+                  <span className="truncate">{eventTitle?.trim() || roleSummary}</span>
+                </span>
+              ) : null}
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              {status === "draft" ? (
+                <button
+                  type="button"
+                  onClick={() => void publish()}
+                  disabled={publishing}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-[12px] border-[1.5px] border-[#d9bc6e] bg-gradient-to-b from-[#245a3e] to-[#173f2c] px-4 text-[13px] font-bold text-[#f6ebc8] shadow-[0_3px_10px_rgba(14,42,29,0.18)] disabled:opacity-60"
+                >
+                  <Send className="h-4 w-4" aria-hidden />
+                  {publishing ? "公開しています…" : "この募集を公開する"}
+                </button>
+              ) : null}
+              <Link
+                href={publicPath}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex h-10 items-center gap-1.5 rounded-[12px] border border-[#dbe5dd] bg-white px-4 text-[13px] font-bold text-[#173f2c] hover:bg-[#f4f8f3]"
+              >
+                <Eye className="h-4 w-4" aria-hidden />
+                {status === "public" ? "公開ページを見る" : "見た目を確かめる"}
+              </Link>
+              <button
+                type="button"
+                onClick={onEdit}
+                className="inline-flex h-10 items-center gap-1.5 rounded-[12px] border border-[#dbe5dd] bg-white px-4 text-[13px] font-bold text-[#173f2c] hover:bg-[#f4f8f3]"
+              >
+                <Pencil className="h-4 w-4" aria-hidden />
+                編集する
+              </button>
+              {status === "public" ? (
+                <button
+                  type="button"
+                  onClick={() => void copyLink()}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-[12px] border border-[#dbe5dd] bg-white px-4 text-[13px] font-bold text-[#173f2c] hover:bg-[#f4f8f3]"
+                >
+                  {copied ? <Check className="h-4 w-4 text-[#2f9a5a]" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
+                  {copied ? "コピーしました" : "リンクをコピー"}
+                </button>
+              ) : null}
+            </div>
+          </div>
         </header>
 
-        <div
-          className="inline-flex max-w-full flex-wrap items-center gap-0.5 rounded-xl border border-[#e8e6e0] bg-[#f3f1ec] p-0.5"
-          role="tablist"
-          aria-label="応募ステータス"
-        >
-          {statusTabs.map((tab) => {
-            const active = statusFilter === tab.key;
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => onStatusSelect(tab.key)}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-1 text-[12px] font-medium transition-colors",
-                  active
-                    ? "bg-white text-[#1a2818] shadow-sm ring-1 ring-[#e0ddd6]"
-                    : "text-[#6b7569] hover:bg-white/60 hover:text-[#3a3428]"
-                )}
-              >
-                {tab.label}
-                <span
-                  className={cn(
-                    "inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums",
-                    active
-                      ? tab.key === "pending" && tab.count > 0
-                        ? "bg-amber-100 text-amber-800"
-                        : tab.key === "rejected"
-                          ? "bg-red-50 text-red-700"
-                          : tab.key === "accepted"
-                            ? "bg-emerald-50 text-emerald-800"
-                            : "bg-[#eaf6de] text-[#3a7a10]"
-                      : "bg-[#e8e6e0]/70 text-[#8a9e80]"
-                  )}
-                >
-                  {tab.count}
+        {/* ── 4つの数字 ───────────── */}
+        <dl className="grid grid-cols-4 gap-3">
+          {stats.map((s) => (
+            <div
+              key={s.label}
+              className={cn(
+                "rounded-[16px] border bg-white px-4 py-2.5",
+                s.tone === "alert" ? "border-[#f0c2aa] bg-[#fff8f3]" : "border-[#e6e1d2]",
+              )}
+            >
+              <dt className={cn("flex items-center gap-1.5 text-[11px] font-bold", s.tone === "alert" ? "text-[#b04c22]" : "text-[#9a8550]")}>
+                <s.Icon className="h-3.5 w-3.5" aria-hidden />
+                {s.label}
+              </dt>
+              <dd className="mt-1 flex items-baseline gap-1 text-[#163828]">
+                <span className="text-[22px] font-bold leading-none tabular-nums" style={{ fontFamily: SERIF }}>
+                  {s.value}
                 </span>
-              </button>
-            );
-          })}
-        </div>
+                {s.sub ? <span className="text-[11.5px] font-semibold text-[#7b877f]">{s.sub}</span> : null}
+              </dd>
+              {s.bar != null ? (
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#efece3]">
+                  <div className="h-full rounded-full bg-gradient-to-r from-[#2f7d4e] to-[#c9a54e]" style={{ width: `${Math.round(s.bar * 100)}%` }} />
+                </div>
+              ) : null}
+            </div>
+          ))}
+        </dl>
       </div>
 
-      <div className="mg-apps-split mg-apps-split--fill min-h-0 flex-1">
-        <section className="mg-apps-split__list flex min-h-0 flex-col">
-          <div className="shrink-0 border-b border-[#f0f2ec] bg-[#fafcf8]">
-            <button
-              type="button"
-              onClick={() => setBulkOpen((o) => !o)}
-              className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left"
-              aria-expanded={bulkOpen}
-            >
-              <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#3a3428]">
-                <Send className="h-3.5 w-3.5 text-[#8a9e80]" aria-hidden />
-                一斉通知
-                <span className="font-normal text-[#8a9e80]">
-                  {acceptedCount > 0 ? `（承認済み ${acceptedCount}名）` : ""}
-                </span>
-              </span>
-              <ChevronDown
+      {/* ── 一覧｜詳しい情報 ───────────── */}
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-3 pb-3">
+        <section className="flex min-h-0 flex-col overflow-hidden rounded-[20px] border border-[#e6e1d2] bg-white shadow-[0_2px_12px_rgba(22,56,40,0.04)]">
+          {/* 絞りこみ */}
+          <div className="shrink-0 space-y-2.5 border-b border-[#f0ede4] px-4 pb-3 pt-3.5">
+            <div className="flex items-center">
+              <div className="flex w-full rounded-full bg-[#f4f1e8] p-1" role="tablist" aria-label="申し込みの状態">
+                {statusTabs.map((tab) => {
+                  const active = statusFilter === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => onStatusSelect(tab.key)}
+                      className={cn(
+                        "inline-flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-2 py-1.5 text-[12.5px] font-bold transition",
+                        active ? "bg-[#173f2c] text-[#f6ebc8] shadow-sm" : "text-[#5f6d64] hover:text-[#173f2c]",
+                      )}
+                    >
+                      {tab.label}
+                      <span
+                        className={cn(
+                          "min-w-[1.25rem] rounded-full px-1.5 text-[10.5px] tabular-nums",
+                          active
+                            ? "bg-white/15 text-[#f6ebc8]"
+                            : tab.key === "pending" && tab.count > 0
+                              ? "bg-[#fbe7dc] text-[#b04c22]"
+                              : "bg-white text-[#8a968c]",
+                        )}
+                      >
+                        {tab.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <div className="relative min-w-0 flex-1">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#a3aba5]" aria-hidden />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => onSearchChange(e.target.value)}
+                  placeholder={vendor ? "名前・屋号・メッセージでさがす" : "名前・メール・メッセージでさがす"}
+                  className="w-full rounded-full border border-[#e6e2d6] bg-[#fbfaf6] py-2 pl-8 pr-3 text-[12.5px] outline-none focus:border-[#173f2c] focus:bg-white"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => setBulkOpen((o) => !o)}
+                aria-expanded={bulkOpen}
                 className={cn(
-                  "h-4 w-4 text-[#8a9e80] transition-transform",
-                  bulkOpen && "rotate-180"
+                  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-bold transition",
+                  bulkOpen ? "border-[#173f2c] bg-[#eef5f0] text-[#173f2c]" : "border-[#dbe5dd] bg-white text-[#173f2c] hover:bg-[#f4f8f3]",
                 )}
-                aria-hidden
-              />
-            </button>
+              >
+                <Send className="h-3.5 w-3.5" aria-hidden />
+                一斉連絡
+                <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", bulkOpen && "rotate-180")} aria-hidden />
+              </button>
+              {filteredApplications.length > 0 ? (
+                <label className="flex shrink-0 items-center gap-1.5 text-[12px] font-semibold text-[#5f6d64]">
+                  <input
+                    type="checkbox"
+                    checked={allVisibleChecked}
+                    onChange={() => {
+                      if (allVisibleChecked) setCheckedIds(new Set());
+                      else setCheckedIds(new Set(filteredApplications.map((a) => a.id)));
+                    }}
+                    className="h-3.5 w-3.5 rounded border-[#d0d6cc] accent-[#173f2c]"
+                  />
+                  全部選ぶ{checkedIds.size > 0 ? `（${checkedIds.size}）` : ""}
+                </label>
+              ) : null}
+            </div>
+
             {bulkOpen ? (
-              <div className="space-y-2 border-t border-[#f0f2ec] px-3 py-2">
-                <p className="text-[10px] text-[#8a9e80]">
-                  承認済みの人の通知に届きます（ダッシュボードのお知らせと同じ）
+              <div className="space-y-2 rounded-[14px] border border-[#ecdcae] bg-[#fffcf3] p-3">
+                <p className="text-[11.5px] text-[#7a6a40]">
+                  承認した人の通知に届きます。{acceptedCount === 0 ? "まだ承認した人がいません。" : notifyTargetLabel}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {QUICK_NOTIFY_MESSAGES.map((m) => (
@@ -708,7 +780,7 @@ export function ApplicationsManagementPcView({
                       type="button"
                       disabled={acceptedCount === 0}
                       onClick={() => setBulkMessage(m.content)}
-                      className="rounded-lg border border-[#e8e6e0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#3a3428] hover:bg-[#f5f4f0] disabled:opacity-50"
+                      className="rounded-full border border-[#e6dcc0] bg-white px-3 py-1 text-[11.5px] font-bold text-[#7a5f1c] hover:bg-[#fbf3dc] disabled:opacity-50"
                     >
                       {m.label}
                     </button>
@@ -719,75 +791,49 @@ export function ApplicationsManagementPcView({
                     type="text"
                     value={bulkMessage}
                     onChange={(e) => setBulkMessage(e.target.value)}
-                    placeholder="メッセージを入力してください"
+                    placeholder="送るメッセージ"
                     disabled={acceptedCount === 0}
-                    className="min-w-0 flex-1 rounded-lg border border-[#e8e6e0] bg-white px-3 py-1.5 text-[12px] outline-none focus:border-[#2B3A6B] focus:ring-2 focus:ring-[#2B3A6B]/10 disabled:opacity-50"
-                    aria-label="通知メッセージ"
+                    className="min-w-0 flex-1 rounded-[10px] border border-[#e6e2d6] bg-white px-3 py-2 text-[13px] outline-none focus:border-[#173f2c] disabled:opacity-50"
+                    aria-label="一斉に送るメッセージ"
                   />
                   <button
                     type="button"
                     disabled={bulkSending || acceptedCount === 0 || !bulkMessage.trim()}
                     onClick={handleSendNotify}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#3d6b2f] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-[#345a28] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#173f2c] px-4 text-[13px] font-bold text-[#f6ebc8] disabled:opacity-50"
                   >
                     <Send className="h-3.5 w-3.5" aria-hidden />
-                    送信
+                    送る
                   </button>
                 </div>
-                <p className="text-[10px] text-[#8a9e80]">{notifyTargetLabel}</p>
+                {bulkResult && bulkResult.failed > 0 ? (
+                  <p className="text-[11px] text-[#b04c22]">
+                    前回：届いた {bulkResult.sent}件 / 届かなかった {bulkResult.failed}件
+                  </p>
+                ) : null}
               </div>
             ) : null}
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 border-b border-[#f0f2ec] px-3 py-2">
-            <div className="relative min-w-0 flex-1">
-              <Search
-                className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#b0bab0]"
-                aria-hidden
-              />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="名前・メール・メッセージで検索"
-                className="mg-apps-mgmt-pc__input w-full py-1.5 pl-8 pr-2 text-[12px]"
-              />
-            </div>
-            <label className="flex shrink-0 items-center gap-1.5 text-[11px] text-[#526448]">
-              <input
-                type="checkbox"
-                checked={allVisibleChecked}
-                onChange={() => {
-                  if (allVisibleChecked) {
-                    setCheckedIds(new Set());
-                  } else {
-                    setCheckedIds(new Set(filteredApplications.map((a) => a.id)));
-                  }
-                }}
-                className="h-3.5 w-3.5 rounded border-[#d0d6cc]"
-              />
-              選択 ({checkedIds.size})
-            </label>
-          </div>
-
-          {bulkResult && bulkResult.failed > 0 ? (
-            <p className="shrink-0 border-b border-[#f0f2ec] px-3 py-1.5 text-[10px] text-amber-800">
-              直近の送信: 成功 {bulkResult.sent}件 / 失敗 {bulkResult.failed}件
-            </p>
-          ) : null}
-
           <div className="min-h-0 flex-1 overflow-y-auto">
             {filteredApplications.length === 0 ? (
-              <div className="px-4 py-10 text-center">
-                <p className="text-[13px] font-medium text-[#526448]">該当する応募がありません</p>
-                <p className="mt-1 text-[11px] text-[#8a9e80]">検索条件を変更してください</p>
-              </div>
+              <EmptyList
+                vendor={vendor}
+                status={status}
+                filtered={total > 0}
+                publicPath={publicPath}
+                copied={copied}
+                onCopy={() => void copyLink()}
+                onPublish={() => void publish()}
+                publishing={publishing}
+              />
             ) : (
               filteredApplications.map((app, i) => (
                 <ApplicantListItem
                   key={app.id}
                   application={app}
                   index={i}
+                  roleLabel={getApplicationFormViewModel(app, formConfig).roleLabel}
                   selected={(selectedId ?? selected?.id) === app.id}
                   checked={checkedIds.has(app.id)}
                   onToggleCheck={() => {
@@ -803,23 +849,102 @@ export function ApplicationsManagementPcView({
               ))
             )}
           </div>
-
-          <p className="shrink-0 border-t border-[#f0f2ec] px-3 py-1.5 text-[11px] text-[#8a9e80]">
-            {filteredApplications.length}名を表示
-          </p>
         </section>
 
-        <DetailPanel
-          application={selected}
-          recruitmentTimeLabel={timeLabel}
-          formConfig={formConfig}
-          onAccept={onAccept}
-          onReject={onReject}
-          onHold={onHold}
-          onChat={onChat}
-          onCheckIn={onCheckIn}
-          onSaveMemo={onSaveMemo}
-        />
+        <section className="flex min-h-0 flex-col overflow-hidden rounded-[20px] border border-[#e6e1d2] bg-white shadow-[0_2px_12px_rgba(22,56,40,0.04)]">
+          <DetailPanel
+            application={selected}
+            recruitmentTimeLabel={timeLabel}
+            formConfig={formConfig}
+            vendor={vendor}
+            onAccept={onAccept}
+            onReject={onReject}
+            onHold={onHold}
+            onChat={onChat}
+            onCheckIn={onCheckIn}
+            onSaveMemo={onSaveMemo}
+          />
+        </section>
+      </div>
+    </div>
+  );
+}
+
+/** 申し込みがないとき：次にすることを出す */
+function EmptyList({
+  vendor,
+  status,
+  filtered,
+  publicPath,
+  copied,
+  onCopy,
+  onPublish,
+  publishing,
+}: {
+  vendor: boolean;
+  status: string;
+  filtered: boolean;
+  publicPath: string;
+  copied: boolean;
+  onCopy: () => void;
+  onPublish: () => void;
+  publishing: boolean;
+}) {
+  if (filtered) {
+    return (
+      <div className="px-6 py-14 text-center">
+        <p className="text-[13.5px] font-bold text-[#163828]">この条件の申し込みはありません</p>
+        <p className="mt-1 text-[12px] text-[#7b877f]">上の「すべて」に戻すか、さがす言葉を変えてください</p>
+      </div>
+    );
+  }
+  return (
+    <div className="flex h-full flex-col items-center justify-center px-8 py-10 text-center">
+      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#f4f1e6] text-[#b0913f]">
+        <Inbox className="h-7 w-7" aria-hidden />
+      </span>
+      <p className="mt-3 text-[15px] font-semibold text-[#163828]" style={{ fontFamily: SERIF }}>
+        {status === "draft" ? "公開すると、ここに申し込みが届きます" : "まだ申し込みはありません"}
+      </p>
+      <p className="mt-1.5 max-w-[320px] text-[12.5px] leading-relaxed text-[#7b877f]">
+        {status === "draft"
+          ? "まず見た目を確かめて、よければ公開しましょう。"
+          : vendor
+            ? "リンクを SNS やチラシで知らせると、出店したいお店に届きやすくなります。"
+            : "リンクを SNS などで知らせると、集まりやすくなります。"}
+      </p>
+      <div className="mt-4 flex flex-wrap justify-center gap-2">
+        {status === "draft" ? (
+          <>
+            <Link
+              href={publicPath}
+              target="_blank"
+              rel="noopener"
+              className="inline-flex h-10 items-center gap-1.5 rounded-[12px] border border-[#dbe5dd] bg-white px-4 text-[13px] font-bold text-[#173f2c]"
+            >
+              <Eye className="h-4 w-4" aria-hidden />
+              見た目を確かめる
+            </Link>
+            <button
+              type="button"
+              onClick={onPublish}
+              disabled={publishing}
+              className="inline-flex h-10 items-center gap-1.5 rounded-[12px] bg-[#173f2c] px-4 text-[13px] font-bold text-[#f6ebc8] disabled:opacity-60"
+            >
+              <Send className="h-4 w-4" aria-hidden />
+              公開する
+            </button>
+          </>
+        ) : status === "public" ? (
+          <button
+            type="button"
+            onClick={onCopy}
+            className="inline-flex h-10 items-center gap-1.5 rounded-[12px] bg-[#173f2c] px-4 text-[13px] font-bold text-[#f6ebc8]"
+          >
+            {copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
+            {copied ? "コピーしました" : "募集のリンクをコピー"}
+          </button>
+        ) : null}
       </div>
     </div>
   );
