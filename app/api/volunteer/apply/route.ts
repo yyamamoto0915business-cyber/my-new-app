@@ -29,6 +29,7 @@ import {
   resolveApplicationFormConfig,
 } from "@/lib/recruitment-application-form";
 import { isApplyDeadlinePassed } from "@/lib/recruitment-kind";
+import { notifyOrganizerNewApplication } from "@/lib/organizer/notify-team";
 
 export async function POST(request: Request) {
   const user = await getApiUser();
@@ -73,6 +74,15 @@ export async function POST(request: Request) {
       await createApplication(supabase, mockRole.id, user.id, message || undefined, {
         formRequired,
       });
+
+      // 主催者に「新しい申し込み」を知らせる（主催者モードのベルに出る）
+      await notifyOrganizerNewApplication({
+        organizerId: recruitment.organizer_id,
+        recruitmentId: mockRole.id,
+        recruitmentTitle: recruitment.title,
+        recruitmentType: recruitment.type,
+        applicantUserId: user.id,
+      });
       const form = await afterApplicationCreated(supabase, user.id, recruitment);
 
       return NextResponse.json({
@@ -111,6 +121,15 @@ export async function POST(request: Request) {
         );
         await createApplication(supabase, volunteerRoleId, user.id, message || undefined, {
           formRequired,
+        });
+
+        // 主催者に「新しい申し込み」を知らせる（主催者モードのベルに出る）
+        await notifyOrganizerNewApplication({
+          organizerId: recruitment.organizer_id,
+          recruitmentId: volunteerRoleId,
+          recruitmentTitle: recruitment.title,
+          recruitmentType: recruitment.type,
+          applicantUserId: user.id,
         });
         const form = await afterApplicationCreated(supabase, user.id, recruitment);
 

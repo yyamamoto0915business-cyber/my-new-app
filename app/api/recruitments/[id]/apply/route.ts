@@ -20,6 +20,7 @@ import {
   resolveApplicationFormConfig,
 } from "@/lib/recruitment-application-form";
 import { isApplyDeadlinePassed } from "@/lib/recruitment-kind";
+import { notifyOrganizerNewApplication } from "@/lib/organizer/notify-team";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -73,6 +74,15 @@ export async function POST(request: NextRequest, { params }: Params) {
       );
       await createApplication(supabase, recruitmentId, user.id, message || undefined, {
         formRequired,
+      });
+
+      // 主催者に「新しい申し込み」を知らせる（主催者モードのベルに出る）
+      await notifyOrganizerNewApplication({
+        organizerId: recruitment.organizer_id,
+        recruitmentId: recruitmentId,
+        recruitmentTitle: recruitment.title,
+        recruitmentType: recruitment.type,
+        applicantUserId: user.id,
       });
       const form = await afterApplicationCreated(supabase, user.id, recruitment);
 

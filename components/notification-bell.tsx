@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { createClient } from "@/lib/supabase/client";
-import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
+import { useNotificationCounts } from "@/hooks/use-notification-counts";
 
 type Props = {
   className?: string;
@@ -13,59 +11,21 @@ type Props = {
 };
 
 export function NotificationBell({ className, showLabel = false }: Props) {
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const supabase = createClient();
-    if (!supabase) {
-      setLoading(false);
-      return;
-    }
-    let cancelled = false;
-    const load = async () => {
-      try {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (!session?.user) {
-          if (!cancelled) setUnreadCount(0);
-          return;
-        }
-        const res = await fetchWithTimeout("/api/notifications?count=true");
-        if (cancelled) return;
-        if (res.ok) {
-          const data = await res.json();
-          setUnreadCount(data.unreadCount ?? 0);
-        }
-      } catch {
-        if (!cancelled) setUnreadCount(0);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    };
-    load();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
-      load();
-    });
-
-    return () => {
-      cancelled = true;
-      subscription.unsubscribe();
-    };
-  }, []);
+  // 主催者の画面では主催者向け、それ以外では利用者向けの未読だけを数える
+  const { unread: unreadCount, audience, loading } = useNotificationCounts();
 
   if (loading) return null;
 
   return (
     <Link
-      href="/notifications"
+      href={audience === "organizer" ? "/notifications?mode=organizer" : "/notifications"}
       className={cn(
         showLabel
           ? "relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[20px] border border-[#c8dcd0] bg-white px-3.5 text-[13px] font-medium text-[#1e3848] transition hover:bg-[#ecf6ee]"
           : "relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100",
         className
       )}
-      aria-label={`お知らせ${unreadCount > 0 ? `（${unreadCount}件未読）` : ""}`}
+      aria-label={`${audience === "organizer" ? "主催者の" : ""}お知らせ${unreadCount > 0 ? `（${unreadCount}件未読）` : ""}`}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
