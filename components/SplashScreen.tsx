@@ -16,6 +16,12 @@ import { WELCOME_ROLE_CARDS } from "@/components/welcome/welcome-splash-shared";
 import { isGuestSplashReturnPath } from "@/lib/top-mode-active";
 
 const FADE_MS = 600;
+/** カードの写真（見本ではなく、まちの雰囲気を伝える写真） */
+const CARD_PHOTOS: Record<string, string> = {
+  "/": "/welcome/find.webp",
+  "/posts": "/welcome/posts.webp",
+  "/auth?next=/organizer/listings": "/welcome/host.webp",
+};
 const NAV_DELAY_MS = 120;
 const PETAL_COUNT = 22;
 const SPLASH_DISMISSED_KEY = "mg-splash-dismissed";
@@ -787,6 +793,26 @@ export function SplashScreen() {
           .sp-top-bar .sp-top-guide { font-size: 12px !important; }
           .sp-top-bar .sp-top-login { font-size: 12px !important; padding: 6px 12px !important; }
         }
+
+        /* ── カードに写真（アーチ形）と、アイコンの札 ── */
+        .sp-card-photo { position: relative; width: 100%; max-width: 132px; margin: 0 auto 6px; }
+        .sp-card-photo img { display: block; width: 100%; aspect-ratio: 0.85; object-fit: cover; border-radius: 999px 999px 10px 10px; box-shadow: 0 6px 16px rgba(60,45,20,.16); transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+        .sp-card-photo::before { content: ""; position: absolute; inset: -5px -5px auto -5px; height: calc(100% + 5px); border: 1px solid rgba(201,165,78,.55); border-bottom: none; border-radius: 999px 999px 0 0; pointer-events: none; }
+        .sp-card:hover .sp-card-photo img { transform: scale(1.04); }
+        .sp-card-photo .sp-card-icon-wrap { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); width: 30px !important; height: 30px !important; border: 2px solid #fff !important; box-shadow: 0 3px 8px rgba(0,0,0,.12) !important; }
+        .sp-card:hover .sp-card-photo .sp-card-icon-wrap { transform: translateX(-50%) !important; }
+        .sp-card-photo + .sp-card-title { margin-top: 10px; }
+        .sp-card { overflow: hidden; }
+        @media (max-width: 560px) {
+          .sp-card { padding: 12px 8px 12px !important; }
+          .sp-card-photo { max-width: 92px; }
+          .sp-card-photo .sp-card-icon-wrap { width: 26px !important; height: 26px !important; bottom: -12px; }
+        }
+
+        @media (max-height: 720px) {
+          .sp-eyebrow { display: none; }
+          .sp-content { margin-top: 28px !important; gap: 12px !important; }
+        }
       `}</style>
 
       <div
@@ -961,8 +987,13 @@ export function SplashScreen() {
                     minHeight: 0,
                   }}
                 >
-                  <div className={iconWrapClass} aria-hidden>
-                    <Icon strokeWidth={1.75} size={22} />
+                  {/* アーチ形の写真と、アイコンの小さな札 */}
+                  <div className="sp-card-photo" aria-hidden>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={CARD_PHOTOS[card.href] ?? "/welcome/find.webp"} alt="" />
+                    <span className={iconWrapClass}>
+                      <Icon strokeWidth={1.8} size={16} />
+                    </span>
                   </div>
                   <span className="sp-card-title" style={{ fontSize: 13, fontWeight: 600, color: "#1d3a2b", lineHeight: 1.35, letterSpacing: "0.04em", fontFamily: "var(--font-noto-serif-jp, serif)" }}>
                     <span className="sp-desktop-only">{card.title}</span>
