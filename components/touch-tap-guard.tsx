@@ -17,8 +17,11 @@ const MOMENTUM_MS = 3000;
  * iPhone では、流れているスクロールを指で止めたときや、少し指を動かしてから離したときに、
  * その場所のリンクが押されたことになる場合がある。次のどれかに当たるタッチの click は取り消す。
  * - 触れた時点で、まだスクロールが動いていた（止まって 140ms 以内）
- * - 触れているあいだにスクロールが動いた
- * - 指が 10px 以上動いた
+ * - 指が 10px 以上動いた（指で動かしたスクロールはこれで分かる）
+ *
+ * 触れているあいだのスクロールだけでは取り消さない。iPhone では、横に並んだカードの列
+ * （scroll-snap）に触れた瞬間に、位置をそろえる小さなスクロールが起きることがあり、
+ * それで「注目のまち情報」などのカードを押しても反応しなくなっていた（2026-12-03）。
  *
  * click は window の capture で先に受けて止めるので、Next.js の Link（React の onClick）にも届かない。
  * マウス・キーボードの click は調べない。
@@ -39,8 +42,9 @@ export function TouchTapGuard() {
       // 指で動かしたスクロール（触れている間と、離したあとの惰性）だけを数える。
       // 自動で流れるバナーなどの scroll で、ふつうのタップを止めないようにする
       if (!touching && now - touchEndedAt > MOMENTUM_MS) return;
+      // 触れているあいだの scroll は、次に触れたときの「まだ動いていた」の判定にだけ使う
+      if (touching) return;
       lastScrollAt = now;
-      if (touching) suspicious = true;
     };
 
     const onTouchStart = (e: TouchEvent) => {

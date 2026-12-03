@@ -22,6 +22,8 @@ export type PublicOrganizerGame = {
   eventTitle: string | null;
   /** 対象イベント。あるときは、カードを押すとイベントの詳細（申し込み→参加パスからゲーム）へ */
   eventId: string | null;
+  /** 作った日（ホームの「新着の掲載」の並びに使う） */
+  createdAt?: string | null;
 };
 
 export function coverFromSettings(settings: unknown, type: OrganizerGameTypeId): string | null {
@@ -62,7 +64,7 @@ export async function listPublishedOrganizerGames(
   const now = Date.now();
   const { data, error } = await supabase
     .from("organizer_games")
-    .select("id, type, name, description, starts_at, ends_at, join_token, settings, updated_at, event_id, events(title, prefecture, city, image_url)")
+    .select("id, type, name, description, starts_at, ends_at, join_token, settings, updated_at, created_at, event_id, events(title, prefecture, city, image_url)")
     .eq("status", "published")
     .order("updated_at", { ascending: false })
     .limit(capped);
@@ -72,7 +74,7 @@ export async function listPublishedOrganizerGames(
     if (/events|relationship|schema cache/i.test(error.message)) {
       const fallback = await supabase
         .from("organizer_games")
-        .select("id, type, name, description, starts_at, ends_at, join_token, settings, updated_at, event_id")
+        .select("id, type, name, description, starts_at, ends_at, join_token, settings, updated_at, created_at, event_id")
         .eq("status", "published")
         .order("updated_at", { ascending: false })
         .limit(capped);
@@ -126,6 +128,7 @@ export async function listPublishedOrganizerGames(
         areaLabel,
         eventTitle,
         eventId: typeof row.event_id === "string" && row.event_id ? row.event_id : null,
+        createdAt: typeof row.created_at === "string" ? row.created_at : null,
       },
     ];
   });
