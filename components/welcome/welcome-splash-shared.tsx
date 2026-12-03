@@ -35,12 +35,12 @@ export const WELCOME_ROLE_CARDS: {
     ),
     mobileDesc: (
       <>
-        <span style={{ whiteSpace: "nowrap" }}>イベントや店舗、</span>
+        <span style={{ whiteSpace: "nowrap" }}>イベント・お店・</span>
         <br />
-        <span style={{ whiteSpace: "nowrap" }}>募集を探せます</span>
+        <span style={{ whiteSpace: "nowrap" }}>募集を近くから</span>
       </>
     ),
-    buttonLabel: "まちの情報を見る",
+    buttonLabel: "まちの情報をさがす",
     href: "/",
   },
   {
@@ -57,12 +57,12 @@ export const WELCOME_ROLE_CARDS: {
     ),
     mobileDesc: (
       <>
-        <span style={{ whiteSpace: "nowrap" }}>みんなの投稿で</span>
+        <span style={{ whiteSpace: "nowrap" }}>まちの写真と</span>
         <br />
-        <span style={{ whiteSpace: "nowrap" }}>街の魅力を見る</span>
+        <span style={{ whiteSpace: "nowrap" }}>おすすめの場所</span>
       </>
     ),
-    buttonLabel: "みんなの投稿を見る",
+    buttonLabel: "みんなの投稿をのぞく",
     href: "/posts",
   },
   {
@@ -73,12 +73,12 @@ export const WELCOME_ROLE_CARDS: {
     desc: "イベントを開いたり募集を掲載できます。",
     mobileDesc: (
       <>
-        <span style={{ whiteSpace: "nowrap" }}>イベントや募集を</span>
+        <span style={{ whiteSpace: "nowrap" }}>イベントやお店を</span>
         <br />
-        <span style={{ whiteSpace: "nowrap" }}>掲載できます</span>
+        <span style={{ whiteSpace: "nowrap" }}>無料で載せる</span>
       </>
     ),
-    buttonLabel: "使い方を見る",
+    buttonLabel: "掲載をはじめる",
     href: "/auth?next=/organizer/listings",
   },
 ];

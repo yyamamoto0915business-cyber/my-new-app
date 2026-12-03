@@ -16,8 +16,20 @@ import { WELCOME_ROLE_CARDS } from "@/components/welcome/welcome-splash-shared";
 import { isGuestSplashReturnPath } from "@/lib/top-mode-active";
 
 const FADE_MS = 600;
+/** スマホのカードのボタン（3つとも「見る」にならないよう、カードごとに） */
+const CARD_SHORT_CTA: Record<string, string> = {
+  "/": "さがす",
+  "/posts": "のぞく",
+  "/auth?next=/organizer/listings": "はじめる",
+};
+/** カードの上に小さく入れる英字（金色・細く） */
+const CARD_KICKERS: Record<string, string> = {
+  "/": "EVENTS & SHOPS",
+  "/posts": "COMMUNITY",
+  "/auth?next=/organizer/listings": "FOR ORGANIZERS",
+};
 const NAV_DELAY_MS = 120;
-const PETAL_COUNT = 48;
+const PETAL_COUNT = 22;
 const SPLASH_DISMISSED_KEY = "mg-splash-dismissed";
 
 function isOrganizerPath(pathname: string, search = ""): boolean {
@@ -84,11 +96,8 @@ function resolveSplashVisibility(
 }
 
 const SAKURA_COLORS = [
-  "#E8385A", "#F06090", "#FF80A8", "#C83880",
-  "#E8583A", "#F0A040", "#FFD060",
-  "#3A8F5A", "#4CAF50", "#66BB6A",
-  "#3A70C8", "#6A9AE8", "#80C8F0",
-  "#8858C8", "#B080E8", "#C850A0",
+  "#F2B8C6", "#EFA7B8", "#F7CBD5", "#E9A0B4",
+  "#E4C98A", "#D9B66A",
 ];
 
 type Petal = {
@@ -131,12 +140,12 @@ function SplashTownscape() {
         {/* 遠くの山 */}
         <path
           d="M0 92 Q60 58 120 80 T240 70 T400 78 V140 H0 Z"
-          fill="#d6dee9"
+          fill="#f4eee2"
           opacity="0.9"
         />
 
         {/* まち並み */}
-        <g fill="#b9c7d6">
+        <g fill="#ebe2d0">
           <rect x="22" y="88" width="26" height="40" />
           <path d="M18 90 L35 74 L52 90 Z" />
           <circle cx="66" cy="98" r="12" />
@@ -196,7 +205,7 @@ function SplashTownscape() {
         {/* 手前の丘 */}
         <path
           d="M0 122 Q100 108 200 118 T400 116 V140 H0 Z"
-          fill="#e4eaf1"
+          fill="#f8f3ea"
         />
         <rect x="0" y="0" width="400" height="140" fill="url(#spTownFade)" />
       </svg>
@@ -211,12 +220,11 @@ function drawBackground(canvas: HTMLCanvasElement) {
   const H = canvas.height = window.innerHeight;
 
   const grad = ctx.createLinearGradient(0, 0, W, H);
-  grad.addColorStop(0,    "#F0F2F5");
-  grad.addColorStop(0.2,  "#E8ECF2");
-  grad.addColorStop(0.45, "#F5F5F8");
-  grad.addColorStop(0.65, "#E0E4EC");
-  grad.addColorStop(0.85, "#EEF0F5");
-  grad.addColorStop(1,    "#E8EAF0");
+  grad.addColorStop(0,    "#FFFEFB");
+  grad.addColorStop(0.3,  "#FFFAF2");
+  grad.addColorStop(0.55, "#FFFDF9");
+  grad.addColorStop(0.8,  "#FDF7EC");
+  grad.addColorStop(1,    "#FFFBF4");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
@@ -230,7 +238,7 @@ function drawBackground(canvas: HTMLCanvasElement) {
   const bands: [number, number, number, number, string][] = [
     [0, 0, W * 0.5, H, "rgba(255,255,255,0.65)"],
     [W * 0.3, 0, W, H * 0.6, "rgba(255,255,255,0.45)"],
-    [W, 0, W * 0.4, H, "rgba(220,225,240,0.45)"],
+    [W, 0, W * 0.4, H, "rgba(255,244,222,0.35)"],
   ];
   for (const [x0, y0, x1, y1, c] of bands) {
     const g = ctx.createLinearGradient(x0, y0, x1, y1);
@@ -240,8 +248,8 @@ function drawBackground(canvas: HTMLCanvasElement) {
   ctx.globalAlpha = 1;
 
   const spot = ctx.createRadialGradient(W * 0.5, H * 0.4, 0, W * 0.5, H * 0.4, W * 0.5);
-  spot.addColorStop(0, "rgba(255,255,255,0.55)");
-  spot.addColorStop(1, "rgba(230,232,240,0)");
+  spot.addColorStop(0, "rgba(255,255,255,0.85)");
+  spot.addColorStop(1, "rgba(255,250,240,0)");
   ctx.fillStyle = spot; ctx.fillRect(0, 0, W, H);
 
   for (let i = 0; i < 200; i++) {
@@ -251,8 +259,8 @@ function drawBackground(canvas: HTMLCanvasElement) {
     ctx.fillStyle = b > 0.7
       ? "rgba(255,255,255,0.8)"
       : b > 0.4
-      ? "rgba(200,205,220,0.5)"
-      : "rgba(180,170,100,0.3)";
+      ? "rgba(214,196,160,0.35)"
+      : "rgba(201,165,78,0.28)";
     ctx.globalAlpha = 1;
     ctx.fill();
   }
@@ -314,7 +322,7 @@ function createPetals(w: number, h: number): Petal[] {
     color: SAKURA_COLORS[Math.floor(Math.random() * SAKURA_COLORS.length)],
     sway:  Math.random() * Math.PI * 2,
     ss:    0.012 + Math.random() * 0.018,
-    alpha: 0.6 + Math.random() * 0.35,
+    alpha: 0.45 + Math.random() * 0.3,
   }));
 }
 
@@ -752,6 +760,98 @@ export function SplashScreen() {
           .sp-top-bar .sp-top-guide { font-size: 11px !important; }
           .sp-top-bar .sp-top-login { font-size: 11px !important; padding: 5px 10px !important; }
         }
+
+        /* ── おしゃれに：深い緑と金 ── */
+        .sp-cta-primary {
+          color: #f6ebc8 !important;
+          text-shadow: none !important;
+          background: linear-gradient(180deg, #245a3e 0%, #173f2c 100%) !important;
+          animation: none !important;
+          border: 1px solid rgba(217, 188, 110, 0.85) !important;
+          box-shadow: 0 8px 22px rgba(23, 63, 44, 0.28), inset 0 1px 0 rgba(255,255,255,0.12) !important;
+          letter-spacing: 0.06em;
+        }
+        .sp-cta-primary .sp-cta-icon { color: #e6cd8f !important; filter: none !important; }
+        .sp-cta-primary::after { mix-blend-mode: normal !important; opacity: .35; }
+        .sp-cta-primary:hover { filter: brightness(1.06) !important; }
+        .sp-cta-secondary {
+          color: #4a463e !important;
+          background: #ffffff !important;
+          border: 1px solid rgba(201,165,78,0.45) !important;
+          letter-spacing: 0.06em;
+        }
+        .sp-card-cta--mint, .sp-card-cta--cream { border-color: rgba(201,165,78,.55) !important; color: #1f5e3a !important; }
+        .sp-card-icon-wrap--sky  { background: #eaf2f4 !important; color: #2f6f8a !important; }
+        .sp-card-icon-wrap--warm { background: #fbefdd !important; color: #b0701c !important; }
+        .sp-card-icon-wrap--leaf { background: #e6f3ea !important; color: #2f7d4e !important; }
+        .sp-top-guide { color: #8a6a2e !important; }
+        .sp-top-login { border-color: rgba(201,165,78,.55) !important; color: #1d3a2b !important; }
+        @media (max-width: 560px) {
+          .sp-card    { padding: 16px 8px 14px !important; gap: 8px !important; }
+          .sp-card-title { font-size: 12.5px !important; }
+          .sp-card-desc  { font-size: 10.5px !important; line-height: 1.55 !important; }
+          .sp-card-cta   { font-size: 11px !important; padding: 5px 14px !important; }
+          .sp-card-icon-wrap { width: 42px !important; height: 42px !important; }
+          .sp-trust-cell { padding: 9px 6px !important; gap: 5px !important; align-items: center !important; }
+          .sp-trust-title { font-size: 10.5px !important; white-space: normal !important; line-height: 1.3 !important; }
+          .sp-trust-sub { display: none !important; }
+          .sp-trust-icon { width: 18px !important; height: 18px !important; }
+          .sp-top-bar .sp-top-guide { font-size: 12px !important; }
+          .sp-top-bar .sp-top-login { font-size: 12px !important; padding: 6px 12px !important; }
+        }
+
+        /* ── 仕上げ：見出しの金の光・カードの金の線・英字の小見出し ── */
+        .sp-title { position: relative; overflow: hidden; padding: 4px 8px; }
+        .sp-title::after {
+          content: ""; position: absolute; inset: 0 auto 0 0; width: 30%;
+          background: linear-gradient(90deg, rgba(240,214,150,0) 0%, rgba(240,214,150,.5) 50%, rgba(240,214,150,0) 100%); filter: blur(6px);
+          transform: translateX(-140%) skewX(-14deg); pointer-events: none; mix-blend-mode: screen;
+          animation: spTitleShine 1.6s cubic-bezier(.4,0,.2,1) 1.7s both;
+        }
+        @keyframes spTitleShine { 0% { transform: translateX(-140%) skewX(-14deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(320%) skewX(-14deg); opacity: 0; } }
+        .sp-card { position: relative; }
+        .sp-card::before {
+          content: ""; position: absolute; top: 0; left: 50%; width: 34px; height: 2px; transform: translateX(-50%);
+          background: linear-gradient(90deg, rgba(201,165,78,0), #c9a54e, rgba(201,165,78,0)); border-radius: 2px;
+        }
+        .sp-card::after {
+          content: ""; position: absolute; top: -3px; left: 50%; width: 6px; height: 6px; transform: translateX(-50%) rotate(45deg);
+          background: #fffdf7; border: 1px solid #c9a54e;
+        }
+        .sp-card-kicker { display: block; font-size: 8.5px; letter-spacing: .22em; color: #a8873f; font-weight: 600; margin-bottom: -4px; white-space: nowrap; }
+        @media (max-width: 560px) { .sp-card-kicker { font-size: 7.5px; letter-spacing: .14em; } }
+        @media (prefers-reduced-motion: reduce) { .sp-title::after { animation: none; display: none; } }
+
+        /* 明るく：町の絵をうすく */
+        .sp-town { opacity: .7; }
+
+        /* マスコット */
+        .sp-mascot-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: -4px; }
+        .sp-mascot { width: 64px; height: 64px; object-fit: contain; animation: spBob 3.2s ease-in-out 1.2s infinite; transform-origin: 50% 100%; }
+        @keyframes spBob { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(-3deg); } }
+        .sp-bubble { position: relative; background: #fff; border: 1px solid rgba(201,165,78,.45); border-radius: 14px; padding: 6px 11px; font-size: 12px; line-height: 1.45; color: #1d3a2b; font-weight: 600; text-align: left; box-shadow: 0 4px 12px rgba(160,130,70,.12); }
+        .sp-bubble::before { content: ""; position: absolute; left: -6px; top: 50%; width: 10px; height: 10px; background: #fff; border-left: 1px solid rgba(201,165,78,.45); border-bottom: 1px solid rgba(201,165,78,.45); transform: translateY(-50%) rotate(45deg); }
+        @media (prefers-reduced-motion: reduce) { .sp-mascot { animation: none; } }
+        @media (max-height: 720px) { .sp-content { margin-top: 36px !important; gap: 12px !important; } .sp-mascot { width: 50px; height: 50px; } .sp-bubble { font-size: 11px; padding: 5px 9px; } }
+
+        /* ── 金の光沢 ── */
+        .sp-gold {
+          position: absolute; inset: 0; z-index: 1; pointer-events: none;
+          background:
+            radial-gradient(120% 70% at 85% 0%, rgba(232,200,120,.34) 0%, rgba(232,200,120,0) 60%),
+            radial-gradient(110% 60% at 0% 100%, rgba(222,186,110,.30) 0%, rgba(222,186,110,0) 62%),
+            linear-gradient(125deg, rgba(246,226,170,.30) 0%, rgba(255,251,240,0) 38%, rgba(240,214,150,.22) 62%, rgba(255,251,240,0) 82%, rgba(236,206,140,.28) 100%),
+            radial-gradient(rgba(201,165,78,.12) 0.8px, transparent 1px);
+          background-size: auto, auto, auto, 5px 5px;
+        }
+        .sp-gold-sheen {
+          position: absolute; inset: -20% -60%; z-index: 1; pointer-events: none;
+          background: linear-gradient(115deg, rgba(255,255,255,0) 40%, rgba(255,232,180,.7) 47%, rgba(255,250,235,.9) 50%, rgba(255,232,180,.7) 53%, rgba(255,255,255,0) 60%);
+          animation: spSheen 10s ease-in-out 1.2s infinite;
+          mix-blend-mode: soft-light;
+        }
+        @keyframes spSheen { 0% { transform: translateX(-45%); } 55%, 100% { transform: translateX(45%); } }
+        @media (prefers-reduced-motion: reduce) { .sp-gold-sheen { animation: none; opacity: 0; } }
       `}</style>
 
       <div
@@ -759,7 +859,7 @@ export function SplashScreen() {
           position: "fixed", inset: 0, zIndex: 9999,
           // canvas が描かれる前や高さが変わった直後も、下のページが透けないように
           background:
-            "linear-gradient(135deg, #F0F2F5 0%, #E8ECF2 20%, #F5F5F8 45%, #E0E4EC 65%, #EEF0F5 85%, #E8EAF0 100%)",
+            "linear-gradient(135deg, #FFFEFB 0%, #FFFAF2 35%, #FFFDF9 60%, #FDF7EC 100%)",
           display: "flex", flexDirection: "column",
           alignItems: "center", justifyContent: "center",
           overflow: "hidden",
@@ -775,6 +875,10 @@ export function SplashScreen() {
         />
 
         {/* Layer 1.5: 下に淡いまち並み（空いた所をやわらかく埋める） */}
+        {/* 金の光沢（ななめの金色・ゆっくり流れる光の帯・細かい金の粒） */}
+        <div className="sp-gold" aria-hidden />
+        <div className="sp-gold-sheen" aria-hidden />
+
         <SplashTownscape />
 
         {/* Layer 2: sakura petal canvas */}
@@ -856,9 +960,12 @@ export function SplashScreen() {
           }}
         >
           {/* 1. Eyebrow */}
-          <p className="sp-eyebrow" style={{ fontSize: 10, letterSpacing: "0.18em", color: "#5A5A6A", fontWeight: 500, margin: 0 }}>
-            MachiGlyph のはじめかた
-          </p>
+          {/* マスコットとふきだし（とっつきやすく） */}
+          <div className="sp-eyebrow sp-mascot-row" aria-hidden>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/organizer/games/hub-mascot-stamp.png" alt="" className="sp-mascot" />
+            <span className="sp-bubble">ようこそ！<br />まちを歩いてみよう</span>
+          </div>
 
           {/* 2. Title */}
           <h1
@@ -866,25 +973,23 @@ export function SplashScreen() {
             style={{
               fontSize: "clamp(22px, 4vw, 30px)", fontWeight: 600, margin: 0,
               fontFamily: "var(--font-noto-serif-jp, var(--font-heading, serif))",
-              color: "#1A1A1A", textAlign: "center", lineHeight: 1.5,
+              color: "#1d3a2b", textAlign: "center", lineHeight: 1.5, letterSpacing: "0.08em",
             }}
           >
             まちの出来事に、出会う。
           </h1>
 
           {/* 3. Sub */}
-          <p className="sp-sub" style={{ fontSize: 13, color: "#3A3A4A", lineHeight: 1.8, margin: 0, textAlign: "center" }}>
+          <p className="sp-sub" style={{ fontSize: 13.5, color: "#4a463e", lineHeight: 1.9, margin: 0, textAlign: "center", letterSpacing: "0.03em" }}>
             イベントを探したい人も、募集を見たい人も、<br />活動をはじめたい人も、ここから
           </p>
 
           {/* 4. Divider */}
-          <div
-            className="sp-divider"
-            style={{
-              width: 36, height: 1,
-              background: "linear-gradient(to right, #A0A0B8, #D0D0E0, #A0A0B8)",
-            }}
-          />
+          <div className="sp-divider" aria-hidden style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <span style={{ width: 44, height: 1, background: "linear-gradient(to left, #c9a54e, rgba(201,165,78,0))" }} />
+            <span style={{ width: 6, height: 6, transform: "rotate(45deg)", border: "1px solid #c9a54e" }} />
+            <span style={{ width: 44, height: 1, background: "linear-gradient(to right, #c9a54e, rgba(201,165,78,0))" }} />
+          </div>
 
           {/* 5. Role cards */}
           <div
@@ -914,8 +1019,8 @@ export function SplashScreen() {
                   onClick={() => navigate(card.href)}
                   style={{
                     background: "#ffffff",
-                    border: "1px solid rgba(148, 163, 184, 0.35)",
-                    borderRadius: 16,
+                    border: "1px solid rgba(201, 165, 78, 0.32)",
+                    borderRadius: 18,
                     padding: "18px 12px",
                     textAlign: "center",
                     cursor: "pointer",
@@ -924,22 +1029,23 @@ export function SplashScreen() {
                     flexDirection: "column",
                     alignItems: "center",
                     gap: 10,
-                    boxShadow: "0 4px 18px rgba(15, 23, 42, 0.06)",
+                    boxShadow: "0 6px 22px rgba(160, 130, 70, 0.09)",
                     minHeight: 0,
                   }}
                 >
                   <div className={iconWrapClass} aria-hidden>
                     <Icon strokeWidth={1.75} size={22} />
                   </div>
-                  <span className="sp-card-title" style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", lineHeight: 1.35 }}>
+                  <span className="sp-card-kicker" aria-hidden>{CARD_KICKERS[card.href] ?? ""}</span>
+                  <span className="sp-card-title" style={{ fontSize: 13, fontWeight: 600, color: "#1d3a2b", lineHeight: 1.35, letterSpacing: "0.04em", fontFamily: "var(--font-noto-serif-jp, serif)" }}>
                     <span className="sp-desktop-only">{card.title}</span>
                     <span className="sp-mobile-only">{card.mobileTitle}</span>
                   </span>
                   <span
                     className="sp-card-desc"
                     style={{
-                      fontSize: 10,
-                      color: "#64748b",
+                      fontSize: 10.5,
+                      color: "#6c675a",
                       lineHeight: 1.55,
                       flexGrow: 1,
                       textWrap: "pretty",
@@ -949,7 +1055,8 @@ export function SplashScreen() {
                     <span className="sp-mobile-only">{card.mobileDesc}</span>
                   </span>
                   <span className={ctaClass}>
-                    {card.buttonLabel}
+                    <span className="sp-desktop-only">{card.buttonLabel}</span>
+                    <span className="sp-mobile-only">{CARD_SHORT_CTA[card.href] ?? "ひらく"}</span>
                     <ArrowRight size={12} strokeWidth={2.5} aria-hidden />
                   </span>
                 </button>
@@ -997,17 +1104,17 @@ export function SplashScreen() {
               [
                 {
                   Icon: ShieldCheck,
-                  title: "安心・安全の情報",
+                  title: "安心・安全",
                   sub: "運営確認で安心してお使いいただけます",
                 },
                 {
                   Icon: Users,
-                  title: "地域のつながりを応援",
+                  title: "地域を応援",
                   sub: "まちの活動を見つけてつながれます",
                 },
                 {
                   Icon: Heart,
-                  title: "はじめてでもかんたん",
+                  title: "かんたん操作",
                   sub: "シンプルな操作ですぐ使えます",
                 },
               ] as const
@@ -1041,7 +1148,7 @@ export function SplashScreen() {
                     size={19}
                     strokeWidth={1.35}
                     aria-hidden
-                    color="#22c55e"
+                    color="#2f7d4e"
                     style={{ flexShrink: 0, opacity: 0.95 }}
                   />
                   <div className="sp-trust-text" style={{ textAlign: "left" }}>
