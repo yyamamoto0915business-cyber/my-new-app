@@ -19,7 +19,7 @@ function openedAt(s: StoreRecord): string {
   return s.publishedAt || s.createdAt;
 }
 
-/** まちの情報（スマホ）：新しくできたお店。いちばん新しいお店を横長のカードで出す */
+/** まちの情報（スマホ）：新しく掲載されたお店（掲載した日の新しい順。お店ができた日ではない） */
 export function MobileNewStores({ stores, loading }: Props) {
   // NEW の判定に使う今の時刻（描画のたびに変わらないよう最初に一度だけ取る）
   const [now] = useState(() => Date.now());
@@ -38,8 +38,8 @@ export function MobileNewStores({ stores, loading }: Props) {
   const text = store.tagline || store.description || store.category || "";
 
   return (
-    <section aria-label="新しくできたお店">
-      <MobileSectionHeading eyebrow="NEW OPEN" title="新しくできたお店" href="/?kind=store" />
+    <section aria-label="新しく掲載されたお店">
+      <MobileSectionHeading eyebrow="NEW LISTING" title="新しく掲載されたお店" href="/?kind=store" />
 
       <Link
         href={`/stores/${store.id}`}
