@@ -422,6 +422,14 @@ function OrganizerRecruitmentDetailContent({
           recruitmentDescription={recruitment.description}
           recruitmentType={recruitment.type ?? null}
           recruitmentStatus={recruitment.status}
+          coverImages={[
+            ...((recruitment as { image_url?: string | null }).image_url
+              ? [(recruitment as { image_url?: string | null }).image_url as string]
+              : []),
+            ...(((recruitment as { gallery_images?: string[] | null }).gallery_images ?? []).filter(
+              (u) => u && u !== (recruitment as { image_url?: string | null }).image_url,
+            )),
+          ]}
           eventTitle={(recruitment as { events?: { title?: string } | null }).events?.title ?? null}
           startAt={recruitment.start_at}
           endAt={recruitment.end_at}

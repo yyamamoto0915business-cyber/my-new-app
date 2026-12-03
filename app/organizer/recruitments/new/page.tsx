@@ -1034,6 +1034,7 @@ function NewRecruitmentPageContent() {
     !!form.meeting_place.trim(),
     ...(form.kind === "vendor" ? [form.feeMode !== "unset", !!form.applyDeadline] : []),
   ];
+  const showPcPreview = !publishDone && pcStep !== 2;
   const previewProgress = { filled: progressChecks.filter(Boolean).length, total: progressChecks.length };
 
   // ── Shared field sections (rendered in both PC and mobile) ──
@@ -1426,15 +1427,18 @@ function NewRecruitmentPageContent() {
       <div className="hidden min-h-0 min-[900px]:flex min-[900px]:flex-1 min-[900px]:overflow-hidden min-[900px]:border-t min-[900px]:border-[#e8e6e0]">
         <div className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-[#f7f6f2] px-6 pt-4 pb-16">
           {/* 見出し（スマホの作成画面と同じ「英字の小見出し＋明朝体の見出し」） */}
-          <div className="mx-auto mb-3 flex w-full max-w-[720px] flex-wrap items-baseline gap-x-3 gap-y-0.5">
+          <div className={`mx-auto mb-3 flex w-full flex-wrap items-baseline gap-x-3 gap-y-0.5 ${showPcPreview ? "max-w-[1120px]" : "max-w-[720px]"}`}>
             <OrgEyebrow>{vocab.eyebrow}</OrgEyebrow>
             <h1 className="text-[18px] font-semibold tracking-[0.04em] text-[#173f2c]" style={{ fontFamily: ORG_SERIF }}>
               {publishDone ? successPcPageTitle : pcPageTitle}
             </h1>
             <p className="text-[12px] text-[#6a7568]">{publishDone ? successPcPageSubtitle : pcPageSubtitle}</p>
           </div>
+          {/* お店・キッチンカーの作成画面と同じ：左に入力のカード、右に「利用者にはこう見えます」 */}
+          <div className={showPcPreview ? "mx-auto grid w-full max-w-[1120px] grid-cols-[minmax(0,1fr)_360px] items-start gap-6" : ""}>
+          <div className="min-w-0">
           {pcStep === 1 ? (
-            <div className="mx-auto flex w-full max-w-[720px] flex-col gap-3.5">
+            <div className="flex w-full flex-col gap-3.5">
               <div className={PC_CARD}>
                 <div className="mb-3 border-b border-[#e8e6e0] pb-2">
                   <div className="mb-[2px] flex items-center gap-[7px] text-[14px] font-[600]">
@@ -1470,7 +1474,7 @@ function NewRecruitmentPageContent() {
                 vendor={form.kind === "vendor"}
               />
             ) : (
-            <div className="mx-auto w-full max-w-[720px] space-y-4">
+            <div className="w-full space-y-4">
               <div className="rounded-xl border border-[#e8e6e0] bg-white p-5">
                 <div className="mb-3 flex items-center justify-between">
                   <h3 className="text-[14px] font-semibold text-[#1a2818]">基本情報・条件</h3>
@@ -1564,14 +1568,13 @@ function NewRecruitmentPageContent() {
             </div>
             )
           ) : null}
+          </div>
+          {showPcPreview ? <RecruitmentLivePreview role={previewRole} progress={previewProgress} /> : null}
+          </div>
         </div>
 
-        {!publishDone ? (
-          pcStep === 2 ? (
-            <PcSidePanel pcStep={pcStep} form={form} formConfig={formConfig} />
-          ) : (
-            <RecruitmentLivePreview role={previewRole} progress={previewProgress} />
-          )
+        {!publishDone && pcStep === 2 ? (
+          <PcSidePanel pcStep={pcStep} form={form} formConfig={formConfig} />
         ) : null}
       </div>
 

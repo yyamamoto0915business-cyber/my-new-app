@@ -9,6 +9,7 @@ import {
   Clock,
   Copy,
   Eye,
+  ImageIcon,
   Inbox,
   LayoutGrid,
   MessageCircle,
@@ -69,6 +70,8 @@ type Props = {
   recruitmentType?: string | null;
   /** draft / public / closed */
   recruitmentStatus?: string | null;
+  /** 募集に設定した画像（代表＋追加）。あれば帯の左に大きく出す */
+  coverImages?: string[];
   eventTitle?: string | null;
   startAt?: string | null;
   endAt?: string | null;
@@ -441,6 +444,7 @@ export function ApplicationsManagementPcView({
   recruitmentTitle,
   recruitmentType,
   recruitmentStatus,
+  coverImages = [],
   eventTitle,
   startAt,
   endAt,
@@ -475,6 +479,9 @@ export function ApplicationsManagementPcView({
   const [bulkOpen, setBulkOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [photoIndex, setPhotoIndex] = useState(0);
+  const photos = coverImages.filter(Boolean);
+  const photo = photos.length > 0 ? photos[Math.min(photoIndex, photos.length - 1)] : null;
 
   const vendor = recruitmentType === "vendor";
   const status = recruitmentStatus ?? "public";
@@ -583,12 +590,54 @@ export function ApplicationsManagementPcView({
         />
 
         {/* ── 募集の帯 ───────────── */}
-        <header className="relative overflow-hidden rounded-[22px] border border-[#e6e1d2] bg-[linear-gradient(110deg,#fffdf8_0%,#fbf7ec_55%,#f4efe0_100%)] px-6 py-4 shadow-[0_6px_22px_rgba(22,56,40,0.06)]">
-          <div
-            className="pointer-events-none absolute inset-y-0 right-0 w-[42%] bg-[url('/organizer/applications/hero-spring-market-pc.png')] bg-cover bg-center opacity-90 [mask-image:linear-gradient(90deg,transparent,#000_45%)]"
-            aria-hidden
-          />
-          <div className="relative max-w-[62%]">
+        <header
+          className={cn(
+            "relative overflow-hidden rounded-[22px] border border-[#e6e1d2] shadow-[0_6px_22px_rgba(22,56,40,0.06)]",
+            "grid grid-cols-[minmax(0,32%)_minmax(0,1fr)] bg-white",
+          )}
+        >
+          {photo ? (
+            // お店・キッチンカーの管理画面と同じ：左に設定した写真を大きく（2枚以上なら下に小さく並べる）
+            <div className="relative min-h-[150px] bg-[#eef2ec]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              {photos.length > 1 ? (
+                <div className="absolute bottom-2.5 left-2.5 flex gap-1.5">
+                  {photos.slice(0, 5).map((u, i) => (
+                    <button
+                      key={u + i}
+                      type="button"
+                      onClick={() => setPhotoIndex(i)}
+                      aria-label={`写真${i + 1}`}
+                      className={cn(
+                        "h-9 w-12 overflow-hidden rounded-[6px] border-2 bg-white/60",
+                        i === photoIndex ? "border-white" : "border-transparent opacity-75 hover:opacity-100",
+                      )}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={u} alt="" className="h-full w-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            // 写真がないとき：お店・キッチンカーの管理画面と同じく、点線の「カバー写真を追加」
+            <div className="flex min-h-[150px] bg-[#faf7ee] p-2.5">
+              <button
+                type="button"
+                onClick={onEdit}
+                className="flex flex-1 flex-col items-center justify-center gap-1 rounded-[14px] border-[1.5px] border-dashed border-[#d6ccb0] bg-[#fffcf3] text-[13px] font-bold text-[#8a6d1f] transition hover:bg-[#fbf3dc]"
+              >
+                <span className="flex items-center gap-1.5">
+                  <ImageIcon className="h-4 w-4" aria-hidden />
+                  カバー写真を追加
+                </span>
+                <span className="text-[11px] font-semibold text-[#a8956a]">一覧や公開ページの上に大きく出ます</span>
+              </button>
+            </div>
+          )}
+          <div className="relative px-6 py-4">
             <p className="flex items-center gap-2 text-[10.5px] font-bold tracking-[0.24em] text-[#b0913f]">
               <span className="h-px w-6 bg-[#d9bc6e]" aria-hidden />
               {vendor ? "出店者募集" : "スタッフ募集"} ・ 応募の管理
