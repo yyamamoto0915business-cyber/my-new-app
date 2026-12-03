@@ -841,8 +841,9 @@ export function SplashScreen() {
             radial-gradient(120% 70% at 85% 0%, rgba(232,200,120,.34) 0%, rgba(232,200,120,0) 60%),
             radial-gradient(110% 60% at 0% 100%, rgba(222,186,110,.30) 0%, rgba(222,186,110,0) 62%),
             linear-gradient(125deg, rgba(246,226,170,.30) 0%, rgba(255,251,240,0) 38%, rgba(240,214,150,.22) 62%, rgba(255,251,240,0) 82%, rgba(236,206,140,.28) 100%),
-            radial-gradient(rgba(201,165,78,.12) 0.8px, transparent 1px);
-          background-size: auto, auto, auto, 5px 5px;
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .25 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+          /* 最後は和紙のようなごく薄いムラ（前は金の細かい点を敷きつめていて、うるさく見えた） */
+          background-size: auto, auto, auto, 160px 160px;
         }
         .sp-gold-sheen {
           position: absolute; inset: -20% -60%; z-index: 1; pointer-events: none;
