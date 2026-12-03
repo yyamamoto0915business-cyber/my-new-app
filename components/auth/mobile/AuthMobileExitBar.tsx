@@ -33,29 +33,20 @@ export function AuthMobileExitBar() {
   };
 
   return (
-    <div className="relative z-[11] flex items-center justify-between gap-2 px-3 pb-1 pt-2 min-[900px]:hidden">
+    <div className="relative z-[11] flex items-center gap-2 px-3 pb-1 pt-[max(10px,env(safe-area-inset-top))] min-[900px]:hidden">
       <button
         type="button"
         onClick={goBack}
-        className="inline-flex min-h-[40px] items-center gap-1 rounded-full bg-white/85 px-3 text-[13px] font-bold text-[#2a5540] shadow-[0_2px_8px_rgba(42,85,64,0.12)] backdrop-blur"
+        aria-label="もどる"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#e6dcc4] bg-white/90 text-[#1d3a2b] active:bg-[#f7f1e4]"
       >
-        <ArrowLeft className="h-4 w-4" aria-hidden />
-        もどる
+        <ArrowLeft className="h-[18px] w-[18px]" aria-hidden />
       </button>
-      <div className="flex items-center gap-1.5">
-        <Link
-          href="/"
-          className="inline-flex min-h-[40px] items-center rounded-full bg-white/85 px-3 text-[12.5px] font-bold text-[#2a5540] shadow-[0_2px_8px_rgba(42,85,64,0.12)] backdrop-blur"
-        >
-          まちの情報
-        </Link>
-        <Link
-          href="/posts"
-          className="inline-flex min-h-[40px] items-center rounded-full bg-white/85 px-3 text-[12.5px] font-bold text-[#2a5540] shadow-[0_2px_8px_rgba(42,85,64,0.12)] backdrop-blur"
-        >
-          みんなの投稿
-        </Link>
-      </div>
+      <Link href="/" className="mx-auto flex items-center gap-1.5 pr-12 text-[15px] tracking-[0.08em] text-[#1d3a2b]" style={{ fontFamily: "var(--font-noto-serif-jp, serif)" }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/machiglyph_mark.png" alt="" className="h-6 w-6" />
+        MachiGlyph
+      </Link>
     </div>
   );
 }
