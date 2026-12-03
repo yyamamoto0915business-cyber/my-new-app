@@ -1,16 +1,9 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
-import {
-  ArrowRight,
-  CircleHelp,
-  Heart,
-  ShieldCheck,
-  Sparkles,
-  Users,
-} from "lucide-react";
+import { ArrowRight, Check, CircleHelp, Sparkles } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { WELCOME_ROLE_CARDS } from "@/components/welcome/welcome-splash-shared";
 import { isGuestSplashReturnPath } from "@/lib/top-mode-active";
@@ -95,111 +88,6 @@ type Petal = {
   r: number; color: string;
   sway: number; ss: number; alpha: number;
 };
-
-/** 画面の下に置く、淡い色のまち並み（家・木・塔・提灯） */
-function SplashTownscape() {
-  return (
-    <div
-      className="sp-town"
-      aria-hidden
-      style={{
-        position: "absolute",
-        left: 0,
-        right: 0,
-        bottom: 0,
-        zIndex: 1,
-        height: "min(26vh, 220px)",
-        pointerEvents: "none",
-      }}
-    >
-      <svg
-        viewBox="0 0 400 140"
-        preserveAspectRatio="xMidYMax slice"
-        width="100%"
-        height="100%"
-      >
-        <defs>
-          <linearGradient id="spTownFade" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0.7" stopColor="#ffffff" stopOpacity="0" />
-            <stop offset="1" stopColor="#ffffff" stopOpacity="0.55" />
-          </linearGradient>
-        </defs>
-
-        {/* 遠くの山 */}
-        <path
-          d="M0 92 Q60 58 120 80 T240 70 T400 78 V140 H0 Z"
-          fill="#e9e0cf"
-          opacity="0.9"
-        />
-
-        {/* まち並み */}
-        <g fill="#d9ccb2">
-          <rect x="22" y="88" width="26" height="40" />
-          <path d="M18 90 L35 74 L52 90 Z" />
-          <circle cx="66" cy="98" r="12" />
-          <rect x="64" y="104" width="3" height="20" />
-          <rect x="84" y="80" width="18" height="48" />
-          <path d="M81 82 L93 66 L105 82 Z" />
-          <rect x="112" y="94" width="34" height="34" />
-          <path d="M108 96 L129 80 L150 96 Z" />
-          {/* 塔 */}
-          <rect x="176" y="62" width="14" height="66" />
-          <path d="M172 64 L183 46 L194 64 Z" />
-          <rect x="181" y="38" width="4" height="10" />
-          <rect x="198" y="90" width="30" height="38" />
-          <path d="M194 92 L213 76 L232 92 Z" />
-          <circle cx="248" cy="96" r="14" />
-          <rect x="246" y="104" width="3" height="22" />
-          <rect x="268" y="84" width="22" height="44" />
-          <path d="M264 86 L279 70 L294 86 Z" />
-          <rect x="302" y="96" width="36" height="32" />
-          <path d="M298 98 L320 82 L342 98 Z" />
-          <circle cx="358" cy="100" r="11" />
-          <rect x="356" y="106" width="3" height="20" />
-          <rect x="372" y="88" width="24" height="40" />
-          <path d="M368 90 L384 76 L400 90 Z" />
-        </g>
-
-        {/* 窓のあかり */}
-        <g fill="#f1cc72">
-          <rect x="30" y="98" width="5" height="6" rx="1" />
-          <rect x="90" y="92" width="5" height="6" rx="1" />
-          <rect x="121" y="104" width="5" height="6" rx="1" />
-          <rect x="133" y="104" width="5" height="6" rx="1" />
-          <rect x="181" y="76" width="4" height="6" rx="1" />
-          <rect x="206" y="100" width="5" height="6" rx="1" />
-          <rect x="275" y="96" width="5" height="6" rx="1" />
-          <rect x="314" y="106" width="5" height="6" rx="1" />
-          <rect x="380" y="98" width="5" height="6" rx="1" />
-        </g>
-
-        {/* 提灯のひも */}
-        <path
-          d="M48 70 Q120 86 176 72 M190 72 Q260 88 330 74"
-          fill="none"
-          stroke="#b89d6a"
-          strokeWidth="0.8"
-          opacity="0.7"
-        />
-        <g fill="#ec9f86">
-          <ellipse cx="78" cy="78" rx="3" ry="4" />
-          <ellipse cx="112" cy="81" rx="3" ry="4" />
-          <ellipse cx="146" cy="79" rx="3" ry="4" />
-          <ellipse cx="226" cy="80" rx="3" ry="4" />
-          <ellipse cx="262" cy="82" rx="3" ry="4" />
-          <ellipse cx="298" cy="79" rx="3" ry="4" />
-        </g>
-
-        {/* 手前の丘 */}
-        <path
-          d="M0 122 Q100 108 200 118 T400 116 V140 H0 Z"
-          fill="#efe7d8"
-        />
-        <rect x="0" y="0" width="400" height="140" fill="url(#spTownFade)" />
-      </svg>
-    </div>
-  );
-}
 
 function drawBackground(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d");
@@ -787,6 +675,32 @@ export function SplashScreen() {
           .sp-top-bar .sp-top-guide { font-size: 12px !important; }
           .sp-top-bar .sp-top-login { font-size: 12px !important; padding: 6px 12px !important; }
         }
+
+        /* ── 今っぽく ── */
+        @keyframes spBlob { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(4vmax,3vmax) scale(1.08); } 66% { transform: translate(-3vmax,2vmax) scale(.95); } }
+        .sp-blob { position: absolute; border-radius: 9999px; filter: blur(10px); animation: spBlob ease-in-out infinite; }
+        .sp-card-arrow { position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; background: #13261b; color: #fff; transition: transform .2s; }
+        .sp-card:hover .sp-card-arrow { transform: translateX(2px); }
+        .sp-card-icon-wrap { border-radius: 14px !important; border: none !important; box-shadow: none !important; }
+        .sp-cta-row { grid-template-columns: 1fr !important; max-width: 420px !important; gap: 4px !important; }
+        .sp-cta-primary {
+          background: #13261b !important; color: #fff !important; border: none !important;
+          border-radius: 16px !important; min-height: 54px !important; font-weight: 700 !important; font-size: 15px !important;
+          box-shadow: 0 12px 28px rgba(19,38,27,.28) !important; letter-spacing: .02em;
+        }
+        .sp-cta-primary .sp-cta-icon { color: #b9e4c6 !important; }
+        .sp-cta-primary::after { opacity: .18 !important; }
+        .sp-cta-secondary { background: transparent !important; border: none !important; color: #5a5a50 !important; min-height: 40px !important; font-weight: 600 !important; text-decoration: underline; text-underline-offset: 5px; text-decoration-color: rgba(90,90,80,.35); }
+        .sp-top-login { background: #13261b !important; color: #fff !important; border: none !important; font-weight: 700 !important; }
+        .sp-top-guide { color: #2f5a44 !important; font-weight: 600 !important; }
+        @media (prefers-reduced-motion: reduce) { .sp-blob { animation: none; } }
+        @media (max-width: 560px) {
+          .sp-card { padding: 16px 8px 14px !important; align-items: flex-start !important; text-align: left !important; }
+          .sp-card-title { font-size: 13px !important; }
+          .sp-card-desc { font-size: 10.5px !important; text-align: left; }
+          .sp-card-arrow { top: 8px; right: 8px; width: 22px; height: 22px; }
+          .sp-card-icon-wrap { width: 38px !important; height: 38px !important; }
+        }
       `}</style>
 
       <div
@@ -803,20 +717,13 @@ export function SplashScreen() {
           pointerEvents: fading ? "none" : "auto",
         }}
       >
-        {/* Layer 1: background canvas */}
-        <canvas
-          ref={bgRef}
-          style={{ position: "absolute", inset: 0, zIndex: 1, width: "100%", height: "100%", pointerEvents: "none" }}
-        />
-
-        {/* Layer 1.5: 下に淡いまち並み（空いた所をやわらかく埋める） */}
-        <SplashTownscape />
-
-        {/* Layer 2: sakura petal canvas */}
-        <canvas
-          ref={petalRef}
-          style={{ position: "absolute", inset: 0, zIndex: 2, width: "100%", height: "100%", pointerEvents: "none" }}
-        />
+        {/* 背景：やわらかく動く色だまり（花びらと町の絵はやめた） */}
+        <div aria-hidden style={{ position: "absolute", inset: 0, zIndex: 1, overflow: "hidden", pointerEvents: "none" }}>
+          <span className="sp-blob" style={{ width: "70vmax", height: "70vmax", left: "-25vmax", top: "-30vmax", background: "radial-gradient(circle, rgba(190,222,200,.75), rgba(190,222,200,0) 65%)", animationDuration: "18s" }} />
+          <span className="sp-blob" style={{ width: "60vmax", height: "60vmax", right: "-25vmax", top: "10vh", background: "radial-gradient(circle, rgba(250,214,190,.7), rgba(250,214,190,0) 65%)", animationDuration: "22s", animationDelay: "-6s" }} />
+          <span className="sp-blob" style={{ width: "65vmax", height: "65vmax", left: "-10vmax", bottom: "-35vmax", background: "radial-gradient(circle, rgba(236,220,170,.6), rgba(236,220,170,0) 65%)", animationDuration: "26s", animationDelay: "-12s" }} />
+          <div style={{ position: "absolute", inset: 0, opacity: .35, backgroundImage: "radial-gradient(rgba(29,58,43,.08) 1px, transparent 1px)", backgroundSize: "22px 22px" }} />
+        </div>
 
         {/* Top-right: 使い方ガイド + ログイン */}
         <div
@@ -891,33 +798,29 @@ export function SplashScreen() {
           }}
         >
           {/* 1. Eyebrow */}
-          <p className="sp-eyebrow" style={{ fontSize: 10.5, letterSpacing: "0.32em", color: "#9c7a34", fontWeight: 500, margin: 0 }}>
-            MachiGlyph のはじめかた
+          <p className="sp-eyebrow" style={{ fontSize: 11, letterSpacing: "0.28em", color: "#2f7d4e", fontWeight: 700, margin: 0, display: "inline-flex", alignItems: "center", gap: 8 }}>
+            <span style={{ width: 6, height: 6, borderRadius: 9999, background: "#2f7d4e" }} />
+            MACHIGLYPH
           </p>
 
           {/* 2. Title */}
           <h1
             className="sp-title"
             style={{
-              fontSize: "clamp(22px, 4vw, 30px)", fontWeight: 600, margin: 0,
-              fontFamily: "var(--font-noto-serif-jp, var(--font-heading, serif))",
-              color: "#1d3a2b", textAlign: "center", lineHeight: 1.5, letterSpacing: "0.08em",
+              fontSize: "clamp(27px, 7.6vw, 40px)", fontWeight: 800, margin: 0,
+              fontFamily: "var(--font-sans, 'Noto Sans JP', system-ui, sans-serif)",
+              color: "#13261b", textAlign: "center", lineHeight: 1.3, letterSpacing: "-0.01em",
             }}
           >
             まちの出来事に、出会う。
           </h1>
 
           {/* 3. Sub */}
-          <p className="sp-sub" style={{ fontSize: 13.5, color: "#4a463e", lineHeight: 1.9, margin: 0, textAlign: "center", letterSpacing: "0.03em" }}>
+          <p className="sp-sub" style={{ fontSize: 14, color: "#5a5a50", lineHeight: 1.8, margin: 0, textAlign: "center" }}>
             イベントを探したい人も、募集を見たい人も、<br />活動をはじめたい人も、ここから
           </p>
 
           {/* 4. Divider */}
-          <div className="sp-divider" aria-hidden style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <span style={{ width: 44, height: 1, background: "linear-gradient(to left, #c9a54e, rgba(201,165,78,0))" }} />
-            <span style={{ width: 6, height: 6, transform: "rotate(45deg)", border: "1px solid #c9a54e" }} />
-            <span style={{ width: 44, height: 1, background: "linear-gradient(to right, #c9a54e, rgba(201,165,78,0))" }} />
-          </div>
 
           {/* 5. Role cards */}
           <div
@@ -929,10 +832,6 @@ export function SplashScreen() {
           >
             {WELCOME_ROLE_CARDS.map((card) => {
               const { Icon, iconAccent } = card;
-              const ctaClass =
-                iconAccent === "warm"
-                  ? "sp-card-cta sp-card-cta--cream"
-                  : "sp-card-cta sp-card-cta--mint";
               const iconWrapClass =
                 iconAccent === "warm"
                   ? "sp-card-icon-wrap sp-card-icon-wrap--warm"
@@ -946,9 +845,12 @@ export function SplashScreen() {
                   className="sp-card"
                   onClick={() => navigate(card.href)}
                   style={{
-                    background: "rgba(255,255,255,0.92)",
-                    border: "1px solid rgba(201, 165, 78, 0.38)",
-                    borderRadius: 18,
+                    background: "rgba(255,255,255,0.78)",
+                    border: "1px solid rgba(255,255,255,0.9)",
+                    borderRadius: 22,
+                    position: "relative",
+                    backdropFilter: "blur(14px)",
+                    WebkitBackdropFilter: "blur(14px)",
                     padding: "18px 12px",
                     textAlign: "center",
                     cursor: "pointer",
@@ -957,14 +859,14 @@ export function SplashScreen() {
                     flexDirection: "column",
                     alignItems: "center",
                     gap: 10,
-                    boxShadow: "0 6px 22px rgba(90, 70, 30, 0.08)",
+                    boxShadow: "0 10px 30px rgba(19, 38, 27, 0.08)",
                     minHeight: 0,
                   }}
                 >
                   <div className={iconWrapClass} aria-hidden>
                     <Icon strokeWidth={1.75} size={22} />
                   </div>
-                  <span className="sp-card-title" style={{ fontSize: 13, fontWeight: 600, color: "#1d3a2b", lineHeight: 1.35, letterSpacing: "0.04em", fontFamily: "var(--font-noto-serif-jp, serif)" }}>
+                  <span className="sp-card-title" style={{ fontSize: 13.5, fontWeight: 800, color: "#13261b", lineHeight: 1.35 }}>
                     <span className="sp-desktop-only">{card.title}</span>
                     <span className="sp-mobile-only">{card.mobileTitle}</span>
                   </span>
@@ -981,10 +883,8 @@ export function SplashScreen() {
                     <span className="sp-desktop-only">{card.desc}</span>
                     <span className="sp-mobile-only">{card.mobileDesc}</span>
                   </span>
-                  <span className={ctaClass}>
-                    <span className="sp-desktop-only">{card.buttonLabel}</span>
-                    <span className="sp-mobile-only">見る</span>
-                    <ArrowRight size={12} strokeWidth={2.5} aria-hidden />
+                  <span className="sp-card-arrow" aria-hidden>
+                    <ArrowRight size={14} strokeWidth={2.2} />
                   </span>
                 </button>
               );
@@ -1009,109 +909,15 @@ export function SplashScreen() {
             </button>
           </div>
 
-          {/* 7. 特長バナー（安心・地域・かんたん） */}
-          <aside
-            className="sp-trust"
-            aria-label="MachiGlyphの特長"
-            style={{
-              width: "100%",
-              maxWidth: "min(100%, 600px)",
-              alignSelf: "center",
-              marginTop: 4,
-              background: "rgba(255, 255, 255, 0.92)",
-              borderRadius: 14,
-              boxShadow: "0 2px 16px rgba(15, 23, 42, 0.045), 0 1px 0 rgba(255, 255, 255, 0.85) inset",
-              border: "1px solid rgba(235, 238, 245, 0.98)",
-              display: "flex",
-              alignItems: "stretch",
-              overflow: "hidden",
-            }}
-          >
-            {(
-              [
-                {
-                  Icon: ShieldCheck,
-                  title: "安心・安全",
-                  sub: "運営確認で安心してお使いいただけます",
-                },
-                {
-                  Icon: Users,
-                  title: "地域を応援",
-                  sub: "まちの活動を見つけてつながれます",
-                },
-                {
-                  Icon: Heart,
-                  title: "かんたん操作",
-                  sub: "シンプルな操作ですぐ使えます",
-                },
-              ] as const
-            ).map((item, idx) => (
-              <Fragment key={item.title}>
-                {idx > 0 ? (
-                  <div
-                    aria-hidden
-                    style={{
-                      width: 1,
-                      flexShrink: 0,
-                      alignSelf: "stretch",
-                      background: "#eceef2",
-                      margin: "8px 0",
-                    }}
-                  />
-                ) : null}
-                <div
-                  className="sp-trust-cell"
-                  style={{
-                    flex: 1,
-                    display: "flex",
-                    alignItems: "flex-start",
-                    gap: 7,
-                    padding: "9px 8px",
-                    minWidth: 0,
-                  }}
-                >
-                  <item.Icon
-                    className="sp-trust-icon"
-                    size={19}
-                    strokeWidth={1.35}
-                    aria-hidden
-                    color="#2f7d4e"
-                    style={{ flexShrink: 0, opacity: 0.95 }}
-                  />
-                  <div className="sp-trust-text" style={{ textAlign: "left" }}>
-                    <p
-                      className="sp-trust-title"
-                      title={item.title}
-                      style={{
-                        margin: 0,
-                        fontSize: 10.5,
-                        fontWeight: 600,
-                        lineHeight: 1.25,
-                        color: "#3d3d4a",
-                        letterSpacing: "0.01em",
-                      }}
-                    >
-                      {item.title}
-                    </p>
-                    <p
-                      className="sp-trust-sub"
-                      title={item.sub}
-                      style={{
-                        margin: "2px 0 0",
-                        fontSize: 8,
-                        fontWeight: 400,
-                        lineHeight: 1.25,
-                        color: "#6f6f7a",
-                        letterSpacing: "-0.01em",
-                      }}
-                    >
-                      {item.sub}
-                    </p>
-                  </div>
-                </div>
-              </Fragment>
+          {/* 7. ひとことの札（1行） */}
+          <p className="sp-trust" style={{ margin: 0, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "6px 14px", fontSize: 11.5, color: "#6b6a60", fontWeight: 600 }}>
+            {["無料で使える", "見るだけなら登録なし", "運営が確認した情報"].map((t) => (
+              <span key={t} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                <Check size={13} strokeWidth={2.6} color="#2f7d4e" aria-hidden />
+                {t}
+              </span>
             ))}
-          </aside>
+          </p>
         </div>
       </div>
     </>
