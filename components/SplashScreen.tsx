@@ -16,6 +16,12 @@ import { WELCOME_ROLE_CARDS } from "@/components/welcome/welcome-splash-shared";
 import { isGuestSplashReturnPath } from "@/lib/top-mode-active";
 
 const FADE_MS = 600;
+/** スマホのカードのボタン（3つとも「見る」にならないよう、カードごとに） */
+const CARD_SHORT_CTA: Record<string, string> = {
+  "/": "さがす",
+  "/posts": "のぞく",
+  "/auth?next=/organizer/listings": "はじめる",
+};
 /** カードの上に小さく入れる英字（金色・細く） */
 const CARD_KICKERS: Record<string, string> = {
   "/": "EVENTS & SHOPS",
@@ -1027,7 +1033,7 @@ export function SplashScreen() {
                   </span>
                   <span className={ctaClass}>
                     <span className="sp-desktop-only">{card.buttonLabel}</span>
-                    <span className="sp-mobile-only">見る</span>
+                    <span className="sp-mobile-only">{CARD_SHORT_CTA[card.href] ?? "ひらく"}</span>
                     <ArrowRight size={12} strokeWidth={2.5} aria-hidden />
                   </span>
                 </button>
