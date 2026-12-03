@@ -10,6 +10,7 @@ import { isRecruitmentRowId } from "@/lib/map-recruitment-to-volunteer-role";
 import { VolunteerDetailPcView } from "@/components/volunteer/detail/VolunteerDetailPcView";
 import { VolunteerDetailMobileView } from "@/components/volunteer/detail/VolunteerDetailMobileView";
 import { VendorRecruitHomepage } from "@/components/volunteer/detail/VendorRecruitHomepage";
+import { ListingViewBeacon } from "@/components/analytics/ListingViewBeacon";
 
 export default function VolunteerDetailPage() {
   const params = useParams();
@@ -167,6 +168,8 @@ export default function VolunteerDetailPage() {
   // 出店者募集は、お店・キッチンカーのページと同じ「ホームページ型」で出す
   if (role.vendor) {
     return (
+      <>
+      <ListingViewBeacon kind="recruitment" id={role.id} />
       <VendorRecruitHomepage
         role={{ ...role, vendor: role.vendor }}
         locationValue={locationValue}
@@ -176,6 +179,7 @@ export default function VolunteerDetailPage() {
         applicationStatus={applicationStatus}
         onApply={handleApply}
       />
+      </>
     );
   }
 

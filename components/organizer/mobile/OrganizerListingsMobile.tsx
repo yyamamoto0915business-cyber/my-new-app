@@ -158,7 +158,7 @@ function fromRecruitments(data: RecruitmentDashboardResponse | null): Listing[] 
       metric: `応募 ${r.applicationCount}件`,
       pending: r.pendingCount ?? 0,
       href: `/organizer/recruitments/${r.id}`,
-      publicHref: `/recruitments/${r.id}`,
+      publicHref: r.type === "vendor" ? `/volunteer/${r.id}` : `/recruitments/${r.id}`,
     };
   });
 }
