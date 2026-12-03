@@ -361,9 +361,12 @@ export function ApplicationsManagementMobileView({
       {/* ── 募集のカード（写真・題名・状態・ボタン） ───────────── */}
       <header className="overflow-hidden rounded-[22px] border border-[#e6e1d2] bg-white shadow-[0_6px_20px_rgba(22,56,40,0.07)]">
         {photo ? (
-          <div className="relative aspect-[16/8] bg-[#eef2ec]">
+          // 縦長の画像でも切れないよう、同じ写真をぼかして敷き、上に全体を収める（お店の管理画面と同じ）
+          <div className="relative h-[168px] overflow-hidden bg-[#eef2ec]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={photo} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-2xl" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photo} alt="" className="absolute inset-0 h-full w-full object-contain" />
           </div>
         ) : (
           // 写真がないとき：お店・キッチンカーの管理画面と同じ点線の「カバー写真を追加」

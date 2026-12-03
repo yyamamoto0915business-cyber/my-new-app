@@ -106,6 +106,22 @@ function defaultFormConfigFor(kind: RecruitmentKind): ApplicationFormConfig {
   return kind === "vendor" ? createVendorApplicationFormConfig() : createDefaultApplicationFormConfig();
 }
 
+/**
+ * 募集の開始・終了：入力欄の「2026-12-20T10:00」は時差を付けずに保存され、DB では 10:00（UTC）になる。
+ * 公開ページ・管理画面も UTC の時刻のまま見せているので、読みこむときも UTC の時刻のまま欄に戻す。
+ * （前は日本時間に直して戻していたため、編集して保存するたびに9時間ずつずれていた）
+ */
+function toWallClockInput(iso: string | null | undefined): string {
+  if (!iso) return "";
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(iso) && !iso.includes("Z") && !/[+-]\d{2}:?\d{2}$/.test(iso)) {
+    return iso.slice(0, 16);
+  }
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toISOString().slice(0, 16);
+}
+
+/** 申し込みのしめきり：本当の時刻（ISO）で保存しているので、この端末の時刻に直して欄に戻す */
 function toDatetimeLocal(iso: string | null | undefined): string {
   if (!iso) return "";
   if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(iso) && !iso.includes("Z") && !/[+-]\d{2}:\d{2}$/.test(iso)) {
@@ -687,8 +703,8 @@ function NewRecruitmentPageContent() {
             Array.isArray(data.roles) && data.roles.length > 0
               ? data.roles.map((r) => ({ name: r.name ?? "", count: Number(r.count ?? 1) || 1 }))
               : defaultRolesFor(loadedKind),
-          start_at: toDatetimeLocal(data.start_at),
-          end_at: toDatetimeLocal(data.end_at),
+          start_at: toWallClockInput(data.start_at),
+          end_at: toWallClockInput(data.end_at),
           meeting_place: data.meeting_place ?? "",
           capacity: data.capacity ?? null,
           items_to_bring: data.items_to_bring ?? "",

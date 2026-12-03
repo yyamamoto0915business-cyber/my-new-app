@@ -600,7 +600,9 @@ export function ApplicationsManagementPcView({
             // お店・キッチンカーの管理画面と同じ：左に設定した写真を大きく（2枚以上なら下に小さく並べる）
             <div className="relative min-h-[150px] bg-[#eef2ec]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              <img src={photo} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-2xl" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photo} alt="" className="absolute inset-0 h-full w-full object-contain" />
               {photos.length > 1 ? (
                 <div className="absolute bottom-2.5 left-2.5 flex gap-1.5">
                   {photos.slice(0, 5).map((u, i) => (
