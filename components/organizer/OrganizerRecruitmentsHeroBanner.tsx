@@ -8,8 +8,8 @@ export function OrganizerRecruitmentsHeroBanner() {
       compact
       dense
       labelEn="VOLUNTEER RECRUITMENT"
-      titleJa="ボランティア募集管理"
-      subtitleJa="― 募集・応募管理 ―"
+      titleJa="募集の管理"
+      subtitleJa="― スタッフ・出店者の募集と応募 ―"
     />
   );
 }

@@ -584,7 +584,7 @@ export function ApplicationsManagementPcView({
         <Breadcrumb
           className="text-[12px]"
           items={[
-            { label: "ボランティア募集管理", href: "/organizer/recruitments" },
+            { label: "募集の管理", href: "/organizer/recruitments" },
             { label: recruitmentTitle, href: `/organizer/recruitments/${recruitmentId}` },
             { label: "応募確認" },
           ]}
@@ -699,7 +699,7 @@ export function ApplicationsManagementPcView({
             {bulkOpen ? (
               <div className="space-y-2 border-t border-[#f0f2ec] px-3 py-2">
                 <p className="text-[10px] text-[#8a9e80]">
-                  承認済みスタッフの通知に届きます（ダッシュボードのお知らせと同じ）
+                  承認済みの人の通知に届きます（ダッシュボードのお知らせと同じ）
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {QUICK_NOTIFY_MESSAGES.map((m) => (
