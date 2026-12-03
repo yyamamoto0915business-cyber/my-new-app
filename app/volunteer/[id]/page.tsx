@@ -185,6 +185,11 @@ export default function VolunteerDetailPage() {
 
   return (
     <div className="min-h-screen-dvh bg-[#F5F8F5]">
+      {role.ownerPreview ? (
+        <div className="border-b border-[#ecdcae] bg-[#fbf3df] px-4 py-2 text-center text-[12.5px] font-bold text-[#7a5f1c]">
+          {role.ownerPreview === "draft" ? "下書きの見本です（あなただけに見えています）" : "終了した募集です（あなただけに見えています）"}
+        </div>
+      ) : null}
       <VolunteerDetailPcView
         {...sharedProps}
         saved={saved}

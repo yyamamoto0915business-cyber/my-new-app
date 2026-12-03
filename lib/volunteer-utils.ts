@@ -39,6 +39,8 @@ export type VolunteerRoleWithEvent = {
   organizerRegion?: string | null;
   meetingLat?: number | null;
   meetingLng?: number | null;
+  /** 公開前の募集を主催者本人が見ているとき（"draft" | "closed"） */
+  ownerPreview?: string;
   /** 出店者募集のときだけ入る */
   vendor?: {
     /** 募集する出店の種類と区画数 */

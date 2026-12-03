@@ -100,7 +100,9 @@ export function VendorRecruitHomepage({
   onApply,
 }: Props) {
   const v = role.vendor;
-  const closed = v.deadlinePassed;
+  /** 公開前の募集を主催者本人が見ている */
+  const ownerPreview = role.ownerPreview ?? null;
+  const closed = v.deadlinePassed || Boolean(ownerPreview);
   const [copied, setCopied] = useState(false);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [active, setActive] = useState<SectionId>("about");
@@ -144,7 +146,13 @@ export function VendorRecruitHomepage({
       : applicationStatus === "pending"
         ? "申し込み済み（主催者が確認中）"
         : "申し込み済み";
-  const applyLabel = applying ? "送信中…" : closed ? "しめきりました" : "出店を申し込む";
+  const applyLabel = applying
+    ? "送信中…"
+    : ownerPreview
+      ? "公開すると申し込めます"
+      : closed
+        ? "しめきりました"
+        : "出店を申し込む";
 
   const sections = useMemo(() => {
     const list: { id: SectionId; label: string }[] = [{ id: "about", label: "募集について" }];
@@ -289,6 +297,11 @@ export function VendorRecruitHomepage({
 
   return (
     <div className="bg-[linear-gradient(180deg,#fbf9f3_0%,#f7f6f0_40%,#f7f9f6_100%)] pb-12 min-[900px]:pb-16">
+      {ownerPreview ? (
+        <div className="sticky top-[calc(var(--mg-mobile-top-header-h,52px)+env(safe-area-inset-top,0px))] z-40 border-b border-[#ecdcae] bg-[#fbf3df]/95 px-4 py-2 text-center text-[12.5px] font-bold text-[#7a5f1c] backdrop-blur min-[900px]:top-[var(--mg-pc-top-nav-h)]">
+          {ownerPreview === "draft" ? "下書きの見本です（あなただけに見えています）" : "終了した募集です（あなただけに見えています）"}
+        </div>
+      ) : null}
       {/* もどる */}
       <div className="mx-auto max-w-[1120px] px-3 pb-2 pt-2 tablet:px-5 min-[900px]:px-8">
         <Link href="/?kind=volunteer" className="inline-flex items-center gap-1 text-[13px] font-bold text-[#1f5e3a]">
@@ -346,7 +359,7 @@ export function VendorRecruitHomepage({
                   {closed ? (
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f1f1ee] px-2.5 py-1 text-[12px] font-bold text-[#6b776f]">
                       <span className="size-1.5 rounded-full bg-[#a9b3ac]" aria-hidden />
-                      しめきりました
+                      {ownerPreview === "draft" ? "下書き" : "しめきりました"}
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-2 rounded-full bg-[#e6f4ea] px-3 py-1 text-[12px] font-bold text-[#1f6a42]">
@@ -690,7 +703,7 @@ export function VendorRecruitHomepage({
           <div className="relative">
             <p className="text-[11px] font-bold tracking-[0.3em] text-[#e9d495]">JOIN US</p>
             <p className="mt-1.5 text-[20px] font-semibold leading-snug text-white [text-wrap:balance] [word-break:keep-all] tablet:text-[28px]" style={{ fontFamily: SERIF }}>
-              {closed ? "この募集はしめきりました" : "いっしょに、まちを盛りあげませんか"}
+              {closed && !ownerPreview ? "この募集はしめきりました" : "いっしょに、まちを盛りあげませんか"}
             </p>
             {v.deadlineText && !closed ? <p className="mt-2 text-[13px] text-white/80">しめきり：{v.deadlineText}</p> : null}
             <div className="mx-auto mt-4 flex max-w-[420px] gap-2 tablet:mt-6 tablet:gap-2.5">

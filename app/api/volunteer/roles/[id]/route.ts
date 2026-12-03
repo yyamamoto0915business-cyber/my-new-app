@@ -4,7 +4,12 @@ import { getCreatedVolunteerRoleById } from "@/lib/created-volunteer-roles-store
 import { getEventById } from "@/lib/events";
 import { getOrganizerIdByEventId } from "@/lib/event-organizers";
 import { createClient } from "@/lib/supabase/server";
-import { fetchPublicVolunteerRecruitmentById } from "@/lib/db/recruitments-mvp";
+import {
+  fetchPublicVolunteerRecruitmentById,
+  fetchRecruitmentById,
+  getOrganizerIdByProfileId,
+} from "@/lib/db/recruitments-mvp";
+import { getApiUser } from "@/lib/api-auth";
 import {
   isRecruitmentRowId,
   isVolunteerDiscoveryType,
@@ -43,6 +48,26 @@ export async function GET(
       }
     } catch (e) {
       console.error("volunteer/roles/[id]: fetchPublicVolunteerRecruitmentById", e);
+    }
+  }
+
+  // 公開前（下書き・終了）の募集は、その募集の主催者だけが見られる（公開前に見た目を確かめる）
+  let previewStatus: string | null = null;
+  if (!role && isRecruitmentRowId(id) && supabase) {
+    try {
+      const user = await getApiUser();
+      if (user) {
+        const [row, myOrganizerId] = await Promise.all([
+          fetchRecruitmentById(supabase, id),
+          getOrganizerIdByProfileId(supabase, user.id),
+        ]);
+        if (row && myOrganizerId && row.organizer_id === myOrganizerId && isVolunteerDiscoveryType(row.type)) {
+          role = recruitmentRowToVolunteerRole(row);
+          previewStatus = row.status;
+        }
+      }
+    } catch (e) {
+      console.error("volunteer/roles/[id]: owner preview", e);
     }
   }
 
@@ -96,5 +121,6 @@ export async function GET(
     organizerAvatarUrl: null,
     organizerBio: null,
     organizerRegion: null,
+    ...(previewStatus ? { ownerPreview: previewStatus } : {}),
   });
 }
