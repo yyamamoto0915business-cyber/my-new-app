@@ -17,7 +17,7 @@ import { isGuestSplashReturnPath } from "@/lib/top-mode-active";
 
 const FADE_MS = 600;
 const NAV_DELAY_MS = 120;
-const PETAL_COUNT = 48;
+const PETAL_COUNT = 22;
 const SPLASH_DISMISSED_KEY = "mg-splash-dismissed";
 
 function isOrganizerPath(pathname: string, search = ""): boolean {
@@ -84,11 +84,8 @@ function resolveSplashVisibility(
 }
 
 const SAKURA_COLORS = [
-  "#E8385A", "#F06090", "#FF80A8", "#C83880",
-  "#E8583A", "#F0A040", "#FFD060",
-  "#3A8F5A", "#4CAF50", "#66BB6A",
-  "#3A70C8", "#6A9AE8", "#80C8F0",
-  "#8858C8", "#B080E8", "#C850A0",
+  "#F2B8C6", "#EFA7B8", "#F7CBD5", "#E9A0B4",
+  "#E4C98A", "#D9B66A",
 ];
 
 type Petal = {
@@ -131,12 +128,12 @@ function SplashTownscape() {
         {/* 遠くの山 */}
         <path
           d="M0 92 Q60 58 120 80 T240 70 T400 78 V140 H0 Z"
-          fill="#d6dee9"
+          fill="#e9e0cf"
           opacity="0.9"
         />
 
         {/* まち並み */}
-        <g fill="#b9c7d6">
+        <g fill="#d9ccb2">
           <rect x="22" y="88" width="26" height="40" />
           <path d="M18 90 L35 74 L52 90 Z" />
           <circle cx="66" cy="98" r="12" />
@@ -196,7 +193,7 @@ function SplashTownscape() {
         {/* 手前の丘 */}
         <path
           d="M0 122 Q100 108 200 118 T400 116 V140 H0 Z"
-          fill="#e4eaf1"
+          fill="#efe7d8"
         />
         <rect x="0" y="0" width="400" height="140" fill="url(#spTownFade)" />
       </svg>
@@ -211,12 +208,11 @@ function drawBackground(canvas: HTMLCanvasElement) {
   const H = canvas.height = window.innerHeight;
 
   const grad = ctx.createLinearGradient(0, 0, W, H);
-  grad.addColorStop(0,    "#F0F2F5");
-  grad.addColorStop(0.2,  "#E8ECF2");
-  grad.addColorStop(0.45, "#F5F5F8");
-  grad.addColorStop(0.65, "#E0E4EC");
-  grad.addColorStop(0.85, "#EEF0F5");
-  grad.addColorStop(1,    "#E8EAF0");
+  grad.addColorStop(0,    "#FBF8F1");
+  grad.addColorStop(0.3,  "#F6F0E4");
+  grad.addColorStop(0.55, "#FBF7EF");
+  grad.addColorStop(0.8,  "#F3ECDD");
+  grad.addColorStop(1,    "#F8F3E9");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
@@ -230,7 +226,7 @@ function drawBackground(canvas: HTMLCanvasElement) {
   const bands: [number, number, number, number, string][] = [
     [0, 0, W * 0.5, H, "rgba(255,255,255,0.65)"],
     [W * 0.3, 0, W, H * 0.6, "rgba(255,255,255,0.45)"],
-    [W, 0, W * 0.4, H, "rgba(220,225,240,0.45)"],
+    [W, 0, W * 0.4, H, "rgba(240,228,205,0.45)"],
   ];
   for (const [x0, y0, x1, y1, c] of bands) {
     const g = ctx.createLinearGradient(x0, y0, x1, y1);
@@ -241,7 +237,7 @@ function drawBackground(canvas: HTMLCanvasElement) {
 
   const spot = ctx.createRadialGradient(W * 0.5, H * 0.4, 0, W * 0.5, H * 0.4, W * 0.5);
   spot.addColorStop(0, "rgba(255,255,255,0.55)");
-  spot.addColorStop(1, "rgba(230,232,240,0)");
+  spot.addColorStop(1, "rgba(246,240,228,0)");
   ctx.fillStyle = spot; ctx.fillRect(0, 0, W, H);
 
   for (let i = 0; i < 200; i++) {
@@ -251,8 +247,8 @@ function drawBackground(canvas: HTMLCanvasElement) {
     ctx.fillStyle = b > 0.7
       ? "rgba(255,255,255,0.8)"
       : b > 0.4
-      ? "rgba(200,205,220,0.5)"
-      : "rgba(180,170,100,0.3)";
+      ? "rgba(214,196,160,0.35)"
+      : "rgba(201,165,78,0.28)";
     ctx.globalAlpha = 1;
     ctx.fill();
   }
@@ -314,7 +310,7 @@ function createPetals(w: number, h: number): Petal[] {
     color: SAKURA_COLORS[Math.floor(Math.random() * SAKURA_COLORS.length)],
     sway:  Math.random() * Math.PI * 2,
     ss:    0.012 + Math.random() * 0.018,
-    alpha: 0.6 + Math.random() * 0.35,
+    alpha: 0.45 + Math.random() * 0.3,
   }));
 }
 
@@ -752,6 +748,45 @@ export function SplashScreen() {
           .sp-top-bar .sp-top-guide { font-size: 11px !important; }
           .sp-top-bar .sp-top-login { font-size: 11px !important; padding: 5px 10px !important; }
         }
+
+        /* ── おしゃれに：深い緑と金 ── */
+        .sp-cta-primary {
+          color: #f6ebc8 !important;
+          text-shadow: none !important;
+          background: linear-gradient(180deg, #245a3e 0%, #173f2c 100%) !important;
+          animation: none !important;
+          border: 1px solid rgba(217, 188, 110, 0.85) !important;
+          box-shadow: 0 8px 22px rgba(23, 63, 44, 0.28), inset 0 1px 0 rgba(255,255,255,0.12) !important;
+          letter-spacing: 0.06em;
+        }
+        .sp-cta-primary .sp-cta-icon { color: #e6cd8f !important; filter: none !important; }
+        .sp-cta-primary::after { mix-blend-mode: normal !important; opacity: .35; }
+        .sp-cta-primary:hover { filter: brightness(1.06) !important; }
+        .sp-cta-secondary {
+          color: #4a463e !important;
+          background: rgba(255,255,255,0.6) !important;
+          border: 1px solid rgba(201,165,78,0.45) !important;
+          letter-spacing: 0.06em;
+        }
+        .sp-card-cta--mint, .sp-card-cta--cream { border-color: rgba(201,165,78,.55) !important; color: #1f5e3a !important; }
+        .sp-card-icon-wrap--sky  { background: #eaf2f4 !important; color: #2f6f8a !important; }
+        .sp-card-icon-wrap--warm { background: #fbefdd !important; color: #b0701c !important; }
+        .sp-card-icon-wrap--leaf { background: #e6f3ea !important; color: #2f7d4e !important; }
+        .sp-top-guide { color: #8a6a2e !important; }
+        .sp-top-login { border-color: rgba(201,165,78,.55) !important; color: #1d3a2b !important; }
+        @media (max-width: 560px) {
+          .sp-card    { padding: 16px 8px 14px !important; gap: 8px !important; }
+          .sp-card-title { font-size: 12.5px !important; }
+          .sp-card-desc  { font-size: 10.5px !important; line-height: 1.55 !important; }
+          .sp-card-cta   { font-size: 11px !important; padding: 5px 14px !important; }
+          .sp-card-icon-wrap { width: 42px !important; height: 42px !important; }
+          .sp-trust-cell { padding: 9px 6px !important; gap: 5px !important; align-items: center !important; }
+          .sp-trust-title { font-size: 10.5px !important; white-space: normal !important; line-height: 1.3 !important; }
+          .sp-trust-sub { display: none !important; }
+          .sp-trust-icon { width: 18px !important; height: 18px !important; }
+          .sp-top-bar .sp-top-guide { font-size: 12px !important; }
+          .sp-top-bar .sp-top-login { font-size: 12px !important; padding: 6px 12px !important; }
+        }
       `}</style>
 
       <div
@@ -759,7 +794,7 @@ export function SplashScreen() {
           position: "fixed", inset: 0, zIndex: 9999,
           // canvas が描かれる前や高さが変わった直後も、下のページが透けないように
           background:
-            "linear-gradient(135deg, #F0F2F5 0%, #E8ECF2 20%, #F5F5F8 45%, #E0E4EC 65%, #EEF0F5 85%, #E8EAF0 100%)",
+            "linear-gradient(135deg, #FBF8F1 0%, #F6F0E4 35%, #FBF7EF 60%, #F3ECDD 100%)",
           display: "flex", flexDirection: "column",
           alignItems: "center", justifyContent: "center",
           overflow: "hidden",
@@ -856,7 +891,7 @@ export function SplashScreen() {
           }}
         >
           {/* 1. Eyebrow */}
-          <p className="sp-eyebrow" style={{ fontSize: 10, letterSpacing: "0.18em", color: "#5A5A6A", fontWeight: 500, margin: 0 }}>
+          <p className="sp-eyebrow" style={{ fontSize: 10.5, letterSpacing: "0.32em", color: "#9c7a34", fontWeight: 500, margin: 0 }}>
             MachiGlyph のはじめかた
           </p>
 
@@ -866,25 +901,23 @@ export function SplashScreen() {
             style={{
               fontSize: "clamp(22px, 4vw, 30px)", fontWeight: 600, margin: 0,
               fontFamily: "var(--font-noto-serif-jp, var(--font-heading, serif))",
-              color: "#1A1A1A", textAlign: "center", lineHeight: 1.5,
+              color: "#1d3a2b", textAlign: "center", lineHeight: 1.5, letterSpacing: "0.08em",
             }}
           >
             まちの出来事に、出会う。
           </h1>
 
           {/* 3. Sub */}
-          <p className="sp-sub" style={{ fontSize: 13, color: "#3A3A4A", lineHeight: 1.8, margin: 0, textAlign: "center" }}>
+          <p className="sp-sub" style={{ fontSize: 13.5, color: "#4a463e", lineHeight: 1.9, margin: 0, textAlign: "center", letterSpacing: "0.03em" }}>
             イベントを探したい人も、募集を見たい人も、<br />活動をはじめたい人も、ここから
           </p>
 
           {/* 4. Divider */}
-          <div
-            className="sp-divider"
-            style={{
-              width: 36, height: 1,
-              background: "linear-gradient(to right, #A0A0B8, #D0D0E0, #A0A0B8)",
-            }}
-          />
+          <div className="sp-divider" aria-hidden style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <span style={{ width: 44, height: 1, background: "linear-gradient(to left, #c9a54e, rgba(201,165,78,0))" }} />
+            <span style={{ width: 6, height: 6, transform: "rotate(45deg)", border: "1px solid #c9a54e" }} />
+            <span style={{ width: 44, height: 1, background: "linear-gradient(to right, #c9a54e, rgba(201,165,78,0))" }} />
+          </div>
 
           {/* 5. Role cards */}
           <div
@@ -913,9 +946,9 @@ export function SplashScreen() {
                   className="sp-card"
                   onClick={() => navigate(card.href)}
                   style={{
-                    background: "#ffffff",
-                    border: "1px solid rgba(148, 163, 184, 0.35)",
-                    borderRadius: 16,
+                    background: "rgba(255,255,255,0.92)",
+                    border: "1px solid rgba(201, 165, 78, 0.38)",
+                    borderRadius: 18,
                     padding: "18px 12px",
                     textAlign: "center",
                     cursor: "pointer",
@@ -924,22 +957,22 @@ export function SplashScreen() {
                     flexDirection: "column",
                     alignItems: "center",
                     gap: 10,
-                    boxShadow: "0 4px 18px rgba(15, 23, 42, 0.06)",
+                    boxShadow: "0 6px 22px rgba(90, 70, 30, 0.08)",
                     minHeight: 0,
                   }}
                 >
                   <div className={iconWrapClass} aria-hidden>
                     <Icon strokeWidth={1.75} size={22} />
                   </div>
-                  <span className="sp-card-title" style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", lineHeight: 1.35 }}>
+                  <span className="sp-card-title" style={{ fontSize: 13, fontWeight: 600, color: "#1d3a2b", lineHeight: 1.35, letterSpacing: "0.04em", fontFamily: "var(--font-noto-serif-jp, serif)" }}>
                     <span className="sp-desktop-only">{card.title}</span>
                     <span className="sp-mobile-only">{card.mobileTitle}</span>
                   </span>
                   <span
                     className="sp-card-desc"
                     style={{
-                      fontSize: 10,
-                      color: "#64748b",
+                      fontSize: 10.5,
+                      color: "#6c675a",
                       lineHeight: 1.55,
                       flexGrow: 1,
                       textWrap: "pretty",
@@ -949,7 +982,8 @@ export function SplashScreen() {
                     <span className="sp-mobile-only">{card.mobileDesc}</span>
                   </span>
                   <span className={ctaClass}>
-                    {card.buttonLabel}
+                    <span className="sp-desktop-only">{card.buttonLabel}</span>
+                    <span className="sp-mobile-only">見る</span>
                     <ArrowRight size={12} strokeWidth={2.5} aria-hidden />
                   </span>
                 </button>
@@ -997,17 +1031,17 @@ export function SplashScreen() {
               [
                 {
                   Icon: ShieldCheck,
-                  title: "安心・安全の情報",
+                  title: "安心・安全",
                   sub: "運営確認で安心してお使いいただけます",
                 },
                 {
                   Icon: Users,
-                  title: "地域のつながりを応援",
+                  title: "地域を応援",
                   sub: "まちの活動を見つけてつながれます",
                 },
                 {
                   Icon: Heart,
-                  title: "はじめてでもかんたん",
+                  title: "かんたん操作",
                   sub: "シンプルな操作ですぐ使えます",
                 },
               ] as const
@@ -1041,7 +1075,7 @@ export function SplashScreen() {
                     size={19}
                     strokeWidth={1.35}
                     aria-hidden
-                    color="#22c55e"
+                    color="#2f7d4e"
                     style={{ flexShrink: 0, opacity: 0.95 }}
                   />
                   <div className="sp-trust-text" style={{ textAlign: "left" }}>
