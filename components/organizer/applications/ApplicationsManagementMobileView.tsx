@@ -463,7 +463,7 @@ export function ApplicationsManagementMobileView({
                   <Send className="h-3.5 w-3.5 text-[#9a6b2f]" aria-hidden />
                 </div>
                 <div className="min-w-0">
-                  <p className="mg-apps-mgmt-m__panel-title">承認済みスタッフへ通知</p>
+                  <p className="mg-apps-mgmt-m__panel-title">承認済みの人へ通知</p>
                   {!bulkOpen ? (
                     <p className="mt-0.5 text-[10px] text-[#8a9e80]">
                       承認済み {acceptedCount}名へ一斉送信
