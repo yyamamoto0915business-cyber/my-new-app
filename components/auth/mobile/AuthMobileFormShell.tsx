@@ -30,7 +30,7 @@ export function AuthMobileFormShell({ tab, switchTab, children }: Props) {
       aria-label={isLogin ? "ログインフォーム" : "新規登録フォーム"}
     >
       <div className="mx-auto w-full max-w-[420px]">
-        <header className="pt-2 text-center">
+        <header className="relative mx-auto mt-[9vh] max-w-[320px] rounded-[22px] bg-white/80 px-4 pb-3 pt-3 text-center shadow-[0_6px_22px_rgba(60,90,60,0.10)] backdrop-blur-[6px]">
           <h1 className="text-[24px] font-semibold tracking-[0.1em] text-[#1d3a2b]" style={{ fontFamily: SERIF }}>
             {isLogin ? "おかえりなさい" : "はじめまして"}
           </h1>
