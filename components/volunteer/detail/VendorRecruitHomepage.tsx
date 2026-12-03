@@ -29,6 +29,7 @@ import {
 import { cn } from "@/lib/utils";
 import { buildGoogleMapsUrl } from "@/lib/maps-url";
 import type { VolunteerRoleWithEvent } from "@/lib/volunteer-utils";
+import { useConsultOrganizer } from "./use-consult-organizer";
 
 /**
  * 出店者募集（マルシェ・キッチンカーなど）の公開ページ。
@@ -108,6 +109,11 @@ export function VendorRecruitHomepage({
   const actionsRef = useRef<HTMLDivElement>(null);
   const ctaRef = useRef<HTMLElement>(null);
   const [showBar, setShowBar] = useState(false);
+  const { consult, opening: consulting, error: consultError } = useConsultOrganizer({
+    organizerId: role.organizerId,
+    eventId: role.event?.id ?? null,
+    returnTo: `/volunteer/${role.id}`,
+  });
 
   const photos = useMemo(() => {
     const cover = role.thumbnailUrl?.trim() || "";
@@ -362,10 +368,15 @@ export function VendorRecruitHomepage({
                 <div ref={actionsRef} className="flex shrink-0 gap-2 min-[900px]:w-[440px]">
                   {applyButton("flex-[2]")}
                   {role.organizerId ? (
-                    <Link href="/messages" className={cn(actionBase, "border-[#dbe5dd] bg-white text-[#173f2c]")}>
+                    <button
+                      type="button"
+                      onClick={() => void consult()}
+                      disabled={consulting}
+                      className={cn(actionBase, "border-[#dbe5dd] bg-white text-[#173f2c] disabled:opacity-60")}
+                    >
                       <MessageCircle className="size-4" aria-hidden />
-                      相談
-                    </Link>
+                      {consulting ? "…" : "相談"}
+                    </button>
                   ) : null}
                   <button
                     type="button"
@@ -383,6 +394,7 @@ export function VendorRecruitHomepage({
               <p className="mt-2 rounded-[12px] bg-[#eaf4ed] px-3 py-2 text-[12.5px] font-semibold text-[#1f6a42]">{applySuccessMessage}</p>
             ) : null}
             {applyError ? <p className="mt-2 rounded-[12px] bg-red-50 px-3 py-2 text-[12.5px] text-red-600">{applyError}</p> : null}
+            {consultError ? <p className="mt-2 rounded-[12px] bg-red-50 px-3 py-2 text-[12.5px] text-red-600">{consultError}</p> : null}
 
             {/* ── ひと目で分かる情報 ───────────── */}
             <dl className="mt-4 grid grid-cols-2 border-t border-[#efe8d6] tablet:mt-5 tablet:grid-cols-4 tablet:pt-1">
@@ -699,10 +711,15 @@ export function VendorRecruitHomepage({
                 </button>
               )}
               {role.organizerId ? (
-                <Link href="/messages" className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-[14px] border border-white/40 text-[14px] font-bold text-white backdrop-blur-sm hover:bg-white/10">
+                <button
+                  type="button"
+                  onClick={() => void consult()}
+                  disabled={consulting}
+                  className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-[14px] border border-white/40 text-[14px] font-bold text-white backdrop-blur-sm hover:bg-white/10 disabled:opacity-60"
+                >
                   <MessageCircle className="size-4" aria-hidden />
-                  相談する
-                </Link>
+                  {consulting ? "開いています…" : "相談する"}
+                </button>
               ) : null}
             </div>
           </div>

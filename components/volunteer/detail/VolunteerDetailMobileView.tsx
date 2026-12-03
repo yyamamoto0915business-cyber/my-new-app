@@ -31,6 +31,7 @@ import {
   buildVolunteerInfoSections,
   hasVenueInfo,
 } from "./build-info-sections";
+import { useConsultOrganizer } from "./use-consult-organizer";
 /** 下部ナビのアイコン行（safe-area 除く）。Link は min-h-[48px] */
 const MOBILE_NAV_ICON_ROW_PX = 48;
 /** 下部固定CTAのおおよその高さ（募集中ラベル＋応募ボタン＋相談リンク） */
@@ -93,6 +94,11 @@ export function VolunteerDetailMobileView({
   const organizerAvatarUrl = role.organizerAvatarUrl?.trim() || null;
   const showAvatar = Boolean(organizerAvatarUrl) && !avatarError;
   const hasOrganizer = Boolean(role.organizerName?.trim() || organizerId);
+  const { consult, opening: consulting, error: consultError } = useConsultOrganizer({
+    organizerId,
+    eventId: role.event?.id ?? null,
+    returnTo: `/volunteer/${role.id}`,
+  });
 
   const mapsHref = getMapsUrl({
     address: role.location,
@@ -398,14 +404,17 @@ export function VolunteerDetailMobileView({
           <p className="mt-1.5 text-center text-[11px] text-[#1f6a42]">{applySuccessMessage}</p>
         ) : null}
         {role.event || organizerId ? (
-          <Link
-            href="/messages"
-            className="mt-1.5 flex w-full items-center justify-center gap-1.5 py-1.5 text-[12px] font-medium text-[#1f6a42]"
+          <button
+            type="button"
+            onClick={() => void consult()}
+            disabled={consulting}
+            className="mt-1.5 flex w-full items-center justify-center gap-1.5 py-1.5 text-[12px] font-medium text-[#1f6a42] disabled:opacity-60"
           >
             <MessageCircle className="h-3.5 w-3.5" />
-            主催者に相談する
-          </Link>
+            {consulting ? "開いています…" : "主催者に相談する"}
+          </button>
         ) : null}
+        {consultError ? <p className="mt-1 text-center text-[11.5px] text-red-600">{consultError}</p> : null}
       </div>
     </div>
   );

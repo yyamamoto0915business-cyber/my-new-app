@@ -30,6 +30,7 @@ import {
   hasVenueInfo,
   type InfoSection,
 } from "./build-info-sections";
+import { useConsultOrganizer } from "./use-consult-organizer";
 
 const BASE_TABS = ["概要", "会場", "主催者"] as const;
 type Tab = (typeof BASE_TABS)[number];
@@ -128,6 +129,11 @@ export function VolunteerDetailPcView({
 
   const organizerName = role.organizerName?.trim() || "主催者";
   const organizerId = role.organizerId ?? null;
+  const { consult, opening: consulting, error: consultError } = useConsultOrganizer({
+    organizerId,
+    eventId: role.event?.id ?? null,
+    returnTo: `/volunteer/${roleId}`,
+  });
   const organizerAvatarUrl = role.organizerAvatarUrl?.trim() || null;
   const organizerBio =
     role.organizerBio?.trim() ||
@@ -502,14 +508,17 @@ export function VolunteerDetailPcView({
                 </div>
               </div>
               {event || organizerId ? (
-                <Link
-                  href="/messages"
-                  className="mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-[#d5e5d6] bg-white text-[12.5px] font-semibold text-[#348b38] transition hover:bg-[#f4faf6]"
+                <button
+                  type="button"
+                  onClick={() => void consult()}
+                  disabled={consulting}
+                  className="mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-[#d5e5d6] bg-white text-[12.5px] font-semibold text-[#348b38] transition hover:bg-[#f4faf6] disabled:opacity-60"
                 >
                   <MessageCircle className="h-3.5 w-3.5" aria-hidden />
-                  メッセージを送る
-                </Link>
+                  {consulting ? "開いています…" : "メッセージを送る"}
+                </button>
               ) : null}
+              {consultError ? <p className="mt-1 text-center text-[11.5px] text-red-600">{consultError}</p> : null}
             </div>
           ) : null}
 
@@ -550,13 +559,15 @@ export function VolunteerDetailPcView({
             ) : null}
 
             {(event || organizerId) && !hasOrganizer ? (
-              <Link
-                href="/messages"
-                className="mt-2.5 flex w-full items-center justify-center gap-[7px] rounded-[10px] border border-[#DDE8DF] bg-white py-[13px] text-[14px] font-medium text-[#1A2214] transition hover:border-[#2D7A4F] hover:text-[#2D7A4F]"
+              <button
+                type="button"
+                onClick={() => void consult()}
+                disabled={consulting}
+                className="mt-2.5 flex w-full items-center justify-center gap-[7px] rounded-[10px] border border-[#DDE8DF] bg-white py-[13px] text-[14px] font-medium text-[#1A2214] transition hover:border-[#2D7A4F] hover:text-[#2D7A4F] disabled:opacity-60"
               >
                 <MessageCircle className="h-4 w-4" />
-                主催者に相談する
-              </Link>
+                {consulting ? "開いています…" : "主催者に相談する"}
+              </button>
             ) : null}
 
             <button
