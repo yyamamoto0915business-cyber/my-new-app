@@ -16,6 +16,12 @@ import { WELCOME_ROLE_CARDS } from "@/components/welcome/welcome-splash-shared";
 import { isGuestSplashReturnPath } from "@/lib/top-mode-active";
 
 const FADE_MS = 600;
+/** カードの上に小さく入れる英字（金色・細く） */
+const CARD_KICKERS: Record<string, string> = {
+  "/": "EVENTS & SHOPS",
+  "/posts": "COMMUNITY",
+  "/auth?next=/organizer/listings": "FOR ORGANIZERS",
+};
 const NAV_DELAY_MS = 120;
 const PETAL_COUNT = 22;
 const SPLASH_DISMISSED_KEY = "mg-splash-dismissed";
@@ -787,6 +793,28 @@ export function SplashScreen() {
           .sp-top-bar .sp-top-guide { font-size: 12px !important; }
           .sp-top-bar .sp-top-login { font-size: 12px !important; padding: 6px 12px !important; }
         }
+
+        /* ── 仕上げ：見出しの金の光・カードの金の線・英字の小見出し ── */
+        .sp-title { position: relative; overflow: hidden; padding: 4px 8px; }
+        .sp-title::after {
+          content: ""; position: absolute; inset: 0 auto 0 0; width: 30%;
+          background: linear-gradient(90deg, rgba(240,214,150,0) 0%, rgba(240,214,150,.5) 50%, rgba(240,214,150,0) 100%); filter: blur(6px);
+          transform: translateX(-140%) skewX(-14deg); pointer-events: none; mix-blend-mode: screen;
+          animation: spTitleShine 1.6s cubic-bezier(.4,0,.2,1) 1.7s both;
+        }
+        @keyframes spTitleShine { 0% { transform: translateX(-140%) skewX(-14deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(320%) skewX(-14deg); opacity: 0; } }
+        .sp-card { position: relative; }
+        .sp-card::before {
+          content: ""; position: absolute; top: 0; left: 50%; width: 34px; height: 2px; transform: translateX(-50%);
+          background: linear-gradient(90deg, rgba(201,165,78,0), #c9a54e, rgba(201,165,78,0)); border-radius: 2px;
+        }
+        .sp-card::after {
+          content: ""; position: absolute; top: -3px; left: 50%; width: 6px; height: 6px; transform: translateX(-50%) rotate(45deg);
+          background: #fffdf7; border: 1px solid #c9a54e;
+        }
+        .sp-card-kicker { display: block; font-size: 8.5px; letter-spacing: .22em; color: #a8873f; font-weight: 600; margin-bottom: -4px; white-space: nowrap; }
+        @media (max-width: 560px) { .sp-card-kicker { font-size: 7.5px; letter-spacing: .14em; } }
+        @media (prefers-reduced-motion: reduce) { .sp-title::after { animation: none; display: none; } }
       `}</style>
 
       <div
@@ -964,6 +992,7 @@ export function SplashScreen() {
                   <div className={iconWrapClass} aria-hidden>
                     <Icon strokeWidth={1.75} size={22} />
                   </div>
+                  <span className="sp-card-kicker" aria-hidden>{CARD_KICKERS[card.href] ?? ""}</span>
                   <span className="sp-card-title" style={{ fontSize: 13, fontWeight: 600, color: "#1d3a2b", lineHeight: 1.35, letterSpacing: "0.04em", fontFamily: "var(--font-noto-serif-jp, serif)" }}>
                     <span className="sp-desktop-only">{card.title}</span>
                     <span className="sp-mobile-only">{card.mobileTitle}</span>
