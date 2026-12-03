@@ -466,6 +466,19 @@ function OrganizerRecruitmentDetailContent({
         recruitmentId={resolvedId}
         recruitmentTitle={recruitment.title}
         recruitmentDescription={recruitment.description}
+        recruitmentType={recruitment.type ?? null}
+        recruitmentStatus={recruitment.status}
+        coverImages={[
+          ...((recruitment as { image_url?: string | null }).image_url
+            ? [(recruitment as { image_url?: string | null }).image_url as string]
+            : []),
+          ...((recruitment as { gallery_images?: string[] | null }).gallery_images ?? []),
+        ]}
+        startAt={recruitment.start_at}
+        endAt={recruitment.end_at}
+        capacity={recruitment.capacity}
+        roles={recruitment.roles}
+        formConfig={recruitment.application_form_config}
         filteredApplications={filteredApplications}
         total={applications.length}
         pendingCount={pendingCount}
