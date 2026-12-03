@@ -134,12 +134,12 @@ function SplashTownscape() {
         {/* 遠くの山 */}
         <path
           d="M0 92 Q60 58 120 80 T240 70 T400 78 V140 H0 Z"
-          fill="#e9e0cf"
+          fill="#f4eee2"
           opacity="0.9"
         />
 
         {/* まち並み */}
-        <g fill="#d9ccb2">
+        <g fill="#ebe2d0">
           <rect x="22" y="88" width="26" height="40" />
           <path d="M18 90 L35 74 L52 90 Z" />
           <circle cx="66" cy="98" r="12" />
@@ -199,7 +199,7 @@ function SplashTownscape() {
         {/* 手前の丘 */}
         <path
           d="M0 122 Q100 108 200 118 T400 116 V140 H0 Z"
-          fill="#efe7d8"
+          fill="#f8f3ea"
         />
         <rect x="0" y="0" width="400" height="140" fill="url(#spTownFade)" />
       </svg>
@@ -214,11 +214,11 @@ function drawBackground(canvas: HTMLCanvasElement) {
   const H = canvas.height = window.innerHeight;
 
   const grad = ctx.createLinearGradient(0, 0, W, H);
-  grad.addColorStop(0,    "#FBF8F1");
-  grad.addColorStop(0.3,  "#F6F0E4");
-  grad.addColorStop(0.55, "#FBF7EF");
-  grad.addColorStop(0.8,  "#F3ECDD");
-  grad.addColorStop(1,    "#F8F3E9");
+  grad.addColorStop(0,    "#FFFEFB");
+  grad.addColorStop(0.3,  "#FFFAF2");
+  grad.addColorStop(0.55, "#FFFDF9");
+  grad.addColorStop(0.8,  "#FDF7EC");
+  grad.addColorStop(1,    "#FFFBF4");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
@@ -232,7 +232,7 @@ function drawBackground(canvas: HTMLCanvasElement) {
   const bands: [number, number, number, number, string][] = [
     [0, 0, W * 0.5, H, "rgba(255,255,255,0.65)"],
     [W * 0.3, 0, W, H * 0.6, "rgba(255,255,255,0.45)"],
-    [W, 0, W * 0.4, H, "rgba(240,228,205,0.45)"],
+    [W, 0, W * 0.4, H, "rgba(255,244,222,0.35)"],
   ];
   for (const [x0, y0, x1, y1, c] of bands) {
     const g = ctx.createLinearGradient(x0, y0, x1, y1);
@@ -242,8 +242,8 @@ function drawBackground(canvas: HTMLCanvasElement) {
   ctx.globalAlpha = 1;
 
   const spot = ctx.createRadialGradient(W * 0.5, H * 0.4, 0, W * 0.5, H * 0.4, W * 0.5);
-  spot.addColorStop(0, "rgba(255,255,255,0.55)");
-  spot.addColorStop(1, "rgba(246,240,228,0)");
+  spot.addColorStop(0, "rgba(255,255,255,0.85)");
+  spot.addColorStop(1, "rgba(255,250,240,0)");
   ctx.fillStyle = spot; ctx.fillRect(0, 0, W, H);
 
   for (let i = 0; i < 200; i++) {
@@ -770,7 +770,7 @@ export function SplashScreen() {
         .sp-cta-primary:hover { filter: brightness(1.06) !important; }
         .sp-cta-secondary {
           color: #4a463e !important;
-          background: rgba(255,255,255,0.6) !important;
+          background: #ffffff !important;
           border: 1px solid rgba(201,165,78,0.45) !important;
           letter-spacing: 0.06em;
         }
@@ -815,6 +815,18 @@ export function SplashScreen() {
         .sp-card-kicker { display: block; font-size: 8.5px; letter-spacing: .22em; color: #a8873f; font-weight: 600; margin-bottom: -4px; white-space: nowrap; }
         @media (max-width: 560px) { .sp-card-kicker { font-size: 7.5px; letter-spacing: .14em; } }
         @media (prefers-reduced-motion: reduce) { .sp-title::after { animation: none; display: none; } }
+
+        /* 明るく：町の絵をうすく */
+        .sp-town { opacity: .7; }
+
+        /* マスコット */
+        .sp-mascot-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: -4px; }
+        .sp-mascot { width: 64px; height: 64px; object-fit: contain; animation: spBob 3.2s ease-in-out 1.2s infinite; transform-origin: 50% 100%; }
+        @keyframes spBob { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(-3deg); } }
+        .sp-bubble { position: relative; background: #fff; border: 1px solid rgba(201,165,78,.45); border-radius: 14px; padding: 6px 11px; font-size: 12px; line-height: 1.45; color: #1d3a2b; font-weight: 600; text-align: left; box-shadow: 0 4px 12px rgba(160,130,70,.12); }
+        .sp-bubble::before { content: ""; position: absolute; left: -6px; top: 50%; width: 10px; height: 10px; background: #fff; border-left: 1px solid rgba(201,165,78,.45); border-bottom: 1px solid rgba(201,165,78,.45); transform: translateY(-50%) rotate(45deg); }
+        @media (prefers-reduced-motion: reduce) { .sp-mascot { animation: none; } }
+        @media (max-height: 720px) { .sp-content { margin-top: 36px !important; gap: 12px !important; } .sp-mascot { width: 50px; height: 50px; } .sp-bubble { font-size: 11px; padding: 5px 9px; } }
       `}</style>
 
       <div
@@ -822,7 +834,7 @@ export function SplashScreen() {
           position: "fixed", inset: 0, zIndex: 9999,
           // canvas が描かれる前や高さが変わった直後も、下のページが透けないように
           background:
-            "linear-gradient(135deg, #FBF8F1 0%, #F6F0E4 35%, #FBF7EF 60%, #F3ECDD 100%)",
+            "linear-gradient(135deg, #FFFEFB 0%, #FFFAF2 35%, #FFFDF9 60%, #FDF7EC 100%)",
           display: "flex", flexDirection: "column",
           alignItems: "center", justifyContent: "center",
           overflow: "hidden",
@@ -919,9 +931,12 @@ export function SplashScreen() {
           }}
         >
           {/* 1. Eyebrow */}
-          <p className="sp-eyebrow" style={{ fontSize: 10.5, letterSpacing: "0.32em", color: "#9c7a34", fontWeight: 500, margin: 0 }}>
-            MachiGlyph のはじめかた
-          </p>
+          {/* マスコットとふきだし（とっつきやすく） */}
+          <div className="sp-eyebrow sp-mascot-row" aria-hidden>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/organizer/games/hub-mascot-stamp.png" alt="" className="sp-mascot" />
+            <span className="sp-bubble">ようこそ！<br />まちを歩いてみよう</span>
+          </div>
 
           {/* 2. Title */}
           <h1
@@ -974,8 +989,8 @@ export function SplashScreen() {
                   className="sp-card"
                   onClick={() => navigate(card.href)}
                   style={{
-                    background: "rgba(255,255,255,0.92)",
-                    border: "1px solid rgba(201, 165, 78, 0.38)",
+                    background: "#ffffff",
+                    border: "1px solid rgba(201, 165, 78, 0.32)",
                     borderRadius: 18,
                     padding: "18px 12px",
                     textAlign: "center",
@@ -985,7 +1000,7 @@ export function SplashScreen() {
                     flexDirection: "column",
                     alignItems: "center",
                     gap: 10,
-                    boxShadow: "0 6px 22px rgba(90, 70, 30, 0.08)",
+                    boxShadow: "0 6px 22px rgba(160, 130, 70, 0.09)",
                     minHeight: 0,
                   }}
                 >
