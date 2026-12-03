@@ -12,6 +12,8 @@ import { EventGalleryImagesInput } from "@/components/organizer/events/EventGall
 import { ApplicationFormSettingsPc } from "@/components/organizer/recruitments/ApplicationFormSettingsPc";
 import { RecruitmentFormPcStepIndicator } from "@/components/organizer/recruitments/RecruitmentFormPcStepIndicator";
 import { RecruitmentPublishSuccess } from "@/components/organizer/recruitments/RecruitmentPublishSuccess";
+import { RecruitmentLivePreview } from "@/components/organizer/recruitments/RecruitmentLivePreview";
+import { buildRecruitmentPreviewRole } from "@/lib/recruitment-preview";
 import { isDevPreviewSuccessQuery } from "@/lib/dev-publish-success-preview";
 import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { createClient } from "@/lib/supabase/client";
@@ -242,7 +244,7 @@ function RoleList({
   );
   return (
     <div>
-      <div className="mb-[9px] flex flex-col gap-[8px]">
+      <div className="mb-[9px] flex flex-col gap-[8px] min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-2">
         {roles.map((role, i) => (
           <div
             key={i}
@@ -999,6 +1001,41 @@ function NewRecruitmentPageContent() {
     ? new Date(form.end_at).toLocaleString("ja-JP", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
     : null;
 
+  // 右の「公開したときの見た目」に渡すもの
+  const previewFeeAmount =
+    form.feeMode === "free"
+      ? 0
+      : form.feeMode === "paid" && form.feeAmount.trim()
+        ? parseInt(form.feeAmount.replace(/[^0-9]/g, ""), 10) || 0
+        : null;
+  const previewRole = buildRecruitmentPreviewRole({
+    kind: form.kind,
+    title: form.title,
+    description: form.description,
+    imageUrl: form.imageUrl,
+    galleryImages: form.galleryImages,
+    roles: form.roles,
+    start_at: form.start_at,
+    end_at: form.end_at,
+    meeting_place: form.meeting_place,
+    capacity: form.capacity,
+    items_to_bring: form.items_to_bring,
+    provisions: form.provisions,
+    notes: form.notes,
+    feeAmount: previewFeeAmount,
+    feeNote: form.feeMode === "unset" ? null : form.feeNote.trim() || null,
+    applyDeadline: form.applyDeadline,
+  });
+  const progressChecks = [
+    !!form.title.trim(),
+    !!form.description.trim(),
+    form.roles.some((r) => r.name.trim()),
+    !!form.start_at,
+    !!form.meeting_place.trim(),
+    ...(form.kind === "vendor" ? [form.feeMode !== "unset", !!form.applyDeadline] : []),
+  ];
+  const previewProgress = { filled: progressChecks.filter(Boolean).length, total: progressChecks.length };
+
   // ── Shared field sections (rendered in both PC and mobile) ──
   const basicFields = (
     <>
@@ -1135,8 +1172,9 @@ function NewRecruitmentPageContent() {
                 </button>
               ))}
             </div>
+            <div className="flex flex-wrap items-center gap-2 min-[900px]:flex-nowrap">
             {form.feeMode === "paid" ? (
-              <div className="mt-2 flex items-center gap-2">
+              <div className="mt-2 flex shrink-0 items-center gap-2">
                 <input
                   type="text"
                   inputMode="numeric"
@@ -1144,7 +1182,7 @@ function NewRecruitmentPageContent() {
                   onChange={(e) => update("feeAmount", e.target.value.replace(/[^0-9]/g, ""))}
                   placeholder="例：3000"
                   aria-label="出店料（円）"
-                  className={`${inpSm} !w-[140px]`}
+                  className={`${inpSm} !w-[110px]`}
                 />
                 <span className="text-[13px] text-[#888]">円</span>
               </div>
@@ -1161,9 +1199,10 @@ function NewRecruitmentPageContent() {
                     : "例：売上の10%をいただきます（任意）"
                 }
                 aria-label="出店料のメモ"
-                className={`${inpSm} mt-2`}
+                className={`${inpSm} mt-2 min-w-0 flex-1`}
               />
             ) : null}
+            </div>
             <Fh text="払い方は、アプリの中では受けとりません。当日払い・振込など、払い方も書いておきましょう" />
           </FieldWrap>
           <FieldWrap>
@@ -1214,7 +1253,7 @@ function NewRecruitmentPageContent() {
         type="button"
         onClick={() => setMoreOpen((v) => !v)}
         aria-expanded={moreOpen}
-        className="mt-1 flex min-h-[46px] w-full items-center justify-between rounded-[12px] border border-[#e6e2d6] bg-white px-3.5 text-[13.5px] font-bold text-[#173f2c] min-[900px]:hidden"
+        className="mt-1 flex min-h-[46px] w-full items-center justify-between rounded-[12px] border border-[#e6e2d6] bg-white px-3.5 text-[13.5px] font-bold text-[#173f2c] min-[900px]:min-h-[42px] min-[900px]:bg-[#fafaf8]"
       >
         <span>
           {vocab.moreLabel}
@@ -1222,7 +1261,7 @@ function NewRecruitmentPageContent() {
         </span>
         <span aria-hidden className={`transition-transform ${moreOpen ? "rotate-180" : ""}`}>⌄</span>
       </button>
-      <div className={moreOpen ? "" : "max-[899px]:hidden"}>
+      <div className={moreOpen ? "mt-3" : "hidden"}>
       {/* PC：持ち物と支給を横に並べる */}
       <div className="min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-4">
       <FieldWrap>
@@ -1528,7 +1567,11 @@ function NewRecruitmentPageContent() {
         </div>
 
         {!publishDone ? (
-          <PcSidePanel pcStep={pcStep} form={form} formConfig={formConfig} />
+          pcStep === 2 ? (
+            <PcSidePanel pcStep={pcStep} form={form} formConfig={formConfig} />
+          ) : (
+            <RecruitmentLivePreview role={previewRole} progress={previewProgress} />
+          )
         ) : null}
       </div>
 
