@@ -271,3 +271,67 @@ export function RecruitmentLivePreview({
     </div>
   );
 }
+
+/**
+ * スマホの作成画面：「見た目」を押したら、公開したときのページを画面いっぱいに出す。
+ * 中は /listing-preview/recruitment（公開ページと同じ部品）。上の帯の「閉じる」で戻る。
+ */
+export function RecruitmentPreviewFullscreen({
+  role,
+  open,
+  onClose,
+}: {
+  role: VolunteerRoleWithEvent;
+  open: boolean;
+  onClose: () => void;
+}) {
+  const ref = useRef<HTMLIFrameElement>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (!open) {
+      setReady(false);
+      return;
+    }
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin || e.source !== ref.current?.contentWindow) return;
+      if ((e.data as { type?: string } | null)?.type !== `${RECRUITMENT_PREVIEW_MESSAGE}:ready`) return;
+      setReady(true);
+      ref.current?.contentWindow?.postMessage({ type: RECRUITMENT_PREVIEW_MESSAGE, role }, window.location.origin);
+    };
+    window.addEventListener("message", onMessage);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("message", onMessage);
+      document.body.style.overflow = prev;
+    };
+  }, [open, role]);
+
+  if (!open || typeof document === "undefined") return null;
+  return createPortal(
+    <div className="fixed inset-0 z-[1000] flex flex-col bg-[#0e1a14]" role="dialog" aria-modal="true" aria-label="公開したときの見た目">
+      <div className="flex shrink-0 items-center justify-between gap-2 px-3 pb-2 pt-[calc(10px+env(safe-area-inset-top,0px))] text-white">
+        <p className="flex min-w-0 items-center gap-1.5 text-[13px] font-bold">
+          <Smartphone className="h-4 w-4 shrink-0 text-[#e9d495]" aria-hidden />
+          <span className="truncate">公開したときの見た目（見本）</span>
+        </p>
+        <button
+          type="button"
+          onClick={onClose}
+          className="inline-flex h-10 shrink-0 items-center gap-1 rounded-full bg-white/15 px-3.5 text-[13px] font-bold"
+        >
+          <X className="h-4 w-4" aria-hidden />
+          閉じる
+        </button>
+      </div>
+      <div className="relative min-h-0 flex-1 overflow-hidden rounded-t-[18px] bg-white">
+        <iframe ref={ref} title="公開したときの見た目" src="/listing-preview/recruitment" className="h-full w-full border-0" />
+        {!ready ? (
+          <div className="absolute inset-0 flex items-center justify-center bg-white text-[13px] text-[#8a968c]">読みこみ中…</div>
+        ) : null}
+      </div>
+    </div>,
+    document.body,
+  );
+}
