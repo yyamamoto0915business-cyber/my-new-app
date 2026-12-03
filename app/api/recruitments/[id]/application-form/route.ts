@@ -64,6 +64,7 @@ export async function GET(_request: NextRequest, { params }: Params) {
     return NextResponse.json({
       recruitment: {
         id: recruitment.id,
+        type: recruitment.type,
         title: recruitment.title,
         description: recruitment.description,
         start_at: recruitment.start_at,
@@ -102,6 +103,7 @@ export async function GET(_request: NextRequest, { params }: Params) {
     return NextResponse.json({
       recruitment: {
         id: recruitment.id,
+        type: recruitment.type,
         title: recruitment.title,
         description: recruitment.description,
         start_at: recruitment.start_at,

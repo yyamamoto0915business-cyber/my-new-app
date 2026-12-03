@@ -8,6 +8,7 @@ import {
   getOrganizerIdByProfileId,
 } from "@/lib/db/recruitments-mvp";
 import { parseApplicationFormConfig } from "@/lib/recruitment-application-form";
+import { normalizeRecruitmentType, parseVendorBodyFields } from "@/lib/recruitment-kind";
 import {
   addStoreRecruitment,
   getStoreRecruitmentsPublic,
@@ -126,7 +127,8 @@ export async function POST(request: NextRequest) {
           ? (body.gallery_images as unknown[]).filter((x): x is string => typeof x === "string")
           : [],
         event_id: typeof body.event_id === "string" ? body.event_id : null,
-        type: typeof body.type === "string" ? body.type : "volunteer",
+        type: normalizeRecruitmentType(body.type),
+        ...parseVendorBodyFields(body),
         application_form_config:
           body.application_form_config !== undefined
             ? parseApplicationFormConfig(body.application_form_config)
@@ -153,7 +155,7 @@ export async function POST(request: NextRequest) {
   const r = addStoreRecruitment({
     organizer_id: getDevOrganizerId(),
     event_id: null,
-    type: (body.type as string) || "volunteer",
+    type: normalizeRecruitmentType(body.type),
     title,
     description,
     status: (body.status as "draft" | "public") || "draft",

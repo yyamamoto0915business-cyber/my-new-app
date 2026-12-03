@@ -51,8 +51,8 @@ const CATEGORIES: ListingCategory[] = [
   },
   {
     id: "volunteer",
-    title: "ボランティア募集",
-    description: ["スタッフ・ボランティアの", "募集情報を掲載します"],
+    title: "募集",
+    description: ["スタッフ・出店者の", "募集情報を掲載します"],
     iconSrc: "/organizer/listings/icon-volunteer.png",
     illustSrc: "/organizer/listings/illust-volunteer.png",
     theme: "volunteer",

@@ -19,9 +19,20 @@ import { OrgEyebrow, ORG_SERIF } from "@/components/organizer/mobile/organizer-t
 import {
   type ApplicationFormConfig,
   createDefaultApplicationFormConfig,
+  createVendorApplicationFormConfig,
   enabledApplicationFormItems,
   parseApplicationFormConfig,
 } from "@/lib/recruitment-application-form";
+import {
+  type RecruitmentKind,
+  type RecruitmentVocab,
+  formatApplyDeadline,
+  formatVendorFee,
+  parseRecruitmentKind,
+  recruitmentKindOf,
+  recruitmentTypeOf,
+  recruitmentVocab,
+} from "@/lib/recruitment-kind";
 
 type Step = 1 | 2 | 3 | 4;
 /** PC の作成画面：区切りごとの白いカード */
@@ -30,7 +41,10 @@ const PC_CARD =
 
 type PcStep = 1 | 2 | 3;
 
+type FeeMode = "unset" | "free" | "paid";
+
 type FormData = {
+  kind: RecruitmentKind;
   title: string;
   description: string;
   imageUrl: string;
@@ -44,11 +58,18 @@ type FormData = {
   items_to_bring: string;
   provisions: string;
   notes: string;
+  /** 出店者募集：出店料 */
+  feeMode: FeeMode;
+  feeAmount: string;
+  feeNote: string;
+  /** 申し込みのしめきり（datetime-local） */
+  applyDeadline: string;
 };
 
 type OrgEvent = { id: string; title: string; date: string | null };
 
 const initial: FormData = {
+  kind: "staff",
   title: "",
   description: "",
   imageUrl: "",
@@ -62,7 +83,23 @@ const initial: FormData = {
   items_to_bring: "",
   provisions: "",
   notes: "",
+  feeMode: "unset",
+  feeAmount: "",
+  feeNote: "",
+  applyDeadline: "",
 };
+
+function defaultRolesFor(kind: RecruitmentKind): { name: string; count: number }[] {
+  return kind === "vendor" ? [{ name: "キッチンカー", count: 3 }] : [{ name: "受付", count: 1 }];
+}
+
+function initialFormFor(kind: RecruitmentKind): FormData {
+  return { ...initial, kind, roles: defaultRolesFor(kind) };
+}
+
+function defaultFormConfigFor(kind: RecruitmentKind): ApplicationFormConfig {
+  return kind === "vendor" ? createVendorApplicationFormConfig() : createDefaultApplicationFormConfig();
+}
 
 function toDatetimeLocal(iso: string | null | undefined): string {
   if (!iso) return "";
@@ -187,15 +224,22 @@ function StepIndicator({
 // ── Role list (shared between PC and mobile) ──
 function RoleList({
   roles,
+  vocab,
   onAdd,
+  onAddPreset,
   onRemove,
   onUpdate,
 }: {
   roles: { name: string; count: number }[];
+  vocab: RecruitmentVocab;
   onAdd: () => void;
+  onAddPreset: (name: string) => void;
   onRemove: (i: number) => void;
   onUpdate: (i: number, field: "name" | "count", val: string | number) => void;
 }) {
+  const unusedPresets = vocab.rolePresets.filter(
+    (p) => !roles.some((r) => r.name.trim() === p)
+  );
   return (
     <div>
       <div className="mb-[9px] flex flex-col gap-[8px]">
@@ -208,7 +252,7 @@ function RoleList({
               type="text"
               value={role.name}
               onChange={(e) => onUpdate(i, "name", e.target.value)}
-              placeholder="役割名（例：受付）"
+              placeholder={vocab.rolePlaceholder}
               className="min-w-0 flex-1 rounded-[8px] border border-[#e8e6e0] bg-white px-[10px] py-[7px] text-[16px] min-[900px]:text-[13px] text-[#1a1a1a] outline-none focus:border-[#173f2c]"
             />
             <input
@@ -218,7 +262,7 @@ function RoleList({
               onChange={(e) => onUpdate(i, "count", parseInt(e.target.value, 10) || 1)}
               className="w-[58px] rounded-[8px] border border-[#e8e6e0] bg-white px-[8px] py-[7px] text-center text-[16px] min-[900px]:text-[13px] text-[#1a1a1a] outline-none focus:border-[#173f2c]"
             />
-            <span className="whitespace-nowrap text-[12px] text-[#888]">名</span>
+            <span className="whitespace-nowrap text-[12px] text-[#888]">{vocab.roleUnit}</span>
             <button
               type="button"
               onClick={() => onRemove(i)}
@@ -240,8 +284,80 @@ function RoleList({
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
           <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
         </svg>
-        役割を追加する
+        {vocab.addRole}
       </button>
+      {unusedPresets.length > 0 ? (
+        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] text-[#888]">よく使う：</span>
+          {unusedPresets.map((p) => (
+            <button
+              key={p}
+              type="button"
+              onClick={() => onAddPreset(p)}
+              className="min-h-[32px] rounded-full border border-[#e1d6b4] bg-white px-3 text-[12px] font-medium text-[#173f2c] transition hover:bg-[#fbf6e9]"
+            >
+              ＋{p}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+// ── 募集の種類（スタッフ／出店者）を選ぶ ──
+function KindPicker({
+  kind,
+  onChange,
+}: {
+  kind: RecruitmentKind;
+  onChange: (k: RecruitmentKind) => void;
+}) {
+  const items: { k: RecruitmentKind; title: string; icon: React.ReactNode }[] = [
+    {
+      k: "staff",
+      title: "スタッフ",
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <circle cx="9" cy="7" r="3.2" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" /><path d="M16 4.5a3 3 0 010 5.8" /><path d="M18 14.3c1.8.8 3 2.6 3 4.7" />
+        </svg>
+      ),
+    },
+    {
+      k: "vendor",
+      title: "出店者",
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M3 9l1.5-5h15L21 9" /><path d="M3 9h18v1.5a3 3 0 01-6 0 3 3 0 01-6 0 3 3 0 01-6 0z" /><path d="M5 13v7h14v-7" /><path d="M10 20v-4h4v4" />
+        </svg>
+      ),
+    },
+  ];
+  return (
+    <div role="radiogroup" aria-label="募集の種類" className="grid grid-cols-2 gap-2">
+      {items.map(({ k, title, icon }) => {
+        const on = kind === k;
+        return (
+          <button
+            key={k}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => onChange(k)}
+            className={`flex min-h-[64px] flex-col items-start justify-center gap-0.5 rounded-[12px] border px-3 py-2.5 text-left transition ${
+              on
+                ? "border-[#173f2c] bg-[#eef5f0] shadow-[inset_0_0_0_1px_#173f2c]"
+                : "border-[#e8e6e0] bg-[#fafaf8] hover:border-[#c9c2ad]"
+            }`}
+          >
+            <span className={`flex items-center gap-1.5 text-[13.5px] font-bold ${on ? "text-[#173f2c]" : "text-[#3c4a41]"}`}>
+              {icon}
+              {title}
+            </span>
+            <span className="text-[11px] leading-[1.4] text-[#7b877f]">{recruitmentVocab(k).pickHint}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -256,6 +372,7 @@ function PcSidePanel({
   form: FormData;
   formConfig: ApplicationFormConfig;
 }) {
+  const vocab = recruitmentVocab(form.kind);
   const formItems = enabledApplicationFormItems(formConfig);
 
   const prog =
@@ -283,10 +400,15 @@ function PcSidePanel({
       : [
           { key: "タイトル", done: !!form.title.trim() },
           { key: "説明", done: !!form.description.trim() },
-          { key: "役割・人数", done: form.roles.some((r) => r.name.trim()) },
+          { key: vocab.roleShort, done: form.roles.some((r) => r.name.trim()) },
           // 任意の項目は、入れていなくても赤くしない
           { key: "開始日時", done: !!form.start_at, optional: true },
-          { key: "集合場所", done: !!form.meeting_place.trim(), optional: true },
+          ...(form.kind === "vendor"
+            ? [
+                { key: "出店料", done: form.feeMode !== "unset", optional: true },
+                { key: "しめきり", done: !!form.applyDeadline, optional: true },
+              ]
+            : [{ key: vocab.placeLabel, done: !!form.meeting_place.trim(), optional: true }]),
         ];
 
   const filled = prog.filter((p) => p.done).length;
@@ -430,12 +552,14 @@ function NewRecruitmentPageContent() {
 
   const [step, setStep] = useState<Step>(previewSuccess ? 4 : 1);
   const [pcStep, setPcStep] = useState<PcStep>(previewSuccess ? 3 : 1);
-  const [form, setForm] = useState<FormData>(initial);
+  const initialKind = parseRecruitmentKind(searchParams?.get("kind")) ?? "staff";
+  const [form, setForm] = useState<FormData>(() => initialFormFor(initialKind));
+  const vocab = recruitmentVocab(form.kind);
   /** スマホ：持ち物・支給・注意事項を開いているか（読みこんだ募集で入っていれば開く） */
   const [moreOpenState, setMoreOpen] = useState(false);
   const moreOpen = moreOpenState || Boolean(form.items_to_bring || form.provisions || form.notes);
-  const [formConfig, setFormConfig] = useState<ApplicationFormConfig>(
-    createDefaultApplicationFormConfig
+  const [formConfig, setFormConfig] = useState<ApplicationFormConfig>(() =>
+    defaultFormConfigFor(initialKind)
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState<null | "draft" | "create">(null);
@@ -522,6 +646,10 @@ function NewRecruitmentPageContent() {
               roles?: { name: string; count: number }[];
               event_id?: string | null;
               application_form_config?: unknown;
+              type?: string | null;
+              fee_amount?: number | null;
+              fee_note?: string | null;
+              apply_deadline?: string | null;
             }
           | null;
         if (!res.ok || !data?.id) {
@@ -533,7 +661,14 @@ function NewRecruitmentPageContent() {
             ? data.status
             : "draft";
         setOriginalStatus(status);
+        const loadedKind = recruitmentKindOf(data.type);
         setForm({
+          kind: loadedKind,
+          feeMode:
+            data.fee_amount == null ? "unset" : data.fee_amount === 0 ? "free" : "paid",
+          feeAmount: data.fee_amount ? String(data.fee_amount) : "",
+          feeNote: data.fee_note ?? "",
+          applyDeadline: toDatetimeLocal(data.apply_deadline),
           title: data.title ?? "",
           description: data.description ?? "",
           imageUrl: data.image_url ?? "",
@@ -544,7 +679,7 @@ function NewRecruitmentPageContent() {
           roles:
             Array.isArray(data.roles) && data.roles.length > 0
               ? data.roles.map((r) => ({ name: r.name ?? "", count: Number(r.count ?? 1) || 1 }))
-              : [{ name: "受付", count: 1 }],
+              : defaultRolesFor(loadedKind),
           start_at: toDatetimeLocal(data.start_at),
           end_at: toDatetimeLocal(data.end_at),
           meeting_place: data.meeting_place ?? "",
@@ -580,6 +715,32 @@ function NewRecruitmentPageContent() {
 
   const addRole = () =>
     setForm((prev) => ({ ...prev, roles: [...prev.roles, { name: "", count: 1 }] }));
+  const addPresetRole = (name: string) =>
+    setForm((prev) => {
+      // 空の行があればそこに入れる
+      const emptyIdx = prev.roles.findIndex((r) => !r.name.trim());
+      if (emptyIdx >= 0) {
+        const roles = [...prev.roles];
+        roles[emptyIdx] = { ...roles[emptyIdx], name };
+        return { ...prev, roles };
+      }
+      return { ...prev, roles: [...prev.roles, { name, count: 1 }] };
+    });
+  /** 種類を変えたとき：役割の例と応募フォームの初めの形も、その種類のものにする */
+  const changeKind = (k: RecruitmentKind) => {
+    if (k === form.kind) return;
+    setForm((prev) => {
+      const untouchedRoles =
+        prev.roles.length === 1 &&
+        JSON.stringify(prev.roles) === JSON.stringify(defaultRolesFor(prev.kind));
+      return {
+        ...prev,
+        kind: k,
+        roles: untouchedRoles || !prev.roles.some((r) => r.name.trim()) ? defaultRolesFor(k) : prev.roles,
+      };
+    });
+    setFormConfig(defaultFormConfigFor(k));
+  };
   const removeRole = (i: number) => {
     if (form.roles.length <= 1) return;
     setForm((prev) => ({ ...prev, roles: prev.roles.filter((_, idx) => idx !== i) }));
@@ -616,6 +777,21 @@ function NewRecruitmentPageContent() {
     roles: form.roles.filter((r) => r.name.trim()),
     event_id: form.eventId || null,
     application_form_config: formConfig,
+    ...(isEdit ? {} : { type: recruitmentTypeOf(form.kind) }),
+    ...(form.kind === "vendor"
+      ? {
+          fee_amount:
+            form.feeMode === "free"
+              ? 0
+              : form.feeMode === "paid" && form.feeAmount.trim()
+                ? Math.max(0, parseInt(form.feeAmount.replace(/[^0-9]/g, ""), 10) || 0)
+                : null,
+          fee_note: form.feeMode === "unset" ? null : form.feeNote.trim() || null,
+          apply_deadline: form.applyDeadline
+            ? new Date(form.applyDeadline).toISOString()
+            : null,
+        }
+      : {}),
   });
 
   const saveDraft = async () => {
@@ -765,8 +941,8 @@ function NewRecruitmentPageContent() {
   const pcPageTitle =
     pcStep === 1
       ? isEdit
-        ? "ボランティア募集を編集"
-        : "スタッフ募集を作成"
+        ? `${vocab.recruitLabel}を編集`
+        : "募集を作成"
       : pcStep === 2
         ? "応募フォームの設定"
         : isEdit
@@ -778,11 +954,11 @@ function NewRecruitmentPageContent() {
       : pcStep === 2
         ? "応募者に入力してもらう内容と必須項目を設定しましょう"
         : "内容を確認して公開しましょう";
-  const pageTitle = isEdit ? "ボランティア募集を編集" : "ボランティア募集を作る";
+  const pageTitle = isEdit ? `${vocab.recruitLabel}を編集` : "募集を作る";
   const primaryLabel =
     saving === "create" ? (isEdit ? "保存中…" : "公開中…") : isEdit ? "変更を保存" : "公開する";
   const successPcPageTitle = "公開完了";
-  const successPcPageSubtitle = "スタッフ募集の公開が完了しました";
+  const successPcPageSubtitle = `${vocab.recruitLabel}の公開が完了しました`;
   const successPublishedId = publishedId ?? "";
   const successIsPreview = previewSuccess;
 
@@ -796,7 +972,24 @@ function NewRecruitmentPageContent() {
 
   // Summary display values
   const rolesText =
-    form.roles.filter((r) => r.name.trim()).map((r) => `${r.name}（${r.count}名）`).join("、") || "—";
+    form.roles
+      .filter((r) => r.name.trim())
+      .map((r) => `${r.name}（${r.count}${vocab.roleUnit}）`)
+      .join("、") || "—";
+  const feeText =
+    form.kind === "vendor"
+      ? formatVendorFee(
+          form.feeMode === "free"
+            ? 0
+            : form.feeMode === "paid" && form.feeAmount.trim()
+              ? parseInt(form.feeAmount.replace(/[^0-9]/g, ""), 10) || 0
+              : null,
+          form.feeMode === "unset" ? null : form.feeNote
+        )
+      : null;
+  const deadlineText = form.applyDeadline
+    ? formatApplyDeadline(new Date(form.applyDeadline).toISOString())
+    : null;
   const selectedEvent = events.find((e) => e.id === form.eventId);
   const eventText = selectedEvent ? selectedEvent.title : null;
   const startText = form.start_at
@@ -809,6 +1002,12 @@ function NewRecruitmentPageContent() {
   // ── Shared field sections (rendered in both PC and mobile) ──
   const basicFields = (
     <>
+      {!isEdit ? (
+        <FieldWrap>
+          <Fl label="募集の種類" required />
+          <KindPicker kind={form.kind} onChange={changeKind} />
+        </FieldWrap>
+      ) : null}
       <FieldWrap>
         <Fl label="タイトル" required />
         <input
@@ -816,7 +1015,7 @@ function NewRecruitmentPageContent() {
           name="title"
           value={form.title}
           onChange={(e) => update("title", e.target.value)}
-          placeholder="例：フリマ受付スタッフ募集"
+          placeholder={vocab.titlePlaceholder}
           className={`${inp} ${errors.title ? inpErr : ""}`}
         />
         <Fe msg={errors.title} />
@@ -828,7 +1027,7 @@ function NewRecruitmentPageContent() {
           name="description"
           value={form.description}
           onChange={(e) => update("description", e.target.value)}
-          placeholder="募集内容の詳細。どんな仕事か、やりがいや参加するメリットなどを伝えましょう。"
+          placeholder={vocab.descPlaceholder}
           className={`${inp} min-h-[4.5rem] resize-y ${errors.description ? inpErr : ""}`}
         />
         <Fe msg={errors.description} />
@@ -869,10 +1068,12 @@ function NewRecruitmentPageContent() {
         </select>
       </FieldWrap>
       <FieldWrap>
-        <Fl label="役割と必要人数" required />
+        <Fl label={vocab.rolesLabel} required />
         <RoleList
           roles={form.roles}
+          vocab={vocab}
           onAdd={addRole}
+          onAddPreset={addPresetRole}
           onRemove={removeRole}
           onUpdate={updateRole}
         />
@@ -885,7 +1086,7 @@ function NewRecruitmentPageContent() {
       <FieldWrap>
         <div className="grid grid-cols-1 gap-[12px] min-[900px]:grid-cols-2">
           <div className="min-w-0">
-            <Fl label="開始日時" opt />
+            <Fl label={form.kind === "vendor" ? "出店の開始" : "開始日時"} opt />
             <EventFormPickerInput
               type="datetime-local"
               name="start_at"
@@ -895,7 +1096,7 @@ function NewRecruitmentPageContent() {
             />
           </div>
           <div className="min-w-0">
-            <Fl label="終了日時" opt />
+            <Fl label={form.kind === "vendor" ? "出店の終了" : "終了日時"} opt />
             <EventFormPickerInput
               type="datetime-local"
               name="end_at"
@@ -906,21 +1107,93 @@ function NewRecruitmentPageContent() {
           </div>
         </div>
       </FieldWrap>
+      {form.kind === "vendor" ? (
+        <div className="min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-4">
+          <FieldWrap>
+            <Fl label="出店料" opt />
+            <div role="radiogroup" aria-label="出店料" className="flex gap-1.5">
+              {(
+                [
+                  ["free", "無料"],
+                  ["paid", "有料"],
+                  ["unset", "書かない"],
+                ] as const
+              ).map(([m, label]) => (
+                <button
+                  key={m}
+                  type="button"
+                  role="radio"
+                  aria-checked={form.feeMode === m}
+                  onClick={() => update("feeMode", m)}
+                  className={`min-h-[40px] flex-1 rounded-[10px] border text-[13px] font-bold transition ${
+                    form.feeMode === m
+                      ? "border-[#173f2c] bg-[#173f2c] text-white"
+                      : "border-[#e8e6e0] bg-[#fafaf8] text-[#3c4a41]"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {form.feeMode === "paid" ? (
+              <div className="mt-2 flex items-center gap-2">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={form.feeAmount}
+                  onChange={(e) => update("feeAmount", e.target.value.replace(/[^0-9]/g, ""))}
+                  placeholder="例：3000"
+                  aria-label="出店料（円）"
+                  className={`${inpSm} !w-[140px]`}
+                />
+                <span className="text-[13px] text-[#888]">円</span>
+              </div>
+            ) : null}
+            {form.feeMode !== "unset" ? (
+              <input
+                type="text"
+                value={form.feeNote}
+                onChange={(e) => update("feeNote", e.target.value)}
+                maxLength={200}
+                placeholder={
+                  form.feeMode === "paid"
+                    ? "例：1区画あたり・当日現金払い"
+                    : "例：売上の10%をいただきます（任意）"
+                }
+                aria-label="出店料のメモ"
+                className={`${inpSm} mt-2`}
+              />
+            ) : null}
+            <Fh text="払い方は、アプリの中では受けとりません。当日払い・振込など、払い方も書いておきましょう" />
+          </FieldWrap>
+          <FieldWrap>
+            <Fl label="申し込みのしめきり" opt />
+            <EventFormPickerInput
+              type="datetime-local"
+              name="apply_deadline"
+              value={form.applyDeadline}
+              onChange={(e) => update("applyDeadline", e.target.value)}
+              className={`${inpSm} max-w-full`}
+            />
+            <Fh text="過ぎると、応募のボタンが押せなくなります" />
+          </FieldWrap>
+        </div>
+      ) : null}
       {/* PC：集合場所と定員を横に並べて、縦の長さを減らす */}
       <div className="min-[900px]:grid min-[900px]:grid-cols-[minmax(0,1fr)_auto] min-[900px]:gap-4">
       <FieldWrap>
-        <Fl label="集合場所" opt />
+        <Fl label={vocab.placeLabel} opt />
         <input
           type="text"
           value={form.meeting_place}
           onChange={(e) => update("meeting_place", e.target.value)}
-          placeholder="例：〇〇公民館 正面玄関"
+          placeholder={vocab.placePlaceholder}
           className={inp}
         />
-        <Fh text="集合場所が会場と異なる場合に入力してください" />
+        <Fh text={vocab.placeHint} />
       </FieldWrap>
       <FieldWrap>
-        <Fl label="募集人数（定員）" opt />
+        <Fl label={vocab.capacityLabel} opt />
         <div className="flex items-center gap-[10px]">
           <input
             type="number"
@@ -932,7 +1205,7 @@ function NewRecruitmentPageContent() {
             placeholder="例：10"
             className="w-[120px] rounded-[10px] border border-[#e8e6e0] bg-[#fafaf8] px-[13px] py-[10px] text-[16px] min-[900px]:text-[13px] text-[#1a1a1a] outline-none transition focus:border-[#173f2c] focus:bg-white"
           />
-          <span className="text-[13px] text-[#888]">名まで（未入力で無制限）</span>
+          <span className="text-[13px] text-[#888]">{vocab.capacityUnit}</span>
         </div>
       </FieldWrap>
       </div>
@@ -944,7 +1217,7 @@ function NewRecruitmentPageContent() {
         className="mt-1 flex min-h-[46px] w-full items-center justify-between rounded-[12px] border border-[#e6e2d6] bg-white px-3.5 text-[13.5px] font-bold text-[#173f2c] min-[900px]:hidden"
       >
         <span>
-          持ち物・支給・注意事項
+          {vocab.moreLabel}
           <span className="ml-1.5 text-[11px] font-medium text-[#9aa29c]">任意</span>
         </span>
         <span aria-hidden className={`transition-transform ${moreOpen ? "rotate-180" : ""}`}>⌄</span>
@@ -953,25 +1226,25 @@ function NewRecruitmentPageContent() {
       {/* PC：持ち物と支給を横に並べる */}
       <div className="min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-4">
       <FieldWrap>
-        <Fl label="持ち物・服装" opt />
+        <Fl label={vocab.itemsLabel} opt />
         <input
           type="text"
           value={form.items_to_bring}
           onChange={(e) => update("items_to_bring", e.target.value)}
-          placeholder="例：動きやすい服、飲み物"
+          placeholder={vocab.itemsPlaceholder}
           className={inp}
         />
       </FieldWrap>
       <FieldWrap>
-        <Fl label="支給（交通費・食事など）" opt />
+        <Fl label={vocab.provisionsLabel} opt />
         <input
           type="text"
           value={form.provisions}
           onChange={(e) => update("provisions", e.target.value)}
-          placeholder="例：交通費実費支給・昼食あり"
+          placeholder={vocab.provisionsPlaceholder}
           className={inp}
         />
-        <Fh text="スタッフへの支給内容があれば記載してください" />
+        <Fh text={vocab.provisionsHint} />
       </FieldWrap>
       </div>
       <FieldWrap>
@@ -980,7 +1253,7 @@ function NewRecruitmentPageContent() {
           rows={3}
           value={form.notes}
           onChange={(e) => update("notes", e.target.value)}
-          placeholder="参加スタッフへの注意事項や特記事項があれば入力してください"
+          placeholder={vocab.notesPlaceholder}
           className={`${inp} resize-none`}
         />
       </FieldWrap>
@@ -1115,7 +1388,7 @@ function NewRecruitmentPageContent() {
         <div className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-[#f7f6f2] px-6 pt-4 pb-16">
           {/* 見出し（スマホの作成画面と同じ「英字の小見出し＋明朝体の見出し」） */}
           <div className="mx-auto mb-3 flex w-full max-w-[720px] flex-wrap items-baseline gap-x-3 gap-y-0.5">
-            <OrgEyebrow>VOLUNTEER</OrgEyebrow>
+            <OrgEyebrow>{vocab.eyebrow}</OrgEyebrow>
             <h1 className="text-[18px] font-semibold tracking-[0.04em] text-[#173f2c]" style={{ fontFamily: ORG_SERIF }}>
               {publishDone ? successPcPageTitle : pcPageTitle}
             </h1>
@@ -1137,7 +1410,7 @@ function NewRecruitmentPageContent() {
                   <div className="mb-[2px] flex items-center gap-[7px] text-[14px] font-[600]">
                     日時・条件
                   </div>
-                  <p className="text-[11px] text-[#888]">活動日時と参加条件を設定します</p>
+                  <p className="text-[11px] text-[#888]">{form.kind === "vendor" ? "出店日時・出店料・しめきりを設定します" : "活動日時と参加条件を設定します"}</p>
                 </div>
                 {conditionFields}
               </div>
@@ -1155,6 +1428,7 @@ function NewRecruitmentPageContent() {
               <RecruitmentPublishSuccess
                 recruitmentId={successPublishedId}
                 isPreview={successIsPreview}
+                vendor={form.kind === "vendor"}
               />
             ) : (
             <div className="mx-auto w-full max-w-[720px] space-y-4">
@@ -1179,20 +1453,36 @@ function NewRecruitmentPageContent() {
                     <dd className="text-[#1a2818]">{form.imageUrl.trim() ? "設定済み" : "—"}</dd>
                   </div>
                   <div className="flex gap-3">
-                    <dt className="w-24 shrink-0 text-[#8a9e80]">日時</dt>
+                    <dt className="w-24 shrink-0 text-[#8a9e80]">{vocab.dateLabel}</dt>
                     <dd className="text-[#1a2818]">
                       {startText ?? "—"}
                       {endText ? ` 〜 ${endText}` : ""}
                     </dd>
                   </div>
                   <div className="flex gap-3">
-                    <dt className="w-24 shrink-0 text-[#8a9e80]">集合場所</dt>
+                    <dt className="w-24 shrink-0 text-[#8a9e80]">種類</dt>
+                    <dd className="text-[#1a2818]">{vocab.recruitLabel}</dd>
+                  </div>
+                  <div className="flex gap-3">
+                    <dt className="w-24 shrink-0 text-[#8a9e80]">{vocab.placeLabel}</dt>
                     <dd className="text-[#1a2818]">{form.meeting_place.trim() || "—"}</dd>
                   </div>
                   <div className="flex gap-3">
-                    <dt className="w-24 shrink-0 text-[#8a9e80]">役割</dt>
+                    <dt className="w-24 shrink-0 text-[#8a9e80]">{vocab.roleShort}</dt>
                     <dd className="text-[#1a2818]">{rolesText}</dd>
                   </div>
+                  {form.kind === "vendor" ? (
+                    <>
+                      <div className="flex gap-3">
+                        <dt className="w-24 shrink-0 text-[#8a9e80]">出店料</dt>
+                        <dd className="text-[#1a2818]">{feeText ?? "—"}</dd>
+                      </div>
+                      <div className="flex gap-3">
+                        <dt className="w-24 shrink-0 text-[#8a9e80]">しめきり</dt>
+                        <dd className="text-[#1a2818]">{deadlineText ?? "—"}</dd>
+                      </div>
+                    </>
+                  ) : null}
                 </dl>
               </div>
               <div className="rounded-xl border border-[#e8e6e0] bg-white p-5">
@@ -1265,7 +1555,7 @@ function NewRecruitmentPageContent() {
           <div className="px-[14px] py-[12px]">
             <Card
               title="日時・条件"
-              sub="活動日時と参加条件を設定します"
+              sub={form.kind === "vendor" ? "出店日時・出店料・しめきりを設定します" : "活動日時と参加条件を設定します"}
               icon={
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#173f2c" strokeWidth="2" strokeLinecap="round">
                   <rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
@@ -1289,6 +1579,7 @@ function NewRecruitmentPageContent() {
               <RecruitmentPublishSuccess
                 recruitmentId={successPublishedId}
                 isPreview={successIsPreview}
+                vendor={form.kind === "vendor"}
               />
             </div>
           ) : (
@@ -1304,6 +1595,7 @@ function NewRecruitmentPageContent() {
                   編集
                 </button>
               </div>
+              <SRow label="種類" value={vocab.recruitLabel} />
               <SRow label="タイトル" value={form.title.trim() || "未入力"} empty={!form.title.trim()} />
               <SRow
                 label="説明"
@@ -1318,7 +1610,7 @@ function NewRecruitmentPageContent() {
               {/* 任意で入れていない項目は出さない（「未設定」「—」が並んで読みにくかった） */}
               {form.imageUrl.trim() ? <SRow label="画像" value="設定済み" /> : null}
               {eventText ? <SRow label="イベント" value={eventText} /> : null}
-              <SRow label="役割" value={rolesText} />
+              <SRow label={vocab.roleShort} value={rolesText} />
             </div>
 
             <div className="mb-[10px] rounded-[16px] border border-[#e6e2d6] bg-white px-4 pb-2 pt-3 shadow-[0_1px_4px_rgba(23,63,44,0.05)]">
@@ -1332,15 +1624,17 @@ function NewRecruitmentPageContent() {
                   編集
                 </button>
               </div>
-              <SRow label="日時" value={startText ? `${startText}${endText ? `〜${endText}` : ""}` : "未定"} empty={!startText} />
-              {form.meeting_place.trim() ? <SRow label="集合場所" value={form.meeting_place.trim()} /> : null}
+              <SRow label={vocab.dateLabel} value={startText ? `${startText}${endText ? `〜${endText}` : ""}` : "未定"} empty={!startText} />
+              {form.meeting_place.trim() ? <SRow label={vocab.placeLabel} value={form.meeting_place.trim()} /> : null}
+              {feeText ? <SRow label="出店料" value={feeText} /> : null}
+              {deadlineText ? <SRow label="しめきり" value={deadlineText} /> : null}
               <SRow
-                label="募集人数"
-                value={form.capacity ? `${form.capacity}名まで` : "無制限"}
+                label={form.kind === "vendor" ? "出店数" : "募集人数"}
+                value={vocab.capacitySummary(form.capacity)}
                 empty={!form.capacity}
               />
-              {form.items_to_bring.trim() ? <SRow label="持ち物" value={form.items_to_bring.trim()} /> : null}
-              {form.provisions.trim() ? <SRow label="支給" value={form.provisions.trim()} /> : null}
+              {form.items_to_bring.trim() ? <SRow label={vocab.itemsShort} value={form.items_to_bring.trim()} /> : null}
+              {form.provisions.trim() ? <SRow label={vocab.provisionsShort} value={form.provisions.trim()} /> : null}
             </div>
 
             <div className="mb-[10px] rounded-[16px] border border-[#e6e2d6] bg-white px-4 pb-2 pt-3 shadow-[0_1px_4px_rgba(23,63,44,0.05)]">

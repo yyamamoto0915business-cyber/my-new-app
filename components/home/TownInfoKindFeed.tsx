@@ -117,7 +117,7 @@ export function TownInfoKindFeed({ kind, searchQuery }: Props) {
     kind === "store"
       ? "お店"
       : kind === "volunteer"
-        ? "ボランティア募集"
+        ? "ボランティア・出店者募集"
         : kind === "game"
           ? "ゲーム"
           : "キッチンカー";

@@ -2,6 +2,11 @@ import type { Benefit, VolunteerRoleType } from "@/lib/volunteer-roles-mock";
 import type { VolunteerRoleWithEvent } from "@/lib/volunteer-utils";
 import type { RecruitmentMvp } from "@/lib/db/recruitments-mvp";
 import { normalizeGalleryImages } from "@/lib/gallery-images";
+import {
+  formatApplyDeadline,
+  formatVendorFee,
+  isApplyDeadlinePassed,
+} from "@/lib/recruitment-kind";
 
 /** recruitments テーブル由来（一覧APIでモック行と混在させる用） */
 export type VolunteerRoleFromRecruitment = VolunteerRoleWithEvent & {
@@ -55,6 +60,7 @@ const TECH_ROLE_TO_TYPE: Record<string, VolunteerRoleType> = {
 function inferRoleType(
   row: RecruitmentMvp & { tech_role?: string | null }
 ): VolunteerRoleType {
+  if (row.type === "vendor") return "vendor";
   if (row.type === "tech_volunteer") {
     const tr = row.tech_role?.trim().toLowerCase();
     if (tr && TECH_ROLE_TO_TYPE[tr]) return TECH_ROLE_TO_TYPE[tr];
@@ -135,7 +141,9 @@ export function recruitmentRowToVolunteerRole(row: RowWithJoins): VolunteerRoleF
       : null;
 
   const cap = row.capacity ?? sumRoleCounts(row);
-  const benefits = parseBenefitsFromProvisions(row.provisions);
+  const isVendor = row.type === "vendor";
+  // 出店者募集の「会場で用意するもの」は交通費などの支給ではないので、札にしない
+  const benefits = isVendor ? [] : parseBenefitsFromProvisions(row.provisions);
   const hasTransport = benefits.includes("TRANSPORT");
   const hasHonorarium = benefits.includes("REWARD");
 
@@ -151,8 +159,9 @@ export function recruitmentRowToVolunteerRole(row: RowWithJoins): VolunteerRoleF
     perksText: row.provisions?.trim() || undefined,
     hasTransportSupport: hasTransport,
     hasHonorarium,
-    beginnerFriendly: /初心者|未経験|初めて/.test(row.description + (row.notes ?? "")),
-    oneDayOk: true,
+    beginnerFriendly:
+      !isVendor && /初心者|未経験|初めて/.test(row.description + (row.notes ?? "")),
+    oneDayOk: !isVendor,
     organizerVerified: true,
     contactAvailable: true,
     benefits: benefits.length ? benefits : undefined,
@@ -163,10 +172,23 @@ export function recruitmentRowToVolunteerRole(row: RowWithJoins): VolunteerRoleF
     organizerId: row.organizer_id,
     meetingLat: row.meeting_lat,
     meetingLng: row.meeting_lng,
+    ...(isVendor
+      ? {
+          vendor: {
+            slots: (row.roles ?? []).filter((r) => r.name.trim()),
+            feeText: formatVendorFee(row.fee_amount ?? null, row.fee_note ?? null),
+            deadlineText: formatApplyDeadline(row.apply_deadline ?? null),
+            deadlinePassed: isApplyDeadlinePassed(row.apply_deadline ?? null),
+            bring: row.items_to_bring?.trim() || null,
+            provided: row.provisions?.trim() || null,
+            notes: row.notes?.trim() || null,
+          },
+        }
+      : {}),
     source: "recruitment",
   };
 }
 
 export function isVolunteerDiscoveryType(type: string): boolean {
-  return type === "volunteer" || type === "tech_volunteer";
+  return type === "volunteer" || type === "tech_volunteer" || type === "vendor";
 }

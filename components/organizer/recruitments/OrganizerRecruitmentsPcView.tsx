@@ -148,6 +148,11 @@ function RecruitmentTableRow({
           <div className="min-w-0">
             <p className="mg-recruitments-pc__row-title truncate">{recruitment.title}</p>
             <p className="mg-recruitments-pc__row-sub truncate">
+              {recruitment.type === "vendor" ? (
+                <span className="mr-1.5 rounded-full border border-[#e1d6b4] bg-[#fbf6e9] px-1.5 py-px text-[10px] font-bold text-[#8a6d1f]">
+                  出店者
+                </span>
+              ) : null}
               {recruitment.eventTitle?.trim() || "—"}
             </p>
           </div>
@@ -321,14 +326,14 @@ export function OrganizerRecruitmentsPcView({
     <div className="mg-recruitments-pc w-full">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="mg-recruitments-pc__title">ボランティア募集管理</h1>
+          <h1 className="mg-recruitments-pc__title">募集の管理</h1>
           <p className="mg-recruitments-pc__desc mt-1.5 max-w-xl">
-            イベントごとのボランティア募集を管理し、応募状況や当日運営まで行えます。
+            スタッフ（ボランティア）・出店者の募集を管理し、応募状況や当日運営まで行えます。
           </p>
         </div>
         <Link href="/organizer/recruitments/new" className="mg-recruitments-pc__btn-primary shrink-0">
           <Plus className="h-4 w-4" aria-hidden />
-          スタッフ募集を作成
+          募集を作成
         </Link>
       </header>
 
@@ -445,7 +450,7 @@ export function OrganizerRecruitmentsPcView({
                   className="mg-recruitments-pc__btn-primary mt-4 inline-flex"
                 >
                   <Plus className="h-4 w-4" aria-hidden />
-                  スタッフ募集を作成
+                  募集を作成
                 </Link>
               )}
             </div>

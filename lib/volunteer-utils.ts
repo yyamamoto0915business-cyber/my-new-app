@@ -39,6 +39,21 @@ export type VolunteerRoleWithEvent = {
   organizerRegion?: string | null;
   meetingLat?: number | null;
   meetingLng?: number | null;
+  /** 出店者募集のときだけ入る */
+  vendor?: {
+    /** 募集する出店の種類と区画数 */
+    slots: { name: string; count: number }[];
+    /** 出店料の表示（例：3,000円（1区画あたり・当日現金払い））。書いていなければ null */
+    feeText: string | null;
+    /** しめきりの表示（例：12/20(土) 23:59 まで） */
+    deadlineText: string | null;
+    deadlinePassed: boolean;
+    /** 出店者が用意するもの */
+    bring: string | null;
+    /** 会場で用意するもの */
+    provided: string | null;
+    notes: string | null;
+  };
 };
 
 /** 既存データから benefits を解決（後方互換） */

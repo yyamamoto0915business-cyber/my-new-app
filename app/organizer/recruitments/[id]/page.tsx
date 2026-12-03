@@ -21,6 +21,7 @@ import { showToast } from "@/lib/toast";
 
 type Recruitment = {
   id: string;
+  type?: string | null;
   title: string;
   status: string;
   description?: string;
@@ -262,7 +263,7 @@ function OrganizerRecruitmentDetailContent({
     const targetCount =
       Array.isArray(targets) && targets.length > 0 ? targets.length : acceptedCount;
     const confirmed = window.confirm(
-      `承認済みスタッフ ${targetCount} 名へ通知を送信します。\n（ダッシュボードのお知らせと同じ経路です）\nこの操作を実行しますか？`
+      `承認済みの${recruitment?.type === "vendor" ? "出店者" : "スタッフ"} ${targetCount} 名へ通知を送信します。\n（ダッシュボードのお知らせと同じ経路です）\nこの操作を実行しますか？`
     );
     if (!confirmed) return false;
     setBulkSending(true);
@@ -287,7 +288,7 @@ function OrganizerRecruitmentDetailContent({
         if (failed > 0) {
           showToast(`通知送信が完了しました\n成功: ${sent}件 / 失敗: ${failed}件`, { type: "info" });
         } else {
-          showToast(data.message ?? `${sent}件のスタッフに通知を送信しました`, { type: "success" });
+          showToast(data.message ?? `${sent}件の${recruitment?.type === "vendor" ? "出店者" : "スタッフ"}に通知を送信しました`, { type: "success" });
         }
         setBulkResult({
           sent,

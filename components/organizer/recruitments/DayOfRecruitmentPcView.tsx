@@ -108,7 +108,7 @@ export function DayOfRecruitmentPcView({
       <Breadcrumb
         className="text-[12px]"
         items={[
-          { label: "ボランティア募集管理", href: "/organizer/recruitments" },
+          { label: "募集の管理", href: "/organizer/recruitments" },
           { label: title, href: `/organizer/recruitments/${recruitmentId}` },
           { label: "当日管理" },
         ]}
@@ -173,7 +173,7 @@ export function DayOfRecruitmentPcView({
       <section className="overflow-hidden rounded-xl border border-[#e8e6e0] bg-white shadow-sm">
         <div className="space-y-2 border-b border-[#f0f2ec] bg-[#fafcf8] px-3 py-2.5">
           <p className="text-[11px] text-[#8a9e80]">
-            承認済みスタッフの通知に届きます（ダッシュボードのお知らせと同じ）
+            承認済みの人の通知に届きます（ダッシュボードのお知らせと同じ）
           </p>
           <div className="flex flex-wrap gap-1.5">
             {QUICK_MESSAGES.map((m) => (
@@ -239,7 +239,7 @@ export function DayOfRecruitmentPcView({
 
         {filtered.length === 0 ? (
           <p className="px-4 py-10 text-center text-[13px] text-[#8a9e80]">
-            {accepted.length === 0 ? "採用者がいません" : "該当するスタッフがいません"}
+            {accepted.length === 0 ? "採用者がいません" : "該当する人がいません"}
           </p>
         ) : (
           <table className="w-full">

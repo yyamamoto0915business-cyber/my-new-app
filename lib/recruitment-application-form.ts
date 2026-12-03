@@ -90,6 +90,54 @@ export function createDefaultApplicationFormConfig(): ApplicationFormConfig {
   };
 }
 
+/** 出店者募集の初期設定（屋号・売るもの・電源・営業許可などを最初から入れておく） */
+export function createVendorApplicationFormConfig(): ApplicationFormConfig {
+  const base = createDefaultApplicationFormConfig();
+  const fields = base.fields.map((f): ApplicationFormFieldDef => {
+    switch (f.id) {
+      case "phone":
+        return { ...f, enabled: true, required: true };
+      case "desired_role":
+        return { ...f, label: "出店の種類", enabled: true, required: true };
+      case "available_time":
+        return { ...f, enabled: false, required: false };
+      case "message":
+        return {
+          ...f,
+          label: "ひとこと",
+          enabled: true,
+          required: false,
+          placeholder: "お店の紹介や、主催者に伝えたいことがあれば書いてください",
+        };
+      default:
+        return f;
+    }
+  });
+  return {
+    fields,
+    customQuestions: [
+      { id: "cq-vendor-shop", label: "屋号・お店の名前", answerType: "text", required: true },
+      { id: "cq-vendor-items", label: "売るもの・メニューと価格帯", answerType: "text", required: true },
+      {
+        id: "cq-vendor-power",
+        label: "電源",
+        answerType: "select",
+        required: true,
+        options: ["使わない", "使う（100V）", "発電機を持ちこむ"],
+      },
+      { id: "cq-vendor-size", label: "車・テントの大きさ（キッチンカーは車の長さも）", answerType: "text", required: false },
+      {
+        id: "cq-vendor-permit",
+        label: "営業許可（保健所）",
+        answerType: "select",
+        required: true,
+        options: ["あり", "申請中", "なし（食べ物は扱わない）"],
+      },
+      { id: "cq-vendor-sns", label: "SNS・ホームページ", answerType: "text", required: false },
+    ],
+  };
+}
+
 export function parseApplicationFormConfig(raw: unknown): ApplicationFormConfig {
   const fallback = createDefaultApplicationFormConfig();
   if (!raw || typeof raw !== "object") return fallback;
@@ -108,7 +156,12 @@ export function parseApplicationFormConfig(raw: unknown): ApplicationFormConfig 
     const required = def.locked ? true : Boolean(saved.required ?? def.required);
     const placeholder =
       typeof saved.placeholder === "string" ? saved.placeholder : def.placeholder;
-    return { ...def, enabled, required, placeholder };
+    // 出店者募集では「希望役割 → 出店の種類」のように見出しを変えて保存している
+    const label =
+      !def.locked && typeof saved.label === "string" && saved.label.trim()
+        ? saved.label.trim()
+        : def.label;
+    return { ...def, label, enabled, required, placeholder };
   });
 
   const customQuestions: CustomQuestion[] = Array.isArray(obj.customQuestions)

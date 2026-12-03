@@ -1,6 +1,9 @@
 import {
   CalendarDays,
+  ClipboardList,
   Heart,
+  Package,
+  Store,
   Users,
   Wrench,
   type LucideIcon,
@@ -19,6 +22,8 @@ export function buildVolunteerInfoSections(
   role: VolunteerRoleWithEvent,
   locationValue: string
 ): InfoSection[] {
+  if (role.vendor) return buildVendorInfoSections(role, role.vendor, locationValue);
+
   const { chips } = getDisplayBenefits(role);
   const categoryLabel = getCategoryLabel(role.roleType);
 
@@ -73,6 +78,63 @@ export function buildVolunteerInfoSections(
       listItems: supportItems,
     },
   ];
+}
+
+/** 文を「・」「、」や改行で区切って札にする */
+function splitItems(text: string | null): string[] {
+  if (!text) return [];
+  return text
+    .split(/\n|・|、|,|，/)
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .slice(0, 8);
+}
+
+function buildVendorInfoSections(
+  role: VolunteerRoleWithEvent,
+  v: NonNullable<VolunteerRoleWithEvent["vendor"]>,
+  locationValue: string
+): InfoSection[] {
+  const slotsTotal = v.slots.reduce((a, s) => a + (Number(s.count) || 0), 0);
+  const sections: InfoSection[] = [
+    {
+      icon: CalendarDays,
+      title: "募集概要",
+      type: "kv",
+      kvItems: [
+        { k: "出店日時", v: role.dateTime },
+        { k: "場所", v: locationValue },
+        { k: "区画", v: slotsTotal > 0 ? `${slotsTotal}区画` : `${role.capacity}店` },
+        { k: "出店料", v: v.feeText ?? "主催者にお問い合わせください" },
+        ...(v.deadlineText ? [{ k: "しめきり", v: v.deadlineText }] : []),
+      ],
+    },
+  ];
+  if (v.slots.length > 0) {
+    sections.push({
+      icon: Store,
+      title: "募集する出店",
+      type: "list",
+      listItems: v.slots.map((s) => `${s.name}（${s.count}区画）`),
+    });
+  }
+  const provided = splitItems(v.provided);
+  if (provided.length > 0) {
+    sections.push({ icon: Package, title: "会場で用意するもの", type: "list", listItems: provided });
+  }
+  const bring = splitItems(v.bring);
+  if (bring.length > 0) {
+    sections.push({ icon: Package, title: "出店者が用意するもの", type: "list", listItems: bring });
+  }
+  if (v.notes) {
+    sections.push({
+      icon: ClipboardList,
+      title: "注意事項",
+      type: "list",
+      listItems: v.notes.split(/\n/).map((x) => x.trim()).filter(Boolean).slice(0, 8),
+    });
+  }
+  return sections;
 }
 
 export function hasVenueInfo(role: VolunteerRoleWithEvent): boolean {

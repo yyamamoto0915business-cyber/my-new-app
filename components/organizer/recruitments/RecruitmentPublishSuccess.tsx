@@ -7,10 +7,12 @@ type Props = {
   recruitmentId: string;
   /** 見た目確認用プレビュー（実データなし） */
   isPreview?: boolean;
+  /** 出店者募集か */
+  vendor?: boolean;
 };
 
 /** スタッフ募集の公開完了（確認・公開ステップ内の差し替え表示） */
-export function RecruitmentPublishSuccess({ recruitmentId, isPreview = false }: Props) {
+export function RecruitmentPublishSuccess({ recruitmentId, isPreview = false, vendor = false }: Props) {
   const hasPublicPage = hasPublicPublishTargetId(recruitmentId);
   const publicHref = hasPublicPage ? `/volunteer/${recruitmentId}` : "/?kind=volunteer";
 
@@ -18,13 +20,13 @@ export function RecruitmentPublishSuccess({ recruitmentId, isPreview = false }: 
     <PublishSuccessCard
       description={
         <>
-          スタッフ募集が公開されました。
+          {vendor ? "出店者募集" : "スタッフ募集"}が公開されました。
           <br />
           たくさんの応募が届くのを楽しみにしましょう！
         </>
       }
       primaryHref={publicHref}
-      primaryLabel={hasPublicPage ? "募集ページを表示" : "ボランティア一覧を見る"}
+      primaryLabel={hasPublicPage ? "募集ページを表示" : "募集の一覧を見る"}
       secondaryHref="/organizer"
       secondaryLabel="ダッシュボードに戻る"
       isPreview={isPreview}
