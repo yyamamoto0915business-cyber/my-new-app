@@ -20,14 +20,18 @@ const PC_H = 820;
 export function RecruitmentLivePreview({
   role,
   progress,
+  compact = false,
 }: {
   role: VolunteerRoleWithEvent;
   progress?: { filled: number; total: number };
+  /** 入力欄の場所が狭いとき：見本は出さず、「スマホで見る」「PCで見る」のボタンだけにする */
+  compact?: boolean;
 }) {
   const phoneRef = useRef<HTMLIFrameElement>(null);
   const pcRef = useRef<HTMLIFrameElement>(null);
   const [phoneReady, setPhoneReady] = useState(false);
   const [pcOpen, setPcOpen] = useState(false);
+  const [phoneOpen, setPhoneOpen] = useState(false);
   const [pcScale, setPcScale] = useState(0.7);
 
   const send = useCallback(
@@ -54,13 +58,25 @@ export function RecruitmentLivePreview({
 
   // 入力が変わったら少し待って送る（打つたびに描き直さない）
   useEffect(() => {
-    if (!phoneReady) return;
+    if (!phoneReady && !pcOpen) return;
     const t = window.setTimeout(() => {
       send(phoneRef.current);
       if (pcOpen) send(pcRef.current);
     }, 200);
     return () => window.clearTimeout(t);
   }, [send, phoneReady, pcOpen]);
+
+  // 小さい画面のスマホの見本：閉じたら「読みこめた」を戻す（開くたびに枠を作りなおす）
+  useEffect(() => {
+    if (!compact || phoneOpen) return;
+    setPhoneReady(false);
+  }, [compact, phoneOpen]);
+  useEffect(() => {
+    if (!phoneOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPhoneOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [phoneOpen]);
 
   // PC の見た目：画面に収まる大きさに
   useEffect(() => {
@@ -78,69 +94,9 @@ export function RecruitmentLivePreview({
 
   const scale = 0.8;
 
-  return (
-    <div className="sticky top-0 space-y-3">
-      <div className="flex items-center justify-between">
-        <p className="text-[11.5px] font-bold tracking-[0.08em] text-[#b0913f]">利用者にはこう見えます</p>
-        <div className="inline-flex rounded-full border border-[#e6e1d2] bg-white p-0.5" role="group" aria-label="見た目の切りかえ">
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#173f2c] px-2.5 py-1 text-[11.5px] font-bold text-[#f6ebc8]">
-            <Smartphone className="h-3.5 w-3.5" aria-hidden />
-            スマホ
-          </span>
-          <button
-            type="button"
-            onClick={() => setPcOpen(true)}
-            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-bold text-[#3f6250] hover:text-[#173f2c]"
-          >
-            <Monitor className="h-3.5 w-3.5" aria-hidden />
-            PCで見る
-          </button>
-        </div>
-      </div>
-
-      {/* スマホの枠 */}
-      <div className="flex justify-center rounded-[22px] border border-[#e6e1d2] bg-[linear-gradient(180deg,#fbfaf6,#f3f0e6)] px-3 py-4">
-        <div style={{ width: (PHONE_W + 20) * scale, height: (PHONE_H + 20) * scale }}>
-          <div
-            className="origin-top-left rounded-[42px] bg-[#1c2420] p-[10px] shadow-[0_18px_40px_rgba(14,42,29,0.25)]"
-            style={{ width: PHONE_W + 20, height: PHONE_H + 20, transform: `scale(${scale})` }}
-          >
-            <div className="relative h-full w-full overflow-hidden rounded-[33px] bg-white">
-              <iframe
-                ref={phoneRef}
-                title="スマホでの見た目"
-                src="/listing-preview/recruitment"
-                className="border-0"
-                style={{ width: PHONE_W, height: PHONE_H }}
-              />
-              {!phoneReady ? (
-                <div className="absolute inset-0 flex items-center justify-center bg-white text-[12px] text-[#8a968c]">読みこみ中…</div>
-              ) : null}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {progress ? (
-        <div className="rounded-[16px] border border-[#e6e1d2] bg-white px-4 py-3">
-          <div className="flex items-center justify-between text-[12px] font-bold text-[#163828]">
-            入力の進み具合
-            <span className="tabular-nums text-[#6b776f]">
-              {progress.filled}/{progress.total}
-            </span>
-          </div>
-          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#efece3]">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-[#2f7d4e] to-[#c9a54e] transition-all duration-500"
-              style={{ width: `${Math.round((progress.filled / Math.max(progress.total, 1)) * 100)}%` }}
-            />
-          </div>
-          <p className="mt-1.5 text-[11px] text-[#8a968c]">入力するとすぐ変わります。枠の中はスクロールできます。</p>
-        </div>
-      ) : null}
-
-      {/* PC の見た目（大きく開く） */}
-      {pcOpen && typeof document !== "undefined"
+  // PC の見た目（大きく開く）
+  const pcModal =
+    pcOpen && typeof document !== "undefined"
         ? createPortal(
             <div
               className="fixed inset-0 z-[1000] flex flex-col items-center justify-center bg-[#0e1a14]/70 p-6 backdrop-blur-sm"
@@ -184,7 +140,134 @@ export function RecruitmentLivePreview({
             </div>,
             document.body,
           )
-        : null}
+        : null;
+
+  const phoneFrame = (
+    <div className="flex justify-center rounded-[22px] border border-[#e6e1d2] bg-[linear-gradient(180deg,#fbfaf6,#f3f0e6)] px-3 py-4">
+          <div style={{ width: (PHONE_W + 20) * scale, height: (PHONE_H + 20) * scale }}>
+            <div
+              className="origin-top-left rounded-[42px] bg-[#1c2420] p-[10px] shadow-[0_18px_40px_rgba(14,42,29,0.25)]"
+              style={{ width: PHONE_W + 20, height: PHONE_H + 20, transform: `scale(${scale})` }}
+            >
+              <div className="relative h-full w-full overflow-hidden rounded-[33px] bg-white">
+                <iframe
+                  ref={phoneRef}
+                  title="スマホでの見た目"
+                  src="/listing-preview/recruitment"
+                  className="border-0"
+                  style={{ width: PHONE_W, height: PHONE_H }}
+                />
+                {!phoneReady ? (
+                  <div className="absolute inset-0 flex items-center justify-center bg-white text-[12px] text-[#8a968c]">読みこみ中…</div>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        </div>
+  );
+
+  if (compact) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[16px] border border-[#e6e1d2] bg-white px-4 py-2.5">
+        <p className="text-[12px] font-bold text-[#163828]">
+          <span className="mr-1 text-[#b0913f]">利用者にはこう見えます</span>
+          <span className="font-medium text-[#8a968c]">（公開前に確かめられます）</span>
+        </p>
+        <div className="flex gap-1.5">
+          <button
+            type="button"
+            onClick={() => setPhoneOpen(true)}
+            className="inline-flex h-9 items-center gap-1 rounded-full bg-[#173f2c] px-3.5 text-[12px] font-bold text-[#f6ebc8]"
+          >
+            <Smartphone className="h-3.5 w-3.5" aria-hidden />
+            スマホで見る
+          </button>
+          <button
+            type="button"
+            onClick={() => setPcOpen(true)}
+            className="inline-flex h-9 items-center gap-1 rounded-full border border-[#dbe5dd] bg-white px-3.5 text-[12px] font-bold text-[#173f2c]"
+          >
+            <Monitor className="h-3.5 w-3.5" aria-hidden />
+            PCで見る
+          </button>
+        </div>
+        {phoneOpen && typeof document !== "undefined"
+          ? createPortal(
+              <div
+                className="fixed inset-0 z-[1000] flex flex-col items-center justify-center bg-[#0e1a14]/70 p-6 backdrop-blur-sm"
+                role="dialog"
+                aria-modal="true"
+                aria-label="スマホでの見た目"
+                onClick={() => setPhoneOpen(false)}
+              >
+                <div className="w-[360px] space-y-3" onClick={(e) => e.stopPropagation()}>
+                  <div className="flex items-center justify-between text-white">
+                    <p className="flex items-center gap-1.5 text-[13px] font-bold">
+                      <Smartphone className="h-4 w-4 text-[#e9d495]" aria-hidden />
+                      スマホでの見た目
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setPhoneOpen(false)}
+                      className="inline-flex h-9 items-center gap-1 rounded-full bg-white/15 px-3 text-[12.5px] font-bold hover:bg-white/25"
+                    >
+                      <X className="h-4 w-4" aria-hidden />
+                      閉じる
+                    </button>
+                  </div>
+                  {phoneFrame}
+                </div>
+              </div>,
+              document.body,
+            )
+          : null}
+        {pcModal}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <p className="text-[11.5px] font-bold tracking-[0.08em] text-[#b0913f]">利用者にはこう見えます</p>
+        <div className="inline-flex rounded-full border border-[#e6e1d2] bg-white p-0.5" role="group" aria-label="見た目の切りかえ">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#173f2c] px-2.5 py-1 text-[11.5px] font-bold text-[#f6ebc8]">
+            <Smartphone className="h-3.5 w-3.5" aria-hidden />
+            スマホ
+          </span>
+          <button
+            type="button"
+            onClick={() => setPcOpen(true)}
+            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-bold text-[#3f6250] hover:text-[#173f2c]"
+          >
+            <Monitor className="h-3.5 w-3.5" aria-hidden />
+            PCで見る
+          </button>
+        </div>
+      </div>
+
+      {/* スマホの枠 */}
+      {compact ? null : phoneFrame}
+
+      {progress ? (
+        <div className="rounded-[16px] border border-[#e6e1d2] bg-white px-4 py-3">
+          <div className="flex items-center justify-between text-[12px] font-bold text-[#163828]">
+            入力の進み具合
+            <span className="tabular-nums text-[#6b776f]">
+              {progress.filled}/{progress.total}
+            </span>
+          </div>
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#efece3]">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#2f7d4e] to-[#c9a54e] transition-all duration-500"
+              style={{ width: `${Math.round((progress.filled / Math.max(progress.total, 1)) * 100)}%` }}
+            />
+          </div>
+          <p className="mt-1.5 text-[11px] text-[#8a968c]">入力するとすぐ変わります。枠の中はスクロールできます。</p>
+        </div>
+      ) : null}
+
+      {pcModal}
     </div>
   );
 }
