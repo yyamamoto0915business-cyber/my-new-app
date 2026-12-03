@@ -91,6 +91,8 @@ export async function signInWithProvider(
     options: {
       redirectTo,
       skipBrowserRedirect: inApp,
+      // Google は一度ログインすると何も聞かずに通すので、毎回どのアカウントで入るかを選べるようにする
+      ...(provider === "google" ? { queryParams: { prompt: "select_account" } } : {}),
     },
   });
 
