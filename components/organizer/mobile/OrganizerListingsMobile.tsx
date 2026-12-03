@@ -20,6 +20,8 @@ import {
   type LucideIcon,
   Archive,
   ArrowLeft,
+  Eye,
+  Send,
 } from "lucide-react";
 import type { BillingSummary, DashboardEvent, DashboardResponse } from "@/app/api/organizer/dashboard/route";
 import type { RecruitmentDashboardResponse } from "@/app/api/organizer/recruitments-dashboard/route";
@@ -347,6 +349,27 @@ function ListingMenu({ item, onClose, onDeleted }: { item: Listing | null; onClo
       setDeleting(false);
     }
   };
+  const handlePublishRecruitment = async () => {
+    if (!item || deleting) return;
+    if (!window.confirm(`「${item.title}」を公開しますか？まちの情報に載り、申し込みを受け付けます。`)) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/recruitments/${item.id.replace(/^recruitment-/, "")}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "public" }),
+      });
+      const json = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        window.alert(json.error ?? "公開に失敗しました");
+        return;
+      }
+      onClose();
+      onDeleted();
+    } finally {
+      setDeleting(false);
+    }
+  };
   const handleDelete = async () => {
     if (!item || deleting) return;
     if (!window.confirm(`「${item.title}」を削除しますか？元に戻せません。`)) return;
@@ -384,21 +407,34 @@ function ListingMenu({ item, onClose, onDeleted }: { item: Listing | null; onClo
       : [{ href: item.href, label: "編集する", sub: "内容・写真・公開の設定", Icon: PenLine, tone: "bg-[#eaf4ed] text-[#1f6a42]" }]),
     ...(item.status === "public"
       ? [{ href: item.publicHref, label: "公開ページを見る", sub: "利用者に見えている画面", Icon: ExternalLink, tone: "bg-[#eef1f5] text-[#3d5a80]", external: true }]
-      : []),
+      : volunteer
+        ? [{ href: `/volunteer/${recruitmentId}`, label: "見た目を確かめる", sub: "公開したときのページ（今はあなただけに見えます）", Icon: Eye, tone: "bg-[#eef1f5] text-[#3d5a80]", external: true }]
+        : []),
   ];
   return createPortal(
-    <div className="fixed inset-0 z-[1000] flex items-end justify-center bg-black/35" role="dialog" aria-modal="true" aria-label={`${item.title}のメニュー`} onClick={onClose}>
+    <div className="fixed inset-0 z-[1000] flex items-end justify-center bg-black/35 min-[900px]:items-center min-[900px]:p-6" role="dialog" aria-modal="true" aria-label={`${item.title}のメニュー`} onClick={onClose}>
       <div
-        className="w-full max-w-lg rounded-t-[22px] bg-[#fbfcf9] px-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-2.5"
+        className="w-full max-w-lg rounded-t-[22px] bg-[#fbfcf9] px-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-2.5 min-[900px]:max-w-[460px] min-[900px]:rounded-[22px] min-[900px]:pb-4 min-[900px]:pt-3 min-[900px]:shadow-[0_24px_60px_rgba(14,42,29,0.25)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-[#d5dbd6]" aria-hidden />
+        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-[#d5dbd6] min-[900px]:hidden" aria-hidden />
         <div className="mb-2 flex items-start gap-2">
           <p className="min-w-0 flex-1 pt-2 text-[15px] font-bold leading-snug text-[#163828] [font-feature-settings:'palt']">{item.title}</p>
           <button type="button" onClick={onClose} aria-label="閉じる" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#5f6d64]">
             <X className="h-5 w-5" aria-hidden />
           </button>
         </div>
+        {volunteer && item.status === "draft" ? (
+          <button
+            type="button"
+            onClick={() => void handlePublishRecruitment()}
+            disabled={deleting}
+            className="mb-2 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[16px] border-[1.5px] border-[#d9bc6e] bg-gradient-to-b from-[#245a3e] to-[#173f2c] text-[14.5px] font-bold text-[#f6ebc8] shadow-[0_4px_12px_rgba(14,42,29,0.18)] disabled:opacity-60"
+          >
+            <Send className="h-4 w-4" aria-hidden />
+            {deleting ? "公開しています…" : "この募集を公開する"}
+          </button>
+        ) : null}
         <ul className="divide-y divide-[#eef1ec] overflow-hidden rounded-[16px] border border-[#ebeee8] bg-white">
           {actions.map((a) => (
             <li key={a.label}>
