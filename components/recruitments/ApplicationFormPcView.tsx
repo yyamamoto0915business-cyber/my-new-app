@@ -22,6 +22,8 @@ import {
 
 export type ApplicationFormRecruitmentSummary = {
   id: string;
+  /** 'vendor' なら出店者募集 */
+  type?: string | null;
   title: string;
   description?: string | null;
   start_at?: string | null;
@@ -270,7 +272,7 @@ export function ApplicationFormPcView({
   const primaryRole =
     (typeof answers.desired_role === "string" && answers.desired_role) ||
     roleOptions[0] ||
-    "スタッフ";
+    (recruitment.type === "vendor" ? "出店" : "スタッフ");
   const initials = (profile.displayName?.trim() || "?").slice(0, 1);
 
   const progressItems: { key: string; done: boolean; focusId: string }[] = [];
@@ -428,7 +430,10 @@ export function ApplicationFormPcView({
             value={introValue}
             onChange={(e) => onChange("self_intro", e.target.value)}
             placeholder={
-              field.placeholder || "簡単な自己紹介や、ボランティアへの想いがあれば入力してください"
+              field.placeholder ||
+                (recruitment.type === "vendor"
+                  ? "お店の紹介や、大切にしていることがあれば入力してください"
+                  : "簡単な自己紹介や、ボランティアへの想いがあれば入力してください")
             }
             rows={3}
             className={cn(inputClass, "resize-none leading-relaxed")}
@@ -551,7 +556,7 @@ export function ApplicationFormPcView({
               ]}
             />
             <h1 className="text-[18px] font-semibold tracking-tight text-[#1a2818]">
-              スタッフ応募フォーム
+              {recruitment.type === "vendor" ? "出店の申し込みフォーム" : "スタッフ応募フォーム"}
             </h1>
             <p className="mt-0.5 text-[11px] text-[#566358]">
               必要事項を入力して応募してください。入力内容は主催者に共有されます。

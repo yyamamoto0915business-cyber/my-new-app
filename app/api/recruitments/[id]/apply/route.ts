@@ -19,6 +19,7 @@ import {
   applicationFormNeedsInput,
   resolveApplicationFormConfig,
 } from "@/lib/recruitment-application-form";
+import { isApplyDeadlinePassed } from "@/lib/recruitment-kind";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -54,6 +55,9 @@ export async function POST(request: NextRequest, { params }: Params) {
       }
       if (recruitment.status !== "public") {
         return NextResponse.json({ error: "この募集は受付中ではありません" }, { status: 400 });
+      }
+      if (isApplyDeadlinePassed(recruitment.apply_deadline)) {
+        return NextResponse.json({ error: "申し込みのしめきりを過ぎています" }, { status: 400 });
       }
 
       const existingStatus = await getApplicationStatus(supabase, recruitmentId, user.id);

@@ -241,6 +241,23 @@ export function volunteerToMachiItem(role: VolunteerRoleWithEvent): MachiFeedIte
     `${role.title} ${role.description} ${categoryLabel}`,
   );
 
+  if (role.vendor) {
+    return {
+      id: `volunteer:${role.id}`,
+      kind: "volunteer",
+      title: role.title,
+      href: `/volunteer/${role.id}`,
+      imageUrl: role.thumbnailUrl ?? null,
+      kindLabel: "出店者募集",
+      statusLabel: role.vendor.deadlinePassed ? "しめきり" : "募集中",
+      metaLabel,
+      areaLabel: role.event?.prefecture ?? role.location,
+      tags: role.vendor.slots.map((s) => s.name).slice(0, 2),
+      sortAt: parseVolunteerSortAt(role.dateTime),
+      filterKeys: ["volunteer", "vendor"],
+    };
+  }
+
   return {
     id: `volunteer:${role.id}`,
     kind: "volunteer",

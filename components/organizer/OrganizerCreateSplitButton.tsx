@@ -45,6 +45,12 @@ const CREATE_OPTIONS: CreateOption[] = [
     href: "/organizer/recruitments/new",
     Icon: Users,
   },
+  {
+    id: "vendor",
+    label: "出店者募集",
+    href: "/organizer/recruitments/new?kind=vendor",
+    Icon: Store,
+  },
 ];
 
 type OrganizerCreateSplitButtonProps = {

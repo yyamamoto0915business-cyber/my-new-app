@@ -11,7 +11,9 @@ export type VolunteerRoleType =
   | "system"
   | "tech_other"
   | "setup"
-  | "disaster";
+  | "disaster"
+  /** 出店者募集（マルシェ・キッチンカーなど） */
+  | "vendor";
 
 /** 待遇チップ用（一覧表示） */
 export type Benefit =
@@ -82,6 +84,7 @@ export const VOLUNTEER_ROLE_LABELS: Record<VolunteerRoleType, string> = {
   tech_other: "技術ボランティア（その他）",
   setup: "設営",
   disaster: "災害",
+  vendor: "出店者募集",
 };
 
 /** 待遇チップの表示ラベル */

@@ -19,7 +19,7 @@ const CATEGORY_OPTIONS: { value: string; label: string }[] = [
   { value: "music", label: "音楽・ライブ" },
   { value: "family", label: "親子" },
   { value: "food", label: "グルメ・食" },
-  { value: "volunteer", label: "ボランティア" },
+  { value: "volunteer", label: "募集" },
 ];
 
 type Props = {

@@ -201,6 +201,11 @@ function RecruitmentRow({
             >
               {tag.label}
             </span>
+            {r.type === "vendor" ? (
+              <span className="shrink-0 rounded-full border border-[#e1d6b4] bg-[#fbf6e9] px-1.5 py-px text-[10px] font-bold leading-[16px] text-[#8a6d1f]">
+                出店者
+              </span>
+            ) : null}
             <span
               className="truncate text-[14px] font-semibold leading-snug text-[#1f2a24]"
               style={{ fontFeatureSettings: '"palt"' }}
@@ -338,12 +343,12 @@ export function OrganizerRecruitmentsMobileView({
       <header className="pt-1">
         <div className="flex items-end justify-between gap-2">
           <div className="min-w-0">
-            <OrgEyebrow>VOLUNTEER</OrgEyebrow>
+            <OrgEyebrow>RECRUIT</OrgEyebrow>
             <h1
               className="mt-1 text-[21px] font-bold leading-tight tracking-[0.02em] text-[#173f2c]"
               style={{ fontFamily: ORG_SERIF }}
             >
-              ボランティア募集
+              募集（スタッフ・出店者）
             </h1>
           </div>
           <Link

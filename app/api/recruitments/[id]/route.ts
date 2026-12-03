@@ -8,6 +8,7 @@ import {
   updateRecruitmentMvp,
 } from "@/lib/db/recruitments-mvp";
 import { parseApplicationFormConfig } from "@/lib/recruitment-application-form";
+import { parseVendorBodyFields } from "@/lib/recruitment-kind";
 import {
   getStoreRecruitmentById,
   getStoreRecruitmentsByOrganizer,
@@ -111,6 +112,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
           body.application_form_config
         );
       }
+      Object.assign(updates, parseVendorBodyFields(body));
       await updateRecruitmentMvp(supabase, id, organizerId, updates);
 
       const updated = await fetchRecruitmentById(supabase, id);

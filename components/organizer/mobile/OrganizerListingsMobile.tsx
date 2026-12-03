@@ -63,7 +63,7 @@ type Listing = {
 /** 種類ごとの色（写真がないときのアイコンの丸と、種類の文字に使う） */
 const KIND_META = LISTING_KIND_META;
 /** 種類のタイルに出す短い名前（3つ並べても切れないように） */
-const TILE_LABEL: Record<string, string> = { "ボランティア募集": "ボランティア" };
+const TILE_LABEL: Record<string, string> = {};
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "all", label: "すべて" },
@@ -153,7 +153,7 @@ function fromRecruitments(data: RecruitmentDashboardResponse | null): Listing[] 
       imageUrl: r.image_url || r.gallery_images?.[0] || null,
       status,
       statusLabel: status === "ended" ? "締切" : "",
-      sub: joinSub("ボランティア募集", shortDate(r.start_at)),
+      sub: joinSub(r.type === "vendor" ? "出店者募集" : "ボランティア募集", shortDate(r.start_at)),
       lastDay: (r.end_at ?? r.start_at ?? null)?.slice(0, 10) ?? null,
       metric: `応募 ${r.applicationCount}件`,
       pending: r.pendingCount ?? 0,
@@ -467,7 +467,7 @@ const GROUP_ORDER: GroupId[] = ["upcoming", "volunteer", "game", "store", "kitch
 /** note：見出しの横の札。期限があるか（いつまで載るか）が一目で分かるように */
 const GROUP_META: Record<GroupId, { title: string; en: string; kind: Kind | null; note: string | null; always?: boolean }> = {
   upcoming: { title: "イベント", en: "EVENTS", kind: "event", note: "開催日まで" },
-  volunteer: { title: "ボランティア募集", en: "VOLUNTEERS", kind: "volunteer", note: "締切まで" },
+  volunteer: { title: "募集（スタッフ・出店者）", en: "RECRUIT", kind: "volunteer", note: "締切まで" },
   store: { title: "お店", en: "SHOPS", kind: "store", note: "期限なし・ずっと掲載", always: true },
   kitchen: { title: "キッチンカー", en: "KITCHEN CARS", kind: "kitchen", note: "期限なし・ずっと掲載", always: true },
   game: { title: "ゲーム", en: "GAMES", kind: "game", note: "開催期間まで" },
@@ -823,7 +823,7 @@ export function OrganizerListingsMobile() {
                 <Plus className="h-5 w-5" strokeWidth={2.5} aria-hidden />
               </span>
               <span className="text-[14px] font-bold text-[#1f6a42]">最初の掲載をはじめる</span>
-              <span className="text-[12px] text-[#6b776f]">イベント・お店・キッチンカー・ボランティア募集・ゲームを載せられます</span>
+              <span className="text-[12px] text-[#6b776f]">イベント・お店・キッチンカー・募集（スタッフ・出店者）・ゲームを載せられます</span>
             </Link>
           ) : (
             <p className="rounded-[20px] border border-dashed border-[#d6e3da] bg-white px-4 py-6 text-center text-[13px] text-[#6b776f]">

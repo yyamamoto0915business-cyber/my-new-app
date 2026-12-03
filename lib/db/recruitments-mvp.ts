@@ -40,6 +40,11 @@ export type RecruitmentMvp = {
   compensation_type: string | null;
   compensation_note: string | null;
   application_form_config: ApplicationFormConfig | null;
+  /** 出店者募集：出店料（円）。null＝書いていない、0＝無料 */
+  fee_amount?: number | null;
+  fee_note?: string | null;
+  /** 申し込みのしめきり */
+  apply_deadline?: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -238,6 +243,9 @@ export type RecruitmentCreateInput = {
   event_id?: string | null;
   type?: string;
   application_form_config?: ApplicationFormConfig | null;
+  fee_amount?: number | null;
+  fee_note?: string | null;
+  apply_deadline?: string | null;
 };
 
 /** 募集作成 */
@@ -270,6 +278,9 @@ export async function createRecruitmentMvp(
       ...(input.application_form_config !== undefined && {
         application_form_config: input.application_form_config,
       }),
+      fee_amount: input.fee_amount ?? null,
+      fee_note: input.fee_note?.trim() || null,
+      apply_deadline: input.apply_deadline ?? null,
     })
     .select("id")
     .single();
@@ -308,6 +319,9 @@ export async function updateRecruitmentMvp(
       ...(input.application_form_config !== undefined && {
         application_form_config: input.application_form_config,
       }),
+      ...(input.fee_amount !== undefined && { fee_amount: input.fee_amount }),
+      ...(input.fee_note !== undefined && { fee_note: input.fee_note?.trim() || null }),
+      ...(input.apply_deadline !== undefined && { apply_deadline: input.apply_deadline }),
       updated_at: new Date().toISOString(),
     })
     .eq("id", recruitmentId)

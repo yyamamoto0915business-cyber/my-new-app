@@ -32,7 +32,7 @@ const FEATURED: Choice = {
 const OTHERS: Choice[] = [
   { kind: "store", href: "/organizer/stores/new", title: "お店", desc: "カフェ・飲食店・商店", term: "ずっと掲載", always: true },
   { kind: "kitchen", href: "/organizer/kitchen-cars/new", title: "キッチンカー", desc: "出店・メニュー・予定", term: "ずっと掲載", always: true },
-  { kind: "volunteer", href: "/organizer/recruitments/new", title: "ボランティア募集", desc: "活動・スタッフ募集", term: "締切まで" },
+  { kind: "volunteer", href: "/organizer/recruitments/new", title: "募集", desc: "スタッフ・出店者を集める", term: "締切まで" },
   { kind: "game", href: "/organizer/games?pick=1", title: "ゲーム", desc: "スタンプラリー・クイズ", term: "開催期間まで" },
 ];
 

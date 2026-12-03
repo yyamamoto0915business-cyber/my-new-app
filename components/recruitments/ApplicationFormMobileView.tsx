@@ -358,7 +358,9 @@ export function ApplicationFormMobileView({
     const placeholder =
       field.id === "self_intro"
         ? field.placeholder ||
-          "簡単な自己紹介や、ボランティアへの想いがあれば入力してください"
+          (recruitment.type === "vendor"
+            ? "お店の紹介や、大切にしていることがあれば入力してください"
+            : "簡単な自己紹介や、ボランティアへの想いがあれば入力してください")
         : field.placeholder;
 
     return (

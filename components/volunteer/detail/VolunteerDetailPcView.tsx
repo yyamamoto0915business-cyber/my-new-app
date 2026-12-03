@@ -105,7 +105,11 @@ export function VolunteerDetailPcView({
   const { chips } = getDisplayBenefits(role);
   const categoryLabel = getCategoryLabel(role.roleType);
   const isEmergency = role.emergency?.isEmergency === true;
-  const activeTo = role.emergency?.activeTo;
+  const vendor = role.vendor ?? null;
+  const closed = vendor?.deadlinePassed === true;
+  const activeTo = vendor ? vendor.deadlineText : role.emergency?.activeTo;
+  const openLabel = closed ? "しめきりました" : "募集中";
+  const applyLabel = closed ? "しめきりました" : vendor ? "出店を申し込む" : "この募集に応募する";
   const event = role.event;
   const showVenue = hasVenueInfo(role);
   const infoSections = useMemo(
@@ -210,7 +214,7 @@ export function VolunteerDetailPcView({
                     {categoryLabel}
                   </span>
                   <span className="inline-flex items-center rounded-full border border-[#348b38]/35 bg-white px-2 py-0.5 text-[11px] font-semibold text-[#348b38]">
-                    募集中
+                    {openLabel}
                   </span>
                   {chips.map(({ benefit, label }) => (
                     <span
@@ -285,8 +289,28 @@ export function VolunteerDetailPcView({
                     </p>
                   </div>
 
+                  {/* 出店者募集はまとまりが多いので、概要（日時・場所・区画・出店料・しめきり）を1段目に横長で出す */}
+                  {vendor && infoSections[0]?.type === "kv" ? (
+                    <div className="rounded-2xl border border-[#e8edd8] bg-white px-4 py-3.5">
+                      <div className="mb-2 flex items-center gap-2">
+                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EAF4ED]">
+                          <CalendarDays className="h-4 w-4 text-[#2D7A4F]" />
+                        </div>
+                        <span className="text-[12.5px] font-semibold text-[#1A2214]">{infoSections[0].title}</span>
+                      </div>
+                      <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-[12.5px]">
+                        {infoSections[0].kvItems.map(({ k, v }) => (
+                          <div key={k} className="flex min-w-0 gap-3">
+                            <dt className="w-[4.5em] shrink-0 text-[#8a9e80]">{k}</dt>
+                            <dd className="min-w-0 font-medium text-[#1A2214]">{v}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  ) : null}
+
                   <div className="flex divide-x divide-[#DDE8DF] rounded-2xl border border-[#e8edd8] bg-white">
-                    {infoSections.map((sec) => (
+                    {(vendor ? infoSections.slice(1) : infoSections).map((sec) => (
                       <div key={sec.title} className="min-w-0 flex-1 px-3.5 py-3.5">
                         <div className="mb-2 flex items-center gap-2">
                           <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EAF4ED]">
@@ -491,8 +515,8 @@ export function VolunteerDetailPcView({
 
           <div className="rounded-2xl border border-[#e8edd8] bg-white p-4">
             <div className="mb-1 flex items-center gap-2 text-[14px] font-semibold text-[#1a2818]">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#4CAF50]" />
-              募集中
+              <span className={cn("h-2.5 w-2.5 rounded-full", closed ? "bg-[#b9b3a4]" : "bg-[#4CAF50]")} />
+              {openLabel}
             </div>
             {activeTo ? (
               <p className="mb-3 flex items-center gap-1 text-[12px] text-[#566358]">
@@ -511,10 +535,10 @@ export function VolunteerDetailPcView({
               <button
                 type="button"
                 onClick={onApply}
-                disabled={applying}
+                disabled={applying || closed}
                 className="flex w-full items-center justify-between rounded-[10px] bg-[#2D7A4F] px-[18px] py-[15px] text-[15px] font-semibold text-white transition hover:-translate-y-px hover:bg-[#3D8E61] hover:shadow-[0_4px_16px_rgba(45,122,79,0.2)] disabled:opacity-50"
               >
-                <span>{applying ? "処理中..." : "この募集に応募する"}</span>
+                <span>{applying ? "処理中..." : applyLabel}</span>
                 <ChevronRight className="h-[18px] w-[18px]" />
               </button>
             )}
