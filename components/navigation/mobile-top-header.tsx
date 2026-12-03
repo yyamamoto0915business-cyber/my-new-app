@@ -87,6 +87,8 @@ export function MobileTopHeader({ className }: Props) {
   }, [organizerArea]);
 
   if (
+    // ログイン画面は自分の「もどる」の帯だけにする（ログインしたい人に要らないボタンを出さない）
+    pathname === "/auth" ||
     isEventDetailRoute(pathname ?? "") ||
     isMessagesConversationRoute(pathname ?? "") ||
     isProfileEditRoute(pathname ?? "") ||

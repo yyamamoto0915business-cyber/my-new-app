@@ -6,6 +6,9 @@ type Props = {
   onApple: () => void;
   onGoogle: () => void;
   size: "pc" | "mobile";
+  /** 区切り（または）を上に出すか下に出すか。スマホでは Apple・Google を先に出すので下 */
+  divider?: "top" | "bottom";
+  dividerLabel?: string;
 };
 
 function AppleIcon() {
@@ -45,6 +48,8 @@ export function SocialLoginButtons({
   onApple,
   onGoogle,
   size,
+  divider = "top",
+  dividerLabel = "または",
 }: Props) {
   const busy = appleLoading || googleLoading;
   const height = size === "mobile" ? "h-12 text-[15px]" : "h-10 text-[13px]";
@@ -52,11 +57,13 @@ export function SocialLoginButtons({
 
   return (
     <div className="space-y-2.5">
-      <div className="flex items-center gap-3">
+      {divider === "top" ? (
+        <div className="flex items-center gap-3">
         <div className="h-px flex-1 bg-[#e8ebe6]" />
-        <span className="text-[12px] text-[#8a9a90]">または</span>
+        <span className="text-[12px] text-[#8a9a90]">{dividerLabel}</span>
         <div className="h-px flex-1 bg-[#e8ebe6]" />
       </div>
+      ) : null}
       <button
         type="button"
         onClick={onApple}
@@ -75,6 +82,13 @@ export function SocialLoginButtons({
         <GoogleIcon />
         {googleLoading ? "接続中..." : "Googleでログイン"}
       </button>
+      {divider === "bottom" ? (
+      <div className="flex items-center gap-3">
+        <div className="h-px flex-1 bg-[#e8ebe6]" />
+        <span className="text-[12px] text-[#8a9a90]">{dividerLabel}</span>
+        <div className="h-px flex-1 bg-[#e8ebe6]" />
+      </div>
+      ) : null}
     </div>
   );
 }

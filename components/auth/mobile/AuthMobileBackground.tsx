@@ -1,20 +1,15 @@
-/** モバイル認証画面の水彩イラスト背景（全画面・ヘッダー背面まで） */
+/** モバイルのログイン画面の背景：はじめの画面とそろえた、あたたかい生成りとほんのりした金色 */
 export function AuthMobileBackground() {
   return (
     <div
-      className="pointer-events-none fixed inset-0 z-0 min-[900px]:hidden bg-[#fdfbf7]"
+      className="pointer-events-none fixed inset-0 z-0 min-[900px]:hidden"
       aria-hidden
-    >
-      <div
-        className="absolute inset-x-0 top-0 min-h-full"
-        style={{
-          backgroundImage: "url(/auth/login-bg.png)",
-          backgroundSize: "100% auto",
-          // イラストを上にずらし、町並み・塔がフォーム上にも見えるようにする
-          backgroundPosition: "center -12vw",
-          backgroundRepeat: "no-repeat",
-        }}
-      />
-    </div>
+      style={{
+        background:
+          "radial-gradient(120% 60% at 90% 0%, rgba(232,200,120,.30) 0%, rgba(232,200,120,0) 60%)," +
+          "radial-gradient(110% 55% at 0% 100%, rgba(222,186,110,.24) 0%, rgba(222,186,110,0) 62%)," +
+          "linear-gradient(135deg, #FFFEFB 0%, #FFFAF2 35%, #FFFDF9 60%, #FDF7EC 100%)",
+      }}
+    />
   );
 }
