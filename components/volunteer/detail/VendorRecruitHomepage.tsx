@@ -77,12 +77,12 @@ function slotIcon(name: string) {
 
 function SectionHead({ en, title, id }: { en: string; title: string; id: string }) {
   return (
-    <div className="mb-3.5 tablet:mb-5">
+    <div className="mb-2.5 tablet:mb-5">
       <p className="flex items-center gap-2 text-[10.5px] font-bold tracking-[0.28em] text-[#b0913f]">
         <span className="h-px w-6 bg-[#d9bc6e]" aria-hidden />
         {en}
       </p>
-      <h2 id={id} className="mt-1 text-[20px] font-semibold text-[#173f2c] tablet:text-[24px]" style={{ fontFamily: SERIF }}>
+      <h2 id={id} className="mt-0.5 text-[18px] font-semibold text-[#173f2c] tablet:mt-1 tablet:text-[24px]" style={{ fontFamily: SERIF }}>
         {title}
       </h2>
     </div>
@@ -452,8 +452,8 @@ export function VendorRecruitHomepage({
       </div>
 
       {/* ── 中身 ───────────── */}
-      <div className="mx-auto mt-7 max-w-[880px] px-4 tablet:mt-8 tablet:px-6 min-[900px]:mt-10">
-        <div className="min-w-0 space-y-11 tablet:space-y-16">
+      <div className="mx-auto mt-6 max-w-[880px] px-4 tablet:mt-8 tablet:px-6 min-[900px]:mt-10">
+        <div className="min-w-0 space-y-8 tablet:space-y-16">
           {/* 募集について */}
           <section id="vr-about" aria-labelledby="vr-about-h" className="scroll-mt-[120px]">
             <SectionHead en="ABOUT" title="募集について" id="vr-about-h" />
@@ -485,7 +485,24 @@ export function VendorRecruitHomepage({
           {v.slots.length > 0 ? (
             <section id="vr-slots" aria-labelledby="vr-slots-h" className="scroll-mt-[120px]">
               <SectionHead en="BOOTHS" title="募集する出店" id="vr-slots-h" />
-              <ul className="grid grid-cols-2 gap-2.5 tablet:grid-cols-3 tablet:gap-3">
+              <ul className="divide-y divide-[#efe9d8] overflow-hidden rounded-[18px] border border-[#e6e1d2] bg-white tablet:hidden">
+                {v.slots.map((s) => {
+                  const Icon = slotIcon(s.name);
+                  return (
+                    <li key={s.name} className="flex items-center gap-3 px-4 py-2.5">
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#fbf3dc] text-[#b0913f]">
+                        <Icon className="size-4" aria-hidden />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-[14px] font-bold text-[#163828]">{s.name}</span>
+                      <span className="shrink-0 text-[#173f2c]" style={{ fontFamily: SERIF }}>
+                        <span className="text-[20px] font-bold leading-none tabular-nums">{s.count}</span>
+                        <span className="ml-0.5 text-[11.5px] font-semibold text-[#6b776f]">区画</span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+              <ul className="hidden grid-cols-3 gap-3 tablet:grid">
                 {v.slots.map((s) => {
                   const Icon = slotIcon(s.name);
                   return (
@@ -506,7 +523,7 @@ export function VendorRecruitHomepage({
                 })}
               </ul>
               {v.feeText ? (
-                <div className="mt-3 flex items-center gap-3 rounded-[16px] border border-[#ecdcae] bg-gradient-to-br from-[#fffdf6] to-[#fbf3df] px-4 py-3">
+                <div className="mt-3 hidden items-center gap-3 rounded-[16px] border border-[#ecdcae] tablet:flex bg-gradient-to-br from-[#fffdf6] to-[#fbf3df] px-4 py-3">
                   <Wallet className="size-5 shrink-0 text-[#b0913f]" aria-hidden />
                   <p className="min-w-0 text-[13.5px] text-[#4f6157]">
                     <span className="mr-2 text-[11px] font-bold tracking-[0.12em] text-[#9a8550]">出店料</span>
@@ -521,7 +538,11 @@ export function VendorRecruitHomepage({
           {provided.length > 0 || bring.length > 0 ? (
             <section id="vr-prepare" aria-labelledby="vr-prepare-h" className="scroll-mt-[120px]">
               <SectionHead en="PREPARE" title="用意するもの" id="vr-prepare-h" />
-              <div className="grid gap-3 tablet:grid-cols-2">
+              <div className="space-y-3 rounded-[18px] border border-[#e6e1d2] bg-white px-4 py-3.5 tablet:hidden">
+                {provided.length > 0 ? <ChipGroup title="会場で用意" tone="gold" items={provided} /> : null}
+                {bring.length > 0 ? <ChipGroup title="出店者が用意" tone="green" items={bring} /> : null}
+              </div>
+              <div className="hidden gap-3 tablet:grid tablet:grid-cols-2">
                 {provided.length > 0 ? (
                   <ChecklistCard title="会場で用意するもの" tone="gold" items={provided} />
                 ) : null}
@@ -533,7 +554,22 @@ export function VendorRecruitHomepage({
           {/* 申し込みの流れ */}
           <section id="vr-flow" aria-labelledby="vr-flow-h" className="scroll-mt-[120px]">
             <SectionHead en="FLOW" title="申し込みの流れ" id="vr-flow-h" />
-            <ol className="grid gap-2.5 tablet:grid-cols-4 tablet:gap-3">
+            <ol className="relative grid grid-cols-4 rounded-[18px] border border-[#e6e1d2] bg-white px-2 pb-3 pt-3.5 tablet:hidden">
+              <span className="absolute left-[12.5%] right-[12.5%] top-[30px] h-px bg-[#d9cfae]" aria-hidden />
+              {["申し込む", "主催者が確認", "出店が決まる", "当日"].map((t, i) => (
+                <li key={t} className="relative flex flex-col items-center text-center">
+                  <span className="flex size-8 items-center justify-center rounded-full bg-[#173f2c] text-[13px] font-bold text-[#e9d495] ring-4 ring-white" style={{ fontFamily: SERIF }}>
+                    {i + 1}
+                  </span>
+                  <span className="mt-1.5 text-[11.5px] font-bold leading-tight text-[#163828]">{t}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-2 text-[12.5px] leading-relaxed text-[#6b776f] tablet:hidden">
+              {v.deadlineText ? `しめきり（${v.deadlineText.replace(/ まで$/, "")}）のあとに主催者が決めて、` : "主催者が内容を見て決め、"}
+              アプリの通知とメッセージでお知らせします。
+            </p>
+            <ol className="hidden gap-3 tablet:grid tablet:grid-cols-4">
               {[
                 { t: "申し込む", d: "このページから。屋号や売るものを入力します" },
                 { t: "主催者が確認", d: v.deadlineText ? `しめきり（${v.deadlineText.replace(/ まで$/, "")}）のあとに決まります` : "内容を見て出店をお願いする人を決めます" },
@@ -570,10 +606,10 @@ export function VendorRecruitHomepage({
 
           {/* 会場 */}
           <section id="vr-access" aria-labelledby="vr-access-h" className="scroll-mt-[120px]">
-            <SectionHead en="ACCESS" title="会場・募集の情報" id="vr-access-h" />
+            <SectionHead en="ACCESS" title="会場" id="vr-access-h" />
             <div className="overflow-hidden rounded-[22px] border border-[#e6e1d2] bg-white shadow-[0_6px_22px_rgba(22,56,40,0.05)] tablet:grid tablet:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
               {mapQuery ? (
-                <div className="relative min-h-[240px] bg-[#eef2ec] tablet:min-h-full">
+                <div className="relative min-h-[170px] bg-[#eef2ec] tablet:min-h-full">
                   <iframe title="会場の地図" src={mapsEmbedUrl(mapQuery)} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="absolute inset-0 h-full w-full border-0" />
                 </div>
               ) : (
@@ -582,7 +618,7 @@ export function VendorRecruitHomepage({
                 </p>
               )}
               <dl className="divide-y divide-[#eef1ec] px-5 py-2 text-[14px] tablet:px-6">
-                <InfoRow icon={<CalendarDays className="size-4" aria-hidden />} label="出店日時">{role.dateTime}</InfoRow>
+                <InfoRow className="hidden tablet:flex" icon={<CalendarDays className="size-4" aria-hidden />} label="出店日時">{role.dateTime}</InfoRow>
                 <InfoRow icon={<MapPin className="size-4" aria-hidden />} label="場所">
                   {locationValue}
                   {mapsUrl ? (
@@ -592,8 +628,8 @@ export function VendorRecruitHomepage({
                     </a>
                   ) : null}
                 </InfoRow>
-                {v.feeText ? <InfoRow icon={<Wallet className="size-4" aria-hidden />} label="出店料">{v.feeText}</InfoRow> : null}
-                {v.deadlineText ? <InfoRow icon={<Clock className="size-4" aria-hidden />} label="しめきり">{v.deadlineText}</InfoRow> : null}
+                {v.feeText ? <InfoRow className="hidden tablet:flex" icon={<Wallet className="size-4" aria-hidden />} label="出店料">{v.feeText}</InfoRow> : null}
+                {v.deadlineText ? <InfoRow className="hidden tablet:flex" icon={<Clock className="size-4" aria-hidden />} label="しめきり">{v.deadlineText}</InfoRow> : null}
                 {role.event?.title ? (
                   <InfoRow icon={<Package className="size-4" aria-hidden />} label="イベント">
                     <Link href={`/events/${role.event.id}`} className="font-semibold text-[#1f5e3a] underline-offset-2 hover:underline">
@@ -635,17 +671,17 @@ export function VendorRecruitHomepage({
       </div>
 
       {/* ── 最後のひと押し ───────────── */}
-      <section ref={ctaRef} className="mx-auto mt-10 max-w-[1120px] px-4 tablet:mt-14 tablet:px-5 min-[900px]:px-8">
-        <div className="relative overflow-hidden rounded-[28px] bg-[#173f2c] px-5 py-8 text-center tablet:px-6 tablet:py-14">
+      <section ref={ctaRef} className="mx-auto mt-8 max-w-[1120px] px-4 tablet:mt-14 tablet:px-5 min-[900px]:px-8">
+        <div className="relative overflow-hidden rounded-[24px] bg-[#173f2c] px-5 py-6 text-center tablet:rounded-[28px] tablet:px-6 tablet:py-14">
           {cover ? <Image src={cover} alt="" fill sizes="1120px" className="object-cover opacity-35" unoptimized /> : null}
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(217,188,110,0.25),transparent_60%),linear-gradient(180deg,rgba(14,42,29,0.55),rgba(14,42,29,0.85))]" aria-hidden />
           <div className="relative">
             <p className="text-[11px] font-bold tracking-[0.3em] text-[#e9d495]">JOIN US</p>
-            <p className="mt-2 text-[22px] font-semibold leading-snug text-white [text-wrap:balance] [word-break:keep-all] tablet:text-[28px]" style={{ fontFamily: SERIF }}>
+            <p className="mt-1.5 text-[20px] font-semibold leading-snug text-white [text-wrap:balance] [word-break:keep-all] tablet:text-[28px]" style={{ fontFamily: SERIF }}>
               {closed ? "この募集はしめきりました" : "いっしょに、まちを盛りあげませんか"}
             </p>
             {v.deadlineText && !closed ? <p className="mt-2 text-[13px] text-white/80">しめきり：{v.deadlineText}</p> : null}
-            <div className="mx-auto mt-6 flex max-w-[420px] flex-col gap-2.5 tablet:flex-row">
+            <div className="mx-auto mt-4 flex max-w-[420px] gap-2 tablet:mt-6 tablet:gap-2.5">
               {hasApplied ? (
                 <p className="flex h-12 items-center justify-center gap-1.5 rounded-[14px] bg-white/15 text-[14px] font-bold text-white tablet:flex-1">
                   <Check className="size-4" aria-hidden />
@@ -656,16 +692,16 @@ export function VendorRecruitHomepage({
                   type="button"
                   onClick={onApply}
                   disabled={applying || closed}
-                  className="flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-[14px] bg-[#f6ebc8] text-[14px] font-bold text-[#173f2c] shadow-[0_6px_18px_rgba(0,0,0,0.2)] disabled:opacity-60 tablet:flex-1"
+                  className="flex h-12 flex-[1.4] items-center justify-center gap-1.5 rounded-[14px] bg-[#f6ebc8] text-[14px] font-bold text-[#173f2c] shadow-[0_6px_18px_rgba(0,0,0,0.2)] disabled:opacity-60 tablet:flex-1"
                 >
                   <Store className="size-4" aria-hidden />
                   {applyLabel}
                 </button>
               )}
               {role.organizerId ? (
-                <Link href="/messages" className="flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-[14px] border border-white/40 text-[14px] font-bold text-white backdrop-blur-sm hover:bg-white/10 tablet:flex-1">
+                <Link href="/messages" className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-[14px] border border-white/40 text-[14px] font-bold text-white backdrop-blur-sm hover:bg-white/10">
                   <MessageCircle className="size-4" aria-hidden />
-                  主催者に相談する
+                  相談する
                 </Link>
               ) : null}
             </div>
@@ -761,9 +797,40 @@ function ChecklistCard({ title, items, tone }: { title: string; items: string[];
   );
 }
 
-function InfoRow({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
+function ChipGroup({ title, items, tone }: { title: string; items: string[]; tone: "gold" | "green" }) {
   return (
-    <div className="flex gap-3 py-3">
+    <div>
+      <p className="text-[11.5px] font-bold tracking-[0.06em] text-[#9a8550]">{title}</p>
+      <ul className="mt-1.5 flex flex-wrap gap-1.5">
+        {items.map((t) => (
+          <li
+            key={t}
+            className={cn(
+              "rounded-full px-2.5 py-1 text-[12.5px] font-semibold",
+              tone === "gold" ? "border border-[#ecdcae] bg-[#fffbf0] text-[#7a5f1c]" : "bg-[#eef5f0] text-[#1f6a42]",
+            )}
+          >
+            {t}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function InfoRow({
+  icon,
+  label,
+  children,
+  className,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("flex gap-3 py-3", className)}>
       <dt className="flex w-[84px] shrink-0 items-start gap-1.5 pt-0.5 text-[12.5px] font-bold text-[#8a7a55]">
         <span className="text-[#b0913f]">{icon}</span>
         {label}
