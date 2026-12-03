@@ -12,7 +12,10 @@ import { EventGalleryImagesInput } from "@/components/organizer/events/EventGall
 import { ApplicationFormSettingsPc } from "@/components/organizer/recruitments/ApplicationFormSettingsPc";
 import { RecruitmentFormPcStepIndicator } from "@/components/organizer/recruitments/RecruitmentFormPcStepIndicator";
 import { RecruitmentPublishSuccess } from "@/components/organizer/recruitments/RecruitmentPublishSuccess";
-import { RecruitmentLivePreview } from "@/components/organizer/recruitments/RecruitmentLivePreview";
+import {
+  RecruitmentLivePreview,
+  RecruitmentPreviewFullscreen,
+} from "@/components/organizer/recruitments/RecruitmentLivePreview";
 import { buildRecruitmentPreviewRole } from "@/lib/recruitment-preview";
 import { isDevPreviewSuccessQuery } from "@/lib/dev-publish-success-preview";
 import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
@@ -571,6 +574,8 @@ function NewRecruitmentPageContent() {
   const [originalStatus, setOriginalStatus] = useState<"draft" | "public" | "closed">("draft");
   const [publishDone, setPublishDone] = useState(previewSuccess);
   const [publishedId, setPublishedId] = useState<string | null>(null);
+  /** スマホ：公開したときの見た目を画面いっぱいに出しているか */
+  const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
 
   useEffect(() => {
     if (!previewSuccess) return;
@@ -704,6 +709,15 @@ function NewRecruitmentPageContent() {
       cancelled = true;
     };
   }, [editId]);
+
+  // タイトル・説明の欄を、書いた量に合わせて伸ばす（中でスクロールして読み返しにくかった）
+  useEffect(() => {
+    document.querySelectorAll<HTMLTextAreaElement>("[data-recruit-form] textarea[data-autogrow]").forEach((el) => {
+      if (el.offsetParent === null) return;
+      el.style.height = "auto";
+      el.style.height = `${el.scrollHeight + 2}px`;
+    });
+  }, [form.title, form.description, step, pcStep]);
 
   const update = <K extends keyof FormData>(key: K, val: FormData[K]) => {
     setForm((prev) => ({ ...prev, [key]: val }));
@@ -1048,13 +1062,18 @@ function NewRecruitmentPageContent() {
       ) : null}
       <FieldWrap>
         <Fl label="タイトル" required />
-        <input
-          type="text"
+        <textarea
+          rows={1}
           name="title"
           value={form.title}
-          onChange={(e) => update("title", e.target.value)}
+          onChange={(e) => update("title", e.target.value.replace(/\n/g, ""))}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.preventDefault();
+          }}
+          enterKeyHint="next"
           placeholder={vocab.titlePlaceholder}
-          className={`${inp} ${errors.title ? inpErr : ""}`}
+          className={`${inp} resize-none overflow-hidden leading-[1.5] ${errors.title ? inpErr : ""}`}
+          data-autogrow
         />
         <Fe msg={errors.title} />
       </FieldWrap>
@@ -1066,7 +1085,8 @@ function NewRecruitmentPageContent() {
           value={form.description}
           onChange={(e) => update("description", e.target.value)}
           placeholder={vocab.descPlaceholder}
-          className={`${inp} min-h-[4.5rem] resize-y ${errors.description ? inpErr : ""}`}
+          className={`${inp} min-h-[4.5rem] resize-none overflow-hidden leading-[1.7] max-[899px]:min-h-[8.5rem] ${errors.description ? inpErr : ""}`}
+          data-autogrow
         />
         <Fe msg={errors.description} />
       </FieldWrap>
@@ -1200,7 +1220,7 @@ function NewRecruitmentPageContent() {
                     : "例：売上の10%をいただきます（任意）"
                 }
                 aria-label="出店料のメモ"
-                className={`${inpSm} mt-2 min-w-0 flex-1`}
+                className={`${inpSm} mt-2 w-full @min-[760px]/form:w-auto @min-[760px]/form:min-w-0 @min-[760px]/form:flex-1`}
               />
             ) : null}
             </div>
@@ -1742,6 +1762,12 @@ function NewRecruitmentPageContent() {
         )}
       </div>
 
+      <RecruitmentPreviewFullscreen
+        role={previewRole}
+        open={mobilePreviewOpen}
+        onClose={() => setMobilePreviewOpen(false)}
+      />
+
       {/* ── Mobile: Footer nav（「次へ」をいちばん大きく。戻る・下書きは小さく） ── */}
       {!publishDone ? (
         <div className="min-[900px]:hidden sticky bottom-0 z-10 -mx-4 border-t border-[#e8e6e0] bg-white/95 px-3 sm:-mx-6 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.04)] backdrop-blur">
@@ -1756,6 +1782,14 @@ function NewRecruitmentPageContent() {
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><polyline points="15 18 9 12 15 6" /></svg>
               </button>
             ) : null}
+            <button
+              type="button"
+              onClick={() => setMobilePreviewOpen(true)}
+              className="flex h-12 shrink-0 flex-col items-center justify-center rounded-[14px] border border-[#e3ece5] bg-white px-3 text-[#2f4a3a]"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
+              <span className="mt-0.5 text-[10px] font-bold leading-none">見た目</span>
+            </button>
             <button
               type="button"
               onClick={saveDraft}
