@@ -265,9 +265,10 @@ function AuthPageContent() {
         </AuthPcPageLayout>
       </div>
 
-      {/* モバイル: 水彩背景 + 新デザインフォーム（新規登録時は縦スクロール） */}
+      {/* モバイル: 水彩背景 + 新デザインフォーム（新規登録時は縦スクロール）
+          app/template.tsx の包みが高さを持たないため、ここで画面の高さを決めてスクロールさせる */}
       <div
-        className="relative min-h-0 flex-1 overflow-y-auto overscroll-y-contain min-[900px]:hidden"
+        className="relative h-[100dvh] min-h-0 flex-1 overflow-y-auto overscroll-y-contain min-[900px]:hidden"
         style={{
           scrollPaddingBottom:
             "calc(80px + 2.75rem + env(safe-area-inset-bottom, 0px))",

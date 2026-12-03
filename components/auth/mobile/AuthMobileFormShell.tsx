@@ -30,16 +30,16 @@ export function AuthMobileFormShell({ tab, switchTab, children }: Props) {
       aria-label={isLogin ? "ログインフォーム" : "新規登録フォーム"}
     >
       <div className="mx-auto w-full max-w-[420px]">
-        <header className="relative mx-auto mt-[9vh] max-w-[320px] rounded-[22px] bg-white/80 px-4 pb-3 pt-3 text-center shadow-[0_6px_22px_rgba(60,90,60,0.10)] backdrop-blur-[6px]">
-          <h1 className="text-[24px] font-semibold tracking-[0.1em] text-[#1d3a2b]" style={{ fontFamily: SERIF }}>
+        <header className="relative mx-auto mt-[8vh] max-w-[300px] rounded-[18px] bg-white/80 px-4 py-2 text-center shadow-[0_6px_22px_rgba(60,90,60,0.10)] backdrop-blur-[6px]">
+          <h1 className="text-[20px] font-semibold leading-tight tracking-[0.1em] text-[#1d3a2b]" style={{ fontFamily: SERIF }}>
             {isLogin ? "おかえりなさい" : "はじめまして"}
           </h1>
-          <div className="mx-auto mt-2 flex items-center justify-center gap-2.5" aria-hidden>
+          <div className="mx-auto mt-1 flex items-center justify-center gap-2.5" aria-hidden>
             <span className="h-px w-10 bg-gradient-to-l from-[#c9a54e] to-transparent" />
             <span className="h-1.5 w-1.5 rotate-45 border border-[#c9a54e]" />
             <span className="h-px w-10 bg-gradient-to-r from-[#c9a54e] to-transparent" />
           </div>
-          <p className="mt-2 text-[13px] leading-relaxed text-[#5a5648]">
+          <p className="mt-1 text-[12px] leading-snug text-[#5a5648]">
             {isLogin ? "ログインして、続きからどうぞ" : "無料で登録して、まちの出来事に出会おう"}
           </p>
         </header>
