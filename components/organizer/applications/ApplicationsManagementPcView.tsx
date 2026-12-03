@@ -9,6 +9,7 @@ import {
   Clock,
   Copy,
   Eye,
+  ImageIcon,
   Inbox,
   LayoutGrid,
   MessageCircle,
@@ -592,9 +593,7 @@ export function ApplicationsManagementPcView({
         <header
           className={cn(
             "relative overflow-hidden rounded-[22px] border border-[#e6e1d2] shadow-[0_6px_22px_rgba(22,56,40,0.06)]",
-            photo
-              ? "grid grid-cols-[minmax(0,32%)_minmax(0,1fr)] bg-white"
-              : "bg-[linear-gradient(110deg,#fffdf8_0%,#fbf7ec_55%,#f4efe0_100%)] px-6 py-4",
+            "grid grid-cols-[minmax(0,32%)_minmax(0,1fr)] bg-white",
           )}
         >
           {photo ? (
@@ -623,12 +622,22 @@ export function ApplicationsManagementPcView({
               ) : null}
             </div>
           ) : (
-            <div
-              className="pointer-events-none absolute inset-y-0 right-0 w-[42%] bg-[url('/organizer/applications/hero-spring-market-pc.png')] bg-cover bg-center opacity-90 [mask-image:linear-gradient(90deg,transparent,#000_45%)]"
-              aria-hidden
-            />
+            // 写真がないとき：お店・キッチンカーの管理画面と同じく、点線の「カバー写真を追加」
+            <div className="flex min-h-[150px] bg-[#faf7ee] p-2.5">
+              <button
+                type="button"
+                onClick={onEdit}
+                className="flex flex-1 flex-col items-center justify-center gap-1 rounded-[14px] border-[1.5px] border-dashed border-[#d6ccb0] bg-[#fffcf3] text-[13px] font-bold text-[#8a6d1f] transition hover:bg-[#fbf3dc]"
+              >
+                <span className="flex items-center gap-1.5">
+                  <ImageIcon className="h-4 w-4" aria-hidden />
+                  カバー写真を追加
+                </span>
+                <span className="text-[11px] font-semibold text-[#a8956a]">一覧や公開ページの上に大きく出ます</span>
+              </button>
+            </div>
           )}
-          <div className={cn("relative", photo ? "px-6 py-4" : "max-w-[62%]")}>
+          <div className="relative px-6 py-4">
             <p className="flex items-center gap-2 text-[10.5px] font-bold tracking-[0.24em] text-[#b0913f]">
               <span className="h-px w-6 bg-[#d9bc6e]" aria-hidden />
               {vendor ? "出店者募集" : "スタッフ募集"} ・ 応募の管理
