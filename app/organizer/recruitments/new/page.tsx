@@ -524,24 +524,18 @@ function PcSidePanel({
 // ── Mobile card wrapper ──
 function Card({
   title,
-  sub,
-  icon,
   children,
 }: {
   title: string;
-  sub: string;
-  icon: React.ReactNode;
+  sub?: string;
+  icon?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <div className="mb-[10px] rounded-[12px] border border-[#e8e6e0] bg-white p-[16px]">
-      <div className="mb-[3px] flex items-center gap-[6px] text-[13px] font-[600]">
-        {icon}
-        {title}
-      </div>
-      <p className="mb-[14px] text-[11px] text-[#888]">{sub}</p>
+    // 見出し（基本情報・日時と条件）は上の手順の表示と同じなので出さない（縦を短くする）
+    <section className="mb-[10px] rounded-[16px] border border-[#e8e6e0] bg-white p-[16px]" aria-label={title}>
       {children}
-    </div>
+    </section>
   );
 }
 
@@ -808,7 +802,16 @@ function NewRecruitmentPageContent() {
     notes: form.notes.trim() || null,
     roles: form.roles.filter((r) => r.name.trim()),
     event_id: form.eventId || null,
-    application_form_config: formConfig,
+    application_form_config: {
+      ...formConfig,
+      customQuestions: formConfig.customQuestions
+        .filter((q) => q.label.trim())
+        .map((q) => ({
+          ...q,
+          label: q.label.trim(),
+          options: q.options?.map((o) => o.trim()).filter(Boolean),
+        })),
+    },
     ...(isEdit ? {} : { type: recruitmentTypeOf(form.kind) }),
     ...(form.kind === "vendor"
       ? {

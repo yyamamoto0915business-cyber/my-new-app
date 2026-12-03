@@ -1,6 +1,7 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, Plus, Trash2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   type ApplicationFormConfig,
@@ -9,114 +10,104 @@ import {
   newCustomQuestionId,
 } from "@/lib/recruitment-application-form";
 
+/**
+ * 募集の応募フォームの設定（PC・スマホ共通）。
+ * 項目ごとに「聞かない／任意／必須」を1つ選ぶ（前はチェックとスイッチの2つで分かりにくかった）。
+ * 追加の質問は、質問文・答え方・必須を大きなボタンで選び、選択肢は1つずつの欄で足す
+ * （前は1つの欄に「、」区切りで、「、」を打つと消えて選択肢を足せなかった）。
+ */
+
 type Props = {
   config: ApplicationFormConfig;
   onChange: (next: ApplicationFormConfig) => void;
 };
 
-function SectionCard({
-  title,
-  hint,
-  children,
-  className,
+type Ask = "off" | "optional" | "required";
+
+function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
 }: {
-  title: string;
-  hint?: string;
-  children: React.ReactNode;
-  className?: string;
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (v: T) => void;
+  label: string;
 }) {
   return (
-    <section className={cn("rounded-lg border border-[#e8e6e0] bg-white", className)}>
-      <div className="border-b border-[#f0f2ec] px-3 py-2">
-        <h3 className="text-[13px] font-semibold text-[#1a2818]">{title}</h3>
-        {hint ? <p className="mt-0.5 text-[10px] text-[#8a9e80]">{hint}</p> : null}
-      </div>
-      <div className="divide-y divide-[#f0f2ec]">{children}</div>
-    </section>
+    <div role="radiogroup" aria-label={label} className="inline-flex shrink-0 rounded-full bg-[#f1eee5] p-0.5">
+      {options.map((o) => {
+        const on = o.value === value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => onChange(o.value)}
+            className={cn(
+              "min-h-[32px] whitespace-nowrap rounded-full px-2.5 text-[12px] font-bold transition",
+              on
+                ? o.value === "off"
+                  ? "bg-white text-[#6b6762] shadow-sm"
+                  : o.value === "required"
+                    ? "bg-[#173f2c] text-[#f6ebc8] shadow-sm"
+                    : "bg-white text-[#173f2c] shadow-sm ring-1 ring-[#cfe0d4]"
+                : "text-[#8a8678]",
+            )}
+          >
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
-function RequiredToggle({
-  checked,
-  disabled,
-  onChange,
-}: {
-  checked: boolean;
-  disabled?: boolean;
-  onChange: (v: boolean) => void;
-}) {
+const ASK_OPTIONS: { value: Ask; label: string }[] = [
+  { value: "off", label: "聞かない" },
+  { value: "optional", label: "任意" },
+  { value: "required", label: "必須" },
+];
+
+function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <label
-      className={cn(
-        "inline-flex items-center gap-1 text-[10px]",
-        disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
-      )}
-    >
-      <span className="text-[#8a9e80]">必須</span>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        disabled={disabled}
-        onClick={() => onChange(!checked)}
-        className={cn(
-          "relative h-4 w-7 rounded-full transition-colors",
-          checked ? "bg-[#2f7d4e]" : "bg-[#d8d6d0]"
-        )}
-      >
-        <span
-          className={cn(
-            "absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-transform",
-            checked ? "left-3.5" : "left-0.5"
-          )}
-        />
-      </button>
-    </label>
+    <section className="overflow-hidden rounded-[18px] border border-[#e6e2d6] bg-white">
+      <div className="border-b border-[#f0ede4] px-4 pb-2.5 pt-3">
+        <h3 className="text-[14px] font-bold text-[#163828]">{title}</h3>
+        {hint ? <p className="mt-0.5 text-[12px] text-[#7b877f]">{hint}</p> : null}
+      </div>
+      <div className="divide-y divide-[#f2f0ea]">{children}</div>
+    </section>
   );
 }
 
 function FieldRow({
   field,
-  onToggleEnabled,
-  onToggleRequired,
+  onAsk,
   onPlaceholderChange,
 }: {
   field: ApplicationFormFieldDef;
-  onToggleEnabled: () => void;
-  onToggleRequired: (v: boolean) => void;
+  onAsk: (v: Ask) => void;
   onPlaceholderChange?: (v: string) => void;
 }) {
+  const ask: Ask = !field.enabled ? "off" : field.required ? "required" : "optional";
   return (
-    <div className="px-3 py-1.5">
-      <div className="flex items-center gap-2">
-        <label className="flex min-w-0 flex-1 items-center gap-2">
-          <input
-            type="checkbox"
-            checked={field.enabled}
-            disabled={field.locked}
-            onChange={onToggleEnabled}
-            className="h-3.5 w-3.5 rounded border-[#d0d6cc] text-[#3d6b2f] focus:ring-[#2f7d4e]"
-          />
-          <span className="truncate text-[12px] font-medium text-[#1a2818]">{field.label}</span>
-          {field.locked ? (
-            <span className="shrink-0 rounded bg-[#eef3ea] px-1 py-0.5 text-[8px] font-semibold text-[#3a7a10]">
-              固定
+    <div className="px-4 py-2.5">
+      <div className="flex min-h-[40px] items-center justify-between gap-2">
+        <span className={cn("min-w-0 text-[14px] font-semibold", field.enabled ? "text-[#163828]" : "text-[#9aa29c]")}>
+          {field.label}
+          {field.autoFromProfile ? (
+            <span className="ml-1.5 rounded-full bg-[#eef3ea] px-1.5 py-0.5 align-middle text-[10px] font-bold text-[#3a7a10]">
+              登録情報から
             </span>
           ) : null}
-          {field.autoFromProfile && !field.locked ? (
-            <span className="shrink-0 rounded bg-[#eef3ea] px-1 py-0.5 text-[8px] font-semibold text-[#3a7a10]">
-              自動
-            </span>
-          ) : null}
-        </label>
-        {!field.locked ? (
-          <RequiredToggle
-            checked={field.required}
-            disabled={!field.enabled}
-            onChange={onToggleRequired}
-          />
+        </span>
+        {field.locked ? (
+          <span className="shrink-0 rounded-full bg-[#eef3ea] px-3 py-1.5 text-[12px] font-bold text-[#2f6b4a]">いつも聞く</span>
         ) : (
-          <span className="shrink-0 text-[10px] text-[#8a9e80]">常時</span>
+          <Segmented label={`${field.label}を聞くか`} value={ask} options={ASK_OPTIONS} onChange={onAsk} />
         )}
       </div>
       {field.id === "message" && field.enabled && onPlaceholderChange ? (
@@ -124,15 +115,162 @@ function FieldRow({
           type="text"
           value={field.placeholder ?? ""}
           onChange={(e) => onPlaceholderChange(e.target.value)}
-          placeholder="応募者への案内文"
-          className="mt-1 w-full rounded-md border border-[#e8e6e0] bg-[#fafaf8] px-2 py-1 text-[11px] outline-none focus:border-[#173f2c] focus:bg-white"
+          placeholder="応募する人への案内（例：お店の紹介をひとこと）"
+          aria-label={`${field.label}の案内文`}
+          className="mt-1.5 w-full rounded-[10px] border border-[#e6e2d6] bg-[#fbfaf6] px-3 py-2 text-[16px] outline-none focus:border-[#173f2c] focus:bg-white min-[900px]:text-[13px]"
         />
       ) : null}
     </div>
   );
 }
 
+function QuestionCard({
+  q,
+  index,
+  open,
+  onToggle,
+  onChange,
+  onRemove,
+}: {
+  q: CustomQuestion;
+  index: number;
+  /** たたんでいるときは1行の要約だけ（質問が多いと縦に長くなるため） */
+  open: boolean;
+  onToggle: () => void;
+  onChange: (next: CustomQuestion) => void;
+  onRemove: () => void;
+}) {
+  const options = q.options ?? [];
+  if (!open) {
+    const filled = options.filter((o) => o.trim());
+    return (
+      <button type="button" onClick={onToggle} className="flex min-h-[52px] w-full items-center gap-2 px-4 py-2.5 text-left active:bg-[#fafaf6]">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#f4f1e6] text-[11.5px] font-bold text-[#8a6d1f]">
+          {index + 1}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className={cn("block truncate text-[14px] font-semibold", q.label.trim() ? "text-[#163828]" : "text-[#a3aba5]")}>
+            {q.label.trim() || "（質問を入力）"}
+          </span>
+          <span className="block truncate text-[11.5px] text-[#7b877f]">
+            {q.answerType === "select" ? `選んでもらう（${filled.length}つ）` : "自由に書く"}
+            {q.answerType === "select" && filled.length > 0 ? `：${filled.join("・")}` : ""}
+          </span>
+        </span>
+        <span
+          className={cn(
+            "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold",
+            q.required ? "bg-[#173f2c] text-[#f6ebc8]" : "bg-[#f1eee5] text-[#6b6762]",
+          )}
+        >
+          {q.required ? "必須" : "任意"}
+        </span>
+        <ChevronDown className="h-4 w-4 shrink-0 text-[#a3ada6]" aria-hidden />
+      </button>
+    );
+  }
+  return (
+    <div className="space-y-2.5 bg-[#fdfcf8] px-4 py-3.5">
+      <div className="flex items-start gap-2">
+        <span className="mt-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#f4f1e6] text-[11.5px] font-bold text-[#8a6d1f]">
+          {index + 1}
+        </span>
+        <input
+          type="text"
+          value={q.label}
+          onChange={(e) => onChange({ ...q, label: e.target.value })}
+          placeholder="質問（例：屋号・お店の名前）"
+          aria-label={`質問${index + 1}`}
+          className="min-w-0 flex-1 rounded-[10px] border border-[#e6e2d6] bg-[#fbfaf6] px-3 py-2 text-[16px] font-semibold outline-none focus:border-[#173f2c] focus:bg-white min-[900px]:text-[13.5px]"
+        />
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={`質問${index + 1}を消す`}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-[#a3958a] hover:bg-[#fdf1ec] hover:text-[#b5482a]"
+        >
+          <Trash2 className="h-4 w-4" aria-hidden />
+        </button>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 pl-8 max-[480px]:pl-0">
+        <Segmented
+          label="答え方"
+          value={q.answerType}
+          options={[
+            { value: "text", label: "自由に書く" },
+            { value: "select", label: "選んでもらう" },
+          ]}
+          onChange={(answerType) =>
+            onChange({
+              ...q,
+              answerType,
+              options: answerType === "select" && options.length === 0 ? ["", ""] : q.options,
+            })
+          }
+        />
+        <Segmented
+          label="必須かどうか"
+          value={q.required ? "required" : "optional"}
+          options={[
+            { value: "optional", label: "任意" },
+            { value: "required", label: "必須" },
+          ]}
+          onChange={(v) => onChange({ ...q, required: v === "required" })}
+        />
+      </div>
+      {q.answerType === "select" ? (
+        <div className="space-y-1.5 pl-8 max-[480px]:pl-0">
+          {options.map((opt, i) => (
+            <div key={i} className="flex items-center gap-1.5">
+              <span className="h-3.5 w-3.5 shrink-0 rounded-full border-[1.5px] border-[#c9c2ad]" aria-hidden />
+              <input
+                type="text"
+                value={opt}
+                onChange={(e) => {
+                  const next = [...options];
+                  next[i] = e.target.value;
+                  onChange({ ...q, options: next });
+                }}
+                placeholder={`選択肢${i + 1}`}
+                aria-label={`選択肢${i + 1}`}
+                className="min-w-0 flex-1 rounded-[10px] border border-[#e6e2d6] bg-[#fbfaf6] px-3 py-1.5 text-[16px] outline-none focus:border-[#173f2c] focus:bg-white min-[900px]:text-[13px]"
+              />
+              <button
+                type="button"
+                onClick={() => onChange({ ...q, options: options.filter((_, j) => j !== i) })}
+                aria-label={`選択肢${i + 1}を消す`}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-[#a3958a] hover:bg-[#fdf1ec] hover:text-[#b5482a]"
+              >
+                <X className="h-4 w-4" aria-hidden />
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() => onChange({ ...q, options: [...options, ""] })}
+            className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-dashed border-[#cfc6ab] px-3 text-[12.5px] font-bold text-[#7a5f1c] hover:bg-[#fbf6e9]"
+          >
+            <Plus className="h-3.5 w-3.5" aria-hidden />
+            選択肢を追加
+          </button>
+        </div>
+      ) : null}
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={onToggle}
+          className="inline-flex min-h-[36px] items-center rounded-full bg-[#173f2c] px-4 text-[12.5px] font-bold text-[#f6ebc8]"
+        >
+          できた
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function ApplicationFormSettingsPc({ config, onChange }: Props) {
+  /** 開いている追加の質問（1つだけ。新しく足した質問は開いて出す） */
+  const [openQuestionId, setOpenQuestionId] = useState<string | null>(null);
   const updateField = (id: string, patch: Partial<ApplicationFormFieldDef>) => {
     onChange({
       ...config,
@@ -148,158 +286,78 @@ export function ApplicationFormSettingsPc({ config, onChange }: Props) {
     <FieldRow
       key={field.id}
       field={field}
-      onToggleEnabled={() => {
+      onAsk={(ask) => {
         if (field.locked) return;
-        const enabled = !field.enabled;
-        updateField(field.id, {
-          enabled,
-          required: enabled ? field.required : false,
-        });
+        updateField(field.id, { enabled: ask !== "off", required: ask === "required" });
       }}
-      onToggleRequired={(required) => updateField(field.id, { required })}
-      onPlaceholderChange={
-        field.id === "message"
-          ? (placeholder) => updateField(field.id, { placeholder })
-          : undefined
-      }
+      onPlaceholderChange={field.id === "message" ? (placeholder) => updateField(field.id, { placeholder }) : undefined}
     />
   );
 
   const profile = config.fields.filter((f) => f.section === "profile");
   const application = config.fields.filter((f) => f.section === "application");
   const extra = config.fields.filter((f) => f.section === "extra");
+  const askedCount =
+    config.fields.filter((f) => f.enabled).length + config.customQuestions.filter((q) => q.label.trim()).length;
 
   return (
-    <div className="space-y-2.5">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 className="text-[15px] font-semibold text-[#1a2818]">応募フォームの設定</h2>
-          <p className="mt-0.5 text-[11px] text-[#8a9e80]">
-            聞く項目と必須を選びます。あとから変更できます。
-          </p>
-        </div>
-        <p className="rounded-md border border-[#d8ecd0] bg-[#f3faf0] px-2 py-1 text-[10px] text-[#3a633d]">
-          選んだ項目が応募画面に表示されます
+    <div className="space-y-3">
+      <div>
+        <h2 className="text-[16px] font-bold text-[#163828]">応募フォームの設定</h2>
+        <p className="mt-0.5 text-[12.5px] leading-relaxed text-[#6b776f]">
+          応募する人に聞くことを選びます（いま {askedCount} 項目）。あとから変えられます。
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-2.5 min-[1100px]:grid-cols-2">
-        <SectionCard
-          title="基本プロフィール"
-          hint="名前は登録情報から。電話・年齢は応募時に入力"
-        >
+      <div className="grid grid-cols-1 gap-3 min-[1100px]:grid-cols-2">
+        <Section title="基本プロフィール" hint="名前は登録情報から。電話・年齢などは応募のときに入力">
           {profile.map(bindField)}
-        </SectionCard>
+        </Section>
 
-        <SectionCard title="今回の応募について" hint="この募集ごとに聞く内容">
+        <Section title="今回の応募について" hint="この募集ごとに聞くこと">
           {application.map(bindField)}
-        </SectionCard>
+        </Section>
 
-        <SectionCard title="追加確認">{extra.map(bindField)}</SectionCard>
+        <Section title="確認すること">{extra.map(bindField)}</Section>
 
-        <section className="rounded-lg border border-[#e8e6e0] bg-white">
-          <div className="flex items-center justify-between gap-2 border-b border-[#f0f2ec] px-3 py-2">
-            <div>
-              <h3 className="text-[13px] font-semibold text-[#1a2818]">カスタム質問</h3>
-              <p className="mt-0.5 text-[10px] text-[#8a9e80]">任意で追加</p>
-            </div>
-            <button
-              type="button"
-              onClick={() =>
-                setCustom([
-                  ...config.customQuestions,
-                  {
-                    id: newCustomQuestionId(),
-                    label: "",
-                    answerType: "text",
-                    required: false,
-                  },
-                ])
-              }
-              className="inline-flex items-center gap-1 rounded-md border border-[#e8e6e0] bg-white px-2 py-1 text-[11px] font-medium text-[#3a3428] hover:bg-[#f5f4f0]"
-            >
-              <Plus className="h-3 w-3" aria-hidden />
-              追加
-            </button>
+        <section className="overflow-hidden rounded-[18px] border border-[#e6e2d6] bg-white">
+          <div className="border-b border-[#f0ede4] px-4 pb-2.5 pt-3">
+            <h3 className="text-[14px] font-bold text-[#163828]">追加の質問</h3>
+            <p className="mt-0.5 text-[12px] text-[#7b877f]">ほかに聞きたいことがあれば足せます</p>
           </div>
-
-          {config.customQuestions.length === 0 ? (
-            <p className="px-3 py-3 text-center text-[11px] text-[#8a9e80]">質問なし</p>
-          ) : (
-            <div className="divide-y divide-[#f0f2ec]">
+          {config.customQuestions.length > 0 ? (
+            <div className="divide-y divide-[#f2f0ea]">
               {config.customQuestions.map((q, index) => (
-                <div key={q.id} className="space-y-1.5 px-3 py-2">
-                  <div className="flex items-center gap-1.5">
-                    <input
-                      type="text"
-                      value={q.label}
-                      onChange={(e) => {
-                        const next = [...config.customQuestions];
-                        next[index] = { ...q, label: e.target.value };
-                        setCustom(next);
-                      }}
-                      placeholder="質問文"
-                      className="min-w-0 flex-1 rounded-md border border-[#e8e6e0] bg-[#fafaf8] px-2 py-1 text-[12px] outline-none focus:border-[#173f2c] focus:bg-white"
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setCustom(config.customQuestions.filter((x) => x.id !== q.id))
-                      }
-                      className="rounded-md border border-[#e8e6e0] px-2 py-1 text-[10px] font-medium text-[#8a9e80] hover:bg-[#f5f4f0] hover:text-[#a33a2c]"
-                    >
-                      削除
-                    </button>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <label className="flex items-center gap-1 text-[11px] text-[#526448]">
-                      形式
-                      <select
-                        value={q.answerType}
-                        onChange={(e) => {
-                          const next = [...config.customQuestions];
-                          next[index] = {
-                            ...q,
-                            answerType: e.target.value === "select" ? "select" : "text",
-                          };
-                          setCustom(next);
-                        }}
-                        className="rounded-md border border-[#e8e6e0] bg-white px-1.5 py-0.5 text-[11px]"
-                      >
-                        <option value="text">自由記述</option>
-                        <option value="select">選択式</option>
-                      </select>
-                    </label>
-                    <RequiredToggle
-                      checked={q.required}
-                      onChange={(required) => {
-                        const next = [...config.customQuestions];
-                        next[index] = { ...q, required };
-                        setCustom(next);
-                      }}
-                    />
-                  </div>
-                  {q.answerType === "select" ? (
-                    <input
-                      type="text"
-                      value={(q.options ?? []).join("、")}
-                      onChange={(e) => {
-                        const options = e.target.value
-                          .split(/[、,]/)
-                          .map((s) => s.trim())
-                          .filter(Boolean);
-                        const next = [...config.customQuestions];
-                        next[index] = { ...q, options };
-                        setCustom(next);
-                      }}
-                      placeholder="選択肢（読点区切り）"
-                      className="w-full rounded-md border border-[#e8e6e0] bg-[#fafaf8] px-2 py-1 text-[11px] outline-none focus:border-[#173f2c] focus:bg-white"
-                    />
-                  ) : null}
-                </div>
+                <QuestionCard
+                  key={q.id}
+                  q={q}
+                  index={index}
+                  open={openQuestionId === q.id}
+                  onToggle={() => setOpenQuestionId((id) => (id === q.id ? null : q.id))}
+                  onChange={(nextQ) => {
+                    const next = [...config.customQuestions];
+                    next[index] = nextQ;
+                    setCustom(next);
+                  }}
+                  onRemove={() => setCustom(config.customQuestions.filter((x) => x.id !== q.id))}
+                />
               ))}
             </div>
-          )}
+          ) : null}
+          <div className="px-4 py-3">
+            <button
+              type="button"
+              onClick={() => {
+                const id = newCustomQuestionId();
+                setCustom([...config.customQuestions, { id, label: "", answerType: "text", required: false }]);
+                setOpenQuestionId(id);
+              }}
+              className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-[12px] border-[1.5px] border-dashed border-[#cfc6ab] text-[13.5px] font-bold text-[#7a5f1c] hover:bg-[#fbf6e9]"
+            >
+              <Plus className="h-4 w-4" aria-hidden />
+              質問を追加
+            </button>
+          </div>
         </section>
       </div>
     </div>
