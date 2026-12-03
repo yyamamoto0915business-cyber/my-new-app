@@ -4,6 +4,7 @@ import { getOrganizerAccess } from "@/lib/organizer/team";
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { Store, Users } from "lucide-react";
 import { OrganizerRegistrationGate } from "@/components/organizer/OrganizerRegistrationGate";
 import { EventFormPickerInput } from "@/components/organizer/events/event-form-ui";
 import { DraftSaveHint } from "@/components/organizer/events/DraftSaveButtonWithHint";
@@ -541,21 +542,6 @@ function Card({
 
 function FieldWrap({ children }: { children: React.ReactNode }) {
   return <div className="mb-2.5 last:mb-0">{children}</div>;
-}
-
-// ── Confirm summary row ──
-function SRow({ label, value, empty }: { label: string; value: string; empty?: boolean }) {
-  return (
-    <div className="flex justify-between items-start gap-[10px] border-b border-[#f3f0e8] py-[9px] last:border-b-0">
-      <div className="w-[108px] shrink-0 text-[12px] text-[#7b877f]">{label}</div>
-      <div
-        className="flex-1 text-right text-[13px] font-[500] leading-[1.5]"
-        style={{ color: empty ? "#a3aaa5" : "#1f2a24", fontWeight: empty ? 400 : 600 }}
-      >
-        {value}
-      </div>
-    </div>
-  );
 }
 
 function NewRecruitmentPageContent() {
@@ -1677,85 +1663,122 @@ function NewRecruitmentPageContent() {
               />
             </div>
           ) : (
-          <div className="px-[14px] py-[12px]">
-            <div className="mb-[10px] rounded-[16px] border border-[#e6e2d6] bg-white px-4 pb-2 pt-3 shadow-[0_1px_4px_rgba(23,63,44,0.05)]">
-              <div className="mb-[6px] flex items-center justify-between text-[14px] font-bold text-[#173f2c]">
-                基本情報
-                <button
-                  type="button"
-                  onClick={() => setStep(1)}
-                  className="min-h-[34px] rounded-full border border-[#e1d6b4] px-3.5 text-[12px] font-bold text-[#173f2c]"
-                >
-                  編集
-                </button>
+          <div className="space-y-2.5 px-[14px] py-[12px]">
+            {/* 公開したときの見た目の要約 */}
+            <section className="overflow-hidden rounded-[20px] border border-[#e6e2d6] bg-white shadow-[0_2px_10px_rgba(23,63,44,0.05)]">
+              <div className="flex gap-3 p-3.5">
+                <span className="relative h-[64px] w-[64px] shrink-0 overflow-hidden rounded-[14px] bg-gradient-to-br from-[#245a3e] to-[#173f2c]">
+                  {form.imageUrl.trim() ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={form.imageUrl.trim()} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                  ) : (
+                    <span className="flex h-full w-full items-center justify-center text-[#e9d495]" aria-hidden>
+                      {form.kind === "vendor" ? <Store className="h-7 w-7" /> : <Users className="h-7 w-7" />}
+                    </span>
+                  )}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10.5px] font-bold tracking-[0.16em] text-[#b0913f]">{vocab.recruitLabel}</p>
+                  <p
+                    className={`mt-0.5 line-clamp-2 text-[16px] font-semibold leading-snug [word-break:keep-all] [overflow-wrap:anywhere] ${form.title.trim() ? "text-[#163828]" : "text-[#a3aba5]"}`}
+                    style={{ fontFamily: ORG_SERIF }}
+                  >
+                    {form.title.trim() || "タイトル未入力"}
+                  </p>
+                </div>
               </div>
-              <SRow label="種類" value={vocab.recruitLabel} />
-              <SRow label="タイトル" value={form.title.trim() || "未入力"} empty={!form.title.trim()} />
-              <SRow
-                label="説明"
-                value={
-                  form.description.trim()
-                    ? form.description.trim().slice(0, 50) +
-                      (form.description.trim().length > 50 ? "…" : "")
-                    : "未入力"
-                }
-                empty={!form.description.trim()}
-              />
-              {/* 任意で入れていない項目は出さない（「未設定」「—」が並んで読みにくかった） */}
-              {form.imageUrl.trim() ? <SRow label="画像" value="設定済み" /> : null}
-              {eventText ? <SRow label="イベント" value={eventText} /> : null}
-              <SRow label={vocab.roleShort} value={rolesText} />
-            </div>
+              <dl className="grid grid-cols-2 border-t border-[#f0ede4] text-[12.5px]">
+                {[
+                  { k: vocab.dateLabel, v: startText ? `${startText.slice(5)}${endText ? `〜${endText.slice(11)}` : ""}` : "未定" },
+                  { k: "場所", v: form.meeting_place.trim() || "未定" },
+                  {
+                    k: form.kind === "vendor" ? "区画" : "人数",
+                    v: rolesText === "—" ? "未入力" : `${form.roles.reduce((a, r) => a + (Number(r.count) || 0), 0)}${vocab.roleUnit}`,
+                  },
+                  form.kind === "vendor"
+                    ? { k: "出店料", v: feeText ?? "書かない" }
+                    : { k: vocab.provisionsShort, v: form.provisions.trim() || "なし" },
+                ].map((f, i) => (
+                  <div key={f.k} className={`min-w-0 px-3.5 py-2.5 ${i % 2 === 1 ? "border-l border-[#f0ede4]" : ""} ${i >= 2 ? "border-t border-[#f0ede4]" : ""}`}>
+                    <dt className="text-[10.5px] font-bold text-[#9a8550]">{f.k}</dt>
+                    <dd className="mt-0.5 line-clamp-2 font-bold leading-snug text-[#163828]">{f.v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <button
+                type="button"
+                onClick={() => setMobilePreviewOpen(true)}
+                className="flex min-h-[46px] w-full items-center justify-center gap-1.5 border-t border-[#f0ede4] bg-[#fbfaf6] text-[13.5px] font-bold text-[#173f2c] active:bg-[#f4f8f3]"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
+                公開したときの見た目を確かめる
+              </button>
+            </section>
 
-            <div className="mb-[10px] rounded-[16px] border border-[#e6e2d6] bg-white px-4 pb-2 pt-3 shadow-[0_1px_4px_rgba(23,63,44,0.05)]">
-              <div className="mb-[6px] flex items-center justify-between text-[14px] font-bold text-[#173f2c]">
-                日時・条件
+            {/* 入れた内容：1行ずつの要約。押すとその手順に戻って直せる */}
+            <section className="overflow-hidden rounded-[20px] border border-[#e6e2d6] bg-white">
+              {[
+                {
+                  step: 1 as Step,
+                  title: "基本情報",
+                  ok: !!form.title.trim() && !!form.description.trim(),
+                  summary: [
+                    form.description.trim() ? form.description.trim().replace(/\s+/g, " ").slice(0, 40) + (form.description.trim().length > 40 ? "…" : "") : "説明が未入力",
+                    form.imageUrl.trim() ? "写真あり" : "写真なし",
+                    eventText ? `イベント：${eventText}` : null,
+                    rolesText !== "—" ? rolesText : null,
+                  ]
+                    .filter(Boolean)
+                    .join("／"),
+                },
+                {
+                  step: 2 as Step,
+                  title: "日時・条件",
+                  ok: true,
+                  summary:
+                    [
+                      deadlineText ? `しめきり ${deadlineText}` : null,
+                      form.capacity ? vocab.capacitySummary(form.capacity) : null,
+                      form.items_to_bring.trim() ? `${vocab.itemsShort}：${form.items_to_bring.trim()}` : null,
+                      form.provisions.trim() && form.kind === "vendor" ? `${vocab.provisionsShort}：${form.provisions.trim()}` : null,
+                    ]
+                      .filter(Boolean)
+                      .join("／") || "日時と場所は上の要約のとおり",
+                },
+                {
+                  step: 3 as Step,
+                  title: "応募フォーム",
+                  ok: true,
+                  summary: (() => {
+                    const items = enabledApplicationFormItems(formConfig);
+                    const req = items.filter((i) => i.badge === "required").length;
+                    return `${items.length}項目を聞きます（必須 ${req}）：${items
+                      .slice(0, 4)
+                      .map((i) => i.label)
+                      .join("・")}${items.length > 4 ? "…" : ""}`;
+                  })(),
+                },
+              ].map((row) => (
                 <button
+                  key={row.title}
                   type="button"
-                  onClick={() => setStep(2)}
-                  className="min-h-[34px] rounded-full border border-[#e1d6b4] px-3.5 text-[12px] font-bold text-[#173f2c]"
+                  onClick={() => setStep(row.step)}
+                  className="flex w-full items-center gap-3 border-b border-[#f2f0ea] px-4 py-3 text-left last:border-b-0 active:bg-[#fafcf9]"
                 >
-                  編集
+                  <span
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${row.ok ? "bg-[#e6f4ea] text-[#1f6a42]" : "bg-[#fbe7dc] text-[#b04c22]"}`}
+                    aria-hidden
+                  >
+                    {row.ok ? "✓" : "!"}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[14px] font-bold text-[#163828]">{row.title}</span>
+                    <span className="mt-0.5 line-clamp-2 text-[12px] leading-snug text-[#6b776f]">{row.summary}</span>
+                  </span>
+                  <span className="shrink-0 text-[12px] font-bold text-[#1f5e3a]">直す ›</span>
                 </button>
-              </div>
-              <SRow label={vocab.dateLabel} value={startText ? `${startText}${endText ? `〜${endText}` : ""}` : "未定"} empty={!startText} />
-              {form.meeting_place.trim() ? <SRow label={vocab.placeLabel} value={form.meeting_place.trim()} /> : null}
-              {feeText ? <SRow label="出店料" value={feeText} /> : null}
-              {deadlineText ? <SRow label="しめきり" value={deadlineText} /> : null}
-              <SRow
-                label={form.kind === "vendor" ? "出店数" : "募集人数"}
-                value={vocab.capacitySummary(form.capacity)}
-                empty={!form.capacity}
-              />
-              {form.items_to_bring.trim() ? <SRow label={vocab.itemsShort} value={form.items_to_bring.trim()} /> : null}
-              {form.provisions.trim() ? <SRow label={vocab.provisionsShort} value={form.provisions.trim()} /> : null}
-            </div>
-
-            <div className="mb-[10px] rounded-[16px] border border-[#e6e2d6] bg-white px-4 pb-2 pt-3 shadow-[0_1px_4px_rgba(23,63,44,0.05)]">
-              <div className="mb-[6px] flex items-center justify-between text-[14px] font-bold text-[#173f2c]">
-                応募フォーム
-                <button
-                  type="button"
-                  onClick={() => setStep(3)}
-                  className="min-h-[34px] rounded-full border border-[#e1d6b4] px-3.5 text-[12px] font-bold text-[#173f2c]"
-                >
-                  編集
-                </button>
-              </div>
-              {enabledApplicationFormItems(formConfig).map((item) => (
-                <SRow
-                  key={item.label}
-                  label={item.label}
-                  value={
-                    item.badge === "required"
-                      ? "必須"
-                      : item.badge === "auto"
-                        ? "自動取得"
-                        : "任意"
-                  }
-                />
               ))}
-            </div>
+            </section>
 
             {hasErrors && (
               <div id="recruitment-missing" className="mb-[10px] scroll-mt-28 rounded-[14px] border border-[#f3d3c2] bg-[#fff7f2] p-3">
