@@ -1,5 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
-import { fetchNotifications, getUnreadCount } from "@/lib/db/notifications";
+import {
+  fetchNotifications,
+  getUnreadCount,
+  type NotificationAudience,
+} from "@/lib/db/notifications";
 import { listPendingFollowers } from "@/lib/db/user-follows";
 import { fetchPendingApplicationForms } from "@/lib/db/recruitments-mvp";
 import {
@@ -23,13 +27,25 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const countOnly = searchParams.get("count") === "true";
+  // ?audience=organizer|user：いまのモードの通知だけ。指定がなければ全部（前と同じ）
+  const audienceParam = searchParams.get("audience");
+  const audience: NotificationAudience | undefined =
+    audienceParam === "organizer" || audienceParam === "user" ? audienceParam : undefined;
+  const other: NotificationAudience | undefined = audience
+    ? audience === "organizer"
+      ? "user"
+      : "organizer"
+    : undefined;
 
   if (countOnly) {
     if (!supabase) {
-      return NextResponse.json({ unreadCount: 0 });
+      return NextResponse.json({ unreadCount: 0, otherUnreadCount: 0 });
     }
-    const unreadCount = await getUnreadCount(supabase, user.id);
-    return NextResponse.json({ unreadCount });
+    const [unreadCount, otherUnreadCount] = await Promise.all([
+      getUnreadCount(supabase, user.id, audience),
+      other ? getUnreadCount(supabase, user.id, other) : Promise.resolve(0),
+    ]);
+    return NextResponse.json({ unreadCount, otherUnreadCount });
   }
 
   let notifications: Awaited<ReturnType<typeof fetchNotifications>> = [];
@@ -52,11 +68,13 @@ export async function GET(request: Request) {
   }[] = [];
 
   if (supabase) {
+    // 応募フォームの入力・フォロー申請は利用者としてのことなので、主催者向けの一覧には出さない
+    const forUser = audience !== "organizer";
     const [notifs, unread, pending, followRows] = await Promise.all([
-      fetchNotifications(supabase, user.id),
-      getUnreadCount(supabase, user.id),
-      fetchPendingApplicationForms(supabase, user.id),
-      listPendingFollowers(user.id),
+      fetchNotifications(supabase, user.id, 50, audience),
+      getUnreadCount(supabase, user.id, audience),
+      forUser ? fetchPendingApplicationForms(supabase, user.id) : Promise.resolve([]),
+      forUser ? listPendingFollowers(user.id) : Promise.resolve([]),
     ]);
     notifications = notifs;
     unreadCount = unread;

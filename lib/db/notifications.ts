@@ -11,8 +11,16 @@ export type NotificationType =
   | "follow_accepted"
   | "post_like";
 
+/** 利用者向け／主催者向け（ベルはいまのモードの分だけを出す） */
+export type NotificationAudience = "user" | "organizer";
+
+export function parseNotificationAudience(v: string | null | undefined): NotificationAudience {
+  return v === "organizer" ? "organizer" : "user";
+}
+
 export type Notification = {
   id: string;
+  audience?: NotificationAudience;
   user_id: string;
   type: NotificationType;
   title: string;
@@ -27,15 +35,26 @@ export async function createNotification(
   userId: string,
   type: NotificationType,
   title: string,
-  options?: { body?: string; link?: string }
+  options?: { body?: string; link?: string; audience?: NotificationAudience }
 ): Promise<Notification | null> {
-  const { data, error } = await supabase.rpc("create_notification_for_user", {
-    p_user_id: userId,
-    p_type: type,
-    p_title: title,
-    p_body: options?.body ?? null,
-    p_link: options?.link ?? null,
-  });
+  const audience = options?.audience ?? "user";
+  const { data, error } =
+    audience === "organizer"
+      ? await supabase.rpc("create_notification_with_audience", {
+          p_user_id: userId,
+          p_type: type,
+          p_title: title,
+          p_body: options?.body ?? null,
+          p_link: options?.link ?? null,
+          p_audience: audience,
+        })
+      : await supabase.rpc("create_notification_for_user", {
+          p_user_id: userId,
+          p_type: type,
+          p_title: title,
+          p_body: options?.body ?? null,
+          p_link: options?.link ?? null,
+        });
 
   if (error || !data) return null;
   if (typeof window === "undefined") {
@@ -62,12 +81,12 @@ export async function createNotification(
 export async function fetchNotifications(
   supabase: SupabaseClient,
   userId: string,
-  limit = 50
+  limit = 50,
+  audience?: NotificationAudience
 ): Promise<Notification[]> {
-  const { data, error } = await supabase
-    .from("notifications")
-    .select("*")
-    .eq("user_id", userId)
+  let q = supabase.from("notifications").select("*").eq("user_id", userId);
+  if (audience) q = q.eq("audience", audience);
+  const { data, error } = await q
     .order("created_at", { ascending: false })
     .limit(limit);
 
@@ -77,13 +96,16 @@ export async function fetchNotifications(
 
 export async function getUnreadCount(
   supabase: SupabaseClient,
-  userId: string
+  userId: string,
+  audience?: NotificationAudience
 ): Promise<number> {
-  const { count, error } = await supabase
+  let q = supabase
     .from("notifications")
     .select("*", { count: "exact", head: true })
     .eq("user_id", userId)
     .is("read_at", null);
+  if (audience) q = q.eq("audience", audience);
+  const { count, error } = await q;
 
   if (error) return 0;
   return count ?? 0;
@@ -105,13 +127,16 @@ export async function markAsRead(
 
 export async function markAllAsRead(
   supabase: SupabaseClient,
-  userId: string
+  userId: string,
+  audience?: NotificationAudience
 ): Promise<boolean> {
-  const { error } = await supabase
+  let q = supabase
     .from("notifications")
     .update({ read_at: new Date().toISOString() })
     .eq("user_id", userId)
     .is("read_at", null);
+  if (audience) q = q.eq("audience", audience);
+  const { error } = await q;
 
   return !error;
 }

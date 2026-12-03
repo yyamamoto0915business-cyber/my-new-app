@@ -21,6 +21,7 @@ import { isPostDetailRoute } from "@/lib/is-post-detail-route";
 import { useOrganizerNavPlan } from "@/lib/organizer-pro-store";
 import { getOrganizerCatalogPlan } from "@/lib/organizer-plans";
 import { OrganizerAccountMenu } from "@/components/organizer/OrganizerAccountMenu";
+import { ModeSwitchUnreadDot } from "@/components/navigation/ModeSwitchUnreadDot";
 
 /**
  * 利用者側のモバイル上部の高さ（safe-area 除く）
@@ -166,12 +167,15 @@ export function MobileTopHeader({ className }: Props) {
               href={organizerArea ? "/" : ORGANIZER_MOBILE_HOME_HREF}
               prefetch
               onClick={() => setModeCookie(organizerArea ? "EVENT" : "ORGANIZER")}
-              className="flex h-9 items-center gap-1 rounded-full border border-[#dde9e1] bg-white px-3 text-[12px] font-semibold text-[#1f5e3a] shadow-[0_2px_8px_rgba(22,56,40,0.06)] active:bg-[#f4f8f5]"
+              className="relative flex h-9 items-center gap-1 rounded-full border border-[#dde9e1] bg-white px-3 text-[12px] font-semibold text-[#1f5e3a] shadow-[0_2px_8px_rgba(22,56,40,0.06)] active:bg-[#f4f8f5]"
             >
               <ArrowLeftRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
               <span className="whitespace-nowrap">
                 {organizerArea ? "利用者へ" : "主催者モードへ"}
               </span>
+              <Suspense fallback={null}>
+                <ModeSwitchUnreadDot />
+              </Suspense>
             </Link>
             <Suspense fallback={null}>
               <NotificationBell className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#dde9e1] bg-white text-[#163828] shadow-[0_2px_8px_rgba(22,56,40,0.06)] active:bg-[#f7fbf8] hover:bg-white hover:text-[#163828]" />

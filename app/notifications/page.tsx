@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useSearchParamsNoSuspend } from "@/lib/use-search-params-no-suspend";
+import { cn } from "@/lib/utils";
 import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { useSupabaseUser } from "@/hooks/use-supabase-user";
 import { ProfileEmptyCard } from "@/components/profile/profile-empty-card";
@@ -21,6 +24,10 @@ export default function NotificationsPage() {
   const [markingAll, setMarkingAll] = useState(false);
   const [authRequired, setAuthRequired] = useState(false);
   const { user, loading: authLoading } = useSupabaseUser();
+  // 利用者向け／主催者向け（主催者モードのベルから来たら主催者向け）
+  const searchParams = useSearchParamsNoSuspend();
+  const audience = searchParams.get("mode") === "organizer" ? "organizer" : "user";
+  const [otherUnread, setOtherUnread] = useState(0);
 
   const loginHref = getLoginUrl("/notifications");
 
@@ -31,7 +38,14 @@ export default function NotificationsPage() {
       return;
     }
     try {
-      const res = await fetchWithTimeout("/api/notifications");
+      const [res, countRes] = await Promise.all([
+        fetchWithTimeout(`/api/notifications?audience=${audience}`),
+        fetchWithTimeout(`/api/notifications?count=true&audience=${audience}`),
+      ]);
+      if (countRes.ok) {
+        const c = (await countRes.json().catch(() => ({}))) as { otherUnreadCount?: number };
+        setOtherUnread(c.otherUnreadCount ?? 0);
+      }
       if (res.status === 401) {
         setAuthRequired(true);
         return;
@@ -55,7 +69,7 @@ export default function NotificationsPage() {
     setLoading(true);
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
+  }, [user, audience]);
 
   const handleMarkAsRead = async (id: string) => {
     const res = await fetch(`/api/notifications/${id}/read`, { method: "PATCH" });
@@ -71,7 +85,7 @@ export default function NotificationsPage() {
     if (markingAll || unreadCount === 0) return;
     setMarkingAll(true);
     try {
-      const res = await fetch("/api/notifications/read-all", { method: "POST" });
+      const res = await fetch(`/api/notifications/read-all?audience=${audience}`, { method: "POST" });
       if (res.ok) {
         setNotifications((prev) =>
           prev.map((n) => ({ ...n, read_at: n.read_at ?? new Date().toISOString() }))
@@ -121,6 +135,38 @@ export default function NotificationsPage() {
   }
 
   return (
+    <>
+    {/* 利用者向け／主催者向けの切りかえ（もう一方に未読があれば点） */}
+    <div className="mx-auto w-full max-w-2xl px-4 pt-3">
+      <div className="flex rounded-full bg-[#efece2] p-1" role="tablist" aria-label="お知らせの種類">
+        {(
+          [
+            ["user", "利用者として", "/notifications"],
+            ["organizer", "主催者として", "/notifications?mode=organizer"],
+          ] as const
+        ).map(([key, label, href]) => {
+          const on = audience === key;
+          return (
+            <Link
+              key={key}
+              href={href}
+              replace
+              role="tab"
+              aria-selected={on}
+              className={cn(
+                "relative flex min-h-[38px] flex-1 items-center justify-center rounded-full text-[13px] font-bold transition",
+                on ? "bg-[#173f2c] text-[#f6ebc8] shadow-sm" : "text-[#5f6d64]",
+              )}
+            >
+              {label}
+              {!on && otherUnread > 0 ? (
+                <span className="ml-1.5 h-2 w-2 rounded-full bg-[#e5484d]" aria-label="未読があります" />
+              ) : null}
+            </Link>
+          );
+        })}
+      </div>
+    </div>
     <NotificationsView
       notifications={notifications}
       pendingForms={pendingForms}
@@ -131,5 +177,6 @@ export default function NotificationsPage() {
       onRespondFollow={handleRespondFollow}
       markingAll={markingAll}
     />
+    </>
   );
 }

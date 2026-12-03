@@ -20,6 +20,7 @@ import { ORGANIZER_MOBILE_HOME_HREF } from "@/lib/organizer/organizer-nav";
 import { setModeCookie } from "@/lib/mode-preference";
 import { shouldHidePcGlobalNav } from "@/lib/is-auth-route";
 import { ParticipationPassIcon } from "@/components/pass/ParticipationPassIcon";
+import { ModeSwitchUnreadDot } from "@/components/navigation/ModeSwitchUnreadDot";
 
 function isMissingAvatarColumnsError(message: string): boolean {
   return /participant_avatar_url|organizer_avatar_url|active_profile_role|42703/i.test(
@@ -247,10 +248,13 @@ function PcTopNavInner() {
           href={organizerArea ? "/" : ORGANIZER_ENTRY_HREF}
           prefetch
           onClick={() => setModeCookie(organizerArea ? "EVENT" : "ORGANIZER")}
-          className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[20px] border border-[#c9a54e]/60 bg-[#fbf6e8] px-3.5 text-[13px] font-semibold text-[#173f2c] transition hover:bg-[#f6ebc8]"
+          className="relative inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[20px] border border-[#c9a54e]/60 bg-[#fbf6e8] px-3.5 text-[13px] font-semibold text-[#173f2c] transition hover:bg-[#f6ebc8]"
         >
           <ArrowLeftRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
           {organizerArea ? "利用者モードへ" : "主催者モードへ"}
+          <Suspense fallback={null}>
+            <ModeSwitchUnreadDot />
+          </Suspense>
         </Link>
         <Link
           href="/pass"
