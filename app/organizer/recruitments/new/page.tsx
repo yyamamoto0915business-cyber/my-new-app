@@ -244,7 +244,7 @@ function RoleList({
   );
   return (
     <div>
-      <div className="mb-[9px] flex flex-col gap-[8px] min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-2">
+      <div className="mb-[9px] flex flex-col gap-[8px] @min-[600px]/form:grid @min-[600px]/form:grid-cols-2 @min-[600px]/form:gap-2">
         {roles.map((role, i) => (
           <div
             key={i}
@@ -1072,7 +1072,7 @@ function NewRecruitmentPageContent() {
       </FieldWrap>
       <FieldWrap>
         <Fl label="アイキャッチ画像" opt />
-        <div className="space-y-2 rounded-[10px] border border-[#ebe8e2] bg-[#fafaf8] p-2 min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:items-start min-[900px]:gap-3 min-[900px]:space-y-0 min-[900px]:rounded-[12px] min-[900px]:p-3">
+        <div className="space-y-2 rounded-[10px] border border-[#ebe8e2] bg-[#fafaf8] p-2 min-[900px]:rounded-[12px] min-[900px]:p-3 @min-[600px]/form:grid @min-[600px]/form:grid-cols-2 @min-[600px]/form:items-start @min-[600px]/form:gap-3 @min-[600px]/form:space-y-0">
           <EventImageInput
             url={form.imageUrl}
             onChangeUrl={(url) => update("imageUrl", url)}
@@ -1081,7 +1081,7 @@ function NewRecruitmentPageContent() {
             bare
             hint="一覧は代表画像のみ"
           />
-          <div className="border-t border-[#ebe8e2] pt-2 min-[900px]:border-t-0 min-[900px]:border-l min-[900px]:pt-0 min-[900px]:pl-3">
+          <div className="border-t border-[#ebe8e2] pt-2 @min-[600px]/form:border-t-0 @min-[600px]/form:border-l @min-[600px]/form:pt-0 @min-[600px]/form:pl-3">
             <EventGalleryImagesInput
               compact
               urls={form.galleryImages}
@@ -1146,7 +1146,7 @@ function NewRecruitmentPageContent() {
         </div>
       </FieldWrap>
       {form.kind === "vendor" ? (
-        <div className="min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-4">
+        <div className="@min-[600px]/form:grid @min-[600px]/form:grid-cols-2 @min-[600px]/form:gap-4">
           <FieldWrap>
             <Fl label="出店料" opt />
             <div role="radiogroup" aria-label="出店料" className="flex gap-1.5">
@@ -1173,7 +1173,7 @@ function NewRecruitmentPageContent() {
                 </button>
               ))}
             </div>
-            <div className="flex flex-wrap items-center gap-2 min-[900px]:flex-nowrap">
+            <div className="flex flex-wrap items-center gap-x-2 @min-[760px]/form:flex-nowrap">
             {form.feeMode === "paid" ? (
               <div className="mt-2 flex shrink-0 items-center gap-2">
                 <input
@@ -1220,7 +1220,7 @@ function NewRecruitmentPageContent() {
         </div>
       ) : null}
       {/* PC：集合場所と定員を横に並べて、縦の長さを減らす */}
-      <div className="min-[900px]:grid min-[900px]:grid-cols-[minmax(0,1fr)_auto] min-[900px]:gap-4">
+      <div className="@min-[640px]/form:grid @min-[640px]/form:grid-cols-[minmax(0,1fr)_auto] @min-[640px]/form:gap-4">
       <FieldWrap>
         <Fl label={vocab.placeLabel} opt />
         <input
@@ -1264,7 +1264,7 @@ function NewRecruitmentPageContent() {
       </button>
       <div className={moreOpen ? "mt-3" : "hidden"}>
       {/* PC：持ち物と支給を横に並べる */}
-      <div className="min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-4">
+      <div className="@min-[600px]/form:grid @min-[600px]/form:grid-cols-2 @min-[600px]/form:gap-4">
       <FieldWrap>
         <Fl label={vocab.itemsLabel} opt />
         <input
@@ -1425,7 +1425,7 @@ function NewRecruitmentPageContent() {
 
       {/* ── PC: stepped layout ── */}
       <div className="hidden min-h-0 min-[900px]:flex min-[900px]:flex-1 min-[900px]:overflow-hidden min-[900px]:border-t min-[900px]:border-[#e8e6e0]">
-        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-[#f7f6f2] px-6 pt-4 pb-16">
+        <div className="@container/page min-h-0 min-w-0 flex-1 overflow-y-auto bg-[#f7f6f2] px-6 pt-4 pb-16">
           {/* 見出し（スマホの作成画面と同じ「英字の小見出し＋明朝体の見出し」） */}
           <div className={`mx-auto mb-3 flex w-full flex-wrap items-baseline gap-x-3 gap-y-0.5 ${showPcPreview ? "max-w-[1120px]" : "max-w-[720px]"}`}>
             <OrgEyebrow>{vocab.eyebrow}</OrgEyebrow>
@@ -1435,8 +1435,13 @@ function NewRecruitmentPageContent() {
             <p className="text-[12px] text-[#6a7568]">{publishDone ? successPcPageSubtitle : pcPageSubtitle}</p>
           </div>
           {/* お店・キッチンカーの作成画面と同じ：左に入力のカード、右に「利用者にはこう見えます」 */}
-          <div className={showPcPreview ? "mx-auto grid w-full max-w-[1120px] grid-cols-[minmax(0,1fr)_360px] items-start gap-6" : ""}>
-          <div className="min-w-0">
+          <div className={showPcPreview ? "mx-auto w-full max-w-[1120px] @min-[1040px]/page:grid @min-[1040px]/page:grid-cols-[minmax(0,1fr)_360px] @min-[1040px]/page:items-start @min-[1040px]/page:gap-6" : ""}>
+          <div className="@container/form min-w-0">
+          {showPcPreview ? (
+            <div className="mb-3 @min-[1040px]/page:hidden">
+              <RecruitmentLivePreview role={previewRole} compact />
+            </div>
+          ) : null}
           {pcStep === 1 ? (
             <div className="flex w-full flex-col gap-3.5">
               <div className={PC_CARD}>
@@ -1569,7 +1574,11 @@ function NewRecruitmentPageContent() {
             )
           ) : null}
           </div>
-          {showPcPreview ? <RecruitmentLivePreview role={previewRole} progress={previewProgress} /> : null}
+          {showPcPreview ? (
+            <div className="sticky top-0 hidden self-start @min-[1040px]/page:block">
+              <RecruitmentLivePreview role={previewRole} progress={previewProgress} />
+            </div>
+          ) : null}
           </div>
         </div>
 
