@@ -39,7 +39,7 @@ import {
   selectFeaturedItems,
 } from "@/components/home/mobile/MobileFeaturedBanner";
 import { MobileUpcomingEvents } from "@/components/home/mobile/MobileUpcomingEvents";
-import { MobileNewStores } from "@/components/home/mobile/MobileNewStores";
+import { MobileNewArrivals } from "@/components/home/mobile/MobileNewArrivals";
 import { MobilePastEventsSection } from "@/components/home/mobile/MobilePastEventsSection";
 import { TownInfoKindFeed } from "@/components/home/TownInfoKindFeed";
 import { TownGallery } from "@/components/home/TownGallery";
@@ -434,7 +434,13 @@ export function HomeOtonami() {
                   excludeIds={featuredIds}
                 />
                 <MobileUpcomingEvents events={allEvents} loading={eventsSectionLoading} />
-                <MobileNewStores stores={stores} loading={storesLoading} />
+                <MobileNewArrivals
+                  events={allEvents}
+                  stores={stores}
+                  volunteers={volunteers}
+                  games={games}
+                  loading={bootLoading || storesLoading}
+                />
               </>
             )}
             <MobilePastEventsSection
