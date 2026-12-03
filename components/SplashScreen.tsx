@@ -833,6 +833,25 @@ export function SplashScreen() {
         .sp-bubble::before { content: ""; position: absolute; left: -6px; top: 50%; width: 10px; height: 10px; background: #fff; border-left: 1px solid rgba(201,165,78,.45); border-bottom: 1px solid rgba(201,165,78,.45); transform: translateY(-50%) rotate(45deg); }
         @media (prefers-reduced-motion: reduce) { .sp-mascot { animation: none; } }
         @media (max-height: 720px) { .sp-content { margin-top: 36px !important; gap: 12px !important; } .sp-mascot { width: 50px; height: 50px; } .sp-bubble { font-size: 11px; padding: 5px 9px; } }
+
+        /* ── 金の光沢 ── */
+        .sp-gold {
+          position: absolute; inset: 0; z-index: 1; pointer-events: none;
+          background:
+            radial-gradient(120% 70% at 85% 0%, rgba(232,200,120,.34) 0%, rgba(232,200,120,0) 60%),
+            radial-gradient(110% 60% at 0% 100%, rgba(222,186,110,.30) 0%, rgba(222,186,110,0) 62%),
+            linear-gradient(125deg, rgba(246,226,170,.30) 0%, rgba(255,251,240,0) 38%, rgba(240,214,150,.22) 62%, rgba(255,251,240,0) 82%, rgba(236,206,140,.28) 100%),
+            radial-gradient(rgba(201,165,78,.12) 0.8px, transparent 1px);
+          background-size: auto, auto, auto, 5px 5px;
+        }
+        .sp-gold-sheen {
+          position: absolute; inset: -20% -60%; z-index: 1; pointer-events: none;
+          background: linear-gradient(115deg, rgba(255,255,255,0) 40%, rgba(255,232,180,.7) 47%, rgba(255,250,235,.9) 50%, rgba(255,232,180,.7) 53%, rgba(255,255,255,0) 60%);
+          animation: spSheen 10s ease-in-out 1.2s infinite;
+          mix-blend-mode: soft-light;
+        }
+        @keyframes spSheen { 0% { transform: translateX(-45%); } 55%, 100% { transform: translateX(45%); } }
+        @media (prefers-reduced-motion: reduce) { .sp-gold-sheen { animation: none; opacity: 0; } }
       `}</style>
 
       <div
@@ -856,6 +875,10 @@ export function SplashScreen() {
         />
 
         {/* Layer 1.5: 下に淡いまち並み（空いた所をやわらかく埋める） */}
+        {/* 金の光沢（ななめの金色・ゆっくり流れる光の帯・細かい金の粒） */}
+        <div className="sp-gold" aria-hidden />
+        <div className="sp-gold-sheen" aria-hidden />
+
         <SplashTownscape />
 
         {/* Layer 2: sakura petal canvas */}
