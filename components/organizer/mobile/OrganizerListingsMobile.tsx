@@ -23,14 +23,13 @@ import {
   Eye,
   Send,
 } from "lucide-react";
-import type { BillingSummary, DashboardEvent, DashboardResponse } from "@/app/api/organizer/dashboard/route";
+import type { DashboardEvent, DashboardResponse } from "@/app/api/organizer/dashboard/route";
 import type { RecruitmentDashboardResponse } from "@/app/api/organizer/recruitments-dashboard/route";
 import type { StoreRecord } from "@/lib/stores/types";
 import { EventThumbnail } from "@/components/event-thumbnail";
 import { cn } from "@/lib/utils";
 import { ORG_SERIF, OrgEyebrow } from "@/components/organizer/mobile/organizer-theme";
 import { EventDateTile, eventTiming, todayJst } from "@/components/organizer/mobile/event-date";
-import { EventActionsSheet } from "@/components/organizer/mobile/EventActionsSheet";
 import { LISTING_KINDS, LISTING_KIND_META, type ListingKind } from "@/components/organizer/mobile/listing-kinds";
 import type { OrganizerGame } from "@/lib/organizer/games";
 
@@ -209,13 +208,11 @@ function statusText(item: Listing): string {
 function ListingRow({
   item,
   today,
-  onOpenEvent,
   onMore,
   showKind = false,
 }: {
   item: Listing;
   today: string;
-  onOpenEvent: (eventId: string) => void;
   /** 種類が混ざるまとまり（終わったもの）では、行に種類の名前を出す */
   showKind?: boolean;
   /** イベント以外：右の「…」で、編集・公開ページのメニューを出す */
@@ -290,13 +287,12 @@ function ListingRow({
     </>
   );
   const rowClass = "flex w-full items-center gap-3 px-3 py-2.5 text-left active:bg-[#f6f9f5]";
-  // イベントは、押すと操作のシート（公開・スタッフ募集・編集・ポイントなど）を出す。ほかは編集の画面へ
+  // イベントは、押すとイベントの管理の画面（公開・申し込み・当日の受付・スタッフ募集など）へ。ほかは編集の画面へ
   if (item.event) {
-    const eventId = item.event.id;
     return (
-      <button type="button" onClick={() => onOpenEvent(eventId)} className={rowClass} aria-haspopup="dialog">
+      <Link href={`/organizer/events/${item.event.id}/manage`} className={rowClass}>
         {body}
-      </button>
+      </Link>
     );
   }
   if (!onMore) {
@@ -323,7 +319,7 @@ function ListingRow({
   );
 }
 
-/** お店・キッチンカー・募集の行の「…」から出すメニュー（下から出る）。イベントは行を押すと操作のシート（EventActionsSheet） */
+/** お店・キッチンカー・募集の行の「…」から出すメニュー（下から出る）。イベントは行を押すとイベントの管理の画面 */
 function ListingMenu({ item, onClose, onDeleted }: { item: Listing | null; onClose: () => void; onDeleted: () => void }) {
   const [deleting, setDeleting] = useState(false);
   /** 下書きのゲームは、ここから消せる（下書きがたまっても一覧をすっきりさせる） */
@@ -541,12 +537,9 @@ export function OrganizerListingsMobile() {
   const [barH, setBarH] = useState(0);
   const [today] = useState(todayJst);
   const [rawEvents, setRawEvents] = useState<DashboardEvent[]>([]);
-  const [billingSummary, setBillingSummary] = useState<BillingSummary | null>(null);
   const [archiveMode, setArchiveMode] = useState(false);
-  const [sheetEventId, setSheetEventId] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const reload = useCallback(() => setReloadKey((n) => n + 1), []);
-  const closeSheet = useCallback(() => setSheetEventId(null), []);
 
   // イベント管理（スマホ）から移ってきたとき（?kind=event）は、イベントだけに絞って開く
   useEffect(() => {
@@ -567,7 +560,6 @@ export function OrganizerListingsMobile() {
     ]).then(([events, stores, recruitments, games]) => {
       if (signal.aborted) return;
       setRawEvents(events?.events ?? []);
-      setBillingSummary(events?.billingSummary ?? null);
       const all = [
         ...fromEvents((events?.events ?? []).filter((e) => !isArchivedEvent(e))),
         ...fromStores(stores?.stores ?? null),
@@ -606,7 +598,6 @@ export function OrganizerListingsMobile() {
   }, [archiveMode]);
 
   const archivedEvents = useMemo(() => rawEvents.filter(isArchivedEvent), [rawEvents]);
-  const sheetEvent = sheetEventId ? rawEvents.find((e) => e.id === sheetEventId) ?? null : null;
 
   /** タブで使う状態：日付の過ぎたイベントは、下書きでも「終了」に数える（下の「終わったもの」とそろえる） */
   const tabStatus = (i: Listing): Status => (groupOf(i, today) === "ended" ? "ended" : i.status);
@@ -740,7 +731,7 @@ export function OrganizerListingsMobile() {
             <ul className="divide-y divide-[#eef1ec] overflow-hidden rounded-[20px] border border-[#ebeee8] bg-white">
               {fromEvents(archivedEvents).map((item) => (
                 <li key={item.id}>
-                  <ListingRow item={item} today={today} onOpenEvent={setSheetEventId} />
+                  <ListingRow item={item} today={today} />
                 </li>
               ))}
             </ul>
@@ -936,7 +927,7 @@ export function OrganizerListingsMobile() {
                           <ListingRow
                             item={item}
                             today={today}
-                            onOpenEvent={setSheetEventId}
+                           
                             onMore={setMenuItem}
                             showKind={!meta.kind}
                           />
@@ -955,15 +946,6 @@ export function OrganizerListingsMobile() {
       )}
 
       <ListingMenu item={menuItem} onClose={closeMenu} onDeleted={reload} />
-      {sheetEvent ? (
-        <EventActionsSheet
-          event={sheetEvent}
-          billingSummary={billingSummary}
-          archiveBoxMode={isArchivedEvent(sheetEvent)}
-          onClose={closeSheet}
-          onRefresh={reload}
-        />
-      ) : null}
     </div>
   );
 }
