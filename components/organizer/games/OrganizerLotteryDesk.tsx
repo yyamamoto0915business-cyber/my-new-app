@@ -5,6 +5,7 @@ import { Dices, Gift, RotateCcw, Users, X } from "lucide-react";
 import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import type { LotteryPhase } from "@/lib/organizer/lottery";
 import type { LotteryAdminState } from "@/lib/organizer/lottery-play";
+import { MascotLoading } from "@/components/common/MascotLoading";
 
 /** 抽選ゲームの管理（参加した人・賞ごとの抽選・結果発表の切りかえ） */
 export function OrganizerLotteryDesk({ gameId, gameType }: { gameId: string; gameType: string }) {
@@ -54,7 +55,7 @@ export function OrganizerLotteryDesk({ gameId, gameType }: { gameId: string; gam
     return (
       <section className="org-game-editor__panel">
         <h2>抽選</h2>
-        {error ? <p className="org-game-editor__note">{error}</p> : <p className="org-game-editor__empty">読み込み中…</p>}
+        {error ? <p className="org-game-editor__note">{error}</p> : <MascotLoading variant="inline" />}
       </section>
     );
   }

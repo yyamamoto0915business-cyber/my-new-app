@@ -17,6 +17,7 @@ import {
   type EventFormStep,
 } from "@/components/organizer/events/event-form-ui";
 import { validateOnlineEventFormFields } from "@/lib/event-online-validation";
+import { MascotLoading } from "@/components/common/MascotLoading";
 
 type FormErrors = Partial<Record<keyof EventFormData, string>>;
 
@@ -360,10 +361,7 @@ export default function EditEventPage() {
 
   if (loading || !form) {
     return (
-      <div className="space-y-6 pb-24 min-[900px]:pb-0">
-        <div className="h-32 animate-pulse rounded-2xl bg-slate-200/80" />
-        <div className="h-96 animate-pulse rounded-2xl bg-slate-200/80" />
-      </div>
+      <MascotLoading label="イベントを読み込んでいます…" />
     );
   }
 

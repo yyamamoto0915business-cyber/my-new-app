@@ -41,6 +41,7 @@ import {
 } from "@/lib/organizer/game-tokens";
 import type { OrganizerGame, OrganizerGameSpot } from "@/lib/organizer/games";
 import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
+import { MascotLoading } from "@/components/common/MascotLoading";
 
 /** 作成画面を開き直して、保存した内容を直せるゲーム（スタンプラリーは別の入口）。 */
 const DRAFT_EDIT_TYPES = new Set<string>(["quiz", "mystery", "mission", "photo", "checkin", "coupon", "vote", "lottery", "survey", "tournament"]);
@@ -346,9 +347,7 @@ export function OrganizerGameEditor() {
 
   if (loading) {
     return (
-      <div className="rounded-2xl border border-[#d5e2d8] bg-white px-4 py-12 text-center text-[13px] text-[#566358]">
-        ゲームを読み込んでいます…
-      </div>
+      <MascotLoading label="ゲームを読み込んでいます…" />
     );
   }
 

@@ -5,6 +5,7 @@ import { Eye, EyeOff, Flag, Loader2, Plus, Star, StarOff, Trophy } from "lucide-
 import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { VOTE_BODY_MAX, VOTE_PHASES, type VotePhase } from "@/lib/organizer/vote";
 import type { VoteAdminIdea, VoteAdminState } from "@/lib/organizer/vote-play";
+import { MascotLoading } from "@/components/common/MascotLoading";
 
 type Filter = "all" | "candidate" | "hidden";
 
@@ -55,7 +56,7 @@ export function OrganizerVoteDesk({ gameId, gameType }: { gameId: string; gameTy
     return (
       <section className="org-game-editor__panel">
         <h2>投票の管理</h2>
-        {error ? <p className="org-game-editor__note">{error}</p> : <p className="org-game-editor__empty">読み込み中…</p>}
+        {error ? <p className="org-game-editor__note">{error}</p> : <MascotLoading variant="inline" />}
       </section>
     );
   }

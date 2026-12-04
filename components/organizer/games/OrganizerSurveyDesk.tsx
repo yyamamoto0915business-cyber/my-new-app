@@ -5,6 +5,7 @@ import { Download, RefreshCw } from "lucide-react";
 import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { SurveyResultBars } from "@/components/play/PlaySurvey";
 import type { SurveyAdminState } from "@/lib/organizer/survey-play";
+import { MascotLoading } from "@/components/common/MascotLoading";
 
 function csvCell(value: string) {
   return /[",\n\r]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
@@ -63,7 +64,7 @@ export function OrganizerSurveyDesk({ gameId, gameType }: { gameId: string; game
     return (
       <section className="org-game-editor__panel">
         <h2>アンケートの結果</h2>
-        {error ? <p className="org-game-editor__note">{error}</p> : <p className="org-game-editor__empty">読み込み中…</p>}
+        {error ? <p className="org-game-editor__note">{error}</p> : <MascotLoading variant="inline" />}
       </section>
     );
   }
