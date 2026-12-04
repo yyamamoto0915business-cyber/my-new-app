@@ -31,7 +31,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { OrganizerWorkspacePageHeader } from "@/components/organizer/OrganizerWorkspacePageHeader";
 import { GameQrCard } from "@/components/organizer/games/GameQrCard";
 import { OrganizerCouponUses } from "@/components/organizer/games/OrganizerCouponUses";
 import { OrganizerMissionPhotos } from "@/components/organizer/games/OrganizerMissionPhotos";
@@ -125,36 +124,25 @@ const EDITOR_CSS = `
 .ge-layout .org-game-editor__panel { border-radius: 1.35rem; border-color: #e6e1d2; padding: 1.1rem 1.05rem 1.15rem; box-shadow: 0 6px 20px rgba(22, 56, 40, 0.06); }
 .ge-layout .org-game-editor__panel h2 { font-family: var(--font-serif-display), "Shippori Mincho", serif; font-size: 1.1rem; font-weight: 600; letter-spacing: 0.04em; color: #173f2c; }
 .ge-layout .org-game-editor__panel-head { margin-bottom: 0.7rem; }
-.ge-side { display: none; }
-/* PC だけ：右に操作の欄を固定して、左は状態と中身に集中させる */
+/* スマホ・タブレット：上から カード → 参加の案内 → 管理 */
+.ge-layout { display: grid; gap: 1rem; }
+.ge-guide, .ge-work { display: grid; gap: 1rem; min-width: 0; align-content: start; }
+.ge-work:empty { display: none; }
+/* PC：上に題名とボタンのカード、左に管理（投票など）、右に参加の案内を固定 */
 @media (min-width: 1100px) {
-  .ge-layout { display: grid; grid-template-columns: minmax(0, 1fr) 17.5rem; gap: 1.25rem; align-items: start; }
-  .ge-hero { grid-template-columns: auto minmax(0, 1fr); column-gap: 1.35rem; row-gap: 0.9rem; align-items: center; padding: 1.4rem 1.5rem; }
+  .ge-layout { grid-template-columns: minmax(0, 1fr) 23.5rem; grid-template-areas: "hero hero" "work guide"; gap: 1.25rem; align-items: start; }
+  .ge-layout:not(:has(.ge-work > *)) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "hero" "guide"; }
+  .ge-hero { grid-area: hero; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 1.5rem; row-gap: 0.9rem; align-items: center; padding: 1.4rem 3.6rem 1.4rem 1.5rem; }
+  .ge-work { grid-area: work; }
+  .ge-guide { grid-area: guide; position: sticky; top: 5.5rem; }
+  .ge-layout:not(:has(.ge-work > *)) .ge-guide { position: static; }
   .ge-hero__top { display: contents; }
-  .ge-hero__cover { width: 120px; height: 120px; }
+  .ge-hero__cover { width: 116px; height: 116px; }
   .ge-hero:not(.is-live) .ge-hero__cover { grid-row: span 2; }
-  .ge-hero__lead { font-size: 1.05rem; }
+  .ge-hero__name { font-size: 1.5rem; }
   .ge-steps { grid-column: 2; max-width: 26rem; }
-  .ge-hero__actions, .ge-hero__tools { display: none; }
-  .ge-side { position: sticky; top: 5.5rem; display: grid; gap: 0.9rem; }
-  .ge-side__card { border-radius: 1.1rem; border: 1px solid #e3ebe5; background: #fff; padding: 1.1rem; box-shadow: 0 8px 22px -18px rgba(30, 60, 40, 0.35); }
-  .ge-side__eyebrow { margin: 0; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; color: #8a6418; }
-  .ge-side__eyebrow.is-live { color: #1f6b43; }
-  .ge-side__card h2 { margin: 0.25rem 0 0; font-size: 1rem; font-weight: 800; color: #2b3a2e; }
-  .ge-side__card > p:not(.ge-side__eyebrow) { margin: 0.3rem 0 0; font-size: 0.78rem; line-height: 1.6; color: #6a7568; }
-  .ge-side__actions { display: grid; gap: 0.5rem; margin-top: 0.95rem; }
-  .ge-side__tools { display: grid; padding: 0.4rem; }
-  .ge-side__tool { display: flex; align-items: center; gap: 0.7rem; width: 100%; border: 0; border-radius: 0.8rem; background: none; padding: 0.6rem 0.65rem; text-align: left; text-decoration: none; color: #2b3a2e; cursor: pointer; transition: background 0.12s ease; }
-  .ge-side__tool:hover { background: #f3f7f4; }
-  .ge-side__tool:disabled { opacity: 0.6; cursor: default; }
-  .ge-side__tool-icon { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 0.7rem; background: #eef4f0; color: #2d7a4f; }
-  .ge-side__tool-text { flex: 1; min-width: 0; }
-  .ge-side__tool b { display: block; font-size: 0.85rem; }
-  .ge-side__tool small { display: block; font-size: 0.72rem; color: #7a857b; }
-  .ge-side__tool > svg { flex: none; color: #b3bdb5; }
-  .ge-side__tool--danger { color: #8a3b3b; }
-  .ge-side__tool--danger:hover { background: #fbf2f2; }
-  .ge-side__tool--danger .ge-side__tool-icon { background: #fbeeee; color: #a14646; }
+  .ge-hero__actions { grid-column: 3; grid-row: 1; display: grid; grid-template-columns: 1fr; gap: 0.5rem; min-width: 13rem; }
+  .ge-hero__actions .ge-btn { min-width: 0; }
   .ge-btn { cursor: pointer; }
   .ge-btn:hover { box-shadow: 0 6px 14px -8px rgba(30, 80, 50, 0.45); }
   .ge-btn--primary:hover { filter: brightness(1.05); }
@@ -440,19 +428,13 @@ export function OrganizerGameEditor() {
         掲載管理に戻る
       </Link>
 
-      {/* スマホは名前を下のカードの中に出すので、大きな見出しは PC だけ */}
-      <div className="max-[899px]:hidden">
-        <OrganizerWorkspacePageHeader
-          title={game.name}
-          subtitle={game.eventTitle ? `${game.typeLabel}・${game.eventTitle}` : game.typeLabel}
-        />
-      </div>
+      {/* 題名はカードの中に1回だけ（前は PC で上の見出しとカードに2回出ていた） */}
+      <h1 className="sr-only">{game.name}</h1>
 
       <style>{EDITOR_CSS}</style>
       {error ? <p className="org-store-intro__error">{error}</p> : null}
 
       <div className="ge-layout">
-      <div className="min-w-0 space-y-4">
 
       <section className={`ge-hero${live ? " is-live" : ""}`}>
         {/* 強い操作（非公開・合言葉のリセット）は「…」の中にまとめ、押し間違えを防ぐ */}
@@ -510,12 +492,9 @@ export function OrganizerGameEditor() {
               <i aria-hidden />
               {live ? "公開中" : "下書き"}
             </span>
-            <p className="ge-hero__name min-[900px]:hidden">
+            <p className="ge-hero__name">
               <small>{game.eventTitle ? `${game.typeLabel}・${game.eventTitle}` : game.typeLabel}</small>
               {game.name}
-            </p>
-            <p className="ge-hero__lead max-[899px]:hidden">
-              {live ? "参加者が遊べる状態です。" : "まだ参加者には見えません。"}
             </p>
             <p className="ge-hero__period">
               <CalendarDays className="h-3.5 w-3.5" aria-hidden />
@@ -550,6 +529,8 @@ export function OrganizerGameEditor() {
 
       </section>
 
+      {/* 参加の案内（数字・参加コード・QR・申し込んだ人）。PC では右に固定 */}
+      <div className="ge-guide">
       {/* 数字：参加している人（と申し込んだ人）。押すとデータの画面へ */}
       {live || playerCount > 0 ? (
         <div className="grid grid-cols-2 gap-2">
@@ -589,7 +570,6 @@ export function OrganizerGameEditor() {
       {live ? (
         <section className="org-game-editor__panel">
           <h2>参加の案内</h2>
-          <p className="max-[899px]:hidden">会場の入口やチラシにQRを貼ります。QRを読めない人には、参加コードを伝えてください。</p>
           <div className="mt-2.5">
             <GameJoinCodePanel gameId={game.id} published={live} />
           </div>
@@ -669,6 +649,10 @@ export function OrganizerGameEditor() {
         </section>
       ) : null}
 
+      </div>
+
+      {/* 管理（投票・くじ・スポットなど）。PC では左の広い欄 */}
+      <div className="ge-work">
       <OrganizerCouponUses gameId={game.id} gameType={game.type} />
       <OrganizerMissionPhotos gameId={game.id} gameType={game.type} />
       <OrganizerMissionTexts gameId={game.id} gameType={game.type} />
@@ -797,22 +781,6 @@ export function OrganizerGameEditor() {
       ) : null}
       </div>
 
-      <aside className="ge-side" aria-label="このゲームの操作">
-        <div className="ge-side__card">
-          <p className={`ge-side__eyebrow${live ? " is-live" : ""}`}>次にすること</p>
-          <h2>{live ? "参加者に届ける" : "内容を確かめて公開する"}</h2>
-          <p>
-            {live
-              ? "QRを会場に貼るか、参加コードを伝えてください。"
-              : "公開すると、参加用QRと参加コードが出ます。"}
-          </p>
-          <div className="ge-side__actions">
-            {primaryAction}
-            {editAction}
-          </div>
-        </div>
-
-      </aside>
       </div>
 
     </div>

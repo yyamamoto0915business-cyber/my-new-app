@@ -51,7 +51,7 @@ export function GameJoinCodePanel({ gameId, published }: { gameId: string; publi
       <p className="text-[11px] font-bold tracking-[0.08em] text-[#a3812f]">参加コード</p>
       <div className="mt-1 flex items-center gap-3">
         <b
-          className="min-w-0 flex-1 text-[30px] font-bold leading-none tracking-[0.28em] text-[#173f2c] tabular-nums"
+          className="min-w-0 flex-1 whitespace-nowrap text-[26px] font-bold leading-none tracking-[0.2em] text-[#173f2c] tabular-nums"
           style={{ fontFamily: "var(--font-serif-display), 'Shippori Mincho', serif" }}
         >
           {code ?? (busy ? <Loader2 className="h-6 w-6 animate-spin text-[#a3812f]" aria-label="用意しています" /> : "——")}
