@@ -83,7 +83,8 @@ function KindTile({
       </span>
       <span
         className={cn(
-          "block whitespace-nowrap text-[8.5px] font-semibold uppercase",
+          "whitespace-nowrap text-[8.5px] font-semibold uppercase",
+          size === "sm" ? "hidden" : "block",
           size === "sm" ? "mt-1.5" : "mt-2",
           size === "sm" ? "tracking-[0.14em]" : "tracking-[0.24em]",
           active ? "text-[#e3c97f]" : "text-[#b0913f]",
@@ -94,9 +95,10 @@ function KindTile({
       </span>
       <span
         className={cn(
-          "mt-0.5 block whitespace-nowrap font-semibold leading-tight",
+          "block whitespace-nowrap font-semibold leading-tight",
+          size === "sm" ? "mt-1.5" : "mt-0.5",
           size === "sm" ? "text-[14px]" : "text-[16px]",
-          active ? "text-[#f6ebc8]" : "text-[#163828]",
+          active ? "text-[#e9d495]" : "text-[#8a6a1f]",
         )}
         style={{ fontFamily: SERIF }}
       >
