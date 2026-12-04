@@ -6,6 +6,7 @@ import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { SurveyResultBars } from "@/components/play/PlaySurvey";
 import type { SurveyAdminState } from "@/lib/organizer/survey-play";
 import { MascotLoading } from "@/components/common/MascotLoading";
+import { DeskStats } from "@/components/organizer/games/DeskStats";
 
 function csvCell(value: string) {
   return /[",\n\r]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
@@ -106,11 +107,14 @@ export function OrganizerSurveyDesk({ gameId, gameType }: { gameId: string; game
       <div className="org-game-editor__panel-head">
         <div>
           <h2>アンケートの結果</h2>
-          <p>
-            答えた人 {state.responses}人 ・ {state.phase === "open" ? "受付中" : "締め切り"}
-          </p>
         </div>
       </div>
+      <DeskStats
+        stats={[
+          { label: "答えた人", value: state.responses, unit: "人" },
+          { label: "いまの状態", value: state.phase === "open" ? "受付中" : "締め切り", tone: "status" },
+        ]}
+      />
 
       {error ? <p className="mb-3 rounded-xl bg-[#fdecec] px-3 py-2 text-[12.5px] text-[#b91c1c]">{error}</p> : null}
 

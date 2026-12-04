@@ -6,6 +6,7 @@ import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import type { LotteryPhase } from "@/lib/organizer/lottery";
 import type { LotteryAdminState } from "@/lib/organizer/lottery-play";
 import { MascotLoading } from "@/components/common/MascotLoading";
+import { DeskStats } from "@/components/organizer/games/DeskStats";
 
 /** 抽選ゲームの管理（参加した人・賞ごとの抽選・結果発表の切りかえ） */
 export function OrganizerLotteryDesk({ gameId, gameType }: { gameId: string; gameType: string }) {
@@ -99,12 +100,15 @@ export function OrganizerLotteryDesk({ gameId, gameType }: { gameId: string; gam
       <div className="org-game-editor__panel-head">
         <div>
           <h2>抽選</h2>
-          <p>
-            参加した人 {state.entrants.length}人 ・ 当選 {drawnTotal}人 ・{" "}
-            {state.phase === "result" ? "結果発表中" : "受付中"}
-          </p>
         </div>
       </div>
+      <DeskStats
+        stats={[
+          { label: "参加した人", value: state.entrants.length, unit: "人" },
+          { label: "当選", value: drawnTotal, unit: "人" },
+          { label: "いまの状態", value: state.phase === "result" ? "結果発表中" : "受付中", tone: "status" },
+        ]}
+      />
 
       {error ? <p className="mb-3 rounded-xl bg-[#fdecec] px-3 py-2 text-[12.5px] text-[#b91c1c]">{error}</p> : null}
 

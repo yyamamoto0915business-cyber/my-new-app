@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Eye, EyeOff, Flag, Loader2, Plus, Star, StarOff, Trophy } from "lucide-react";
+import { ArrowRight, Check, Eye, EyeOff, Flag, Loader2, Plus, Star, StarOff, Trophy } from "lucide-react";
+import { DeskStats } from "@/components/organizer/games/DeskStats";
 import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { VOTE_BODY_MAX, VOTE_PHASES, type VotePhase } from "@/lib/organizer/vote";
 import type { VoteAdminIdea, VoteAdminState } from "@/lib/organizer/vote-play";
@@ -83,80 +84,123 @@ export function OrganizerVoteDesk({ gameId, gameType }: { gameId: string; gameTy
     void request("PATCH", { ideaId: idea.id, ...change }, idea.id);
   }
 
+  const visibleIdeas = state.ideas.filter((i) => !i.hidden);
+  const hiddenCount = state.ideas.length - visibleIdeas.length;
+  const phaseIndex = Math.max(0, VOTE_PHASES.findIndex((p) => p.id === phase));
+  const needMore = Math.max(0, 2 - candidates.length);
+
   return (
     <section className="org-game-editor__panel">
       <div className="org-game-editor__panel-head">
         <div>
           <h2>投票の管理</h2>
-          <p>
-            届いた案 {state.ideas.filter((i) => !i.hidden).length}件 ・ 候補 {candidates.length}件 ・ 投票した人 {state.voterCount}人
-          </p>
         </div>
       </div>
 
-      <ol className="mb-4 grid grid-cols-3 gap-2" aria-label="段階">
+      <DeskStats
+        stats={[
+          { label: "届いた案", value: visibleIdeas.length, unit: "件" },
+          { label: "候補", value: candidates.length, unit: "件" },
+          { label: "投票した人", value: state.voterCount, unit: "人" },
+        ]}
+      />
+
+      {/* 段階：細い線で今どこかを見せる。押すと前の段階にも戻せる */}
+      <ol className="mb-3 flex items-start" aria-label="段階">
         {VOTE_PHASES.map((p, index) => {
-          const active = p.id === phase;
+          const active = index === phaseIndex;
+          const done = index < phaseIndex;
           return (
-            <li key={p.id}>
+            <li key={p.id} className="relative flex flex-1 flex-col items-center text-center">
+              {index > 0 ? (
+                <span
+                  aria-hidden
+                  className={`absolute right-1/2 top-[13px] h-[3px] w-full rounded-full ${index <= phaseIndex ? "bg-[#2e8a5a]" : "bg-[#e3e8e2]"}`}
+                />
+              ) : null}
               <button
                 type="button"
                 onClick={() => (active ? undefined : void changePhase(p.id))}
-                disabled={busy !== null}
+                disabled={busy !== null || active}
                 aria-current={active ? "step" : undefined}
-                className={`flex w-full flex-col items-start rounded-xl border px-3 py-2.5 text-left transition ${
-                  active ? "border-[#2e8a5a] bg-[#eaf4ee]" : "border-[#e3e8e2] bg-white hover:border-[#9cc9ad]"
-                }`}
+                className="relative z-[1] flex flex-col items-center gap-1 disabled:cursor-default"
               >
-                <span className="text-[11px] font-semibold text-[#6a7a70]">{index + 1}</span>
-                <span className="text-[13.5px] font-bold text-[#1e3828]">
-                  {busy === `phase-${p.id}` ? "切りかえ中…" : p.label}
+                <span
+                  className={`flex h-7 w-7 items-center justify-center rounded-full border-2 text-[12px] font-bold ${
+                    active
+                      ? "border-[#2e8a5a] bg-[#2e8a5a] text-white shadow-[0_0_0_4px_rgba(46,138,90,0.15)]"
+                      : done
+                        ? "border-[#2e8a5a] bg-white text-[#2e8a5a]"
+                        : "border-[#dfe5de] bg-white text-[#9aa39b]"
+                  }`}
+                >
+                  {busy === `phase-${p.id}` ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : done ? <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden /> : index + 1}
                 </span>
-                <span className="mt-0.5 text-[11px] leading-snug text-[#6a7a70]">{p.description}</span>
+                <span className={`text-[12px] font-bold ${active ? "text-[#1e3828]" : "text-[#8a978f]"}`}>{p.label}</span>
               </button>
             </li>
           );
         })}
       </ol>
 
-      {phase === "collect" ? (
-        <p className="org-game-editor__note">
-          届いた案の ☆ を押すと投票の候補になります。候補が2つ以上になったら「投票」に切りかえられます。
-        </p>
-      ) : null}
-
-      <form onSubmit={addCandidate} className="mb-3 flex gap-2">
-        <input
-          value={candidate}
-          onChange={(e) => setCandidate(e.target.value.slice(0, VOTE_BODY_MAX))}
-          placeholder="主催者から候補を足す"
-          className="min-w-0 flex-1 rounded-lg border border-[#d8e4dc] px-3 py-2 text-[14px] outline-none focus:border-[#2e8a5a]"
-        />
-        <button type="submit" disabled={!candidate.trim() || busy !== null} className="ge-btn">
-          <Plus className="h-4 w-4" aria-hidden />
-          足す
-        </button>
-      </form>
+      {/* 次にすること：ボタンは1つだけ */}
+      <div className="mb-4 rounded-[16px] border border-[#dcebe1] bg-[#f6faf7] px-3.5 py-3">
+        <p className="text-[12px] text-[#4a5a50]">{VOTE_PHASES[phaseIndex]?.description}</p>
+        {phase === "collect" ? (
+          needMore > 0 ? (
+            <p className="mt-1.5 flex items-center gap-1.5 text-[13px] font-bold text-[#8a6510]">
+              <Star className="h-4 w-4 fill-[#c9a227] text-[#c9a227]" aria-hidden />
+              届いた案の ☆ を押して、あと{needMore}つ候補を選ぶと投票をはじめられます
+            </p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void changePhase("vote")}
+              disabled={busy !== null}
+              className="ge-btn ge-btn--primary mt-2 w-full"
+            >
+              <ArrowRight className="h-4 w-4" aria-hidden />
+              候補{candidates.length}件で投票をはじめる
+            </button>
+          )
+        ) : phase === "vote" ? (
+          <button
+            type="button"
+            onClick={() => void changePhase("result")}
+            disabled={busy !== null}
+            className="ge-btn ge-btn--primary mt-2 w-full"
+          >
+            <Trophy className="h-4 w-4" aria-hidden />
+            結果を発表する
+          </button>
+        ) : (
+          <p className="mt-1.5 flex items-center gap-1.5 text-[13px] font-bold text-[#2d7a4f]">
+            <Check className="h-4 w-4" aria-hidden />
+            結果を発表しています。参加者の画面に1位が出ています
+          </p>
+        )}
+      </div>
 
       <div className="mb-2 flex gap-1.5" role="tablist">
         {(
           [
-            ["all", "すべて"],
-            ["candidate", "候補"],
-            ["hidden", "隠した案"],
+            ["all", "すべて", state.ideas.length],
+            ["candidate", "候補", candidates.length],
+            ["hidden", "隠した案", hiddenCount],
           ] as const
-        ).map(([id, label]) => (
+        ).map(([id, label, count]) => (
           <button
             key={id}
             type="button"
             role="tab"
             aria-selected={filter === id}
             onClick={() => setFilter(id)}
-            className={`rounded-full px-3 py-1 text-[12px] font-semibold ${
+            className={`min-h-[34px] rounded-full px-3 text-[12.5px] font-semibold ${
               filter === id ? "bg-[#2e8a5a] text-white" : "bg-[#f1f4f0] text-[#4a5a50]"
             }`}
           >
             {label}
+            <span className={`ml-1 tabular-nums ${filter === id ? "text-white/80" : "text-[#8a978f]"}`}>{count}</span>
           </button>
         ))}
       </div>
@@ -205,6 +249,19 @@ export function OrganizerVoteDesk({ gameId, gameType }: { gameId: string; gameTy
           </li>
         ))}
       </ul>
+
+      <form onSubmit={addCandidate} className="mt-2.5 flex gap-2">
+        <input
+          value={candidate}
+          onChange={(e) => setCandidate(e.target.value.slice(0, VOTE_BODY_MAX))}
+          placeholder="主催者から候補を足す"
+          className="min-w-0 flex-1 rounded-[12px] border border-[#d8e4dc] bg-white px-3 py-2 text-[16px] outline-none focus:border-[#2e8a5a]"
+        />
+        <button type="submit" disabled={!candidate.trim() || busy !== null} className="ge-btn">
+          <Plus className="h-4 w-4" aria-hidden />
+          足す
+        </button>
+      </form>
 
       {phase !== "collect" && state.results.length > 0 ? (
         <div className="mt-4 rounded-xl bg-[#fbf7ea] px-3.5 py-3">
