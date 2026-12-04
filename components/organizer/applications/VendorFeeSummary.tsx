@@ -16,12 +16,25 @@ function nameOf(a: Application): string {
   return a.user?.display_name?.trim() || a.user?.email?.split("@")[0] || "出店者";
 }
 
-export function feeChipOf(a: Application, feeOnline: boolean): { label: string; className: string } | null {
+/** 一覧の札。short はスマホの名前の行に置く短い言葉 */
+export function feeChipOf(
+  a: Application,
+  feeOnline: boolean
+): { label: string; short: string; className: string } | null {
   if (!feeOnline) return null;
-  if (a.fee_payment?.status === "paid") return { label: "出店料 支払い済み", className: "bg-[#e6f4ea] text-[#1f6a42]" };
-  if (a.fee_payment?.status === "refunded") return { label: "出店料 返金済み", className: "bg-[#f1efea] text-[#6b6762]" };
-  if (DUE.has(a.status)) return { label: "出店料 まだ", className: "bg-[#fbe7dc] text-[#b04c22]" };
+  if (a.fee_payment?.status === "paid")
+    return { label: "出店料 支払い済み", short: "支払い済み", className: "bg-[#e6f4ea] text-[#1f6a42]" };
+  if (a.fee_payment?.status === "refunded")
+    return { label: "出店料 返金済み", short: "返金済み", className: "bg-[#f1efea] text-[#6b6762]" };
+  if (DUE.has(a.status)) return { label: "出店料 未払い", short: "未払い", className: "bg-[#fbe7dc] text-[#b04c22]" };
   return null;
+}
+
+/** 開催日になったか（到着の表示は当日から）。募集の日時は時差なしで保存しているので先頭の日付で比べる */
+export function eventDayReached(startAt: string | null | undefined): boolean {
+  if (!startAt) return false;
+  const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  return startAt.slice(0, 10) <= today;
 }
 
 export function VendorFeeSummary({
@@ -30,6 +43,7 @@ export function VendorFeeSummary({
   applications,
   onChanged,
   className,
+  bare = false,
 }: {
   recruitmentId: string;
   amount: number;
@@ -37,6 +51,8 @@ export function VendorFeeSummary({
   /** 返金のあとに読み直す */
   onChanged: () => void;
   className?: string;
+  /** 外の枠に入れるとき（スマホで一斉連絡とまとめる）は、縁なし */
+  bare?: boolean;
 }) {
   const due = applications.filter((a) => DUE.has(a.status) || a.fee_payment);
   const paid = due.filter((a) => a.fee_payment?.status === "paid");
@@ -85,7 +101,7 @@ export function VendorFeeSummary({
   };
 
   return (
-    <section className={cn("rounded-[16px] border border-[#ecdcae] bg-[#fffcf3] px-3.5 py-2.5", className)}>
+    <section className={cn(bare ? "px-3.5 py-2.5" : "rounded-[16px] border border-[#ecdcae] bg-[#fffcf3] px-3.5 py-2.5", className)}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span className="flex items-center gap-1.5 text-[13px] font-bold text-[#7a5f1c]">
           <CreditCard className="h-4 w-4" aria-hidden />
@@ -161,7 +177,7 @@ export function VendorFeeSummary({
                           ? `支払い済み・${new Date(p.paid_at).toLocaleDateString("ja-JP", { month: "numeric", day: "numeric" })}`
                           : p?.status === "refunded"
                             ? "返金済み"
-                            : "まだ"}
+                            : "未払い"}
                       </span>
                     </span>
                     {p?.status === "paid" ? (
@@ -184,7 +200,7 @@ export function VendorFeeSummary({
                           p?.status === "refunded" ? "bg-[#f1efea] text-[#6b6762]" : "bg-[#fbe7dc] text-[#b04c22]"
                         )}
                       >
-                        {p?.status === "refunded" ? "返金済み" : "まだ"}
+                        {p?.status === "refunded" ? "返金済み" : "未払い"}
                       </span>
                     )}
                   </li>
@@ -198,5 +214,106 @@ export function VendorFeeSummary({
         </div>
       ) : null}
     </section>
+  );
+}
+
+/**
+ * 選んだお店の詳しい情報に出す「出店料」の欄。
+ * 支払い済み → 日付・金額・返金する／未払い → 催促する／承認前 → 承認するとお願いが届く
+ */
+export function FeePaymentDetail({
+  recruitmentId,
+  amount,
+  application,
+  onChanged,
+}: {
+  recruitmentId: string;
+  amount: number;
+  application: Application;
+  onChanged: () => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const p = application.fee_payment;
+  const due = DUE.has(application.status);
+
+  const refund = async () => {
+    if (!window.confirm(`出店料 ¥${(p?.amount ?? 0).toLocaleString("ja-JP")} を全額返金しますか？\nあなたの受け取りから戻します。取り消せません。`)) return;
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/recruitments/${recruitmentId}/applications/${application.id}/fee-refund`, { method: "POST" });
+      const j = (await res.json().catch(() => ({}))) as { error?: string };
+      setNote(res.ok ? { ok: true, text: "返金しました" } : { ok: false, text: j.error ?? "返金できませんでした" });
+      if (res.ok) onChanged();
+    } finally {
+      setBusy(false);
+    }
+  };
+  const remind = async () => {
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/recruitments/${recruitmentId}/fee-remind`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ applicationId: application.id }),
+      });
+      const j = (await res.json().catch(() => ({}))) as { error?: string };
+      setNote(res.ok ? { ok: true, text: "支払いのお願いを送りました" } : { ok: false, text: j.error ?? "送れませんでした" });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="rounded-[14px] border border-[#ecdcae] bg-[#fffcf3] px-3.5 py-3">
+      <p className="flex items-center gap-1.5 text-[11.5px] font-bold text-[#9a8550]">
+        <CreditCard className="h-3.5 w-3.5" aria-hidden />
+        出店料（カード払い）
+      </p>
+      <div className="mt-1 flex items-center gap-2">
+        <p className="min-w-0 flex-1 text-[14px] font-bold text-[#163828]">
+          {p?.status === "paid" ? (
+            <>
+              ¥{p.amount.toLocaleString("ja-JP")} 支払い済み
+              <span className="ml-1.5 text-[12px] font-semibold text-[#7b877f]">
+                {new Date(p.paid_at).toLocaleDateString("ja-JP", { month: "numeric", day: "numeric" })}
+              </span>
+            </>
+          ) : p?.status === "refunded" ? (
+            <span className="text-[#6b6762]">返金済み</span>
+          ) : due ? (
+            <span className="text-[#b04c22]">¥{amount.toLocaleString("ja-JP")} 未払い</span>
+          ) : (
+            <span className="text-[13px] font-semibold text-[#7b877f]">承認すると、支払いのお願いが届きます</span>
+          )}
+        </p>
+        {p?.status === "paid" ? (
+          <button
+            type="button"
+            onClick={() => void refund()}
+            disabled={busy}
+            className="inline-flex h-9 shrink-0 items-center gap-1 rounded-[10px] border border-[#ead2c8] bg-white px-3 text-[12.5px] font-bold text-[#a14646] disabled:opacity-60"
+          >
+            {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <RotateCcw className="h-3.5 w-3.5" aria-hidden />}
+            返金する
+          </button>
+        ) : due && !p ? (
+          <button
+            type="button"
+            onClick={() => void remind()}
+            disabled={busy}
+            className="inline-flex h-9 shrink-0 items-center gap-1 rounded-[10px] bg-[#173f2c] px-3 text-[12.5px] font-bold text-[#f6ebc8] disabled:opacity-60"
+          >
+            {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Send className="h-3.5 w-3.5" aria-hidden />}
+            催促する
+          </button>
+        ) : null}
+      </div>
+      {note ? (
+        <p className={cn("mt-1 text-[12px] font-bold", note.ok ? "text-[#1f6a42]" : "text-[#b04c22]")} role="status">
+          {note.text}
+        </p>
+      ) : null}
+    </div>
   );
 }

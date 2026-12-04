@@ -21,7 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { feeChipOf } from "./VendorFeeSummary";
+import { eventDayReached, feeChipOf } from "./VendorFeeSummary";
 import { Breadcrumb } from "@/components/breadcrumb";
 import type { Application } from "./ApplicationCard";
 import type { StatusFilter } from "./ApplicationToolbar";
@@ -103,6 +103,8 @@ type Props = {
   bulkResult: BulkMessageResult | null;
   /** 出店者募集で出店料をアプリで受け取るとき：数字の下に出す帯（VendorFeeSummary） */
   feeSlot?: React.ReactNode;
+  /** 選んだお店の詳しい情報に出す出店料の欄 */
+  feeDetail?: (app: Application) => React.ReactNode;
 };
 
 const AVATAR_COLORS = [
@@ -179,6 +181,7 @@ function ApplicantListItem({
   onToggleCheck,
   onSelect,
   feeOnline = false,
+  showArrival = false,
 }: {
   application: Application;
   index: number;
@@ -186,6 +189,7 @@ function ApplicantListItem({
   checked: boolean;
   roleLabel: string;
   feeOnline?: boolean;
+  showArrival?: boolean;
   onToggleCheck: () => void;
   onSelect: () => void;
 }) {
@@ -241,7 +245,7 @@ function ApplicantListItem({
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11.5px] text-[#7b877f]">
             <span className="font-semibold text-[#3f6250]">{roleLabel}</span>
             <span>{formatApplicationDate(application.created_at)}</span>
-            {isAccepted ? (
+            {isAccepted && (showArrival || arrived) ? (
               <span className={arrived ? "font-bold text-[#1f6a42]" : "font-bold text-[#b07a1a]"}>{arrived ? "到着済み" : "未到着"}</span>
             ) : null}
             {feeChip ? <span className={cn("rounded-full px-1.5 py-px text-[10px] font-bold", feeChip.className)}>{feeChip.label}</span> : null}
@@ -258,6 +262,8 @@ function DetailPanel({
   recruitmentTimeLabel,
   formConfig,
   vendor,
+  showArrival = false,
+  feeDetail,
   onAccept,
   onReject,
   onHold,
@@ -269,6 +275,10 @@ function DetailPanel({
   recruitmentTimeLabel: string;
   formConfig?: ApplicationFormConfig | null;
   vendor: boolean;
+  /** 到着の表示（開催日から） */
+  showArrival?: boolean;
+  /** 出店料の欄（出店料をアプリで受け取るとき） */
+  feeDetail?: (app: Application) => React.ReactNode;
   onAccept: (appId: string) => void;
   onReject: (appId: string) => void;
   onHold: (appId: string) => void;
@@ -335,7 +345,7 @@ function DetailPanel({
                 {name}
               </h2>
               <span className={cn("rounded-full px-2 py-0.5 text-[10.5px] font-bold", meta.className)}>{meta.label}</span>
-              {isAccepted ? (
+              {isAccepted && (showArrival || arrived) ? (
                 <span className={cn("rounded-full px-2 py-0.5 text-[10.5px] font-bold", arrived ? "bg-[#e6f4ea] text-[#1f6a42]" : "bg-[#fbf3dc] text-[#8a6a1f]")}>
                   {arrived ? "到着済み" : "未到着"}
                 </span>
@@ -361,6 +371,8 @@ function DetailPanel({
             <p className="mt-0.5 text-[13.5px] font-bold text-[#163828]">{recruitmentTimeLabel}</p>
           </div>
         </div>
+
+        {feeDetail ? feeDetail(application) : null}
 
         <ApplicationFormAnswerSections application={application} formConfig={formConfig} />
 
@@ -472,6 +484,7 @@ export function ApplicationsManagementPcView({
   onSelect,
   onEdit,
   feeSlot,
+  feeDetail,
   onAccept,
   onReject,
   onHold,
@@ -892,6 +905,7 @@ export function ApplicationsManagementPcView({
                 <ApplicantListItem
                   key={app.id}
                   feeOnline={Boolean(feeSlot)}
+                  showArrival={eventDayReached(startAt)}
                   application={app}
                   index={i}
                   roleLabel={getApplicationFormViewModel(app, formConfig).roleLabel}
@@ -918,6 +932,8 @@ export function ApplicationsManagementPcView({
             recruitmentTimeLabel={timeLabel}
             formConfig={formConfig}
             vendor={vendor}
+            showArrival={eventDayReached(startAt)}
+            feeDetail={feeDetail}
             onAccept={onAccept}
             onReject={onReject}
             onHold={onHold}

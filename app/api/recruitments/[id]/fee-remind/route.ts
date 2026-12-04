@@ -8,7 +8,9 @@ import { createNotification } from "@/lib/db/notifications";
 type Params = { params: Promise<{ id: string }> };
 
 /** POST: 出店が決まったのに出店料がまだのお店に、支払いのお願いを送る（主催者・編集者以上） */
-export async function POST(_req: NextRequest, { params }: Params) {
+export async function POST(req: NextRequest, { params }: Params) {
+  const body = (await req.json().catch(() => ({}))) as { applicationId?: unknown };
+  const onlyId = typeof body.applicationId === "string" ? body.applicationId : null;
   const { id: recruitmentId } = await params;
   const auth = await requireOrganizerApi("editor");
   if (!auth.ok) return auth.response;
@@ -26,7 +28,11 @@ export async function POST(_req: NextRequest, { params }: Params) {
     loadFeePaymentsByApplication(auth.supabase, recruitmentId),
   ]);
   const unpaid = apps.filter(
-    (a) => FEE_DUE_STATUSES.has(String(a.status)) && a.user_id && payments.get(a.id)?.status !== "paid"
+    (a) =>
+      FEE_DUE_STATUSES.has(String(a.status)) &&
+      a.user_id &&
+      !payments.get(a.id) &&
+      (!onlyId || a.id === onlyId)
   );
   const admin = createAdminClient() ?? auth.supabase;
   let sent = 0;

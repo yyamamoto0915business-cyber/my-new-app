@@ -12,7 +12,7 @@ import { type Application } from "@/components/organizer/applications/Applicatio
 import { ApplicationDetailSheet } from "@/components/organizer/applications/ApplicationDetailSheet";
 import { ApplicationsManagementPcView } from "@/components/organizer/applications/ApplicationsManagementPcView";
 import { ApplicationsManagementMobileView } from "@/components/organizer/applications/ApplicationsManagementMobileView";
-import { VendorFeeSummary } from "@/components/organizer/applications/VendorFeeSummary";
+import { FeePaymentDetail, VendorFeeSummary, eventDayReached } from "@/components/organizer/applications/VendorFeeSummary";
 import { OrganizerPageShell } from "@/components/organizer/OrganizerPageShell";
 import {
   parseApplicationFormConfig,
@@ -415,15 +415,27 @@ function OrganizerRecruitmentDetailContent({
   }
 
   // 出店者募集で出店料をアプリで受け取るとき：集まり具合の帯（PC・スマホ共通）
-  const feeSlot =
-    recruitment.type === "vendor" && recruitment.fee_online && (recruitment.fee_amount ?? 0) > 0 ? (
+  const feeOn = recruitment.type === "vendor" && Boolean(recruitment.fee_online) && (recruitment.fee_amount ?? 0) > 0;
+  const feeSlotFor = (bare: boolean) =>
+    feeOn ? (
       <VendorFeeSummary
         recruitmentId={resolvedId}
         amount={recruitment.fee_amount ?? 0}
         applications={applications}
         onChanged={() => void load()}
+        bare={bare}
       />
     ) : undefined;
+  const feeDetail = feeOn
+    ? (app: Application) => (
+        <FeePaymentDetail
+          recruitmentId={resolvedId}
+          amount={recruitment.fee_amount ?? 0}
+          application={app}
+          onChanged={() => void load()}
+        />
+      )
+    : undefined;
 
   return (
     <>
@@ -473,7 +485,8 @@ function OrganizerRecruitmentDetailContent({
           bulkSending={bulkSending}
           onBulkSend={(content, targetUserIds) => handleBulkMessage(content, targetUserIds)}
           bulkResult={bulkResult}
-          feeSlot={feeSlot}
+          feeSlot={feeSlotFor(false)}
+          feeDetail={feeDetail}
         />
       </OrganizerPageShell>
 
@@ -527,7 +540,7 @@ function OrganizerRecruitmentDetailContent({
         onReject={handleReject}
         onChat={handleOpenChat}
         onDetail={setDetailApp}
-        feeSlot={feeSlot}
+        feeSlot={feeSlotFor(true)}
       />
     </div>
 
@@ -559,6 +572,9 @@ function OrganizerRecruitmentDetailContent({
         onChat={handleOpenChat}
         onCheckIn={handleCheckIn}
         onSaveMemo={handleSaveMemo}
+        showArrival={eventDayReached(recruitment.start_at)}
+        feeDetail={feeDetail}
+        vendor={recruitment.type === "vendor"}
       />
     </>
   );
