@@ -31,6 +31,7 @@ import {
   Check,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { todayJst } from "@/components/organizer/mobile/event-date";
 import { PlanBadge } from "@/components/organizer/mobile/plan-badge";
 import {
   DropdownMenu,
@@ -154,6 +155,19 @@ export function EventManageView({ eventId }: { eventId: string }) {
   const isDraft = ev.visibilityStatus === "draft";
   const isPublished = ev.visibilityStatus === "published";
   const ended = ev.status === "ended";
+  // 受付の入口は時期で1つだけ出す：開催前＝一覧の「受付の準備」、開催中＝上の大きなボタン、終わったあと＝一覧の「受付・来場の記録」。
+  // 下書き・アーカイブは当日の運営の画面で選べないので出さない
+  const today = todayJst();
+  const firstDay = ev.date.slice(0, 10);
+  const lastDay = (ev.endDate ?? ev.date).slice(0, 10);
+  const phase: "none" | "pre" | "live" | "post" = !isPublished
+    ? "none"
+    : ended || today > lastDay
+      ? "post"
+      : today >= firstDay
+        ? "live"
+        : "pre";
+  const receptionHref = `/organizer?event=${encodeURIComponent(ev.id)}`;
   const { date, time } = scheduleLabel(ev);
   const chargesEnabled = billing?.stripeAccountChargesEnabled ?? false;
   const hasSponsor = (ev.sponsorTicketPrices?.length ?? 0) > 0;
@@ -198,7 +212,6 @@ export function EventManageView({ eventId }: { eventId: string }) {
       unit: att && attTotal === 0 ? "人" : "",
       Icon: UserCheck,
       bar: att && attTotal > 0 ? Math.min(1, att.checkedIn / attTotal) : undefined,
-      href: `/organizer?event=${encodeURIComponent(ev.id)}`,
     },
     hasPaid
       ? {
@@ -220,7 +233,26 @@ export function EventManageView({ eventId }: { eventId: string }) {
   ];
 
   // ── よく使う入口 ──
-  type Entry = { href: string; label: string; sub?: string; Icon: typeof Users; color: string; bg: string; badge?: React.ReactNode; alert?: boolean };
+  type Entry = {
+    href: string;
+    label: string;
+    sub?: string;
+    Icon: typeof Users;
+    color: string;
+    bg: string;
+    badge?: React.ReactNode;
+    alert?: boolean;
+    /** 開催中の受付の行：上のボタンへの案内として薄く出す */
+    hint?: boolean;
+  };
+  const receptionEntry: Entry[] =
+    phase === "pre"
+      ? [{ href: receptionHref, label: "受付の準備", sub: "受付のQRの表示・印刷", Icon: ScanLine, color: "#2f6fae", bg: "#e6f1fa" }]
+      : phase === "live"
+        ? [{ href: receptionHref, label: "当日の受付は上のボタンから", Icon: ScanLine, color: "#2f6fae", bg: "#e6f1fa", hint: true }]
+        : phase === "post"
+          ? [{ href: receptionHref, label: "受付・来場の記録", sub: "来場した人を見返す", Icon: ScanLine, color: "#2f6fae", bg: "#e6f1fa" }]
+          : [];
   const entries: Entry[] = [
     {
       href: `/organizer/events/${ev.id}/answers`,
@@ -230,14 +262,7 @@ export function EventManageView({ eventId }: { eventId: string }) {
       color: "#24523a",
       bg: "#e6efe8",
     },
-    {
-      href: `/organizer?event=${encodeURIComponent(ev.id)}`,
-      label: "当日の受付",
-      sub: "QR の読み取り・来場の確認",
-      Icon: ScanLine,
-      color: "#2f6fae",
-      bg: "#e6f1fa",
-    },
+    ...receptionEntry,
     {
       href: recruitmentHref,
       label: recruitmentId ? "スタッフ募集の管理" : "スタッフを募集する",
@@ -523,6 +548,11 @@ export function EventManageView({ eventId }: { eventId: string }) {
                   <Archive className="h-4 w-4" aria-hidden />
                   下書きに戻す
                 </button>
+              ) : phase === "live" ? (
+                <Link href={receptionHref} className={cn(primaryBtn, "mt-3")}>
+                  <ScanLine className="h-4 w-4" aria-hidden />
+                  当日の受付を開く
+                </Link>
               ) : isDraft ? (
                 <button type="button" onClick={() => setConfirm("publish")} disabled={busy} className={cn(primaryBtn, "mt-3")}>
                   <Send className="h-4 w-4" aria-hidden />
@@ -570,6 +600,7 @@ export function EventManageView({ eventId }: { eventId: string }) {
                 >
                   <s.Icon className="h-3 w-3 shrink-0 @min-[640px]/ev:h-3.5 @min-[640px]/ev:w-3.5" aria-hidden />
                   <span className="truncate">{s.label}</span>
+                  {s.href ? <ChevronRight className="ml-auto hidden h-3.5 w-3.5 shrink-0 opacity-60 @min-[640px]/ev:block" aria-hidden /> : null}
                 </dt>
                 <dd className="mt-0.5 flex items-baseline gap-0.5 text-[#163828]">
                   <span
@@ -601,7 +632,8 @@ export function EventManageView({ eventId }: { eventId: string }) {
             const cls = cn(
               "block rounded-[14px] border bg-white px-2 py-2 @min-[640px]/ev:rounded-[16px] @min-[640px]/ev:px-4 @min-[640px]/ev:py-3",
               s.tone === "alert" ? "border-[#f0c2aa] bg-[#fff8f3]" : "border-[#e6e1d2]",
-              s.href && "active:bg-[#fafcf9] min-[900px]:hover:border-[#cfdcd2]"
+              // 押せない数字（見るだけ）は、白い枠にせず地の色に近づけて見分ける
+              s.href ? "active:bg-[#fafcf9] min-[900px]:hover:border-[#cfdcd2]" : "border-[#ece7da] bg-[#f8f6ef]"
             );
             return s.href ? (
               <Link key={s.label} href={s.href} className={cls}>
@@ -624,19 +656,22 @@ export function EventManageView({ eventId }: { eventId: string }) {
                 <Link
                   href={en.href}
                   className={cn(
-                    "flex min-h-[58px] items-center gap-3 rounded-[16px] border bg-white px-3.5 py-2.5 active:bg-[#fafcf9] min-[900px]:hover:border-[#cfdcd2]",
-                    en.alert ? "border-[#f0d6c4]" : "border-[#ebeee8]"
+                    "flex items-center gap-3 rounded-[16px] border px-3.5 active:bg-[#fafcf9] min-[900px]:hover:border-[#cfdcd2]",
+                    en.hint
+                      ? "min-h-[44px] border-dashed border-[#d9e2db] bg-transparent py-1.5 opacity-80 @min-[640px]/ev:min-h-[58px]"
+                      : "min-h-[58px] bg-white py-2.5",
+                    !en.hint && (en.alert ? "border-[#f0d6c4]" : "border-[#ebeee8]")
                   )}
                 >
                   <span
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]"
+                    className={cn("flex shrink-0 items-center justify-center rounded-[11px]", en.hint ? "h-7 w-7" : "h-9 w-9")}
                     style={{ background: en.bg, color: en.color }}
                     aria-hidden
                   >
                     <en.Icon className="h-[18px] w-[18px]" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5 text-[14px] font-bold text-[#163828]">
+                    <span className={cn("flex items-center gap-1.5 font-bold", en.hint ? "text-[13px] text-[#5f6d64]" : "text-[14px] text-[#163828]")}>
                       <span className="truncate">{en.label}</span>
                       {en.badge}
                     </span>
