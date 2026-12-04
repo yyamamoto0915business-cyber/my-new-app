@@ -121,6 +121,10 @@ const EDITOR_CSS = `
   .ge-hero__actions { display: flex; }
   .ge-hero__actions .ge-btn { min-width: 10rem; }
 }
+/* 中の枠（参加の案内・投票の管理など）：イベントの管理と同じ、生成りの縁と明朝の見出し */
+.ge-layout .org-game-editor__panel { border-radius: 1.35rem; border-color: #e6e1d2; padding: 1.1rem 1.05rem 1.15rem; box-shadow: 0 6px 20px rgba(22, 56, 40, 0.06); }
+.ge-layout .org-game-editor__panel h2 { font-family: var(--font-serif-display), "Shippori Mincho", serif; font-size: 1.1rem; font-weight: 600; letter-spacing: 0.04em; color: #173f2c; }
+.ge-layout .org-game-editor__panel-head { margin-bottom: 0.7rem; }
 .ge-side { display: none; }
 /* PC だけ：右に操作の欄を固定して、左は状態と中身に集中させる */
 @media (min-width: 1100px) {
