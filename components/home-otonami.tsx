@@ -171,6 +171,23 @@ export function HomeOtonami() {
   const bootLoading =
     eventsLoading && storesLoading && volunteersLoading && gamesLoading && !hasTownItems;
   const eventsSectionLoading = eventsLoading && allEvents.length === 0;
+
+  // 種類のタイルに出す件数（これからのイベント・お店・キッチンカー・受付中の募集・ゲーム）。読みこみ中は出さない
+  const [todayYmd] = useState(() => new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10));
+  const kindCounts = useMemo(() => {
+    const today = todayYmd;
+    const counts: Partial<Record<string, number>> = {};
+    if (!eventsLoading) {
+      counts.event = allEvents.filter((e) => ((e.endDate || e.date) ?? "").slice(0, 10) >= today).length;
+    }
+    if (!storesLoading) {
+      counts.store = stores.filter((s) => s.kind !== "kitchen_car").length;
+      counts.kitchen = stores.filter((s) => s.kind === "kitchen_car").length;
+    }
+    if (!volunteersLoading) counts.volunteer = volunteers.filter((v) => !v.vendor?.deadlinePassed).length;
+    if (!gamesLoading) counts.game = games.length;
+    return counts;
+  }, [allEvents, stores, volunteers, games, eventsLoading, storesLoading, volunteersLoading, gamesLoading, todayYmd]);
   const townLoadError = eventsError || storesError || volunteersError || gamesError;
 
   const isTownKindView =
@@ -269,7 +286,7 @@ export function HomeOtonami() {
           searchQuery={searchQuery}
           onSearchQueryChange={setSearchQuery}
         />
-        <PcTownKindCards activeChip={activeChip} onChipClick={handleChipClick} />
+        <PcTownKindCards activeChip={activeChip} onChipClick={handleChipClick} counts={kindCounts} />
 
         <div className="grid grid-cols-[minmax(0,1fr)_300px] items-start gap-4">
           <div className="min-w-0 space-y-4">
@@ -363,7 +380,7 @@ export function HomeOtonami() {
         {/* 作り直し前の掲示板風ヒーロー（検索欄は紙のカードの中） */}
         <MobileTownBoardHero searchQuery={searchQuery} onSearchQueryChange={setSearchQuery} />
         <div className="space-y-3.5">
-          <MobileTownKindCards activeChip={activeChip} onChipClick={handleChipClick} />
+          <MobileTownKindCards activeChip={activeChip} onChipClick={handleChipClick} counts={kindCounts} />
           {/* 絞り込みは前と同じく常に見せる（ボタンの奥に隠すと一手間ふえるため） */}
           <MobileTownFilterBar
             selectedCategory={selectedCategory}
