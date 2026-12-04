@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CATEGORY_ART } from "@/components/home/category-art";
 
@@ -14,14 +15,16 @@ type KindCard = {
   en: string;
   /** 窓の中の淡い空の色（上・下） */
   sky: [string, string];
+  /** PC のタイルに出すひとこと（何が見つかるか） */
+  desc: string;
 };
 
 const CARDS: KindCard[] = [
-  { key: "event", label: "イベント", en: "Events", sky: ["#fbe9d6", "#f7ddc4"] },
-  { key: "kitchen", label: "キッチンカー", en: "Kitchen cars", sky: ["#e3eef4", "#d6e6ef"] },
-  { key: "store", label: "お店", en: "Shops", sky: ["#e6f0e2", "#d9e8d4"] },
-  { key: "volunteer", label: "募集", en: "Recruit", sky: ["#f6e3e3", "#efd6d4"] },
-  { key: "game", label: "ゲーム", en: "Games", sky: ["#ebe6f2", "#e0d9ec"] },
+  { key: "event", label: "イベント", en: "Events", sky: ["#fbe9d6", "#f7ddc4"], desc: "催し・お祭り" },
+  { key: "kitchen", label: "キッチンカー", en: "Kitchen cars", sky: ["#e3eef4", "#d6e6ef"], desc: "今日の出店" },
+  { key: "store", label: "お店", en: "Shops", sky: ["#e6f0e2", "#d9e8d4"], desc: "カフェ・雑貨" },
+  { key: "volunteer", label: "募集", en: "Recruit", sky: ["#f6e3e3", "#efd6d4"], desc: "スタッフ・出店者" },
+  { key: "game", label: "ゲーム", en: "Games", sky: ["#ebe6f2", "#e0d9ec"], desc: "まちをめぐる" },
 ];
 
 type Props = {
@@ -81,17 +84,26 @@ function KindTile({
             {card.en}
           </span>
           <span
-            className={cn("block truncate text-[15px] font-semibold leading-tight", active ? "text-[#e9d495]" : "text-[#8a6a1f]")}
+            className={cn("block truncate text-[16px] font-semibold leading-tight", active ? "text-[#e9d495]" : "text-[#8a6a1f]")}
             style={{ fontFamily: SERIF }}
           >
             {card.label}
           </span>
-          {count != null && count > 0 ? (
-            <span className={cn("mt-0.5 block text-[11px]", active ? "text-[#cdbd8e]" : "text-[#8a7a55]")}>
-              <b className={cn("text-[12.5px] font-semibold", active ? "text-[#f6ebc8]" : "text-[#5a4a20]")}>{count}</b> 件
-            </span>
-          ) : null}
+          <span className={cn("mt-0.5 block truncate text-[11px]", active ? "text-[#cdbd8e]" : "text-[#8a7a55]")}>{card.desc}</span>
         </span>
+        {/* 件数は右に小さな札で（1件以上のとき）。ないときは矢印だけ */}
+        {count != null && count > 0 ? (
+          <span
+            className={cn(
+              "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums",
+              active ? "bg-[#f6ebc8] text-[#173f2c]" : "bg-[#173f2c] text-[#f6ebc8]",
+            )}
+          >
+            {count}件
+          </span>
+        ) : (
+          <ChevronRight className={cn("h-4 w-4 shrink-0", active ? "text-[#cdbd8e]" : "text-[#c4b48a]")} aria-hidden />
+        )}
       </button>
     );
   }
