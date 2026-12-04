@@ -8,6 +8,7 @@ import { POS_TAP_PAYMENT_TYPE } from "@/lib/pos/tap-app";
 import { cancelPosSaleFromStripe, restorePointsForRefundedStripeSale } from "@/lib/pos/pending-sales";
 import { writeConnectFlags } from "@/lib/organizer/connect-sync";
 import { organizerPlanColumnForPrice } from "@/lib/organizer-plan-prices";
+import { markVendorFeeRefunded, recordVendorFeePaid } from "@/lib/recruitment-fee-server";
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 /** Connect 用の通知先（主催者アカウントの変化 account.updated など）の署名の鍵。同じ URL に届くので、どちらかで確かめる */
@@ -205,6 +206,14 @@ export async function POST(request: NextRequest) {
             }
           } else if (type === "pos") {
             await markPosSalePaidBySession(supabase, session.id, piId, amountJpy);
+          } else if (type === "vendor_fee") {
+            // 出店者募集の出店料
+            await recordVendorFeePaid(supabase, {
+              sessionId: session.id,
+              paymentIntentId: piId,
+              amount: amountJpy,
+              meta: meta as Record<string, string>,
+            });
           } else {
             const pi = await stripe.paymentIntents.retrieve(session.payment_intent as string);
             const eventId = pi.metadata?.eventId as string;
@@ -351,6 +360,7 @@ export async function POST(request: NextRequest) {
             .update({ status: "refunded", updated_at: now })
             .eq("stripe_payment_intent_id", piId);
           await markPosSaleRefundedByPaymentIntent(supabase, piId);
+          await markVendorFeeRefunded(supabase, piId);
           // レジの会計でポイントを使っていたら戻す（二重には戻らない）
           await restorePointsForRefundedStripeSale(supabase, piId);
         }

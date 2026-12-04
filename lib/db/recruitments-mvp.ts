@@ -45,6 +45,11 @@ export type RecruitmentMvp = {
   fee_note?: string | null;
   /** 申し込みのしめきり */
   apply_deadline?: string | null;
+  /** 出店料をアプリ（カード）で受け取るか */
+  fee_online?: boolean;
+  /** 中止のときの返金の決まり：full＝全額返金・none＝返金なし・custom＝refund_note に書く */
+  refund_policy?: "full" | "none" | "custom" | null;
+  refund_note?: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -246,6 +251,9 @@ export type RecruitmentCreateInput = {
   fee_amount?: number | null;
   fee_note?: string | null;
   apply_deadline?: string | null;
+  fee_online?: boolean;
+  refund_policy?: "full" | "none" | "custom" | null;
+  refund_note?: string | null;
 };
 
 /** 募集作成 */
@@ -281,6 +289,9 @@ export async function createRecruitmentMvp(
       fee_amount: input.fee_amount ?? null,
       fee_note: input.fee_note?.trim() || null,
       apply_deadline: input.apply_deadline ?? null,
+      fee_online: input.fee_online ?? false,
+      refund_policy: input.refund_policy ?? null,
+      refund_note: input.refund_note?.trim() || null,
     })
     .select("id")
     .single();
@@ -322,6 +333,9 @@ export async function updateRecruitmentMvp(
       ...(input.fee_amount !== undefined && { fee_amount: input.fee_amount }),
       ...(input.fee_note !== undefined && { fee_note: input.fee_note?.trim() || null }),
       ...(input.apply_deadline !== undefined && { apply_deadline: input.apply_deadline }),
+      ...(input.fee_online !== undefined && { fee_online: input.fee_online }),
+      ...(input.refund_policy !== undefined && { refund_policy: input.refund_policy }),
+      ...(input.refund_note !== undefined && { refund_note: input.refund_note?.trim() || null }),
       updated_at: new Date().toISOString(),
     })
     .eq("id", recruitmentId)

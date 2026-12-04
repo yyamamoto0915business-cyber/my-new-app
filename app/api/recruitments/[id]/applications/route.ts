@@ -14,6 +14,7 @@ import {
   canManageStoreRecruitment,
   getStoreRecruitmentIfExists,
 } from "@/lib/store-recruitment-api";
+import { loadFeePaymentsByApplication } from "@/lib/recruitment-fee";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -86,6 +87,16 @@ export async function GET(_request: NextRequest, { params }: Params) {
 
       const apps = await fetchApplicationsByRecruitment(supabase, recruitmentId);
       const enrichedApps = await enrichApplicantProfiles(apps);
+      // 出店者募集：出店料の支払い（支払い済み・返金済み）を付ける
+      if (recruitment.type === "vendor") {
+        const payments = await loadFeePaymentsByApplication(supabase, recruitmentId);
+        return NextResponse.json(
+          (enrichedApps as { id: string }[]).map((a) => {
+            const p = payments.get(a.id);
+            return { ...a, fee_payment: p ? { status: p.status, amount: p.amount, paid_at: p.paidAt, refunded_at: p.refundedAt } : null };
+          })
+        );
+      }
       return NextResponse.json(enrichedApps);
     } catch (e) {
       console.error("applications GET:", e);

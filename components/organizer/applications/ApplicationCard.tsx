@@ -12,6 +12,8 @@ export type Application = {
   form_completed_at?: string | null;
   created_at?: string;
   user?: { display_name: string | null; email: string | null };
+  /** 出店者募集：出店料の支払い（アプリで受け取るとき） */
+  fee_payment?: { status: "paid" | "refunded"; amount: number; paid_at: string; refunded_at: string | null } | null;
 };
 
 const STATUS_LABELS: Record<string, string> = {

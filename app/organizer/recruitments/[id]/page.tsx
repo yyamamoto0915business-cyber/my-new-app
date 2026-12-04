@@ -12,6 +12,7 @@ import { type Application } from "@/components/organizer/applications/Applicatio
 import { ApplicationDetailSheet } from "@/components/organizer/applications/ApplicationDetailSheet";
 import { ApplicationsManagementPcView } from "@/components/organizer/applications/ApplicationsManagementPcView";
 import { ApplicationsManagementMobileView } from "@/components/organizer/applications/ApplicationsManagementMobileView";
+import { VendorFeeSummary } from "@/components/organizer/applications/VendorFeeSummary";
 import { OrganizerPageShell } from "@/components/organizer/OrganizerPageShell";
 import {
   parseApplicationFormConfig,
@@ -33,6 +34,8 @@ type Recruitment = {
   roles: { name: string; count: number }[];
   organizer_id?: string;
   application_form_config?: ApplicationFormConfig | null;
+  fee_amount?: number | null;
+  fee_online?: boolean | null;
 };
 
 type BulkMessageResult = {
@@ -411,6 +414,17 @@ function OrganizerRecruitmentDetailContent({
     );
   }
 
+  // 出店者募集で出店料をアプリで受け取るとき：集まり具合の帯（PC・スマホ共通）
+  const feeSlot =
+    recruitment.type === "vendor" && recruitment.fee_online && (recruitment.fee_amount ?? 0) > 0 ? (
+      <VendorFeeSummary
+        recruitmentId={resolvedId}
+        amount={recruitment.fee_amount ?? 0}
+        applications={applications}
+        onChanged={() => void load()}
+      />
+    ) : undefined;
+
   return (
     <>
       <OrganizerPageShell
@@ -459,6 +473,7 @@ function OrganizerRecruitmentDetailContent({
           bulkSending={bulkSending}
           onBulkSend={(content, targetUserIds) => handleBulkMessage(content, targetUserIds)}
           bulkResult={bulkResult}
+          feeSlot={feeSlot}
         />
       </OrganizerPageShell>
 
@@ -512,6 +527,7 @@ function OrganizerRecruitmentDetailContent({
         onReject={handleReject}
         onChat={handleOpenChat}
         onDetail={setDetailApp}
+        feeSlot={feeSlot}
       />
     </div>
 

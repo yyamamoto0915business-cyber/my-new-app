@@ -21,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { feeChipOf } from "./VendorFeeSummary";
 import { Breadcrumb } from "@/components/breadcrumb";
 import type { Application } from "./ApplicationCard";
 import type { StatusFilter } from "./ApplicationToolbar";
@@ -100,6 +101,8 @@ type Props = {
   bulkSending: boolean;
   onBulkSend: (content: string, targetUserIds?: string[]) => void | Promise<boolean | void>;
   bulkResult: BulkMessageResult | null;
+  /** 出店者募集で出店料をアプリで受け取るとき：数字の下に出す帯（VendorFeeSummary） */
+  feeSlot?: React.ReactNode;
 };
 
 const AVATAR_COLORS = [
@@ -175,12 +178,14 @@ function ApplicantListItem({
   roleLabel,
   onToggleCheck,
   onSelect,
+  feeOnline = false,
 }: {
   application: Application;
   index: number;
   selected: boolean;
   checked: boolean;
   roleLabel: string;
+  feeOnline?: boolean;
   onToggleCheck: () => void;
   onSelect: () => void;
 }) {
@@ -193,6 +198,7 @@ function ApplicantListItem({
     application.status === "confirmed" ||
     application.status === "checked_in";
   const arrived = Boolean(application.checked_in_at);
+  const feeChip = feeChipOf(application, feeOnline);
 
   return (
     <article
@@ -238,6 +244,7 @@ function ApplicantListItem({
             {isAccepted ? (
               <span className={arrived ? "font-bold text-[#1f6a42]" : "font-bold text-[#b07a1a]"}>{arrived ? "到着済み" : "未到着"}</span>
             ) : null}
+            {feeChip ? <span className={cn("rounded-full px-1.5 py-px text-[10px] font-bold", feeChip.className)}>{feeChip.label}</span> : null}
           </p>
           {message ? <p className="mt-1 line-clamp-1 text-[12px] text-[#5f6d64]">{message}</p> : null}
         </div>
@@ -464,6 +471,7 @@ export function ApplicationsManagementPcView({
   selectedId,
   onSelect,
   onEdit,
+  feeSlot,
   onAccept,
   onReject,
   onHold,
@@ -737,6 +745,7 @@ export function ApplicationsManagementPcView({
             </div>
           ))}
         </dl>
+        {feeSlot}
       </div>
 
       {/* ── 一覧｜詳しい情報 ───────────── */}
@@ -882,6 +891,7 @@ export function ApplicationsManagementPcView({
               filteredApplications.map((app, i) => (
                 <ApplicantListItem
                   key={app.id}
+                  feeOnline={Boolean(feeSlot)}
                   application={app}
                   index={i}
                   roleLabel={getApplicationFormViewModel(app, formConfig).roleLabel}

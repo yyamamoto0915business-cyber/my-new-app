@@ -21,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { feeChipOf } from "./VendorFeeSummary";
 import type { Application } from "./ApplicationCard";
 import type { SortOption, StatusFilter } from "./ApplicationToolbar";
 import type { ApplicationFormConfig } from "@/lib/recruitment-application-form";
@@ -150,6 +151,8 @@ type Props = {
   bulkSending: boolean;
   onBulkSend: () => void;
   bulkResult: BulkMessageResult | null;
+  /** 出店者募集で出店料をアプリで受け取るとき：数字の下に出す帯（VendorFeeSummary） */
+  feeSlot?: React.ReactNode;
   failedApplicationNames?: string[];
   onBulkRetryFailed?: () => void;
   onEdit: () => void;
@@ -167,10 +170,12 @@ function ApplicantRow({
   onReject,
   onChat,
   onDetail,
+  feeOnline = false,
 }: {
   application: Application;
   index: number;
   roleLabel: string;
+  feeOnline?: boolean;
   onAccept: (id: string) => void;
   onReject: (id: string) => void;
   onChat: (userId: string) => void;
@@ -184,6 +189,7 @@ function ApplicantRow({
   const arrived = Boolean(application.checked_in_at);
   const message = application.message?.trim();
   const formPending = application.form_completed_at == null;
+  const feeChip = feeChipOf(application, feeOnline);
 
   return (
     <li className={cn("overflow-hidden rounded-[18px] border bg-white", isPending ? "border-[#f0d6c4]" : "border-[#ebeee8]")}>
@@ -203,6 +209,7 @@ function ApplicantRow({
               <span className={arrived ? "font-bold text-[#1f6a42]" : "font-bold text-[#b07a1a]"}>{arrived ? "到着済み" : "未到着"}</span>
             ) : null}
             {formPending ? <span className="font-bold text-[#b07a1a]">フォーム未提出</span> : null}
+            {feeChip ? <span className={cn("rounded-full px-1.5 py-px text-[10px] font-bold", feeChip.className)}>{feeChip.label}</span> : null}
           </span>
           {message ? <span className="mt-1 block line-clamp-1 text-[12.5px] text-[#5f6d64]">{message}</span> : null}
         </span>
@@ -279,6 +286,7 @@ export function ApplicationsManagementMobileView({
   failedApplicationNames = [],
   onBulkRetryFailed,
   onEdit,
+  feeSlot,
   onAccept,
   onReject,
   onChat,
@@ -462,6 +470,8 @@ export function ApplicationsManagementMobileView({
         ))}
       </dl>
 
+      {feeSlot}
+
       {/* ── 一斉連絡（承認した人がいるときだけ） ───────────── */}
       {acceptedCount > 0 ? (
         <section className="overflow-hidden rounded-[16px] border border-[#ecdcae] bg-[#fffcf3]">
@@ -627,6 +637,7 @@ export function ApplicationsManagementMobileView({
             {visibleApps.map((app, i) => (
               <ApplicantRow
                 key={app.id}
+                feeOnline={Boolean(feeSlot)}
                 application={app}
                 index={i}
                 roleLabel={getApplicationFormViewModel(app, formConfig).roleLabel}

@@ -7,6 +7,7 @@ import {
   formatVendorFee,
   isApplyDeadlinePassed,
 } from "@/lib/recruitment-kind";
+import { refundPolicyText } from "@/lib/recruitment-fee";
 
 /** recruitments テーブル由来（一覧APIでモック行と混在させる用） */
 export type VolunteerRoleFromRecruitment = VolunteerRoleWithEvent & {
@@ -177,6 +178,8 @@ export function recruitmentRowToVolunteerRole(row: RowWithJoins): VolunteerRoleF
           vendor: {
             slots: (row.roles ?? []).filter((r) => r.name.trim()),
             feeText: formatVendorFee(row.fee_amount ?? null, row.fee_note ?? null),
+            feeOnline: Boolean(row.fee_online) && (row.fee_amount ?? 0) > 0,
+            refundText: row.fee_online ? refundPolicyText(row.refund_policy ?? null, row.refund_note ?? null) : null,
             deadlineText: formatApplyDeadline(row.apply_deadline ?? null),
             deadlinePassed: isApplyDeadlinePassed(row.apply_deadline ?? null),
             bring: row.items_to_bring?.trim() || null,
