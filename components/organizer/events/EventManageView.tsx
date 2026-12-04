@@ -16,7 +16,6 @@ import {
   GlobeLock,
   HandHeart,
   ImageIcon,
-  Loader2,
   MapPin,
   MoreHorizontal,
   Pencil,
@@ -32,6 +31,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { todayJst } from "@/components/organizer/mobile/event-date";
+import { MascotLoading } from "@/components/common/MascotLoading";
 import { PlanBadge } from "@/components/organizer/mobile/plan-badge";
 import {
   DropdownMenu,
@@ -134,9 +134,7 @@ export function EventManageView({ eventId }: { eventId: string }) {
 
   if (event === undefined) {
     return (
-      <div className="flex min-h-[50dvh] items-center justify-center text-[#7b877f]">
-        <Loader2 className="h-5 w-5 animate-spin" aria-label="読み込み中" />
-      </div>
+      <MascotLoading label="イベントを読み込んでいます…" />
     );
   }
   if (event === null) {

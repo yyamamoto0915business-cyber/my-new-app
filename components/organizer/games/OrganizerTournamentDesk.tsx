@@ -5,6 +5,8 @@ import { Pencil, RotateCcw, X } from "lucide-react";
 import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { TournamentBoard } from "@/components/play/PlayTournament";
 import type { TournamentMatch, TournamentView } from "@/lib/organizer/tournament";
+import { MascotLoading } from "@/components/common/MascotLoading";
+import { DeskStats } from "@/components/organizer/games/DeskStats";
 
 /** トーナメント表の管理（試合を押して結果を入れる・名前を直す） */
 export function OrganizerTournamentDesk({ gameId, gameType }: { gameId: string; gameType: string }) {
@@ -55,7 +57,7 @@ export function OrganizerTournamentDesk({ gameId, gameType }: { gameId: string; 
     return (
       <section className="org-game-editor__panel">
         <h2>トーナメント表</h2>
-        {error ? <p className="org-game-editor__note">{error}</p> : <p className="org-game-editor__empty">読み込み中…</p>}
+        {error ? <p className="org-game-editor__note">{error}</p> : <MascotLoading variant="inline" />}
       </section>
     );
   }
@@ -103,11 +105,15 @@ export function OrganizerTournamentDesk({ gameId, gameType }: { gameId: string; 
       <div className="org-game-editor__panel-head">
         <div>
           <h2>トーナメント表</h2>
-          <p>
-            {view.format === "knockout" ? "勝ち抜き" : "リーグ戦"} ・ 出場 {view.entrants.length} ・ {view.done}/{view.total} 試合おわり
-          </p>
         </div>
       </div>
+      <DeskStats
+        stats={[
+          { label: "形式", value: view.format === "knockout" ? "勝ち抜き" : "リーグ戦", tone: "status" },
+          { label: "出場", value: view.entrants.length },
+          { label: "おわった試合", value: `${view.done}/${view.total}` },
+        ]}
+      />
       {error ? <p className="mb-3 rounded-xl bg-[#fdecec] px-3 py-2 text-[12.5px] text-[#b91c1c]">{error}</p> : null}
       <p className="mb-3 text-[12px] text-[#6a7a70]">試合を押すと、勝った方とスコアを入れられます。参加者の画面にも、そのまま出ます。</p>
 

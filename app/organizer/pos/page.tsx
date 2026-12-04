@@ -3,6 +3,7 @@ import { OrganizerRegistrationGate } from "@/components/organizer/OrganizerRegis
 import { OrganizerPageShell } from "@/components/organizer/OrganizerPageShell";
 import { OrganizerPlanFeatureGate } from "@/components/organizer/OrganizerPlanFeatureGate";
 import { OrganizerPosPage } from "@/components/organizer/pos/OrganizerPosPage";
+import { MascotLoading } from "@/components/common/MascotLoading";
 
 export default function OrganizerPosRoutePage() {
   return (
@@ -14,7 +15,7 @@ export default function OrganizerPosRoutePage() {
         <Suspense
           fallback={
             <div className="org-pos">
-              <div className="org-pos__loading">レジを準備しています…</div>
+              <MascotLoading label="レジを準備しています…" />
             </div>
           }
         >

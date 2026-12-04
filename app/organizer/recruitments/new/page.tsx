@@ -39,6 +39,7 @@ import {
   recruitmentTypeOf,
   recruitmentVocab,
 } from "@/lib/recruitment-kind";
+import { MascotLoading } from "@/components/common/MascotLoading";
 
 type Step = 1 | 2 | 3 | 4;
 /** PC の作成画面：区切りごとの白いカード */
@@ -985,9 +986,7 @@ function NewRecruitmentPageContent() {
 
   if (loadingEdit) {
     return (
-      <div className="flex min-h-[40vh] items-center justify-center text-sm text-[#888]">
-        読み込み中…
-      </div>
+      <MascotLoading label="募集を読み込んでいます…" />
     );
   }
 

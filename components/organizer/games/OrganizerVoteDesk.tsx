@@ -1,10 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Eye, EyeOff, Flag, Loader2, Plus, Star, StarOff, Trophy } from "lucide-react";
+import { ArrowRight, Check, Eye, EyeOff, Flag, Loader2, Plus, Star, Trophy } from "lucide-react";
+import { DeskStats } from "@/components/organizer/games/DeskStats";
 import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { VOTE_BODY_MAX, VOTE_PHASES, type VotePhase } from "@/lib/organizer/vote";
 import type { VoteAdminIdea, VoteAdminState } from "@/lib/organizer/vote-play";
+import { MascotLoading } from "@/components/common/MascotLoading";
 
 type Filter = "all" | "candidate" | "hidden";
 
@@ -55,7 +57,7 @@ export function OrganizerVoteDesk({ gameId, gameType }: { gameId: string; gameTy
     return (
       <section className="org-game-editor__panel">
         <h2>投票の管理</h2>
-        {error ? <p className="org-game-editor__note">{error}</p> : <p className="org-game-editor__empty">読み込み中…</p>}
+        {error ? <p className="org-game-editor__note">{error}</p> : <MascotLoading variant="inline" />}
       </section>
     );
   }
@@ -82,80 +84,154 @@ export function OrganizerVoteDesk({ gameId, gameType }: { gameId: string; gameTy
     void request("PATCH", { ideaId: idea.id, ...change }, idea.id);
   }
 
+  const visibleIdeas = state.ideas.filter((i) => !i.hidden);
+  const hiddenCount = state.ideas.length - visibleIdeas.length;
+  const phaseIndex = Math.max(0, VOTE_PHASES.findIndex((p) => p.id === phase));
+  const needMore = Math.max(0, 2 - candidates.length);
+
   return (
     <section className="org-game-editor__panel">
       <div className="org-game-editor__panel-head">
         <div>
           <h2>投票の管理</h2>
-          <p>
-            届いた案 {state.ideas.filter((i) => !i.hidden).length}件 ・ 候補 {candidates.length}件 ・ 投票した人 {state.voterCount}人
-          </p>
         </div>
       </div>
 
-      <ol className="mb-4 grid grid-cols-3 gap-2" aria-label="段階">
+      <DeskStats
+        stats={[
+          { label: "届いた案", value: visibleIdeas.length, unit: "件" },
+          { label: "候補", value: candidates.length, unit: "件" },
+          { label: "投票した人", value: state.voterCount, unit: "人" },
+        ]}
+      />
+
+      {/* 段階：細い線で今どこかを見せる。押すと前の段階にも戻せる */}
+      <ol className="mb-3 flex items-start" aria-label="段階">
         {VOTE_PHASES.map((p, index) => {
-          const active = p.id === phase;
+          const active = index === phaseIndex;
+          const done = index < phaseIndex;
           return (
-            <li key={p.id}>
+            <li key={p.id} className="relative flex flex-1 flex-col items-center text-center">
+              {index > 0 ? (
+                <span
+                  aria-hidden
+                  className={`absolute right-1/2 top-[13px] h-[3px] w-full rounded-full ${index <= phaseIndex ? "bg-[#2e8a5a]" : "bg-[#e3e8e2]"}`}
+                />
+              ) : null}
               <button
                 type="button"
                 onClick={() => (active ? undefined : void changePhase(p.id))}
-                disabled={busy !== null}
+                disabled={busy !== null || active}
                 aria-current={active ? "step" : undefined}
-                className={`flex w-full flex-col items-start rounded-xl border px-3 py-2.5 text-left transition ${
-                  active ? "border-[#2e8a5a] bg-[#eaf4ee]" : "border-[#e3e8e2] bg-white hover:border-[#9cc9ad]"
-                }`}
+                className="relative z-[1] flex flex-col items-center gap-1 disabled:cursor-default"
               >
-                <span className="text-[11px] font-semibold text-[#6a7a70]">{index + 1}</span>
-                <span className="text-[13.5px] font-bold text-[#1e3828]">
-                  {busy === `phase-${p.id}` ? "切りかえ中…" : p.label}
+                <span
+                  className={`flex h-7 w-7 items-center justify-center rounded-full border-2 text-[12px] font-bold ${
+                    active
+                      ? "border-[#2e8a5a] bg-[#2e8a5a] text-white shadow-[0_0_0_4px_rgba(46,138,90,0.15)]"
+                      : done
+                        ? "border-[#2e8a5a] bg-white text-[#2e8a5a]"
+                        : "border-[#dfe5de] bg-white text-[#9aa39b]"
+                  }`}
+                >
+                  {busy === `phase-${p.id}` ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : done ? <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden /> : index + 1}
                 </span>
-                <span className="mt-0.5 text-[11px] leading-snug text-[#6a7a70]">{p.description}</span>
+                <span className={`text-[12px] font-bold ${active ? "text-[#1e3828]" : "text-[#8a978f]"}`}>{p.label}</span>
               </button>
             </li>
           );
         })}
       </ol>
 
-      {phase === "collect" ? (
-        <p className="org-game-editor__note">
-          届いた案の ☆ を押すと投票の候補になります。候補が2つ以上になったら「投票」に切りかえられます。
-        </p>
-      ) : null}
+      {/* 次にすること：ボタンは1つだけ */}
+      <div className="mb-4 rounded-[16px] border border-[#dcebe1] bg-[#f6faf7] px-3.5 py-3">
+        <p className="text-[12px] text-[#4a5a50]">{VOTE_PHASES[phaseIndex]?.description}</p>
+        {phase === "collect" ? (
+          needMore > 0 ? (
+            <p className="mt-1.5 flex items-center gap-1.5 text-[13px] font-bold text-[#8a6510]">
+              <Star className="h-4 w-4 fill-[#c9a227] text-[#c9a227]" aria-hidden />
+              届いた案の ☆ を押して、あと{needMore}つ候補を選ぶと投票をはじめられます
+            </p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void changePhase("vote")}
+              disabled={busy !== null}
+              className="ge-btn ge-btn--primary mt-2 w-full"
+            >
+              <ArrowRight className="h-4 w-4" aria-hidden />
+              候補{candidates.length}件で投票をはじめる
+            </button>
+          )
+        ) : phase === "vote" ? (
+          <button
+            type="button"
+            onClick={() => void changePhase("result")}
+            disabled={busy !== null}
+            className="ge-btn ge-btn--primary mt-2 w-full"
+          >
+            <Trophy className="h-4 w-4" aria-hidden />
+            結果を発表する
+          </button>
+        ) : (
+          <p className="mt-1.5 flex items-center gap-1.5 text-[13px] font-bold text-[#2d7a4f]">
+            <Check className="h-4 w-4" aria-hidden />
+            結果を発表しています。参加者の画面に1位が出ています
+          </p>
+        )}
+      </div>
 
-      <form onSubmit={addCandidate} className="mb-3 flex gap-2">
-        <input
-          value={candidate}
-          onChange={(e) => setCandidate(e.target.value.slice(0, VOTE_BODY_MAX))}
-          placeholder="主催者から候補を足す"
-          className="min-w-0 flex-1 rounded-lg border border-[#d8e4dc] px-3 py-2 text-[14px] outline-none focus:border-[#2e8a5a]"
-        />
-        <button type="submit" disabled={!candidate.trim() || busy !== null} className="ge-btn">
-          <Plus className="h-4 w-4" aria-hidden />
-          足す
-        </button>
-      </form>
+      {/* 票の数：横の棒で順位を見せる（1位は金） */}
+      {phase !== "collect" && state.results.length > 0 ? (
+        <div className="mb-4 rounded-[16px] border border-[#ecdcae] bg-[#fffcf3] px-3.5 py-3">
+          <p className="flex items-center gap-1.5 text-[13px] font-bold text-[#8a6510]">
+            <Trophy className="h-4 w-4" aria-hidden />
+            {phase === "result" ? "結果" : "いまの票"}
+            {phase === "result" ? null : <span className="text-[11px] font-semibold text-[#a8956a]">参加者には結果発表まで見えません</span>}
+          </p>
+          <ol className="mt-2 space-y-1.5">
+            {state.results.map((row) => {
+              const top = Math.max(1, ...state.results.map((r) => r.votes));
+              return (
+                <li key={row.ideaId} className="text-[13px]">
+                  <div className="flex items-baseline gap-2">
+                    <span className={`w-8 shrink-0 font-bold ${row.rank === 1 ? "text-[#a3812f]" : "text-[#8a978f]"}`}>{row.rank}位</span>
+                    <span className="min-w-0 flex-1 truncate font-semibold text-[#1e3828]">{row.body}</span>
+                    <span className="shrink-0 font-bold tabular-nums text-[#4a5a50]">{row.votes}票</span>
+                  </div>
+                  <div className="ml-10 mt-1 h-[6px] overflow-hidden rounded-full bg-[#f1ead6]">
+                    <div
+                      className={`h-full rounded-full ${row.rank === 1 ? "bg-gradient-to-r from-[#c9a54e] to-[#e3c97f]" : "bg-[#9cc9ad]"}`}
+                      style={{ width: `${Math.round((row.votes / top) * 100)}%` }}
+                    />
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      ) : null}
 
       <div className="mb-2 flex gap-1.5" role="tablist">
         {(
           [
-            ["all", "すべて"],
-            ["candidate", "候補"],
-            ["hidden", "隠した案"],
+            ["all", "すべて", state.ideas.length],
+            ["candidate", "候補", candidates.length],
+            ["hidden", "隠した案", hiddenCount],
           ] as const
-        ).map(([id, label]) => (
+        ).map(([id, label, count]) => (
           <button
             key={id}
             type="button"
             role="tab"
             aria-selected={filter === id}
             onClick={() => setFilter(id)}
-            className={`rounded-full px-3 py-1 text-[12px] font-semibold ${
+            className={`min-h-[34px] rounded-full px-3 text-[12.5px] font-semibold ${
               filter === id ? "bg-[#2e8a5a] text-white" : "bg-[#f1f4f0] text-[#4a5a50]"
             }`}
           >
             {label}
+            <span className={`ml-1 tabular-nums ${filter === id ? "text-white/80" : "text-[#8a978f]"}`}>{count}</span>
           </button>
         ))}
       </div>
@@ -165,7 +241,7 @@ export function OrganizerVoteDesk({ gameId, gameType }: { gameId: string; gameTy
         {shown.map((idea) => (
           <li
             key={idea.id}
-            className={`flex items-start gap-2 rounded-xl border px-3 py-2.5 ${
+            className={`flex items-center gap-2.5 rounded-[14px] border px-2.5 py-2 ${
               idea.hidden ? "border-[#f0d8d8] bg-[#fdf6f6] opacity-80" : "border-[#e8ece6] bg-white"
             }`}
           >
@@ -174,9 +250,13 @@ export function OrganizerVoteDesk({ gameId, gameType }: { gameId: string; gameTy
               onClick={() => patch(idea, { isCandidate: !idea.isCandidate })}
               disabled={busy !== null || idea.hidden}
               aria-label={idea.isCandidate ? "候補から外す" : "候補にする"}
-              className={`mt-0.5 shrink-0 rounded-full p-1 ${idea.isCandidate ? "text-[#c9a227]" : "text-[#b9c4bd]"} disabled:opacity-40`}
+              aria-pressed={idea.isCandidate}
+              className={`flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-[12px] border text-[9.5px] font-bold disabled:opacity-40 ${
+                idea.isCandidate ? "border-[#e6cf86] bg-[#fff6dc] text-[#a3812f]" : "border-[#e3e8e2] bg-white text-[#9aa39b]"
+              }`}
             >
-              {busy === idea.id ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : idea.isCandidate ? <Star className="h-5 w-5 fill-current" aria-hidden /> : <StarOff className="h-5 w-5" aria-hidden />}
+              {busy === idea.id ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Star className={`h-4 w-4 ${idea.isCandidate ? "fill-current" : ""}`} aria-hidden />}
+              {idea.isCandidate ? "候補" : "選ぶ"}
             </button>
             <div className="min-w-0 flex-1">
               <p className="text-[14px] font-semibold text-[#1e3828]">{idea.body}</p>
@@ -197,31 +277,28 @@ export function OrganizerVoteDesk({ gameId, gameType }: { gameId: string; gameTy
               onClick={() => patch(idea, { hidden: !idea.hidden })}
               disabled={busy !== null}
               aria-label={idea.hidden ? "表示に戻す" : "隠す"}
-              className="shrink-0 rounded-full p-1.5 text-[#8a978f] hover:bg-[#f3f3f1]"
+              className="inline-flex h-8 shrink-0 items-center gap-1 self-center rounded-full px-2.5 text-[11.5px] font-bold text-[#8a978f] hover:bg-[#f3f3f1]"
             >
-              {idea.hidden ? <Eye className="h-4 w-4" aria-hidden /> : <EyeOff className="h-4 w-4" aria-hidden />}
+              {idea.hidden ? <Eye className="h-3.5 w-3.5" aria-hidden /> : <EyeOff className="h-3.5 w-3.5" aria-hidden />}
+              {idea.hidden ? "戻す" : "隠す"}
             </button>
           </li>
         ))}
       </ul>
 
-      {phase !== "collect" && state.results.length > 0 ? (
-        <div className="mt-4 rounded-xl bg-[#fbf7ea] px-3.5 py-3">
-          <p className="flex items-center gap-1.5 text-[13px] font-bold text-[#8a6510]">
-            <Trophy className="h-4 w-4" aria-hidden />
-            {phase === "result" ? "結果" : "いまの票（参加者には結果発表まで見えません）"}
-          </p>
-          <ol className="mt-2 space-y-1">
-            {state.results.map((row) => (
-              <li key={row.ideaId} className="flex items-center gap-2 text-[13px]">
-                <span className="w-9 shrink-0 font-bold text-[#6a7a70]">{row.rank}位</span>
-                <span className="min-w-0 flex-1 truncate text-[#1e3828]">{row.body}</span>
-                <span className="shrink-0 font-semibold text-[#4a5a50]">{row.votes}票</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      ) : null}
+      <form onSubmit={addCandidate} className="mt-2.5 flex gap-2">
+        <input
+          value={candidate}
+          onChange={(e) => setCandidate(e.target.value.slice(0, VOTE_BODY_MAX))}
+          placeholder="主催者から候補を足す"
+          className="min-w-0 flex-1 rounded-[12px] border border-[#d8e4dc] bg-white px-3 py-2 text-[16px] outline-none focus:border-[#2e8a5a]"
+        />
+        <button type="submit" disabled={!candidate.trim() || busy !== null} className="ge-btn">
+          <Plus className="h-4 w-4" aria-hidden />
+          足す
+        </button>
+      </form>
+
 
       {error ? <p className="org-game-editor__note">{error}</p> : null}
     </section>

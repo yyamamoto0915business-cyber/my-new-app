@@ -39,6 +39,7 @@ import {
 import { planPointExchange } from "@/lib/pos/point-exchange";
 import { planPointDiscount, POINT_DISCOUNT_STEP, stepPointDiscount } from "@/lib/pos/point-discount";
 import { PosPointsScanModal, type PosPointsHolderView } from "@/components/organizer/pos/PosPointsScanModal";
+import { MascotLoading } from "@/components/common/MascotLoading";
 
 type DayEvent = {
   id: string;
@@ -690,7 +691,7 @@ export function OrganizerPosPage() {
   if (loading) {
     return (
       <div className="org-pos" aria-busy>
-        <div className="org-pos__loading">レジを準備しています…</div>
+        <MascotLoading label="レジを準備しています…" />
       </div>
     );
   }

@@ -16,13 +16,21 @@ import {
   GripVertical,
   Loader2,
   Lock,
+  MoreHorizontal,
   Plus,
+  RotateCcw,
   QrCode,
   PenLine,
   Printer,
   Trash2,
   Users,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { OrganizerWorkspacePageHeader } from "@/components/organizer/OrganizerWorkspacePageHeader";
 import { GameQrCard } from "@/components/organizer/games/GameQrCard";
 import { OrganizerCouponUses } from "@/components/organizer/games/OrganizerCouponUses";
@@ -41,6 +49,7 @@ import {
 } from "@/lib/organizer/game-tokens";
 import type { OrganizerGame, OrganizerGameSpot } from "@/lib/organizer/games";
 import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
+import { MascotLoading } from "@/components/common/MascotLoading";
 
 /** 作成画面を開き直して、保存した内容を直せるゲーム（スタンプラリーは別の入口）。 */
 const DRAFT_EDIT_TYPES = new Set<string>(["quiz", "mystery", "mission", "photo", "checkin", "coupon", "vote", "lottery", "survey", "tournament"]);
@@ -61,7 +70,7 @@ const EDITOR_CSS = `
 .ge-hero.is-live { border-color: #c4e2cf; background: linear-gradient(135deg, #fbfffc 0%, #e9f6ee 100%); box-shadow: 0 10px 28px -18px rgba(30, 100, 60, 0.45); }
 .ge-hero__top { display: flex; align-items: center; gap: 0.9rem; }
 .ge-hero__cover { flex: none; width: 92px; height: 92px; border-radius: 1rem; object-fit: cover; background: #f1ead6; box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.35); }
-.ge-hero__info { min-width: 0; display: grid; gap: 0.3rem; }
+.ge-hero__info { min-width: 0; display: grid; gap: 0.3rem; padding-right: 1.75rem; }
 .ge-hero__badge { justify-self: start; display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 999px; background: #fff; border: 1px solid #e6d3a6; padding: 0.2rem 0.7rem 0.2rem 0.55rem; font-size: 0.75rem; font-weight: 800; color: #8a6418; }
 .ge-hero__badge i { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: #c9972f; }
 .ge-hero.is-live .ge-hero__badge { border-color: #bfe0cb; color: #1f6b43; }
@@ -112,6 +121,10 @@ const EDITOR_CSS = `
   .ge-hero__actions { display: flex; }
   .ge-hero__actions .ge-btn { min-width: 10rem; }
 }
+/* 中の枠（参加の案内・投票の管理など）：イベントの管理と同じ、生成りの縁と明朝の見出し */
+.ge-layout .org-game-editor__panel { border-radius: 1.35rem; border-color: #e6e1d2; padding: 1.1rem 1.05rem 1.15rem; box-shadow: 0 6px 20px rgba(22, 56, 40, 0.06); }
+.ge-layout .org-game-editor__panel h2 { font-family: var(--font-serif-display), "Shippori Mincho", serif; font-size: 1.1rem; font-weight: 600; letter-spacing: 0.04em; color: #173f2c; }
+.ge-layout .org-game-editor__panel-head { margin-bottom: 0.7rem; }
 .ge-side { display: none; }
 /* PC だけ：右に操作の欄を固定して、左は状態と中身に集中させる */
 @media (min-width: 1100px) {
@@ -160,6 +173,7 @@ export function OrganizerGameEditor() {
   const [error, setError] = useState<string | null>(null);
   const [playerCount, setPlayerCount] = useState(0);
   const [resetting, setResetting] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [publishing, setPublishing] = useState(false);
   /** まちの情報のカードに出す画像（主催者が選んだもの）。なければ種類の絵。 */
@@ -344,11 +358,35 @@ export function OrganizerGameEditor() {
     }
   }
 
+  async function resetPlay() {
+    if (
+      !window.confirm(
+        "参加している全員の端末と合言葉を無効にします。同じニックネームで入り直すと、記録は残ります。よろしいですか？"
+      )
+    ) {
+      return;
+    }
+    setResetting(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/organizer/games/${gameId}/play-reset`, { method: "POST" });
+      const json = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setError(json.error ?? "リセットに失敗しました");
+        return;
+      }
+      setNotice("合言葉をリセットしました");
+      window.setTimeout(() => setNotice(null), 2600);
+    } catch {
+      setError("通信エラーが発生しました");
+    } finally {
+      setResetting(false);
+    }
+  }
+
   if (loading) {
     return (
-      <div className="rounded-2xl border border-[#d5e2d8] bg-white px-4 py-12 text-center text-[13px] text-[#566358]">
-        ゲームを読み込んでいます…
-      </div>
+      <MascotLoading label="ゲームを読み込んでいます…" />
     );
   }
 
@@ -417,6 +455,53 @@ export function OrganizerGameEditor() {
       <div className="min-w-0 space-y-4">
 
       <section className={`ge-hero${live ? " is-live" : ""}`}>
+        {/* 強い操作（非公開・合言葉のリセット）は「…」の中にまとめ、押し間違えを防ぐ */}
+        {live || playerCount > 0 ? (
+          <div className="absolute right-2 top-2 z-[1]">
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <button
+                    type="button"
+                    aria-label="そのほかの操作"
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-[#5f6d64] hover:bg-white/70 active:bg-white/70"
+                  >
+                    <MoreHorizontal className="h-5 w-5" aria-hidden />
+                  </button>
+                }
+              />
+              <DropdownMenuContent align="end" className="z-[70] w-64" sideOffset={6}>
+                {playerCount > 0 ? (
+                  <DropdownMenuItem
+                    onClick={() => void resetPlay()}
+                    disabled={resetting}
+                    className="min-h-12 cursor-pointer items-start gap-2 px-3 py-2.5"
+                  >
+                    <RotateCcw className="mt-0.5 h-4 w-4" />
+                    <span>
+                      <span className="block font-bold">{resetting ? "リセットしています…" : "合言葉をリセット"}</span>
+                      <span className="block text-[11.5px] text-[#7a857b]">合言葉を忘れた人が入り直せるように</span>
+                    </span>
+                  </DropdownMenuItem>
+                ) : null}
+                {live ? (
+                  <DropdownMenuItem
+                    onClick={() => void changeStatus("draft")}
+                    disabled={publishing}
+                    variant="destructive"
+                    className="min-h-12 cursor-pointer items-start gap-2 px-3 py-2.5"
+                  >
+                    <EyeOff className="mt-0.5 h-4 w-4" />
+                    <span>
+                      <span className="block font-bold">非公開に戻す</span>
+                      <span className="block text-[11.5px] opacity-80">QRと参加コードから入れなくなります</span>
+                    </span>
+                  </DropdownMenuItem>
+                ) : null}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        ) : null}
         <div className="ge-hero__top">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="ge-hero__cover" src={cardImage || coverImage || gameTypeCover(game.type)} alt="" />
@@ -463,47 +548,81 @@ export function OrganizerGameEditor() {
           {editAction}
         </div>
 
-        <div className="ge-hero__tools">
-          <Link href={`/organizer/games/${game.id}/analytics`}>
-            <BarChart3 className="h-3.5 w-3.5" aria-hidden />
-            データを見る
-          </Link>
-          <Link href={`/organizer/games/${game.id}/print`}>
-            <Printer className="h-3.5 w-3.5" aria-hidden />
-            QRを印刷
-          </Link>
-          {live ? (
-            <button type="button" disabled={publishing} onClick={() => void changeStatus("draft")}>
-              非公開に戻す
-            </button>
-          ) : null}
-        </div>
       </section>
+
+      {/* 数字：参加している人（と申し込んだ人）。押すとデータの画面へ */}
+      {live || playerCount > 0 ? (
+        <div className="grid grid-cols-2 gap-2">
+          <Link
+            href={`/organizer/games/${game.id}/analytics`}
+            className="rounded-[16px] border border-[#e6e1d2] bg-white px-3.5 py-2.5 active:bg-[#fafcf9] min-[900px]:hover:border-[#cfdcd2]"
+          >
+            <span className="flex items-center gap-1 text-[11px] font-bold text-[#9a8550]">
+              <Users className="h-3.5 w-3.5" aria-hidden />
+              参加している人
+            </span>
+            <span className="mt-0.5 flex items-baseline gap-0.5 text-[#163828]">
+              <b className="text-[24px] leading-none tabular-nums" style={{ fontFamily: "var(--font-serif-display), 'Shippori Mincho', serif" }}>
+                {playerCount}
+              </b>
+              <span className="text-[11px] font-semibold text-[#7b877f]">人</span>
+            </span>
+          </Link>
+          <Link
+            href={`/organizer/games/${game.id}/analytics`}
+            className="flex items-center gap-2.5 rounded-[16px] border border-[#e6e1d2] bg-white px-3.5 py-2.5 active:bg-[#fafcf9] min-[900px]:hover:border-[#cfdcd2]"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-[#eef4f0] text-[#2d7a4f]" aria-hidden>
+              <BarChart3 className="h-[18px] w-[18px]" />
+            </span>
+            <b className="min-w-0 flex-1 whitespace-nowrap text-[13.5px] text-[#163828]">データを見る</b>
+            <ChevronRight className="h-4 w-4 shrink-0 text-[#b9c4bc]" aria-hidden />
+          </Link>
+        </div>
+      ) : null}
+      {notice ? (
+        <p role="status" className="rounded-[12px] bg-[#e6f4ea] px-3 py-2 text-center text-[12.5px] font-bold text-[#1f6a42]">
+          {notice}
+        </p>
+      ) : null}
 
       {live ? (
         <section className="org-game-editor__panel">
-          <h2>参加のしかた</h2>
+          <h2>参加の案内</h2>
           <p className="max-[899px]:hidden">会場の入口やチラシにQRを貼ります。QRを読めない人には、参加コードを伝えてください。</p>
-          {/* スマホ：参加コードを先に出し、大きなQRは「QRを表示」で開く（スクロールを減らす） */}
-          <div>
+          <div className="mt-2.5">
             <GameJoinCodePanel gameId={game.id} published={live} />
           </div>
-          <button
-            type="button"
-            onClick={() => setQrOpen((v) => !v)}
-            aria-expanded={qrOpen}
-            className="ge-qr-toggle min-[900px]:hidden"
-          >
-            <QrCode className="h-4 w-4" aria-hidden />
-            {qrOpen ? "QRを閉じる" : "参加用QRを表示・保存"}
-          </button>
-          <div className={qrOpen ? "" : "max-[899px]:hidden"}>
+          {/* QR の入口はここだけ：表示・保存（スマホはたたむ）と印刷 */}
+          <div className="mt-2.5 grid grid-cols-2 gap-2 min-[900px]:hidden">
+            <button
+              type="button"
+              onClick={() => setQrOpen((v) => !v)}
+              aria-expanded={qrOpen}
+              className="ge-btn"
+            >
+              <QrCode className="h-4 w-4" aria-hidden />
+              {qrOpen ? "QRを閉じる" : "QRを表示"}
+            </button>
+            <Link href={`/organizer/games/${game.id}/print`} className="ge-btn">
+              <Printer className="h-4 w-4" aria-hidden />
+              QRを印刷
+            </Link>
+          </div>
+          <div className={qrOpen ? "mt-2.5" : "mt-2.5 max-[899px]:hidden"}>
             <GameQrCard
               title="参加用QR"
               caption="ニックネームと合言葉で参加・再開できます。"
               path={game.joinPath}
               filename={`game-join-${game.id}.png`}
             />
+          </div>
+          {/* .ge-btn は display を持つので、隠すのは外の箱で */}
+          <div className="mt-2.5 max-[899px]:hidden">
+            <Link href={`/organizer/games/${game.id}/print`} className="ge-btn w-full">
+              <Printer className="h-4 w-4" aria-hidden />
+              会場に貼るQRを印刷する
+            </Link>
           </div>
         </section>
       ) : (
@@ -548,54 +667,6 @@ export function OrganizerGameEditor() {
             <p style={{ margin: "0.5rem 0 0", fontSize: "0.8rem", color: "#6a7568" }}>まだ申し込みはありません。</p>
           )}
         </section>
-      ) : null}
-
-      {live || playerCount > 0 ? (
-      <section className="org-game-editor__panel">
-        <h2>参加している人</h2>
-        <div className="ge-players">
-          <div className="ge-players__count">
-            <Users className="h-5 w-5" aria-hidden />
-            <b>{playerCount}</b>
-            <span>人</span>
-          </div>
-          <p className="max-[899px]:hidden">合言葉を忘れた人がいたら、リセットすると同じニックネームで入り直せます。記録は残ります。</p>
-          <button
-            type="button"
-            className="org-game-editor__reset"
-            disabled={resetting || playerCount === 0}
-            onClick={() => {
-              if (
-                !window.confirm(
-                  "参加中の端末と合言葉を無効にします。同じニックネームで入り直すと、記録は残ります。よろしいですか？"
-                )
-              ) {
-                return;
-              }
-              void (async () => {
-                setResetting(true);
-                setError(null);
-                try {
-                  const res = await fetch(`/api/organizer/games/${gameId}/play-reset`, {
-                    method: "POST",
-                  });
-                  const json = await res.json();
-                  if (!res.ok) {
-                    setError(json.error ?? "リセットに失敗しました");
-                    return;
-                  }
-                } catch {
-                  setError("通信エラーが発生しました");
-                } finally {
-                  setResetting(false);
-                }
-              })();
-            }}
-          >
-            {resetting ? "リセットしています…" : "合言葉をリセット"}
-          </button>
-        </div>
-      </section>
       ) : null}
 
       <OrganizerCouponUses gameId={game.id} gameType={game.type} />
@@ -741,44 +812,6 @@ export function OrganizerGameEditor() {
           </div>
         </div>
 
-        <nav className="ge-side__card ge-side__tools" aria-label="ほかの操作">
-          <Link href={`/organizer/games/${game.id}/analytics`} className="ge-side__tool">
-            <span className="ge-side__tool-icon">
-              <BarChart3 className="h-4 w-4" aria-hidden />
-            </span>
-            <span className="ge-side__tool-text">
-              <b>データを見る</b>
-              <small>参加した人数やクリアの数</small>
-            </span>
-            <ChevronRight className="h-4 w-4" aria-hidden />
-          </Link>
-          <Link href={`/organizer/games/${game.id}/print`} className="ge-side__tool">
-            <span className="ge-side__tool-icon">
-              <Printer className="h-4 w-4" aria-hidden />
-            </span>
-            <span className="ge-side__tool-text">
-              <b>QRを印刷</b>
-              <small>会場に貼る紙をつくる</small>
-            </span>
-            <ChevronRight className="h-4 w-4" aria-hidden />
-          </Link>
-          {live ? (
-            <button
-              type="button"
-              className="ge-side__tool ge-side__tool--danger"
-              disabled={publishing}
-              onClick={() => void changeStatus("draft")}
-            >
-              <span className="ge-side__tool-icon">
-                <EyeOff className="h-4 w-4" aria-hidden />
-              </span>
-              <span className="ge-side__tool-text">
-                <b>非公開に戻す</b>
-                <small>QRと参加コードから入れなくなります</small>
-              </span>
-            </button>
-          ) : null}
-        </nav>
       </aside>
       </div>
 

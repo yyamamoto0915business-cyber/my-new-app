@@ -3,6 +3,7 @@ import { DayManagementHub } from "@/components/organizer/day/DayManagementHub";
 import { OrganizerRegisterChoice } from "@/components/organizer/OrganizerRegisterChoice";
 import { getOrganizerNavState } from "@/lib/organizer/get-organizer-nav-state";
 import { fetchDayManageableEvents } from "@/lib/organizer/day-manageable-events";
+import { MascotLoading } from "@/components/common/MascotLoading";
 
 export default async function OrganizerPage() {
   const { supabase, organizerRegistered, organizerId } = await getOrganizerNavState();
@@ -20,7 +21,7 @@ export default async function OrganizerPage() {
   if (organizerRegistered && organizerId) {
     const initialEvents = await fetchDayManageableEvents(supabase, organizerId).catch(() => []);
     return (
-      <Suspense fallback={<div className="flex min-h-[240px] items-center justify-center text-sm text-slate-500">読み込み中...</div>}>
+      <Suspense fallback={<MascotLoading label="当日の運営を準備しています…" />}>
         <DayManagementHub initialEvents={initialEvents} />
       </Suspense>
     );

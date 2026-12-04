@@ -18,6 +18,7 @@ import {
   type ApplicationFormConfig,
 } from "@/lib/recruitment-application-form";
 import { showToast } from "@/lib/toast";
+import { MascotLoading } from "@/components/common/MascotLoading";
 
 type Recruitment = {
   id: string;
@@ -57,8 +58,8 @@ export default function OrganizerRecruitmentDetailPage({
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen-dvh items-center justify-center bg-[var(--mg-paper)]">
-          <p className="text-zinc-500">読み込み中...</p>
+        <div className="min-h-screen-dvh bg-[var(--mg-paper)]">
+          <MascotLoading label="募集を読み込んでいます…" />
         </div>
       }
     >
@@ -393,8 +394,8 @@ function OrganizerRecruitmentDetailContent({
 
   if (!resolvedId || loading) {
     return (
-      <div className="flex min-h-screen-dvh items-center justify-center bg-[var(--mg-paper)]">
-        <p className="text-zinc-500">読み込み中...</p>
+      <div className="min-h-screen-dvh bg-[var(--mg-paper)]">
+        <MascotLoading label="募集を読み込んでいます…" />
       </div>
     );
   }
