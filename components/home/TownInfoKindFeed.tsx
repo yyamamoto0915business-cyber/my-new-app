@@ -125,21 +125,22 @@ export function TownInfoKindFeed({ kind, searchQuery }: Props) {
   return (
     <section aria-label={title} className="space-y-3">
       <div className="flex items-end justify-between">
-        <h2 className="text-[15px] font-semibold text-[#1e2818]">{title}</h2>
-        <span className="text-[12px] text-[#8a9088]">
-          {loading ? "読み込み中…" : `${items.length}件`}
-        </span>
+        <div className="flex items-baseline gap-2">
+          <h2 className="text-[15px] font-semibold text-[#1e2818]">{title}</h2>
+          <span className="text-[12px] text-[#8a9088]">
+            {loading ? "読み込み中…" : `${items.length}件`}
+          </span>
+        </div>
+        {kind === "game" ? (
+          // QR を読めないときは、会場で聞いた参加コードを入れて参加できる（手で入れる入口はここだけ）。
+          <Link
+            href="/play/code"
+            className="-my-2 inline-flex items-center py-2 text-[12.5px] font-semibold text-[#1f7a4a] underline-offset-2 hover:underline"
+          >
+            参加コードで入る<span aria-hidden className="ml-0.5">›</span>
+          </Link>
+        ) : null}
       </div>
-      {kind === "game" ? (
-        // QR を読めないときは、会場で聞いた参加コードを入れて参加できる。
-        <Link
-          href="/play/code"
-          className="flex items-center justify-between rounded-[14px] border border-[#cfe3d6] bg-[#f4faf6] px-4 py-3 text-[13px] font-semibold text-[#1f7a4a]"
-        >
-          <span>参加コードを持っている方はこちら</span>
-          <span aria-hidden>→</span>
-        </Link>
-      ) : null}
       {loading ? (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
