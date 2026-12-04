@@ -52,8 +52,8 @@ function KindTile({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "relative flex shrink-0 snap-start flex-col items-center rounded-[22px] border p-2 pb-3 text-center transition active:scale-[0.98]",
-        size === "sm" ? "w-[108px] tablet:w-auto" : "w-auto hover:-translate-y-0.5",
+        "relative flex shrink-0 snap-start flex-col items-center rounded-[20px] border text-center transition active:scale-[0.98]",
+        size === "sm" ? "w-[100px] p-1.5 pb-2 tablet:w-auto" : "w-auto p-2 pb-3 hover:-translate-y-0.5",
         active
           ? "border-[#c9a54e] bg-[linear-gradient(170deg,#24553c_0%,#173f2c_100%)] shadow-[0_10px_22px_-12px_rgba(23,63,44,0.6)]"
           : "border-[#e7dcc0] bg-[radial-gradient(120%_80%_at_20%_0%,#fffefa_0,#fbf7ec_60%,#f6f0e1_100%)] shadow-[0_1px_0_#fff_inset,0_10px_22px_-12px_rgba(23,63,44,0.35)]",
@@ -62,7 +62,7 @@ function KindTile({
       <span
         className={cn(
           "relative mx-auto block w-full overflow-hidden rounded-t-[999px] rounded-b-[12px]",
-          size === "sm" ? "h-[80px]" : "h-[112px] max-w-[150px]",
+          size === "sm" ? "h-[62px]" : "h-[112px] max-w-[150px]",
         )}
         style={{
           background: `linear-gradient(180deg, ${card.sky[0]} 0%, ${card.sky[1]} 100%)`,
@@ -72,13 +72,19 @@ function KindTile({
       >
         <span className="absolute inset-[4px] rounded-t-[999px] rounded-b-[9px] border border-white/75" />
         <span className="absolute inset-x-0 bottom-0 h-[16px] bg-gradient-to-b from-transparent to-[rgba(246,239,220,0.9)]" />
-        <span className={cn("absolute bottom-[4px] left-1/2 z-[1] -translate-x-1/2", size === "lg" && "scale-110 origin-bottom")}>
+        <span
+          className={cn(
+            "absolute bottom-[3px] left-1/2 z-[1] -translate-x-1/2 origin-bottom",
+            size === "lg" ? "scale-110" : "scale-[0.8]",
+          )}
+        >
           {CATEGORY_ART[card.key]}
         </span>
       </span>
       <span
         className={cn(
-          "mt-2 block whitespace-nowrap text-[8.5px] font-semibold uppercase",
+          "block whitespace-nowrap text-[8.5px] font-semibold uppercase",
+          size === "sm" ? "mt-1.5" : "mt-2",
           size === "sm" ? "tracking-[0.14em]" : "tracking-[0.24em]",
           active ? "text-[#e3c97f]" : "text-[#b0913f]",
         )}
@@ -89,14 +95,25 @@ function KindTile({
       <span
         className={cn(
           "mt-0.5 block whitespace-nowrap font-semibold leading-tight",
-          size === "sm" ? "text-[15px]" : "text-[16px]",
+          size === "sm" ? "text-[14px]" : "text-[16px]",
           active ? "text-[#f6ebc8]" : "text-[#163828]",
         )}
         style={{ fontFamily: SERIF }}
       >
         {card.label}
       </span>
-      {count != null && count > 0 ? (
+      {count != null && count > 0 && size === "sm" ? (
+        <span
+          className={cn(
+            "absolute right-1 top-1 z-[2] flex h-[20px] min-w-[20px] items-center justify-center rounded-full px-1 text-[11px] font-bold tabular-nums shadow-[0_1px_3px_rgba(23,63,44,0.2)]",
+            active ? "bg-[#f6ebc8] text-[#173f2c]" : "bg-[#173f2c] text-[#f6ebc8]",
+          )}
+          aria-label={`${count}件`}
+        >
+          {count}
+        </span>
+      ) : null}
+      {count != null && count > 0 && size === "lg" ? (
         <span className={cn("mt-1 block text-[11.5px] tracking-[0.04em]", active ? "text-[#cdbd8e]" : "text-[#8a7a55]")}>
           <b className={cn("text-[13px] font-semibold", active ? "text-[#f6ebc8]" : "text-[#5a4a20]")}>{count}</b> 件
         </span>
