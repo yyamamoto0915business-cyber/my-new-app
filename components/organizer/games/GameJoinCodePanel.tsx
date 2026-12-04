@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Check, Copy, Loader2 } from "lucide-react";
 
 /**
- * 参加コード：QR を読めない人が、まちの情報の「参加コードを持っている方はこちら」に入れて参加する。主催者は掲示や口頭で伝える。
+ * 参加コード：QR を読めない人が、まちの情報のゲームの一覧にある「参加コードで入る」から入れて参加する。主催者は掲示や口頭で伝える。
  * 公開中は開いたときから6文字を大きく出す（コードはゲームごとに1つで、なければ作る。押すたびに変わることはない）。
  */
 export function GameJoinCodePanel({ gameId, published }: { gameId: string; published: boolean }) {
@@ -76,7 +76,7 @@ export function GameJoinCodePanel({ gameId, published }: { gameId: string; publi
         ) : null}
       </div>
       <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#7a7262]">
-        QRを読めない人には、まちの情報の「参加コードを持っている方はこちら」に、この6文字を入れてもらいます。
+        QRを読めない人には、まちの情報のゲームの一覧にある「参加コードで入る」から、この6文字を入れてもらいます。
         {published ? "" : "（公開すると使えます）"}
       </p>
       {error ? <p className="mt-1 text-[12px] font-bold text-[#b04c22]">{error}</p> : null}
