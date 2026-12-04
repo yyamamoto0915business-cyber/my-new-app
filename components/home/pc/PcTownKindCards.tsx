@@ -46,6 +46,55 @@ function KindTile({
   onClick: () => void;
   size: "sm" | "lg";
 }) {
+  // PC：前の大きさ（高さ70px ほどの横長）に戻し、左に小さなアーチの窓の挿絵、右に英字・名前・件数
+  if (size === "lg") {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        aria-pressed={active}
+        className={cn(
+          "flex items-center gap-3 rounded-[16px] border p-2 pr-3 text-left transition hover:-translate-y-0.5 active:scale-[0.98]",
+          active
+            ? "border-[#c9a54e] bg-[linear-gradient(170deg,#24553c_0%,#173f2c_100%)] shadow-[0_10px_22px_-12px_rgba(23,63,44,0.6)]"
+            : "border-[#e7dcc0] bg-[radial-gradient(120%_80%_at_20%_0%,#fffefa_0,#fbf7ec_60%,#f6f0e1_100%)] shadow-[0_1px_0_#fff_inset,0_8px_18px_-12px_rgba(23,63,44,0.35)]",
+        )}
+      >
+        <span
+          className="relative block h-[56px] w-[60px] shrink-0 overflow-hidden rounded-t-[999px] rounded-b-[10px]"
+          style={{
+            background: `linear-gradient(180deg, ${card.sky[0]} 0%, ${card.sky[1]} 100%)`,
+            boxShadow: active ? "inset 0 0 0 1px rgba(233,212,149,.8)" : "inset 0 0 0 1px rgba(201,165,78,.55)",
+          }}
+          aria-hidden
+        >
+          <span className="absolute inset-[3px] rounded-t-[999px] rounded-b-[8px] border border-white/75" />
+          <span className="absolute bottom-[2px] left-1/2 z-[1] -translate-x-1/2 origin-bottom scale-[0.62]">
+            {CATEGORY_ART[card.key]}
+          </span>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span
+            className={cn("block whitespace-nowrap text-[8.5px] font-semibold uppercase tracking-[0.2em]", active ? "text-[#e3c97f]" : "text-[#b0913f]")}
+            style={{ fontFamily: "'Cormorant Garamond', serif" }}
+          >
+            {card.en}
+          </span>
+          <span
+            className={cn("block truncate text-[15px] font-semibold leading-tight", active ? "text-[#e9d495]" : "text-[#8a6a1f]")}
+            style={{ fontFamily: SERIF }}
+          >
+            {card.label}
+          </span>
+          {count != null && count > 0 ? (
+            <span className={cn("mt-0.5 block text-[11px]", active ? "text-[#cdbd8e]" : "text-[#8a7a55]")}>
+              <b className={cn("text-[12.5px] font-semibold", active ? "text-[#f6ebc8]" : "text-[#5a4a20]")}>{count}</b> 件
+            </span>
+          ) : null}
+        </span>
+      </button>
+    );
+  }
   return (
     <button
       type="button"
@@ -75,7 +124,7 @@ function KindTile({
         <span
           className={cn(
             "absolute bottom-[3px] left-1/2 z-[1] -translate-x-1/2 origin-bottom",
-            size === "lg" ? "scale-110" : "scale-[0.8]",
+            "scale-[0.8]",
           )}
         >
           {CATEGORY_ART[card.key]}
@@ -113,11 +162,6 @@ function KindTile({
           aria-label={`${count}件`}
         >
           {count}
-        </span>
-      ) : null}
-      {count != null && count > 0 && size === "lg" ? (
-        <span className={cn("mt-1 block text-[11.5px] tracking-[0.04em]", active ? "text-[#cdbd8e]" : "text-[#8a7a55]")}>
-          <b className={cn("text-[13px] font-semibold", active ? "text-[#f6ebc8]" : "text-[#5a4a20]")}>{count}</b> 件
         </span>
       ) : null}
     </button>
