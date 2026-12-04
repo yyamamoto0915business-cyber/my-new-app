@@ -131,7 +131,7 @@ export function MobileTownKindCards({ activeChip, onChipClick, counts }: Props) 
   return (
     <section
       aria-label="種類から探す"
-      className="-mx-3 -my-2 flex snap-x scroll-px-3 gap-2.5 overflow-x-auto px-3 py-2 scrollbar-hide tablet:mx-0 tablet:grid tablet:grid-cols-5 tablet:gap-3 tablet:overflow-visible tablet:px-0"
+      className="-mx-3 -mt-2 mb-1 flex snap-x scroll-px-3 gap-2.5 overflow-x-auto px-3 pb-3 pt-2 scrollbar-hide tablet:mx-0 tablet:grid tablet:grid-cols-5 tablet:gap-3 tablet:overflow-visible tablet:px-0"
     >
       {CARDS.map((card) => (
         <KindTile
