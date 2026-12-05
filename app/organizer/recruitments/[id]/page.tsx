@@ -12,6 +12,7 @@ import { type Application } from "@/components/organizer/applications/Applicatio
 import { ApplicationDetailSheet } from "@/components/organizer/applications/ApplicationDetailSheet";
 import { ApplicationsManagementPcView } from "@/components/organizer/applications/ApplicationsManagementPcView";
 import { ApplicationsManagementMobileView } from "@/components/organizer/applications/ApplicationsManagementMobileView";
+import { FeePaymentDetail, VendorFeeSummary, eventDayReached } from "@/components/organizer/applications/VendorFeeSummary";
 import { OrganizerPageShell } from "@/components/organizer/OrganizerPageShell";
 import {
   parseApplicationFormConfig,
@@ -33,6 +34,8 @@ type Recruitment = {
   roles: { name: string; count: number }[];
   organizer_id?: string;
   application_form_config?: ApplicationFormConfig | null;
+  fee_amount?: number | null;
+  fee_online?: boolean | null;
 };
 
 type BulkMessageResult = {
@@ -183,6 +186,21 @@ function OrganizerRecruitmentDetailContent({
   };
 
   const handleReject = async (appId: string) => {
+    // 出店料を払ったお店を見送るときは、返金するかも一緒に聞く
+    const paidApp = applications.find((a) => a.id === appId && a.fee_payment?.status === "paid");
+    if (paidApp?.fee_payment) {
+      const amount = paidApp.fee_payment.amount.toLocaleString("ja-JP");
+      const refund = window.confirm(
+        `このお店は出店料 ¥${amount} を払っています。\n見送りにして、出店料を全額返金しますか？\n\n「キャンセル」を押すと、見送りも返金もしません。`
+      );
+      if (!refund) return;
+      const r = await fetch(`/api/recruitments/${resolvedId}/applications/${appId}/fee-refund`, { method: "POST" });
+      if (!r.ok) {
+        const j = (await r.json().catch(() => ({}))) as { error?: string };
+        window.alert(`${j.error ?? "返金できませんでした"}。見送りにはしていません。`);
+        return;
+      }
+    }
     const res = await fetchWithTimeout(
       `/api/recruitments/${resolvedId}/applications/${appId}`,
       {
@@ -411,6 +429,29 @@ function OrganizerRecruitmentDetailContent({
     );
   }
 
+  // 出店者募集で出店料をアプリで受け取るとき：集まり具合の帯（PC・スマホ共通）
+  const feeOn = recruitment.type === "vendor" && Boolean(recruitment.fee_online) && (recruitment.fee_amount ?? 0) > 0;
+  const feeSlotFor = (bare: boolean) =>
+    feeOn ? (
+      <VendorFeeSummary
+        recruitmentId={resolvedId}
+        amount={recruitment.fee_amount ?? 0}
+        applications={applications}
+        onChanged={() => void load()}
+        bare={bare}
+      />
+    ) : undefined;
+  const feeDetail = feeOn
+    ? (app: Application) => (
+        <FeePaymentDetail
+          recruitmentId={resolvedId}
+          amount={recruitment.fee_amount ?? 0}
+          application={app}
+          onChanged={() => void load()}
+        />
+      )
+    : undefined;
+
   return (
     <>
       <OrganizerPageShell
@@ -459,6 +500,8 @@ function OrganizerRecruitmentDetailContent({
           bulkSending={bulkSending}
           onBulkSend={(content, targetUserIds) => handleBulkMessage(content, targetUserIds)}
           bulkResult={bulkResult}
+          feeSlot={feeSlotFor(false)}
+          feeDetail={feeDetail}
         />
       </OrganizerPageShell>
 
@@ -512,6 +555,7 @@ function OrganizerRecruitmentDetailContent({
         onReject={handleReject}
         onChat={handleOpenChat}
         onDetail={setDetailApp}
+        feeSlot={feeSlotFor(true)}
       />
     </div>
 
@@ -543,6 +587,9 @@ function OrganizerRecruitmentDetailContent({
         onChat={handleOpenChat}
         onCheckIn={handleCheckIn}
         onSaveMemo={handleSaveMemo}
+        showArrival={eventDayReached(recruitment.start_at)}
+        feeDetail={feeDetail}
+        vendor={recruitment.type === "vendor"}
       />
     </>
   );

@@ -25,6 +25,7 @@ import {
   UtensilsCrossed,
   Wallet,
   X,
+  CreditCard,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { buildGoogleMapsUrl } from "@/lib/maps-url";
@@ -261,6 +262,7 @@ export function VendorRecruitHomepage({
     if (visitors) out.push(`来場 ${visitors[0].replace(/\s/g, "")}`);
     if (/初めて|はじめて|初出店|初心者/.test(all)) out.push("はじめての出店も歓迎");
     if (v.feeText?.startsWith("無料")) out.push("出店料無料");
+    if (v.feeOnline) out.push("出店料はカード払い");
     if (/電源/.test(v.provided ?? "")) out.push("電源あり");
     if (/机|テーブル/.test(v.provided ?? "")) out.push("机の貸し出しあり");
     if (/テント/.test(v.provided ?? "")) out.push("テントの貸し出しあり");
@@ -555,6 +557,15 @@ export function VendorRecruitHomepage({
                     <span className="font-bold text-[#163828]">{v.feeText}</span>
                   </p>
                 </div>
+              ) : null}
+              {v.feeOnline ? (
+                <p className="mt-2 flex items-start gap-1.5 text-[12.5px] leading-relaxed text-[#4f6157]">
+                  <CreditCard className="mt-0.5 size-4 shrink-0 text-[#b0913f]" aria-hidden />
+                  <span>
+                    出店料は、出店が決まってからアプリでカード払いできます。
+                    {v.refundText ? <span className="text-[#7b877f]">（{v.refundText}）</span> : null}
+                  </span>
+                </p>
               ) : null}
             </section>
           ) : null}

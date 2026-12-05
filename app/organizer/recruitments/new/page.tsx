@@ -40,6 +40,7 @@ import {
   recruitmentVocab,
 } from "@/lib/recruitment-kind";
 import { MascotLoading } from "@/components/common/MascotLoading";
+import { VendorFeeOnlineSettings } from "@/components/organizer/recruitments/VendorFeeOnlineSettings";
 
 type Step = 1 | 2 | 3 | 4;
 /** PC の作成画面：区切りごとの白いカード */
@@ -69,6 +70,11 @@ type FormData = {
   feeMode: FeeMode;
   feeAmount: string;
   feeNote: string;
+  /** 出店料をアプリ（カード）で受け取る */
+  feeOnline: boolean;
+  /** 中止のときの返金：full / none / custom（空＝決めていない） */
+  refundPolicy: "" | "full" | "none" | "custom";
+  refundNote: string;
   /** 申し込みのしめきり（datetime-local） */
   applyDeadline: string;
 };
@@ -93,6 +99,9 @@ const initial: FormData = {
   feeMode: "unset",
   feeAmount: "",
   feeNote: "",
+  feeOnline: false,
+  refundPolicy: "",
+  refundNote: "",
   applyDeadline: "",
 };
 
@@ -653,6 +662,9 @@ function NewRecruitmentPageContent() {
               type?: string | null;
               fee_amount?: number | null;
               fee_note?: string | null;
+              fee_online?: boolean | null;
+              refund_policy?: string | null;
+              refund_note?: string | null;
               apply_deadline?: string | null;
             }
           | null;
@@ -672,6 +684,12 @@ function NewRecruitmentPageContent() {
             data.fee_amount == null ? "unset" : data.fee_amount === 0 ? "free" : "paid",
           feeAmount: data.fee_amount ? String(data.fee_amount) : "",
           feeNote: data.fee_note ?? "",
+          feeOnline: data.fee_online === true,
+          refundPolicy:
+            data.refund_policy === "full" || data.refund_policy === "none" || data.refund_policy === "custom"
+              ? data.refund_policy
+              : "",
+          refundNote: data.refund_note ?? "",
           applyDeadline: toDatetimeLocal(data.apply_deadline),
           title: data.title ?? "",
           description: data.description ?? "",
@@ -809,6 +827,10 @@ function NewRecruitmentPageContent() {
                 ? Math.max(0, parseInt(form.feeAmount.replace(/[^0-9]/g, ""), 10) || 0)
                 : null,
           fee_note: form.feeMode === "unset" ? null : form.feeNote.trim() || null,
+          fee_online: form.feeMode === "paid" && form.feeOnline,
+          refund_policy: form.feeMode === "paid" && form.feeOnline && form.refundPolicy ? form.refundPolicy : null,
+          refund_note:
+            form.feeMode === "paid" && form.feeOnline && form.refundPolicy ? form.refundNote.trim() || null : null,
           apply_deadline: form.applyDeadline
             ? new Date(form.applyDeadline).toISOString()
             : null,
@@ -1228,7 +1250,19 @@ function NewRecruitmentPageContent() {
               />
             ) : null}
             </div>
-            <Fh text="払い方は、アプリの中では受けとりません。当日払い・振込など、払い方も書いておきましょう" />
+            {form.feeMode === "paid" ? (
+              <VendorFeeOnlineSettings
+                amount={parseInt(form.feeAmount.replace(/[^0-9]/g, ""), 10) || 0}
+                online={form.feeOnline}
+                onOnline={(v) => update("feeOnline", v)}
+                refundPolicy={form.refundPolicy}
+                onRefundPolicy={(v) => update("refundPolicy", v)}
+                refundNote={form.refundNote}
+                onRefundNote={(v) => update("refundNote", v)}
+              />
+            ) : (
+              <Fh text="無料のときも、売上の一部をいただくなどの決まりがあれば書いておきましょう" />
+            )}
           </FieldWrap>
           <FieldWrap>
             <Fl label="申し込みのしめきり" opt />

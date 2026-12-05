@@ -21,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { eventDayReached, feeChipOf } from "./VendorFeeSummary";
 import type { Application } from "./ApplicationCard";
 import type { SortOption, StatusFilter } from "./ApplicationToolbar";
 import type { ApplicationFormConfig } from "@/lib/recruitment-application-form";
@@ -150,6 +151,8 @@ type Props = {
   bulkSending: boolean;
   onBulkSend: () => void;
   bulkResult: BulkMessageResult | null;
+  /** 出店者募集で出店料をアプリで受け取るとき：数字の下に出す帯（VendorFeeSummary） */
+  feeSlot?: React.ReactNode;
   failedApplicationNames?: string[];
   onBulkRetryFailed?: () => void;
   onEdit: () => void;
@@ -167,10 +170,15 @@ function ApplicantRow({
   onReject,
   onChat,
   onDetail,
+  feeOnline = false,
+  showArrival = false,
 }: {
   application: Application;
   index: number;
   roleLabel: string;
+  feeOnline?: boolean;
+  /** 到着の表示（開催日から） */
+  showArrival?: boolean;
   onAccept: (id: string) => void;
   onReject: (id: string) => void;
   onChat: (userId: string) => void;
@@ -184,63 +192,79 @@ function ApplicantRow({
   const arrived = Boolean(application.checked_in_at);
   const message = application.message?.trim();
   const formPending = application.form_completed_at == null;
+  const feeChip = feeChipOf(application, feeOnline);
 
   return (
-    <li className={cn("overflow-hidden rounded-[18px] border bg-white", isPending ? "border-[#f0d6c4]" : "border-[#ebeee8]")}>
-      <button type="button" onClick={() => onDetail(application)} className="flex w-full items-start gap-3 px-3.5 pb-2.5 pt-3 text-left active:bg-[#fafcf9]">
+    <li className={cn("relative overflow-hidden rounded-[18px] border bg-white", isPending ? "border-[#f0d6c4]" : "border-[#ebeee8]")}>
+      <button
+        type="button"
+        onClick={() => onDetail(application)}
+        className={cn("flex w-full items-start gap-3 px-3.5 pb-2.5 pt-3 text-left active:bg-[#fafcf9]", !isPending && "pr-14")}
+      >
         <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[14px] font-bold", AVATAR_COLORS[index % AVATAR_COLORS.length])}>
           {initialsFromName(name)}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="flex items-center justify-between gap-2">
-            <span className="truncate text-[15px] font-bold text-[#163828]">{name}</span>
-            <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold", meta.className)}>{meta.label}</span>
+          <span className="flex items-center gap-1.5">
+            <span className="min-w-0 flex-1 truncate text-[15px] font-bold text-[#163828]">{name}</span>
+            {feeChip ? (
+              <span className={cn("shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold", feeChip.className)}>{feeChip.short}</span>
+            ) : null}
+            {/* 出店料の札があるとき（＝承認済み）は、承認済みの札は出さない（店名が切れないように） */}
+            {feeChip ? null : (
+              <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold", meta.className)}>{meta.label}</span>
+            )}
           </span>
           <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12px] text-[#7b877f]">
             <span className="font-semibold text-[#3f6250]">{roleLabel}</span>
             <span>{formatApplicationDate(application.created_at)}</span>
-            {isAccepted ? (
+            {isAccepted && (showArrival || arrived) ? (
               <span className={arrived ? "font-bold text-[#1f6a42]" : "font-bold text-[#b07a1a]"}>{arrived ? "到着済み" : "未到着"}</span>
             ) : null}
             {formPending ? <span className="font-bold text-[#b07a1a]">フォーム未提出</span> : null}
           </span>
           {message ? <span className="mt-1 block line-clamp-1 text-[12.5px] text-[#5f6d64]">{message}</span> : null}
         </span>
-        <ChevronRight className="mt-3 h-4 w-4 shrink-0 text-[#b9c4bc]" aria-hidden />
+        {isPending ? <ChevronRight className="mt-3 h-4 w-4 shrink-0 text-[#b9c4bc]" aria-hidden /> : null}
       </button>
-      <div className="flex gap-1.5 border-t border-[#f2f0ea] px-3 py-2">
-        {isPending ? (
-          <>
-            <button
-              type="button"
-              onClick={() => onAccept(application.id)}
-              className="inline-flex h-9 flex-1 items-center justify-center gap-1 rounded-[11px] bg-gradient-to-b from-[#245a3e] to-[#173f2c] text-[13px] font-bold text-[#f6ebc8]"
-            >
-              <Check className="h-4 w-4" aria-hidden />
-              承認
-            </button>
-            <button
-              type="button"
-              onClick={() => onReject(application.id)}
-              className="inline-flex h-9 items-center justify-center gap-1 rounded-[11px] border border-[#e6e2d6] bg-white px-3 text-[13px] font-bold text-[#7b4a3a]"
-            >
-              <X className="h-4 w-4" aria-hidden />
-              見送る
-            </button>
-          </>
-        ) : null}
+      {isPending ? (
+        <div className="flex gap-1.5 border-t border-[#f2f0ea] px-3 py-2">
+          <button
+            type="button"
+            onClick={() => onAccept(application.id)}
+            className="inline-flex h-9 flex-1 items-center justify-center gap-1 rounded-[11px] bg-gradient-to-b from-[#245a3e] to-[#173f2c] text-[13px] font-bold text-[#f6ebc8]"
+          >
+            <Check className="h-4 w-4" aria-hidden />
+            承認
+          </button>
+          <button
+            type="button"
+            onClick={() => onReject(application.id)}
+            className="inline-flex h-9 items-center justify-center gap-1 rounded-[11px] border border-[#e6e2d6] bg-white px-3 text-[13px] font-bold text-[#7b4a3a]"
+          >
+            <X className="h-4 w-4" aria-hidden />
+            見送る
+          </button>
+          <button
+            type="button"
+            onClick={() => onChat(application.user_id)}
+            aria-label={`${name}さんにメッセージ`}
+            className="inline-flex h-9 w-10 items-center justify-center rounded-[11px] border border-[#dbe5dd] bg-white text-[#173f2c]"
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden />
+          </button>
+        </div>
+      ) : (
+        /* 承認・見送りのあとは、右の小さな丸いボタンでメッセージ（行の高さを抑える） */
         <button
           type="button"
           onClick={() => onChat(application.user_id)}
-          className={cn(
-            "inline-flex h-9 items-center justify-center gap-1 rounded-[11px] border border-[#dbe5dd] bg-white px-3 text-[13px] font-bold text-[#173f2c]",
-            !isPending && "flex-1",
-          )}
+          aria-label={`${name}さんにメッセージ`}
+          className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#dbe5dd] bg-white text-[#173f2c] active:bg-[#f4f8f3]"
         >
-          <MessageCircle className="h-4 w-4" aria-hidden />
-          メッセージ
+          <MessageCircle className="h-[18px] w-[18px]" aria-hidden />
         </button>
-      </div>
+      )}
     </li>
   );
 }
@@ -279,6 +303,7 @@ export function ApplicationsManagementMobileView({
   failedApplicationNames = [],
   onBulkRetryFailed,
   onEdit,
+  feeSlot,
   onAccept,
   onReject,
   onChat,
@@ -462,69 +487,74 @@ export function ApplicationsManagementMobileView({
         ))}
       </dl>
 
-      {/* ── 一斉連絡（承認した人がいるときだけ） ───────────── */}
-      {acceptedCount > 0 ? (
-        <section className="overflow-hidden rounded-[16px] border border-[#ecdcae] bg-[#fffcf3]">
-          <button
-            type="button"
-            onClick={() => setBulkOpen((o) => !o)}
-            aria-expanded={bulkOpen}
-            className="flex min-h-[48px] w-full items-center justify-between gap-2 px-3.5 text-left"
-          >
-            <span className="flex items-center gap-2 text-[13.5px] font-bold text-[#7a5f1c]">
-              <Send className="h-4 w-4" aria-hidden />
-              承認した{vendor ? "お店" : "人"}に一斉連絡
-              <span className="text-[11.5px] font-semibold text-[#a8956a]">{acceptedCount}{vendor ? "店" : "人"}</span>
-            </span>
-            <ChevronDown className={cn("h-4 w-4 text-[#a8956a] transition-transform", bulkOpen && "rotate-180")} aria-hidden />
-          </button>
-          {bulkOpen ? (
-            <div className="space-y-2 border-t border-[#f0e6c8] px-3.5 pb-3.5 pt-2.5">
-              <div className="flex flex-wrap gap-1.5">
-                {BULK_TEMPLATES.map((t) => (
-                  <button
-                    key={t.value}
-                    type="button"
-                    onClick={() => onBulkTemplateChange(bulkTemplate === t.value ? "" : t.value)}
-                    className={cn(
-                      "min-h-[34px] rounded-full border px-3 text-[12.5px] font-bold",
-                      bulkTemplate === t.value ? "border-[#173f2c] bg-[#173f2c] text-[#f6ebc8]" : "border-[#e6dcc0] bg-white text-[#7a5f1c]",
-                    )}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-              <textarea
-                value={bulkMessage}
-                onChange={(e) => onBulkMessageChange(e.target.value)}
-                placeholder={bulkTemplate ? "ひとこと足すなら入力（そのままでも送れます）" : "送るメッセージ"}
-                rows={3}
-                className="w-full rounded-[12px] border border-[#e6e2d6] bg-white px-3 py-2 text-[16px] outline-none focus:border-[#173f2c]"
-              />
+      {/* 出店料の帯と一斉連絡は1つの枠にまとめる（帯が2本続かないように） */}
+      <div className={feeSlot ? "overflow-hidden rounded-[16px] border border-[#ecdcae] bg-[#fffcf3]" : "contents"}>
+          {feeSlot}
+
+          {/* ── 一斉連絡（承認した人がいるときだけ） ───────────── */}
+          {acceptedCount > 0 ? (
+            <section className={feeSlot ? "border-t border-[#f0e6c8]" : "overflow-hidden rounded-[16px] border border-[#ecdcae] bg-[#fffcf3]"}>
               <button
                 type="button"
-                onClick={onBulkSend}
-                disabled={bulkSending || (!bulkMessage.trim() && !bulkTemplate)}
-                className="flex h-11 w-full items-center justify-center gap-1.5 rounded-[12px] bg-[#173f2c] text-[14px] font-bold text-[#f6ebc8] disabled:opacity-50"
+                onClick={() => setBulkOpen((o) => !o)}
+                aria-expanded={bulkOpen}
+                className="flex min-h-[48px] w-full items-center justify-between gap-2 px-3.5 text-left"
               >
-                <Send className="h-4 w-4" aria-hidden />
-                {bulkSending ? "送っています…" : `${acceptedCount}${vendor ? "店" : "人"}に送る`}
+                <span className="flex items-center gap-2 text-[13.5px] font-bold text-[#7a5f1c]">
+                  <Send className="h-4 w-4" aria-hidden />
+                  承認した{vendor ? "お店" : "人"}に一斉連絡
+                  <span className="text-[11.5px] font-semibold text-[#a8956a]">{acceptedCount}{vendor ? "店" : "人"}</span>
+                </span>
+                <ChevronDown className={cn("h-4 w-4 text-[#a8956a] transition-transform", bulkOpen && "rotate-180")} aria-hidden />
               </button>
-              {bulkResult && bulkResult.failed > 0 ? (
-                <p className="text-[11.5px] text-[#b04c22]">
-                  前回：届いた {bulkResult.sent}件 / 届かなかった {bulkResult.failed}件
-                  {failedApplicationNames.length > 0 && onBulkRetryFailed ? (
-                    <button type="button" onClick={onBulkRetryFailed} disabled={bulkSending} className="ml-2 font-bold underline">
-                      もう一度送る
-                    </button>
+              {bulkOpen ? (
+                <div className="space-y-2 border-t border-[#f0e6c8] px-3.5 pb-3.5 pt-2.5">
+                  <div className="flex flex-wrap gap-1.5">
+                    {BULK_TEMPLATES.map((t) => (
+                      <button
+                        key={t.value}
+                        type="button"
+                        onClick={() => onBulkTemplateChange(bulkTemplate === t.value ? "" : t.value)}
+                        className={cn(
+                          "min-h-[34px] rounded-full border px-3 text-[12.5px] font-bold",
+                          bulkTemplate === t.value ? "border-[#173f2c] bg-[#173f2c] text-[#f6ebc8]" : "border-[#e6dcc0] bg-white text-[#7a5f1c]",
+                        )}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+                  <textarea
+                    value={bulkMessage}
+                    onChange={(e) => onBulkMessageChange(e.target.value)}
+                    placeholder={bulkTemplate ? "ひとこと足すなら入力（そのままでも送れます）" : "送るメッセージ"}
+                    rows={3}
+                    className="w-full rounded-[12px] border border-[#e6e2d6] bg-white px-3 py-2 text-[16px] outline-none focus:border-[#173f2c]"
+                  />
+                  <button
+                    type="button"
+                    onClick={onBulkSend}
+                    disabled={bulkSending || (!bulkMessage.trim() && !bulkTemplate)}
+                    className="flex h-11 w-full items-center justify-center gap-1.5 rounded-[12px] bg-[#173f2c] text-[14px] font-bold text-[#f6ebc8] disabled:opacity-50"
+                  >
+                    <Send className="h-4 w-4" aria-hidden />
+                    {bulkSending ? "送っています…" : `${acceptedCount}${vendor ? "店" : "人"}に送る`}
+                  </button>
+                  {bulkResult && bulkResult.failed > 0 ? (
+                    <p className="text-[11.5px] text-[#b04c22]">
+                      前回：届いた {bulkResult.sent}件 / 届かなかった {bulkResult.failed}件
+                      {failedApplicationNames.length > 0 && onBulkRetryFailed ? (
+                        <button type="button" onClick={onBulkRetryFailed} disabled={bulkSending} className="ml-2 font-bold underline">
+                          もう一度送る
+                        </button>
+                      ) : null}
+                    </p>
                   ) : null}
-                </p>
+                </div>
               ) : null}
-            </div>
+            </section>
           ) : null}
-        </section>
-      ) : null}
+      </div>
 
       {/* ── 一覧 ───────────── */}
       <section className="space-y-2.5">
@@ -627,6 +657,8 @@ export function ApplicationsManagementMobileView({
             {visibleApps.map((app, i) => (
               <ApplicantRow
                 key={app.id}
+                feeOnline={Boolean(feeSlot)}
+                showArrival={eventDayReached(startAt)}
                 application={app}
                 index={i}
                 roleLabel={getApplicationFormViewModel(app, formConfig).roleLabel}

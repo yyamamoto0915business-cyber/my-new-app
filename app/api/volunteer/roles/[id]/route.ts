@@ -22,6 +22,8 @@ import {
 } from "@/lib/volunteer-role-recruitment-bridge";
 import type { VolunteerRole } from "@/lib/volunteer-roles-mock";
 import type { CreatedVolunteerRole } from "@/lib/created-volunteer-roles-store";
+import { isOrganizerFeeReady } from "@/lib/recruitment-fee-server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function GET(
   _request: Request,
@@ -111,9 +113,17 @@ export async function GET(
             : null;
         })();
 
+  // 出店料のカード払いは、主催者の受取設定ができているときだけ案内する
+  const vendorInfo = (role as { vendor?: { feeOnline?: boolean } }).vendor;
+  const vendorFixed =
+    vendorInfo?.feeOnline && !(await isOrganizerFeeReady(createAdminClient(), organizerId))
+      ? { vendor: { ...vendorInfo, feeOnline: false, refundText: null } }
+      : {};
+
   // 主催者プロフィールはクライアント側で追加取得（ここだとタイムアウトしやすい）
   return NextResponse.json({
     ...role,
+    ...vendorFixed,
     event,
     recruitmentId,
     organizerId: organizerId ?? null,

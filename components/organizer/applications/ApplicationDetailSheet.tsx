@@ -75,6 +75,12 @@ type ApplicationDetailSheetProps = {
   onChat?: (userId: string) => void;
   onCheckIn?: (appId: string) => void;
   onSaveMemo?: (appId: string, memo: string) => Promise<void>;
+  /** 到着の表示（開催日から） */
+  showArrival?: boolean;
+  /** 出店者募集（言葉を出店者向けにする） */
+  vendor?: boolean;
+  /** 出店料の欄（出店料をアプリで受け取るとき） */
+  feeDetail?: (app: Application) => React.ReactNode;
 };
 
 export function ApplicationDetailSheet({
@@ -88,6 +94,9 @@ export function ApplicationDetailSheet({
   onChat,
   onCheckIn,
   onSaveMemo,
+  showArrival = true,
+  feeDetail,
+  vendor = false,
 }: ApplicationDetailSheetProps) {
   const [memo, setMemo] = useState("");
   const [saving, setSaving] = useState(false);
@@ -178,7 +187,7 @@ export function ApplicationDetailSheet({
                       フォーム未提出
                     </span>
                   ) : null}
-                  {isAccepted ? (
+                  {isAccepted && (showArrival || arrived) ? (
                     <span
                       className={cn(
                         "rounded-full border px-2 py-0.5 text-[10px] font-semibold",
@@ -207,19 +216,21 @@ export function ApplicationDetailSheet({
             </div>
             <div className="mt-2.5 grid grid-cols-2 gap-x-3 border-t border-[#f0f2ec] px-0 pt-2.5">
               <div className="min-w-0">
-                <p className="text-[10px] font-medium leading-none text-[#5f6f5c]">希望役割</p>
+                <p className="text-[10px] font-medium leading-none text-[#5f6f5c]">{vendor ? "出店の種類" : "希望役割"}</p>
                 <p className="mt-1 text-[13px] font-semibold leading-snug text-[#1a2818]">
                   {roleLabel}
                 </p>
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-medium leading-none text-[#5f6f5c]">募集時間帯</p>
+                <p className="text-[10px] font-medium leading-none text-[#5f6f5c]">{vendor ? "出店の時間" : "募集時間帯"}</p>
                 <p className="mt-1 text-[13px] font-semibold leading-snug text-[#1a2818]">
                   {recruitmentTimeLabel}
                 </p>
               </div>
             </div>
           </div>
+
+          {feeDetail ? feeDetail(application) : null}
 
           <ApplicationFormAnswerSections
             application={application}

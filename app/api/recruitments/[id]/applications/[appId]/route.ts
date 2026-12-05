@@ -17,6 +17,9 @@ import {
 } from "@/lib/store-recruitment-api";
 import type { ApplicationStatus } from "@/lib/db/recruitments-mvp";
 import { createNotification } from "@/lib/db/notifications";
+import { VENDOR_FEE_MIN_YEN } from "@/lib/recruitment-fee";
+import { isOrganizerFeeReady } from "@/lib/recruitment-fee-server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 type Params = { params: Promise<{ id: string; appId: string }> };
 
@@ -30,11 +33,25 @@ async function notifyPassIssued(
   supabase: NonNullable<Awaited<ReturnType<typeof createClient>>>,
   input: {
     userId: string;
+    recruitmentId: string;
     recruitmentTitle: string;
+    /** 出店者募集 */
+    vendor?: boolean;
+    /** 出店料をアプリで受け取る（承認と一緒に支払いをお願いする） */
+    feeDue?: number | null;
   }
 ) {
-  await createNotification(supabase, input.userId, "participation_confirmed", "参加パスが届きました", {
-    body: `「${input.recruitmentTitle}」のスタッフとして承認されました。参加パスから当日の受付にご利用ください。`,
+  if (input.vendor && input.feeDue) {
+    await createNotification(supabase, input.userId, "participation_confirmed", "出店が決まりました。出店料のお支払いをお願いします", {
+      body: `「${input.recruitmentTitle}」の出店が決まりました。出店料 ¥${input.feeDue.toLocaleString("ja-JP")} を、カードでお支払いください。`,
+      link: `/volunteer/${input.recruitmentId}/fee`,
+    });
+    return;
+  }
+  await createNotification(supabase, input.userId, "participation_confirmed", input.vendor ? "出店が決まりました" : "参加パスが届きました", {
+    body: input.vendor
+      ? `「${input.recruitmentTitle}」の出店者として承認されました。参加パスから当日の受付にご利用ください。`
+      : `「${input.recruitmentTitle}」のスタッフとして承認されました。参加パスから当日の受付にご利用ください。`,
     link: "/pass",
   });
 }
@@ -179,9 +196,21 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 
       if (becomingPassEligible && app.user_id) {
         try {
+          const vendor = recruitment.type === "vendor";
+          // 主催者の受取設定ができていないと払えないので、そのときは支払いのお願いを出さない
+          const feeDue =
+            vendor &&
+            recruitment.fee_online &&
+            (recruitment.fee_amount ?? 0) >= VENDOR_FEE_MIN_YEN &&
+            (await isOrganizerFeeReady(createAdminClient(), recruitment.organizer_id))
+              ? recruitment.fee_amount ?? null
+              : null;
           await notifyPassIssued(supabase, {
             userId: app.user_id,
+            recruitmentId,
             recruitmentTitle: recruitment.title,
+            vendor,
+            feeDue,
           });
         } catch (err) {
           console.error("applications PATCH pass notification:", err);

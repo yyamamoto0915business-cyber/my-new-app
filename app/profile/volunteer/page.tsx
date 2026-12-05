@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, Users } from "lucide-react";
+import { ChevronLeft, ChevronRight, CreditCard, Users } from "lucide-react";
 import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { useSupabaseUser } from "@/hooks/use-supabase-user";
 
@@ -16,6 +16,8 @@ type AppRow = {
   startAt: string | null;
   meetingPlace: string | null;
   createdAt: string;
+  /** 出店者募集（アプリでカード払い）の出店料。due＝未払い */
+  fee?: { amount: number; status: "due" | "paid" | "refunded" } | null;
 };
 
 const BADGE: Record<string, string> = {
@@ -61,9 +63,9 @@ export default function VolunteerApplicationsPage() {
           </Link>
         </div>
         <div className="mx-auto max-w-2xl px-4 pb-3 min-[900px]:max-w-4xl">
-          <h1 className="text-lg font-semibold text-[#1A2214]">ボランティア応募履歴</h1>
+          <h1 className="text-lg font-semibold text-[#1A2214]">応募した募集</h1>
           <p className="mt-0.5 text-[13px] text-[#566358]">
-            応募した募集の状況を確認できます
+            スタッフ・出店者の募集に申し込んだ状況と、出店料のお支払いを確認できます
           </p>
         </div>
       </header>
@@ -100,7 +102,7 @@ export default function VolunteerApplicationsPage() {
         ) : (
           <ul className="space-y-2">
             {apps.map((app) => (
-              <li key={app.id}>
+              <li key={app.id} className="space-y-1.5">
                 <Link
                   href={`/recruitments/${app.recruitmentId}`}
                   className="flex items-start justify-between gap-3 rounded-xl border border-[#DDE8DF] bg-white p-4 transition-shadow hover:shadow-sm"
@@ -124,6 +126,31 @@ export default function VolunteerApplicationsPage() {
                     {app.statusLabel}
                   </span>
                 </Link>
+                {/* 出店料：未払いなら支払いの画面へ（通知を見落としても、ここから払える） */}
+                {app.fee ? (
+                  <Link
+                    href={`/volunteer/${app.recruitmentId}/fee`}
+                    className={`flex items-center justify-between gap-2 rounded-xl px-4 py-2.5 text-[13px] font-bold ${
+                      app.fee.status === "due"
+                        ? "border border-[#f0d6c4] bg-[#fff8f3] text-[#b04c22]"
+                        : "border border-[#DDE8DF] bg-white text-[#566358]"
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <CreditCard className="h-4 w-4" aria-hidden />
+                      出店料 ¥{app.fee.amount.toLocaleString("ja-JP")}・
+                      {app.fee.status === "due" ? "未払い" : app.fee.status === "paid" ? "支払い済み" : "返金済み"}
+                    </span>
+                    {app.fee.status === "due" ? (
+                      <span className="inline-flex items-center gap-0.5 rounded-lg bg-[#173f2c] px-3 py-1.5 text-[12.5px] text-[#f6ebc8]">
+                        支払う
+                        <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+                      </span>
+                    ) : (
+                      <ChevronRight className="h-4 w-4 text-[#9aa39b]" aria-hidden />
+                    )}
+                  </Link>
+                ) : null}
               </li>
             ))}
           </ul>

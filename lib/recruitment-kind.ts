@@ -168,8 +168,29 @@ export function parseVendorBodyFields(body: Record<string, unknown>): {
   fee_amount?: number | null;
   fee_note?: string | null;
   apply_deadline?: string | null;
+  fee_online?: boolean;
+  refund_policy?: "full" | "none" | "custom" | null;
+  refund_note?: string | null;
 } {
-  const out: { fee_amount?: number | null; fee_note?: string | null; apply_deadline?: string | null } = {};
+  const out: {
+    fee_amount?: number | null;
+    fee_note?: string | null;
+    apply_deadline?: string | null;
+    fee_online?: boolean;
+    refund_policy?: "full" | "none" | "custom" | null;
+    refund_note?: string | null;
+  } = {};
+  if (body.fee_online !== undefined) out.fee_online = body.fee_online === true;
+  if (body.refund_policy !== undefined) {
+    out.refund_policy =
+      body.refund_policy === "full" || body.refund_policy === "none" || body.refund_policy === "custom"
+        ? body.refund_policy
+        : null;
+  }
+  if (body.refund_note !== undefined) {
+    out.refund_note =
+      typeof body.refund_note === "string" && body.refund_note.trim() ? body.refund_note.trim().slice(0, 200) : null;
+  }
   if (body.fee_amount !== undefined) {
     const n = typeof body.fee_amount === "number" ? body.fee_amount : Number(body.fee_amount);
     out.fee_amount =

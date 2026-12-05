@@ -49,6 +49,10 @@ export type VolunteerRoleWithEvent = {
     slots: { name: string; count: number }[];
     /** 出店料の表示（例：3,000円（1区画あたり・当日現金払い））。書いていなければ null */
     feeText: string | null;
+    /** 出店料をアプリ（カード）で払えるとき：出店が決まってから払う */
+    feeOnline?: boolean;
+    /** 中止のときの返金の決まり（アプリで払うとき） */
+    refundText?: string | null;
     /** しめきりの表示（例：12/20(土) 23:59 まで） */
     deadlineText: string | null;
     deadlinePassed: boolean;
