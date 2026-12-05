@@ -5,6 +5,7 @@ import { getApiUser } from "@/lib/api-auth";
 import { getOwnOrganizerId } from "@/lib/organizer/team";
 import { getOrganizerByProfileId } from "@/lib/db/organizers";
 import { getStripeSecretKey } from "@/lib/stripe";
+import { connectBusinessProfile } from "@/lib/connect-prefill";
 
 const stripeKey = getStripeSecretKey();
 
@@ -61,7 +62,8 @@ export async function POST(request: NextRequest) {
       country: "JP",
       email,
       metadata: { organizer_id: organizerId },
-      ...(businessName ? { business_profile: { name: businessName } } : {}),
+      // 事業の説明・問い合わせ先を先に入れておき、Stripe の画面で書く欄を減らす
+      business_profile: connectBusinessProfile({ name: businessName, email }),
     });
   } catch (err: unknown) {
     const msg = err instanceof Stripe.errors.StripeError ? err.message : String(err);

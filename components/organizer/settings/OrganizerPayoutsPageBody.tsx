@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type Ref } from "react";
-import { Check, ChevronDown, ClipboardList, CreditCard, ExternalLink, Globe, HelpCircle, IdCard, Landmark, ShieldCheck } from "lucide-react";
+import { Check, ChevronDown, ClipboardList, CreditCard, ExternalLink, Globe, HelpCircle, IdCard, Landmark, MessageCircle, ShieldCheck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { OrganizerWorkspacePageHeader } from "@/components/organizer/OrganizerWorkspacePageHeader";
@@ -53,7 +53,7 @@ const RECEIVABLES = ["参加チケット", "協賛金", "出店料", "レジの�
 const PREPARE = [
   { t: "本人確認の書類", s: "運転免許証・マイナンバーカード・パスポートのどれか", Icon: IdCard },
   { t: "振込先の口座", s: "売上を受け取る銀行口座（個人・法人どちらでも）", Icon: Landmark },
-  { t: "活動がわかるページのURL", s: "公式サイトのほか、Instagram・X などの公開SNSで大丈夫です", Icon: Globe },
+  { t: "活動がわかるページのURL", s: "公式サイトのほか、Instagram・X などの公開SNSで大丈夫です（なければ空けておけます）", Icon: Globe },
 ] as const;
 
 const FAQ = [
@@ -405,9 +405,17 @@ export function OrganizerPayoutsPageBody() {
                     <p className="mt-2 flex items-start justify-center gap-1 text-center text-[11.5px] leading-relaxed text-[#7b877f]">
                       <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
                       <span>
-                        入力は Stripe（世界中で使われている決済サービス）の画面で行います。途中でやめても、続きから再開できます。
+                        入力は Stripe（世界中で使われている決済サービス）の画面で行います。事業の説明などは、MachiGlyph が先に入れておきます。途中でやめても、続きから再開できます。
                       </span>
                     </p>
+                    {/* 困ったら運営へ（種類と件名を入れたお問い合わせを開く） */}
+                    <Link
+                      href={`/contact?category=payment&subject=${encodeURIComponent("売上受取設定について相談したい")}`}
+                      className="mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-[12px] border border-[#e6dcc0] bg-[#fffcf3] text-[13px] font-bold text-[#7a5f1c]"
+                    >
+                      <MessageCircle className="h-4 w-4" aria-hidden />
+                      設定で困ったら、運営に相談する
+                    </Link>
                   </div>
                 </>
               )}
