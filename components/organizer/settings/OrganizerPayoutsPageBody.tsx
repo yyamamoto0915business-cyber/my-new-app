@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, type Ref } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
 import { Check, ChevronDown, ClipboardList, CreditCard, ExternalLink, Globe, HelpCircle, IdCard, Landmark, MessageCircle, ShieldCheck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { OrganizerWorkspacePageHeader } from "@/components/organizer/OrganizerWorkspacePageHeader";
 import { OrganizerPageShell } from "@/components/organizer/OrganizerPageShell";
 import { OrganizerPayoutsHero } from "@/components/organizer/payouts/OrganizerPayoutsHero";
+import { EmbeddedConnectOnboarding } from "@/components/organizer/payouts/EmbeddedConnectOnboarding";
 import { useOrganizerBilling } from "@/hooks/use-organizer-billing";
 
 function showStripeConnectResetCta(error: string | null): boolean {
@@ -156,7 +157,53 @@ export function OrganizerPayoutsPageBody() {
     handleConnect,
     handleResetStripeConnect,
     handleResetAndStartStripeConnect,
+    setActionError,
+    refetch,
   } = useOrganizerBilling();
+
+  // MachiGlyph の画面の中で入力する（Stripe の画面へ移らない）。うまくいかなければ今までの Stripe の画面へ
+  const [embedOpen, setEmbedOpen] = useState(false);
+  const [embedStarting, setEmbedStarting] = useState(false);
+  async function startEmbedded() {
+    if (!process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY) {
+      void handleConnect();
+      return;
+    }
+    setEmbedStarting(true);
+    setActionError(null);
+    const post = async (url: string) => {
+      const res = await fetch(url, { method: "POST" });
+      const j = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
+      return { ok: res.ok, ...j };
+    };
+    try {
+      let created = await post("/api/connect/create-account");
+      if (!created.ok) {
+        setActionError(created.error ?? "受取設定を始められませんでした。時間をおいてもう一度お試しください。");
+        return;
+      }
+      // 開く前に入力の画面が作れるか確かめる。試験用など古い連携が残っていたら、作り直してから開く
+      const check = await post("/api/connect/account-session");
+      if (!check.ok && check.code === "stripe_connect_mismatch") {
+        const reset = await post("/api/connect/reset");
+        if (!reset.ok) {
+          setActionError(reset.error ?? "連携の作り直しに失敗しました");
+          return;
+        }
+        created = await post("/api/connect/create-account");
+        if (!created.ok) {
+          setActionError(created.error ?? "受取設定を始められませんでした");
+          return;
+        }
+      } else if (!check.ok) {
+        setActionError(check.error ?? "入力の画面を開けませんでした");
+        return;
+      }
+      setEmbedOpen(true);
+    } finally {
+      setEmbedStarting(false);
+    }
+  }
   const actionAlertRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -416,17 +463,17 @@ export function OrganizerPayoutsPageBody() {
                     ) : null}
                     <button
                       type="button"
-                      onClick={handleConnect}
-                      disabled={connectLoading || !stripeConfigured}
+                      onClick={() => void startEmbedded()}
+                      disabled={connectLoading || embedStarting || !stripeConfigured}
                       className="flex h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-[#d9bc6e] bg-gradient-to-b from-[#245a3e] to-[#173f2c] text-[15px] font-bold text-[#f6ebc8] shadow-[0_6px_16px_rgba(14,42,29,0.22)] disabled:opacity-50"
                     >
                       <CreditCard className="h-4 w-4" aria-hidden />
-                      {connectLoading ? "開いています…" : reviewing ? "入力した内容を確認する" : progress.account ? "続きから設定する" : "設定を始める"}
+                      {connectLoading || embedStarting ? "開いています…" : reviewing ? "入力した内容を確認する" : progress.account ? "続きから設定する" : "設定を始める"}
                     </button>
                     <p className="mt-2 flex items-start justify-center gap-1 text-center text-[11.5px] leading-relaxed text-[#7b877f]">
                       <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
                       <span>
-                        入力は Stripe（世界中で使われている決済サービス）の画面で行います。事業の説明などは、MachiGlyph が先に入れておきます。途中でやめても、続きから再開できます。
+                        この画面の中で入力できます。内容は Stripe（世界中で使われている決済サービス）に直接送られます。事業の説明などは、MachiGlyph が先に入れておきます。途中でやめても、続きから再開できます。
                       </span>
                     </p>
                     {/* 困ったら運営へ（種類と件名を入れたお問い合わせを開く）。PC は右の欄 */}
@@ -545,6 +592,19 @@ export function OrganizerPayoutsPageBody() {
             </section>
           </>
         )}
+
+        {embedOpen ? (
+          <EmbeddedConnectOnboarding
+            onClose={() => {
+              setEmbedOpen(false);
+              void refetch();
+            }}
+            onFallback={() => {
+              setEmbedOpen(false);
+              void handleConnect();
+            }}
+          />
+        ) : null}
 
         {!data && !loading && error && (
           <p className="text-[12px] text-red-600 sm:text-sm">{error}</p>
