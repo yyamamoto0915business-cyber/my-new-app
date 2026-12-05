@@ -63,9 +63,9 @@ export default function VolunteerApplicationsPage() {
           </Link>
         </div>
         <div className="mx-auto max-w-2xl px-4 pb-3 min-[900px]:max-w-4xl">
-          <h1 className="text-lg font-semibold text-[#1A2214]">ボランティア応募履歴</h1>
+          <h1 className="text-lg font-semibold text-[#1A2214]">応募した募集</h1>
           <p className="mt-0.5 text-[13px] text-[#566358]">
-            応募した募集の状況を確認できます
+            スタッフ・出店者の募集に申し込んだ状況と、出店料のお支払いを確認できます
           </p>
         </div>
       </header>
