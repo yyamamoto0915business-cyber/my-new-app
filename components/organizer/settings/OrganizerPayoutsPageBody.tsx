@@ -316,7 +316,8 @@ export function OrganizerPayoutsPageBody() {
                 </div>
               ) : (
                 <>
-                  {/* 用意するもの（先に知っておくと途中で止まらない） */}
+                  {/* 用意するもの（先に知っておくと途中で止まらない）。入力を始めたあとは出さない */}
+                  {progress.account ? null : (
                   <div className="border-t border-[#f0ece2] bg-[#fffdf7] px-4 py-3.5">
                     <p className="flex items-center gap-1.5 text-[12.5px] font-bold text-[#7a5f1c]">
                       <ClipboardList className="h-4 w-4" aria-hidden />
@@ -335,6 +336,13 @@ export function OrganizerPayoutsPageBody() {
                       ))}
                     </ul>
                   </div>
+                  )}
+
+                  {reviewing ? (
+                    <p className="border-t border-[#f0ece2] bg-[#f4f7fb] px-4 py-3 text-[13px] leading-relaxed text-[#33507a]">
+                      入力ありがとうございます。いま Stripe の審査を待っています。数日かかることがあり、終わるとこの画面が「受け取り中」になります。
+                    </p>
+                  ) : null}
 
                   {/* 手順：いまどこかを見せる */}
                   <ol className="border-t border-[#f0ece2] px-4 py-3.5">
