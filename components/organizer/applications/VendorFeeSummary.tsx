@@ -75,8 +75,18 @@ export function VendorFeeSummary({
     setBusy("remind");
     try {
       const res = await fetch(`/api/recruitments/${recruitmentId}/fee-remind`, { method: "POST" });
-      const j = (await res.json().catch(() => ({}))) as { sent?: number; error?: string };
-      setNote(res.ok ? { ok: true, text: `${j.sent ?? 0}店にお願いを送りました` } : { ok: false, text: j.error ?? "送れませんでした" });
+      const j = (await res.json().catch(() => ({}))) as { sent?: number; skipped?: number; error?: string };
+      setNote(
+        res.ok
+          ? {
+              ok: true,
+              text:
+                (j.sent ?? 0) > 0
+                  ? `${j.sent}店にお願いを送りました${j.skipped ? `（${j.skipped}店は今日すでに送ったので省きました）` : ""}`
+                  : "どのお店にも、今日すでにお願いを送っています（1日1回まで）",
+            }
+          : { ok: false, text: j.error ?? "送れませんでした" }
+      );
     } finally {
       setBusy(null);
     }
@@ -146,6 +156,11 @@ export function VendorFeeSummary({
       {due.length === 0 ? (
         <p className="mt-1 text-[11.5px] text-[#8a7a55]">承認したお店に、カードでの支払いのお願いが届きます</p>
       ) : null}
+      {paid.some((a) => (a.fee_payment?.amount ?? amount) !== amount) ? (
+        <p className="mt-1 text-[11.5px] text-[#8a7a55]">
+          金額を変える前に払ったお店があります。払った金額は「お店ごと」で見られます
+        </p>
+      ) : null}
       {note ? (
         <p className={cn("mt-1.5 text-[12px] font-bold", note.ok ? "text-[#1f6a42]" : "text-[#b04c22]")} role="status">
           {note.text}
@@ -174,7 +189,7 @@ export function VendorFeeSummary({
                       <span className="block truncate text-[14px] font-bold text-[#163828]">{nameOf(a)}</span>
                       <span className="block text-[11.5px] text-[#7b877f]">
                         {p?.status === "paid"
-                          ? `支払い済み・${new Date(p.paid_at).toLocaleDateString("ja-JP", { month: "numeric", day: "numeric" })}`
+                          ? `¥${p.amount.toLocaleString("ja-JP")} 支払い済み・${new Date(p.paid_at).toLocaleDateString("ja-JP", { month: "numeric", day: "numeric" })}`
                           : p?.status === "refunded"
                             ? "返金済み"
                             : "未払い"}
@@ -257,8 +272,14 @@ export function FeePaymentDetail({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ applicationId: application.id }),
       });
-      const j = (await res.json().catch(() => ({}))) as { error?: string };
-      setNote(res.ok ? { ok: true, text: "支払いのお願いを送りました" } : { ok: false, text: j.error ?? "送れませんでした" });
+      const j = (await res.json().catch(() => ({}))) as { sent?: number; error?: string };
+      setNote(
+        res.ok
+          ? (j.sent ?? 0) > 0
+            ? { ok: true, text: "支払いのお願いを送りました" }
+            : { ok: true, text: "今日はすでにお願いを送っています（1日1回まで）" }
+          : { ok: false, text: j.error ?? "送れませんでした" }
+      );
     } finally {
       setBusy(false);
     }

@@ -213,6 +213,7 @@ export async function POST(request: NextRequest) {
               paymentIntentId: piId,
               amount: amountJpy,
               meta: meta as Record<string, string>,
+              stripe,
             });
           } else {
             const pi = await stripe.paymentIntents.retrieve(session.payment_intent as string);

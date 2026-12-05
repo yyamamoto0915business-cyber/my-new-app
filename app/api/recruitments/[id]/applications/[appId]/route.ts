@@ -18,6 +18,8 @@ import {
 import type { ApplicationStatus } from "@/lib/db/recruitments-mvp";
 import { createNotification } from "@/lib/db/notifications";
 import { VENDOR_FEE_MIN_YEN } from "@/lib/recruitment-fee";
+import { isOrganizerFeeReady } from "@/lib/recruitment-fee-server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 type Params = { params: Promise<{ id: string; appId: string }> };
 
@@ -195,8 +197,12 @@ export async function PATCH(request: NextRequest, { params }: Params) {
       if (becomingPassEligible && app.user_id) {
         try {
           const vendor = recruitment.type === "vendor";
+          // 主催者の受取設定ができていないと払えないので、そのときは支払いのお願いを出さない
           const feeDue =
-            vendor && recruitment.fee_online && (recruitment.fee_amount ?? 0) >= VENDOR_FEE_MIN_YEN
+            vendor &&
+            recruitment.fee_online &&
+            (recruitment.fee_amount ?? 0) >= VENDOR_FEE_MIN_YEN &&
+            (await isOrganizerFeeReady(createAdminClient(), recruitment.organizer_id))
               ? recruitment.fee_amount ?? null
               : null;
           await notifyPassIssued(supabase, {

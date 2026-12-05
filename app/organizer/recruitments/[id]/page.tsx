@@ -186,6 +186,21 @@ function OrganizerRecruitmentDetailContent({
   };
 
   const handleReject = async (appId: string) => {
+    // 出店料を払ったお店を見送るときは、返金するかも一緒に聞く
+    const paidApp = applications.find((a) => a.id === appId && a.fee_payment?.status === "paid");
+    if (paidApp?.fee_payment) {
+      const amount = paidApp.fee_payment.amount.toLocaleString("ja-JP");
+      const refund = window.confirm(
+        `このお店は出店料 ¥${amount} を払っています。\n見送りにして、出店料を全額返金しますか？\n\n「キャンセル」を押すと、見送りも返金もしません。`
+      );
+      if (!refund) return;
+      const r = await fetch(`/api/recruitments/${resolvedId}/applications/${appId}/fee-refund`, { method: "POST" });
+      if (!r.ok) {
+        const j = (await r.json().catch(() => ({}))) as { error?: string };
+        window.alert(`${j.error ?? "返金できませんでした"}。見送りにはしていません。`);
+        return;
+      }
+    }
     const res = await fetchWithTimeout(
       `/api/recruitments/${resolvedId}/applications/${appId}`,
       {

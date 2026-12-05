@@ -7,6 +7,8 @@ import { createNotification } from "@/lib/db/notifications";
 
 type Params = { params: Promise<{ id: string }> };
 
+const REMIND_TITLE = "出店料のお支払いをお願いします";
+
 /** POST: 出店が決まったのに出店料がまだのお店に、支払いのお願いを送る（主催者・編集者以上） */
 export async function POST(req: NextRequest, { params }: Params) {
   const body = (await req.json().catch(() => ({}))) as { applicationId?: unknown };
@@ -35,13 +37,29 @@ export async function POST(req: NextRequest, { params }: Params) {
       (!onlyId || a.id === onlyId)
   );
   const admin = createAdminClient() ?? auth.supabase;
+  const link = `/volunteer/${recruitmentId}/fee`;
+  // 同じお店へのお願いは1日1回まで（続けて押しても何通も届かないように）
+  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  const { data: recent } = await admin
+    .from("notifications")
+    .select("user_id")
+    .eq("link", link)
+    .eq("title", REMIND_TITLE)
+    .gte("created_at", since)
+    .in("user_id", unpaid.map((a) => a.user_id as string));
+  const recentlySent = new Set(((recent ?? []) as { user_id: string }[]).map((r) => r.user_id));
   let sent = 0;
+  let skipped = 0;
   for (const a of unpaid) {
-    const n = await createNotification(admin, a.user_id as string, "system_message", "出店料のお支払いをお願いします", {
+    if (recentlySent.has(a.user_id as string)) {
+      skipped += 1;
+      continue;
+    }
+    const n = await createNotification(admin, a.user_id as string, "system_message", REMIND_TITLE, {
       body: `「${recruitment.title}」の出店料 ¥${(recruitment.fee_amount ?? 0).toLocaleString("ja-JP")} がまだお支払いされていません。カードでお支払いください。`,
-      link: `/volunteer/${recruitmentId}/fee`,
+      link,
     }).catch(() => null);
     if (n) sent += 1;
   }
-  return NextResponse.json({ sent, total: unpaid.length });
+  return NextResponse.json({ sent, skipped, total: unpaid.length });
 }
