@@ -6,6 +6,7 @@ import { getOwnOrganizerId } from "@/lib/organizer/team";
 import { getOrganizerByProfileId } from "@/lib/db/organizers";
 import { getStripeSecretKey } from "@/lib/stripe";
 import { getPublicOriginForStripeRedirect } from "@/lib/stripe-redirect-origin";
+import { connectBusinessProfile } from "@/lib/connect-prefill";
 
 const stripeKey = getStripeSecretKey();
 
@@ -58,6 +59,20 @@ export async function POST(request: NextRequest) {
     returnTo === "pos" ? "/organizer/pos" : "/organizer/settings/payouts";
 
   try {
+    // 前に作ったアカウントで、まだ入力が終わっていなければ、事業の説明などを先に入れておく（入らなくても続ける）
+    if (!organizer.stripe_account_details_submitted) {
+      try {
+        await stripe.accounts.update(organizer.stripe_account_id, {
+          business_profile: connectBusinessProfile({
+            name: organizer.organization_name,
+            email: organizer.contact_email ?? user.email ?? null,
+          }),
+        });
+      } catch (e) {
+        console.warn("connect onboard prefill skipped:", e instanceof Error ? e.message : e);
+      }
+    }
+
     const link = await stripe.accountLinks.create({
       account: organizer.stripe_account_id,
       refresh_url: `${appUrl}${basePath}?refresh=1`,

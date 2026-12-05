@@ -93,6 +93,8 @@ export async function GET() {
           planState?.manual_grant_expires_at ?? organizer.manual_grant_expires_at,
         stripe_account_charges_enabled: organizer.stripe_account_charges_enabled,
         stripe_account_details_submitted: organizer.stripe_account_details_submitted ?? false,
+        /** Stripe のアカウントを作った（受取設定を途中まで進めた）か。ID そのものは渡さない */
+        stripe_account_started: Boolean(organizer.stripe_account_id),
       },
       monthlyPublished,
       publishLimit,

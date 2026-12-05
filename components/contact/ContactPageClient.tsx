@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Bell, Mail, Send } from "lucide-react";
 import {
   CONTACT_BODY_MAX,
   CONTACT_CATEGORIES,
+  CONTACT_CATEGORY_VALUES,
   CONTACT_GUEST_EMAIL_MAX,
   CONTACT_GUEST_NAME_MAX,
   CONTACT_SUBJECT_MAX,
@@ -112,6 +113,15 @@ export function ContactPageClient({ isGuest }: { isGuest: boolean }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+
+  // ほかの画面の「相談する」から来たときは、種類と件名を入れておく（?category=payment&subject=…）
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const c = q.get("category");
+    if (c && (CONTACT_CATEGORY_VALUES as readonly string[]).includes(c)) setCategory(c as ContactCategory);
+    const sub = q.get("subject");
+    if (sub) setSubject(sub.slice(0, 100));
+  }, []);
 
   const guestReady =
     !isGuest || (guestName.trim().length > 0 && guestEmail.trim().length > 0);

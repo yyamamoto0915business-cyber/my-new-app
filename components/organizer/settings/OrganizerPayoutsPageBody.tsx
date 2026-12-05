@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type Ref } from "react";
+import { Check, ChevronDown, ClipboardList, CreditCard, ExternalLink, Globe, HelpCircle, IdCard, Landmark, MessageCircle, ShieldCheck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { OrganizerWorkspacePageHeader } from "@/components/organizer/OrganizerWorkspacePageHeader";
@@ -45,20 +46,24 @@ const SETUP_STEPS = [
   },
 ] as const;
 
-const NOTE_ITEMS = [
-  "審査には数日かかることがあります",
-  "カード売上はだいたい週1回、登録した口座へ振り込まれます。当日すぐには入りません",
-  "次の振込日や口座の変更は、「振込日・口座を確認する」から見られます",
-  "「ウェブサイト」欄は、公式サイトのほか公開SNS（Instagram・Xなど）で大丈夫です",
-  "店舗ページを使う場合は、先に公開してからそのURLを貼ってください",
-  "サイトもSNSもない場合は、事業説明に「何を・どこで・どう売る」を書いてください",
-  "振込手数料は Stripe の利用規約に準じます",
+/** この設定で受け取れるもの（カード払いのものすべて） */
+const RECEIVABLES = ["参加チケット", "協賛金", "出店料", "レジのカード払い"] as const;
+
+/** はじめる前に用意するもの（Stripe の入力で止まりやすいところ） */
+const PREPARE = [
+  { t: "本人確認の書類", s: "運転免許証・マイナンバーカード・パスポートのどれか", Icon: IdCard },
+  { t: "振込先の口座", s: "売上を受け取る銀行口座（個人・法人どちらでも）", Icon: Landmark },
+  { t: "活動がわかるページのURL", s: "公式サイトのほか、Instagram・X などの公開SNSで大丈夫です（なければ空けておけます）", Icon: Globe },
 ] as const;
 
-const PAYOUTS_CARD =
-  "org-payouts-card flex min-h-0 flex-col overflow-hidden rounded-[14px] border border-[#dde8df] bg-white p-3.5 shadow-[0_2px_10px_rgba(26,34,20,0.05)] max-[899px]:p-3";
-const PAYOUTS_NOTES =
-  "org-payouts-notes rounded-[14px] border border-[#dde8df] bg-white p-3 shadow-[0_2px_8px_rgba(26,34,20,0.04)] max-[899px]:p-2.5";
+const FAQ = [
+  { q: "いつ振り込まれますか？", a: "カード払いの売上は、だいたい週1回、登録した口座へ自動で振り込まれます。当日すぐには入りません。" },
+  { q: "審査はどれくらいかかりますか？", a: "数日かかることがあります。終わると、この画面が「受け取り中」になります。" },
+  { q: "サイトもSNSもないときは？", a: "Stripe の「事業の説明」に、何を・どこで・どう売るかを書いてください。店舗ページを使うときは、先に公開してからURLを貼ってください。" },
+  { q: "主催者プランとの違いは？", a: "主催者プラン（公開枠）とは別の設定です。チケット・協賛・出店料・レジのカード払いは、すべてこの1つの設定で受け取れます。現金はその場の受け取りです。" },
+  { q: "手数料や振込の費用は？", a: "MachiGlyph の手数料は、それぞれの売上から引かれます。振込の費用は Stripe の利用規約に準じます。" },
+] as const;
+
 
 function PayoutIcon({
   src,
@@ -85,11 +90,14 @@ function PayoutIcon({
 function getProgressState(organizer: {
   stripe_account_charges_enabled?: boolean;
   stripe_account_details_submitted?: boolean;
+  stripe_account_started?: boolean;
 }) {
   const charges = Boolean(organizer.stripe_account_charges_enabled);
   const details = Boolean(organizer.stripe_account_details_submitted);
+  // Stripe の入力を途中まで進めた（アカウントがある）なら、アカウント連携は済み。続きは口座・本人確認
+  const started = Boolean(organizer.stripe_account_started);
   return {
-    account: charges || details,
+    account: charges || details || started,
     bank: details || charges,
     verify: charges,
   };
@@ -190,6 +198,8 @@ export function OrganizerPayoutsPageBody() {
   const progress = data
     ? getProgressState(data.organizer)
     : { account: false, bank: false, verify: false };
+  /** 入力は終わったが、まだ受け取りが有効になっていない（審査中） */
+  const reviewing = !isConnected && Boolean(data?.organizer.stripe_account_details_submitted);
 
   return (
     <OrganizerPageShell
@@ -228,126 +238,66 @@ export function OrganizerPayoutsPageBody() {
 
         {data && (
           <>
-            <section className={PAYOUTS_CARD} aria-labelledby="payouts-main-heading">
-              <div className="mb-3 flex items-start justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <PayoutIcon
-                    src="/organizer/payouts/stripe-logo.png"
-                    size={36}
-                    className="!rounded-xl"
-                  />
-                  <div className="min-w-0">
-                    <h2
-                      id="payouts-main-heading"
-                      className="text-[14px] font-bold text-[#1a2214]"
-                    >
-                      売上の受け取り
-                    </h2>
-                    <p className="mt-0.5 text-[11px] leading-snug text-[#566358]">
-                      お客さんのカード払いを、口座で受け取れます
-                    </p>
-                  </div>
+            <section
+              className="overflow-hidden rounded-[22px] border border-[#e6e1d2] bg-white shadow-[0_6px_20px_rgba(22,56,40,0.07)]"
+              aria-labelledby="payouts-main-heading"
+            >
+              {/* 上：何の設定か・いまの状態 */}
+              <div className="flex items-start gap-3 px-4 pb-3 pt-4">
+                <PayoutIcon src="/organizer/payouts/stripe-logo.png" size={40} className="!rounded-[12px]" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10.5px] font-bold tracking-[0.16em] text-[#b0913f]">売上の受け取り</p>
+                  <h2
+                    id="payouts-main-heading"
+                    className="mt-0.5 text-[18px] font-semibold leading-snug text-[#163828] [word-break:keep-all]"
+                    style={{ fontFamily: "var(--font-serif-display), 'Shippori Mincho', serif" }}
+                  >
+                    カード払いの売上を、
+                    <wbr />
+                    口座で受け取る
+                  </h2>
                 </div>
-                {isConnected ? (
-                  <span className="shrink-0 rounded-full bg-[#eaf4ed] px-2.5 py-0.5 text-[10px] font-bold text-[#2d7a4f]">
-                    設定済み
+                <span
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                    isConnected
+                      ? "bg-[#e6f4ea] text-[#1f6a42]"
+                      : reviewing
+                        ? "bg-[#e9eef6] text-[#33507a]"
+                        : "border border-[#e7d39a] bg-[#fff8e6] text-[#7a5800]"
+                  }`}
+                >
+                  {isConnected ? "受け取り中" : reviewing ? "審査中" : "未設定"}
+                </span>
+              </div>
+
+              {/* 受け取れるもの */}
+              <div className="flex flex-wrap gap-1.5 px-4 pb-3.5">
+                {RECEIVABLES.map((r) => (
+                  <span
+                    key={r}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#e6ece6] bg-[#f6faf7] px-2.5 py-1 text-[12px] font-semibold text-[#2f5a44]"
+                  >
+                    <Check className="h-3.5 w-3.5 text-[#2d7a4f]" aria-hidden />
+                    {r}
                   </span>
-                ) : (
-                  <span className="shrink-0 rounded-full border border-[#e7d39a] bg-[#fff8e6] px-2.5 py-0.5 text-[10px] font-bold text-[#7a5800]">
-                    未設定
-                  </span>
-                )}
+                ))}
               </div>
 
               {isConnected ? (
-                <div className="flex flex-col">
-                  <div className="mb-3 flex items-start gap-2 rounded-[10px] border border-[#c5dfc5] bg-[#eaf4ed] p-2.5">
+                <div className="border-t border-[#f0ece2] px-4 pb-4 pt-3.5">
+                  <div className="flex items-start gap-2.5 rounded-[14px] bg-[#e6f4ea] px-3.5 py-3">
                     <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#2d7a4f] text-white" aria-hidden>
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg>
+                      <Check className="h-4 w-4" strokeWidth={3} />
                     </span>
                     <div className="min-w-0">
-                      <p className="text-[12px] font-semibold leading-snug text-[#2d7a4f]">
-                        受け取りが有効です
-                      </p>
-                      <p className="mt-1 text-[11px] font-medium leading-relaxed text-[#3d6b4d]">
-                        カード売上は、登録した口座へ自動で振り込まれます。当日すぐではなく、だいたい週に1回です。次の振込日や口座の変更は、下のボタンから確認できます。
+                      <p className="text-[14px] font-bold text-[#1f6a42]">受け取りが有効です</p>
+                      <p className="mt-0.5 text-[12.5px] leading-relaxed text-[#3d6b4d]">
+                        カード払いの売上は、登録した口座へだいたい週1回、自動で振り込まれます。
                       </p>
                     </div>
                   </div>
                   {actionError ? (
-                    <div className="mb-3">
-                      <StripeConnectErrorAlert
-                        message={actionError}
-                        onReset={confirmAndResetAndStartStripeConnect}
-                        resetLoading={resetConnectLoading}
-                        alertRef={actionAlertRef}
-                      />
-                    </div>
-                  ) : null}
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={handleConnect}
-                      disabled={connectLoading || !stripeConfigured}
-                      className="rounded-[8px] bg-[#2f4a7e] px-3 py-1.5 text-[11px] font-semibold text-white disabled:opacity-50 touch-manipulation"
-                    >
-                      {connectLoading ? "処理中..." : "振込日・口座を確認する"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={confirmAndResetStripeConnect}
-                      disabled={resetConnectLoading}
-                      className="rounded-[8px] border border-[#e8e0d4] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#43382d] disabled:opacity-50"
-                    >
-                      {resetConnectLoading ? "処理中..." : "連携を解除する"}
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex flex-col">
-                  <ol className="mb-3 space-y-2">
-                    {SETUP_STEPS.map((step, i) => {
-                      const done = progress[step.key];
-                      return (
-                        <li key={step.key} className="flex items-center gap-2.5">
-                          <span
-                            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
-                              done
-                                ? "bg-[#2d7a4f] text-white"
-                                : "bg-[#eef2ee] text-[#7a8a7e]"
-                            }`}
-                          >
-                            {i + 1}
-                          </span>
-                          <PayoutIcon
-                            src={step.icon}
-                            size={22}
-                            className={done ? "" : "opacity-45"}
-                          />
-                          <div className="min-w-0 flex-1">
-                            <p className="text-[12px] font-bold text-[#1a2214]">{step.label}</p>
-                            <p className="text-[10px] leading-snug text-[#7a8a7e]">{step.sub}</p>
-                          </div>
-                          <span
-                            className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-bold ${
-                              done
-                                ? "bg-[#eaf4ed] text-[#2d7a4f]"
-                                : "bg-[#f0f2f0] text-[#9aab9e]"
-                            }`}
-                          >
-                            {done ? "完了" : "未完了"}
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                  <p className="mb-3 text-[11px] leading-relaxed text-[#566358]">
-                    主催者プラン（公開枠）とは別の設定です。レジのカード決済も、この同じ設定を使います。設定が終わると、カード売上が口座へ振り込まれます。現金はその場の受け取りです。
-                  </p>
-                  {actionError ? (
-                    <div className="mb-3">
+                    <div className="mt-3">
                       <StripeConnectErrorAlert
                         message={actionError}
                         onReset={confirmAndResetAndStartStripeConnect}
@@ -360,61 +310,157 @@ export function OrganizerPayoutsPageBody() {
                     type="button"
                     onClick={handleConnect}
                     disabled={connectLoading || !stripeConfigured}
-                    className="flex min-h-[44px] w-full touch-manipulation items-center justify-center gap-2 rounded-[10px] bg-[#2d7a4f] px-3.5 py-2.5 text-[13px] font-bold text-white shadow-[0_2px_8px_rgba(45,122,79,0.24)] hover:opacity-92 disabled:opacity-50"
+                    className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-[14px] border border-[#dbe5dd] bg-white text-[14px] font-bold text-[#173f2c] disabled:opacity-50"
                   >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>
-                      <rect x="1" y="4" width="22" height="16" rx="2" />
-                      <line x1="1" y1="10" x2="23" y2="10" />
-                    </svg>
-                    {connectLoading ? "処理中..." : "設定を始める"}
+                    <Landmark className="h-4 w-4" aria-hidden />
+                    {connectLoading ? "開いています…" : "振込日・口座を確認する"}
+                    <ExternalLink className="h-3.5 w-3.5 text-[#8a968c]" aria-hidden />
                   </button>
                 </div>
+              ) : (
+                <>
+                  {/* 用意するもの（先に知っておくと途中で止まらない）。入力を始めたあとは出さない */}
+                  {progress.account ? null : (
+                  <div className="border-t border-[#f0ece2] bg-[#fffdf7] px-4 py-3.5">
+                    <p className="flex items-center gap-1.5 text-[12.5px] font-bold text-[#7a5f1c]">
+                      <ClipboardList className="h-4 w-4" aria-hidden />
+                      はじめる前に用意するもの
+                      <span className="font-semibold text-[#a8956a]">（入力はおよそ10分）</span>
+                    </p>
+                    <ul className="mt-2 space-y-1.5">
+                      {PREPARE.map((it) => (
+                        <li key={it.t} className="flex items-start gap-2">
+                          <it.Icon className="mt-0.5 h-4 w-4 shrink-0 text-[#b0913f]" aria-hidden />
+                          <span className="min-w-0 text-[13px] leading-snug text-[#3c4a41]">
+                            <b className="font-bold text-[#163828]">{it.t}</b>
+                            <span className="block text-[11.5px] text-[#7b877f]">{it.s}</span>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  )}
+
+                  {progress.account && !reviewing ? (
+                    <p className="border-t border-[#f0ece2] bg-[#f6faf7] px-4 py-3 text-[13px] leading-relaxed text-[#2f5a44]">
+                      途中まで入力されています。「続きから設定する」で、前の続きから再開できます。
+                    </p>
+                  ) : null}
+                  {reviewing ? (
+                    <p className="border-t border-[#f0ece2] bg-[#f4f7fb] px-4 py-3 text-[13px] leading-relaxed text-[#33507a]">
+                      入力ありがとうございます。いま Stripe の審査を待っています。数日かかることがあり、終わるとこの画面が「受け取り中」になります。
+                    </p>
+                  ) : null}
+
+                  {/* 手順：いまどこかを見せる */}
+                  <ol className="border-t border-[#f0ece2] px-4 py-3.5">
+                    {SETUP_STEPS.map((step, i) => {
+                      const done = progress[step.key];
+                      const now = !done && SETUP_STEPS.slice(0, i).every((st) => progress[st.key]);
+                      return (
+                        <li key={step.key} className="relative flex gap-3 pb-3 last:pb-0">
+                          {i < SETUP_STEPS.length - 1 ? (
+                            <span
+                              aria-hidden
+                              className={`absolute left-[13px] top-7 h-[calc(100%-24px)] w-[2px] ${done ? "bg-[#2d7a4f]" : "bg-[#e6ebe6]"}`}
+                            />
+                          ) : null}
+                          <span
+                            className={`relative z-[1] flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-bold ${
+                              done
+                                ? "bg-[#2d7a4f] text-white"
+                                : now
+                                  ? "border-2 border-[#2d7a4f] bg-white text-[#2d7a4f] shadow-[0_0_0_4px_rgba(45,122,79,0.12)]"
+                                  : "border-2 border-[#e2e8e2] bg-white text-[#9aab9e]"
+                            }`}
+                          >
+                            {done ? <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden /> : i + 1}
+                          </span>
+                          <div className="min-w-0 flex-1 pt-0.5">
+                            <p className={`flex items-center gap-1.5 text-[14px] font-bold ${done || now ? "text-[#163828]" : "text-[#8a968c]"}`}>
+                              {step.label}
+                              {now ? (
+                                <span className="rounded-full bg-[#173f2c] px-1.5 py-px text-[10px] font-bold text-[#f6ebc8]">いまここ</span>
+                              ) : null}
+                            </p>
+                            <p className="text-[12px] leading-snug text-[#7b877f]">{step.sub}</p>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
+
+                  <div className="border-t border-[#f0ece2] px-4 pb-4 pt-3.5">
+                    {actionError ? (
+                      <div className="mb-3">
+                        <StripeConnectErrorAlert
+                          message={actionError}
+                          onReset={confirmAndResetAndStartStripeConnect}
+                          resetLoading={resetConnectLoading}
+                          alertRef={actionAlertRef}
+                        />
+                      </div>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={handleConnect}
+                      disabled={connectLoading || !stripeConfigured}
+                      className="flex h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-[#d9bc6e] bg-gradient-to-b from-[#245a3e] to-[#173f2c] text-[15px] font-bold text-[#f6ebc8] shadow-[0_6px_16px_rgba(14,42,29,0.22)] disabled:opacity-50"
+                    >
+                      <CreditCard className="h-4 w-4" aria-hidden />
+                      {connectLoading ? "開いています…" : reviewing ? "入力した内容を確認する" : progress.account ? "続きから設定する" : "設定を始める"}
+                    </button>
+                    <p className="mt-2 flex items-start justify-center gap-1 text-center text-[11.5px] leading-relaxed text-[#7b877f]">
+                      <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+                      <span>
+                        入力は Stripe（世界中で使われている決済サービス）の画面で行います。事業の説明などは、MachiGlyph が先に入れておきます。途中でやめても、続きから再開できます。
+                      </span>
+                    </p>
+                    {/* 困ったら運営へ（種類と件名を入れたお問い合わせを開く） */}
+                    <Link
+                      href={`/contact?category=payment&subject=${encodeURIComponent("売上受取設定について相談したい")}`}
+                      className="mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-[12px] border border-[#e6dcc0] bg-[#fffcf3] text-[13px] font-bold text-[#7a5f1c]"
+                    >
+                      <MessageCircle className="h-4 w-4" aria-hidden />
+                      設定で困ったら、運営に相談する
+                    </Link>
+                  </div>
+                </>
               )}
             </section>
 
-            <section className={PAYOUTS_NOTES} aria-label="設定のヒント">
-              <details className="group min-[900px]:hidden [&_summary::-webkit-details-marker]:hidden">
-                <summary className="org-payouts-notes__head flex cursor-pointer list-none items-center gap-2">
-                  <PayoutIcon src="/organizer/payouts/alert.png" size={20} />
-                  <h2 className="org-payouts-notes__title flex-1 text-[12px] font-bold text-[#1a2214]">
-                    設定するときのヒント
-                  </h2>
-                  <span className="text-[10px] font-semibold text-[#7a8a7e]" aria-hidden>
-                    <span className="group-open:hidden">開く</span>
-                    <span className="hidden group-open:inline">閉じる</span>
-                  </span>
+            {/* よくある質問（たたむ） */}
+            <section className="overflow-hidden rounded-[18px] border border-[#e6e1d2] bg-white" aria-label="よくある質問">
+              <details className="group [&_summary::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-[52px] cursor-pointer list-none items-center gap-2 px-4">
+                  <HelpCircle className="h-4 w-4 text-[#b0913f]" aria-hidden />
+                  <span className="flex-1 text-[13.5px] font-bold text-[#163828]">よくある質問</span>
+                  <ChevronDown className="h-4 w-4 text-[#8a968c] transition-transform group-open:rotate-180" aria-hidden />
                 </summary>
-                <ul className="mt-2 space-y-1 text-[11px] leading-relaxed text-[#566358] [&_li]:relative [&_li]:pl-3 [&_li]:before:absolute [&_li]:before:left-0 [&_li]:before:text-[#9aab9e] [&_li]:before:content-['•']">
-                  {NOTE_ITEMS.map((item) => (
-                    <li key={item}>{item}</li>
+                <dl className="space-y-3 border-t border-[#f0ece2] px-4 py-3.5">
+                  {FAQ.map((f) => (
+                    <div key={f.q}>
+                      <dt className="text-[13px] font-bold text-[#163828]">{f.q}</dt>
+                      <dd className="mt-0.5 text-[12.5px] leading-relaxed text-[#5f6d64]">{f.a}</dd>
+                    </div>
                   ))}
-                </ul>
-                <Link
-                  href="/organizer/settings/plan"
-                  className="mt-2.5 inline-flex text-[11px] font-semibold text-[#2d7a4f] underline underline-offset-2"
-                >
-                  主催者プラン・公開枠はこちら
-                </Link>
-              </details>
-              <div className="hidden min-[900px]:block">
-                <div className="org-payouts-notes__head mb-2 flex items-center gap-2">
-                  <PayoutIcon src="/organizer/payouts/alert.png" size={20} />
-                  <h2 className="org-payouts-notes__title text-[12px] font-bold text-[#1a2214]">
-                    設定するときのヒント
-                  </h2>
+                </dl>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#f0ece2] px-4 py-3">
+                  <Link href="/organizer/settings/plan" className="text-[12.5px] font-bold text-[#2d7a4f] underline underline-offset-2">
+                    主催者プラン・公開枠はこちら
+                  </Link>
+                  {isConnected || progress.account ? (
+                    <button
+                      type="button"
+                      onClick={confirmAndResetStripeConnect}
+                      disabled={resetConnectLoading}
+                      className="text-[12px] font-semibold text-[#a14646] underline underline-offset-2 disabled:opacity-50"
+                    >
+                      {resetConnectLoading ? "処理中…" : "連携を解除する"}
+                    </button>
+                  ) : null}
                 </div>
-                <ul className="space-y-1 text-[11px] leading-relaxed text-[#566358] [&_li]:relative [&_li]:pl-3 [&_li]:before:absolute [&_li]:before:left-0 [&_li]:before:text-[#9aab9e] [&_li]:before:content-['•']">
-                  {NOTE_ITEMS.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-                <Link
-                  href="/organizer/settings/plan"
-                  className="mt-2.5 inline-flex text-[11px] font-semibold text-[#2d7a4f] underline underline-offset-2 hover:opacity-85"
-                >
-                  主催者プラン・公開枠はこちら
-                </Link>
-              </div>
+              </details>
             </section>
           </>
         )}
