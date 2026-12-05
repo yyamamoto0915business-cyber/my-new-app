@@ -25,6 +25,8 @@ export type OrganizerBillingData = {
     manual_grant_expires_at?: string | null;
     stripe_account_charges_enabled?: boolean;
     stripe_account_details_submitted?: boolean;
+    /** Stripe のアカウントを作った（受取設定を途中まで進めた）か */
+    stripe_account_started?: boolean;
   };
   monthlyPublished: number;
   publishLimit: number | null;

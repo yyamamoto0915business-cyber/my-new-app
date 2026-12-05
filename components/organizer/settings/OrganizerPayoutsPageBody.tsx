@@ -90,11 +90,14 @@ function PayoutIcon({
 function getProgressState(organizer: {
   stripe_account_charges_enabled?: boolean;
   stripe_account_details_submitted?: boolean;
+  stripe_account_started?: boolean;
 }) {
   const charges = Boolean(organizer.stripe_account_charges_enabled);
   const details = Boolean(organizer.stripe_account_details_submitted);
+  // Stripe の入力を途中まで進めた（アカウントがある）なら、アカウント連携は済み。続きは口座・本人確認
+  const started = Boolean(organizer.stripe_account_started);
   return {
-    account: charges || details,
+    account: charges || details || started,
     bank: details || charges,
     verify: charges,
   };
@@ -338,6 +341,11 @@ export function OrganizerPayoutsPageBody() {
                   </div>
                   )}
 
+                  {progress.account && !reviewing ? (
+                    <p className="border-t border-[#f0ece2] bg-[#f6faf7] px-4 py-3 text-[13px] leading-relaxed text-[#2f5a44]">
+                      途中まで入力されています。「続きから設定する」で、前の続きから再開できます。
+                    </p>
+                  ) : null}
                   {reviewing ? (
                     <p className="border-t border-[#f0ece2] bg-[#f4f7fb] px-4 py-3 text-[13px] leading-relaxed text-[#33507a]">
                       入力ありがとうございます。いま Stripe の審査を待っています。数日かかることがあり、終わるとこの画面が「受け取り中」になります。
