@@ -1,0 +1,10 @@
+{
+  "name": "machiglyph-stripe-connect-onboarding",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MachiGlyph の iPhone アプリで、売上受取設定（Stripe Connect のアカウント登録）をアプリの中で入力するための部品",
+  "files": ["ios/Sources", "Package.swift"],
+  "capacitor": {
+    "ios": { "src": "ios" }
+  }
+}
