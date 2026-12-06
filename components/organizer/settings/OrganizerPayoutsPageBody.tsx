@@ -7,6 +7,7 @@ import Link from "next/link";
 import { OrganizerWorkspacePageHeader } from "@/components/organizer/OrganizerWorkspacePageHeader";
 import { OrganizerPageShell } from "@/components/organizer/OrganizerPageShell";
 import { OrganizerPayoutsHero } from "@/components/organizer/payouts/OrganizerPayoutsHero";
+import { isIosAppShell } from "@/lib/native/app-shell";
 import { EmbeddedConnectOnboarding } from "@/components/organizer/payouts/EmbeddedConnectOnboarding";
 import { useOrganizerBilling } from "@/hooks/use-organizer-billing";
 
@@ -165,7 +166,8 @@ export function OrganizerPayoutsPageBody() {
   const [embedOpen, setEmbedOpen] = useState(false);
   const [embedStarting, setEmbedStarting] = useState(false);
   async function startEmbedded() {
-    if (!process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY) {
+    // iPhone アプリの中では、Stripe のログイン（別の窓）が開けず「アカウントの認証中にエラー」になるので、Stripe の画面で入力する
+    if (!process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || isIosAppShell()) {
       void handleConnect();
       return;
     }
