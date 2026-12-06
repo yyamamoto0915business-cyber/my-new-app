@@ -141,6 +141,54 @@ export async function markAllAsRead(
   return !error;
 }
 
+/** 既読の通知は、この日数がたったら毎日の処理で消す */
+export const READ_NOTIFICATION_RETENTION_DAYS = 30;
+
+/** 自分の通知を消す（ids で指定）。消した件数を返す。失敗したら null */
+export async function deleteNotifications(
+  supabase: SupabaseClient,
+  userId: string,
+  ids: string[]
+): Promise<number | null> {
+  if (ids.length === 0) return 0;
+  const { data, error } = await supabase
+    .from("notifications")
+    .delete()
+    .eq("user_id", userId)
+    .in("id", ids)
+    .select("id");
+  if (error) return null;
+  return data?.length ?? 0;
+}
+
+/** 自分の既読の通知をまとめて消す（いまのモードの分だけ）。消した件数を返す。失敗したら null */
+export async function deleteReadNotifications(
+  supabase: SupabaseClient,
+  userId: string,
+  audience?: NotificationAudience
+): Promise<number | null> {
+  let q = supabase.from("notifications").delete().eq("user_id", userId).not("read_at", "is", null);
+  if (audience) q = q.eq("audience", audience);
+  const { data, error } = await q.select("id");
+  if (error) return null;
+  return data?.length ?? 0;
+}
+
+/** 毎日の処理：既読になって一定の日数がたった通知を、全員分消す（管理者の権限で呼ぶ）。未読は消さない */
+export async function deleteOldReadNotifications(
+  admin: SupabaseClient,
+  days = READ_NOTIFICATION_RETENTION_DAYS
+): Promise<number> {
+  const before = new Date(Date.now() - days * 86_400_000).toISOString();
+  const { count, error } = await admin
+    .from("notifications")
+    .delete({ count: "exact" })
+    .not("read_at", "is", null)
+    .lt("read_at", before);
+  if (error) throw new Error(error.message);
+  return count ?? 0;
+}
+
 export type EventParticipantNotifyKind = "message" | "emergency";
 
 const STAFF_ACTIVE_STATUSES = ["accepted", "confirmed", "checked_in", "completed"] as const;
