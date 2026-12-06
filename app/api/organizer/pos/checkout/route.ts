@@ -16,6 +16,8 @@ import {
   getStripeTerminalLocationId,
   POS_TAP_PAYMENT_TYPE,
   posTapAppLink,
+  POS_WALLET_PAYMENT_TYPE,
+  posWalletPageEnabled,
 } from "@/lib/pos/tap-app";
 import { requireOrganizerFeature } from "@/lib/organizer/require-organizer-feature";
 import { planPointExchange } from "@/lib/pos/point-exchange";
@@ -329,6 +331,35 @@ export async function POST(request: NextRequest) {
     }
 
     const appUrl = getAppUrl();
+
+    // MachiGlyph の支払い画面（スライドして支払う）：PaymentIntent を作り、QR はお客様向けの /pay/<会計> を指す
+    if (posWalletPageEnabled()) {
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: sale.totalYen,
+        currency: "jpy",
+        payment_method_types: ["card"],
+        application_fee_amount: platformFeeYen,
+        transfer_data: { destination },
+        metadata: {
+          type: POS_WALLET_PAYMENT_TYPE,
+          saleId: sale.id,
+          organizerId,
+          eventId: eventId ?? "",
+          platformFeeJpy: String(platformFeeYen),
+          pointsUsed: String(sale.pointsUsed || 0),
+        },
+      });
+      createdPaymentIntentId = paymentIntent.id;
+      await attachStripePaymentIntentToSale(supabase, sale.id, organizerId, paymentIntent.id);
+      const payUrl = `${appUrl}/pay/${sale.id}?s=${encodeURIComponent(paymentIntent.client_secret ?? "")}`;
+      return NextResponse.json({
+        sale: { ...sale, stripePaymentIntentId: paymentIntent.id },
+        checkoutUrl: payUrl,
+        platformFeeYen,
+        points: pointsInfo,
+      });
+    }
+
     // 商品は定価で並べ、ポイントの分は「ポイント割引」「ポイントで交換」の行（その会計だけのクーポン）で引く
     const lineItems = (sale.items ?? []).map((item) => ({
       price_data: {
