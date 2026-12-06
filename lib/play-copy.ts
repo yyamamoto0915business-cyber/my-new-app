@@ -305,6 +305,11 @@ export function playCopy(locale: Locale) {
     locale,
     msg,
     loading: en ? "Loading…" : "読み込み中です…",
+    loadSlow: en ? "This is taking a while." : "読み込みに時間がかかっています。",
+    loadFailed: en
+      ? "Couldn’t load the game. Please try again where the signal is better."
+      : "読み込めませんでした。電波のよい所で、もう一度お試しください。",
+    reload: en ? "Reload" : "もう一度読み込む",
     preparingStamp: en ? "Preparing your stamp…" : "スタンプを準備しています…",
     gameMissing: en ? "Game not found" : "ゲームが見つかりません",
     login: en ? "Log in" : "ログインする",
