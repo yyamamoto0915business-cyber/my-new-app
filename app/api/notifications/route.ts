@@ -1,5 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import {
+  deleteNotifications,
+  deleteReadNotifications,
   fetchNotifications,
   getUnreadCount,
   type NotificationAudience,
@@ -133,4 +135,45 @@ export async function GET(request: Request) {
     pendingApplicationForms,
     pendingFollowRequests,
   });
+}
+
+/**
+ * DELETE: 自分の通知を消す。
+ * - body { ids: string[] }：指定した通知（まとめて出している同じ件の通知もいっしょに）
+ * - body { read: true, audience }：いまのモードの既読の通知をすべて
+ */
+export async function DELETE(request: Request) {
+  const supabase = await createClient();
+  const user = await getApiUser();
+  if (!user) {
+    return NextResponse.json({ error: "ログインが必要です" }, { status: 401 });
+  }
+  if (!supabase) {
+    return NextResponse.json({ error: "データベースに接続できません" }, { status: 503 });
+  }
+  let body: { ids?: unknown; read?: unknown; audience?: unknown };
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+
+  let deleted: number | null;
+  if (body.read === true) {
+    const audience: NotificationAudience | undefined =
+      body.audience === "organizer" || body.audience === "user" ? body.audience : undefined;
+    deleted = await deleteReadNotifications(supabase, user.id, audience);
+  } else {
+    const ids = Array.isArray(body.ids)
+      ? body.ids.filter((id): id is string => typeof id === "string" && id.length > 0).slice(0, 200)
+      : [];
+    if (ids.length === 0) {
+      return NextResponse.json({ error: "消す通知を選んでください" }, { status: 400 });
+    }
+    deleted = await deleteNotifications(supabase, user.id, ids);
+  }
+  if (deleted == null) {
+    return NextResponse.json({ error: "通知を消せませんでした" }, { status: 500 });
+  }
+  return NextResponse.json({ deleted });
 }

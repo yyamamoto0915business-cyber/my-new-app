@@ -22,6 +22,7 @@ export default function NotificationsPage() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [markingAll, setMarkingAll] = useState(false);
+  const [clearingRead, setClearingRead] = useState(false);
   const [authRequired, setAuthRequired] = useState(false);
   const { user, loading: authLoading } = useSupabaseUser();
   // 利用者向け／主催者向け（主催者モードのベルから来たら主催者向け）
@@ -94,6 +95,37 @@ export default function NotificationsPage() {
       }
     } finally {
       setMarkingAll(false);
+    }
+  };
+
+  /** 通知を消す。先に一覧から消して、失敗したら読み直す */
+  const handleDelete = async (ids: string[]) => {
+    const removing = new Set(ids);
+    const unreadRemoved = notifications.filter((n) => removing.has(n.id) && !n.read_at).length;
+    setNotifications((prev) => prev.filter((n) => !removing.has(n.id)));
+    setUnreadCount((c) => Math.max(0, c - unreadRemoved));
+    const res = await fetch("/api/notifications", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids }),
+    }).catch(() => null);
+    if (!res?.ok) void load();
+  };
+
+  /** 既読の通知をまとめて消す（いまのモードの分だけ） */
+  const handleClearRead = async () => {
+    if (clearingRead) return;
+    setClearingRead(true);
+    try {
+      const res = await fetch("/api/notifications", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ read: true, audience }),
+      }).catch(() => null);
+      if (res?.ok) setNotifications((prev) => prev.filter((n) => !n.read_at));
+      else void load();
+    } finally {
+      setClearingRead(false);
     }
   };
 
@@ -176,6 +208,9 @@ export default function NotificationsPage() {
       onMarkAllAsRead={handleMarkAllAsRead}
       onRespondFollow={handleRespondFollow}
       markingAll={markingAll}
+      onDelete={handleDelete}
+      onClearRead={handleClearRead}
+      clearingRead={clearingRead}
     />
     </>
   );

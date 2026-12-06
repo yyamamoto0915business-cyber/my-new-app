@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createNotification } from "@/lib/db/notifications";
 import { remindUnfinishedConnect } from "@/lib/organizer/connect-reminders";
+import { deleteOldReadNotifications } from "@/lib/db/notifications";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -79,9 +80,18 @@ export async function GET(request: NextRequest) {
     connect = { error: e instanceof Error ? e.message : String(e) };
   }
 
+  // 既読になって30日たった通知を片づける（通知がたまり続けないように。失敗しても上の結果は返す）
+  let cleanedNotifications: number | { error: string };
+  try {
+    cleanedNotifications = await deleteOldReadNotifications(admin);
+  } catch (e) {
+    cleanedNotifications = { error: e instanceof Error ? e.message : String(e) };
+  }
+
   return NextResponse.json({
     processed: due?.length ?? 0,
     sent,
     connect,
+    cleanedNotifications,
   });
 }
