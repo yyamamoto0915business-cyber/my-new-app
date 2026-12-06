@@ -358,6 +358,38 @@ function DetailPanel({
             </p>
           </div>
         </div>
+
+        {/* 未確認のときは、いちばん上で決められるようにする（下のボタンは長い回答で画面の外に出てしまうため） */}
+        {isPending ? (
+          <div className="mt-3.5 rounded-[14px] border border-[#ecdcae] bg-[#fffbf0] p-3">
+            <p className="text-[12.5px] font-bold text-[#7a5f1c]">
+              {application.status === "on_hold" ? "保留中です。決まったら選んでください" : "この申し込みを、どうしますか？"}
+            </p>
+            <div className="mt-2 flex gap-2">
+              <button
+                type="button"
+                onClick={() => onAccept(application.id)}
+                className={cn(btn, "h-11 flex-1 border-[1.5px] border-[#d9bc6e] bg-gradient-to-b from-[#245a3e] to-[#173f2c] text-[14px] text-[#f6ebc8] shadow-[0_3px_10px_rgba(14,42,29,0.18)]")}
+              >
+                <Check className="h-4 w-4" aria-hidden />
+                承認する
+              </button>
+              {application.status !== "on_hold" ? (
+                <button type="button" onClick={() => onHold(application.id)} className={cn(btn, "h-11 border border-[#ecdcae] bg-white text-[#8a6a1f] hover:bg-[#fbf3dc]")}>
+                  <Clock className="h-4 w-4" aria-hidden />
+                  保留
+                </button>
+              ) : null}
+              <button type="button" onClick={() => onReject(application.id)} className={cn(btn, "h-11 border border-[#e6e2d6] bg-white text-[#7b4a3a] hover:bg-[#fdf3ef]")}>
+                <X className="h-4 w-4" aria-hidden />
+                見送る
+              </button>
+            </div>
+            <p className="mt-2 text-[11px] leading-relaxed text-[#8a7a55]">
+              承認すると、相手にお知らせが届きます{feeDetail ? "。出店料をカードで受け取るときは、支払いのお願いも一緒に届きます" : ""}。
+            </p>
+          </div>
+        ) : null}
       </div>
 
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
@@ -404,26 +436,6 @@ function DetailPanel({
 
       <div className="shrink-0 border-t border-[#f0ede4] bg-[#fbfaf6] px-5 py-3">
         <div className="flex flex-wrap gap-2">
-          {isPending ? (
-            <>
-              <button
-                type="button"
-                onClick={() => onAccept(application.id)}
-                className={cn(btn, "flex-1 border-[1.5px] border-[#d9bc6e] bg-gradient-to-b from-[#245a3e] to-[#173f2c] text-[#f6ebc8] shadow-[0_3px_10px_rgba(14,42,29,0.18)]")}
-              >
-                <Check className="h-4 w-4" aria-hidden />
-                承認する
-              </button>
-              <button type="button" onClick={() => onHold(application.id)} className={cn(btn, "border border-[#ecdcae] bg-[#fffbf0] text-[#8a6a1f] hover:bg-[#fbf3dc]")}>
-                <Clock className="h-4 w-4" aria-hidden />
-                保留
-              </button>
-              <button type="button" onClick={() => onReject(application.id)} className={cn(btn, "border border-[#e6e2d6] bg-white text-[#7b4a3a] hover:bg-[#fdf3ef]")}>
-                <X className="h-4 w-4" aria-hidden />
-                見送る
-              </button>
-            </>
-          ) : null}
           {canMarkArrived ? (
             <button type="button" onClick={() => onCheckIn?.(application.id)} className={cn(btn, "border border-[#b8dfc5] bg-[#eef8f1] text-[#1f6a42]")}>
               <Check className="h-4 w-4" aria-hidden />
@@ -450,9 +462,6 @@ function DetailPanel({
             </button>
           ) : null}
         </div>
-        {isPending ? (
-          <p className="mt-2 text-[11px] text-[#8a968c]">承認すると、相手にお知らせが届きます。</p>
-        ) : null}
       </div>
     </div>
   );
