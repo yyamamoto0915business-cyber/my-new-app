@@ -12,7 +12,8 @@ public class StripeConnectOnboardingPlugin: CAPPlugin, CAPBridgedPlugin, Account
     public let identifier = "StripeConnectOnboardingPlugin"
     public let jsName = "StripeConnectOnboarding"
     public let pluginMethods: [CAPPluginMethod] = [
-        CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "close", returnType: CAPPluginReturnPromise)
     ]
 
     private var manager: EmbeddedComponentManager?
@@ -60,6 +61,23 @@ public class StripeConnectOnboardingPlugin: CAPPlugin, CAPBridgedPlugin, Account
             self.controller = controller
             self.pendingCall = call
             controller.present(from: presenter)
+        }
+    }
+
+    /// 入力が終わったのに Stripe の画面が先へ進まない（くるくるのまま）ときに、ウェブ側から閉じる。
+    /// 閉じると accountOnboardingDidExit が呼ばれ、open の返事が返る。
+    @objc func close(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self, self.pendingCall != nil,
+                  let presented = self.bridge?.viewController?.presentedViewController else {
+                call.resolve(["closed": false])
+                return
+            }
+            presented.dismiss(animated: true) {
+                // 念のため（Stripe の部品が閉じたことを知らせなかったとき）
+                self.finish(loadFailed: false)
+                call.resolve(["closed": true])
+            }
         }
     }
 
