@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type Ref } from "react";
-import { Check, ChevronDown, ClipboardList, CreditCard, ExternalLink, Globe, HelpCircle, IdCard, Landmark, MessageCircle, ShieldCheck } from "lucide-react";
+import { Check, ChevronDown, ClipboardList, CreditCard, Globe, HelpCircle, IdCard, Landmark, MessageCircle, ShieldCheck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { OrganizerWorkspacePageHeader } from "@/components/organizer/OrganizerWorkspacePageHeader";
@@ -9,6 +9,7 @@ import { OrganizerPageShell } from "@/components/organizer/OrganizerPageShell";
 import { OrganizerPayoutsHero } from "@/components/organizer/payouts/OrganizerPayoutsHero";
 import { isIosAppShell } from "@/lib/native/app-shell";
 import { canUseNativeConnectOnboarding, openNativeConnectOnboarding } from "@/lib/native/stripe-connect-onboarding";
+import { PayoutSummaryCard } from "@/components/organizer/payouts/PayoutSummaryCard";
 import { EmbeddedConnectOnboarding } from "@/components/organizer/payouts/EmbeddedConnectOnboarding";
 import { useOrganizerBilling } from "@/hooks/use-organizer-billing";
 
@@ -226,7 +227,7 @@ export function OrganizerPayoutsPageBody() {
 
   function confirmAndResetStripeConnect() {
     const ok = window.confirm(
-      "受取連携を解除します。参加費・協賛・レジのカード決済も同じ連携です。振込先を変えるだけなら、「振込日・口座を確認する」から口座を更新してください。よろしいですか？"
+      "受取連携を解除します。参加費・協賛・レジのカード決済も同じ連携です。振込先を変えるだけなら、「口座・登録内容を変える」から口座を更新してください。よろしいですか？"
     );
     if (!ok) return;
     void handleResetStripeConnect();
@@ -370,16 +371,7 @@ export function OrganizerPayoutsPageBody() {
                       />
                     </div>
                   ) : null}
-                  <button
-                    type="button"
-                    onClick={handleConnect}
-                    disabled={connectLoading || !stripeConfigured}
-                    className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-[14px] border border-[#dbe5dd] bg-white text-[14px] font-bold text-[#173f2c] disabled:opacity-50"
-                  >
-                    <Landmark className="h-4 w-4" aria-hidden />
-                    {connectLoading ? "開いています…" : "振込日・口座を確認する"}
-                    <ExternalLink className="h-3.5 w-3.5 text-[#8a968c]" aria-hidden />
-                  </button>
+                  <PayoutSummaryCard onEdit={() => void startEmbedded()} editing={connectLoading || embedStarting} />
                 </div>
               ) : (
                 <>
