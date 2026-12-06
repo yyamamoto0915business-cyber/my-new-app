@@ -172,6 +172,39 @@ function readStart(raw: unknown): PlayStart | null {
   };
 }
 
+/** これより長く「読み込み中」が続いたら、読み込み直すボタンを出す */
+const LOAD_SLOW_MS = 15_000;
+/** ゲームの情報の返事を待つ上限。過ぎたら1回だけ自動で取り直す */
+const GAME_FETCH_TIMEOUT_MS = 10_000;
+
+/** ゲームの情報を取りにいく。返事がないまま待ち続けないよう、時間で区切って1回だけ取り直す。 */
+async function fetchPlayGame(token: string): Promise<Response> {
+  const url = `/api/play/${encodeURIComponent(token)}`;
+  for (let attempt = 0; ; attempt++) {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), GAME_FETCH_TIMEOUT_MS);
+    try {
+      return await fetch(url, { cache: "no-store", signal: controller.signal });
+    } catch (e) {
+      if (attempt >= 1) throw e;
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+}
+
+function ReloadButton({ label }: { label: string }) {
+  return (
+    <button
+      type="button"
+      onClick={() => window.location.reload()}
+      className="mt-4 inline-flex h-11 items-center justify-center rounded-full bg-[#2d7a4f] px-6 text-[0.95rem] font-bold text-white active:scale-[0.98]"
+    >
+      {label}
+    </button>
+  );
+}
+
 export function PlayJoinClient() {
   const params = useParams();
   const router = useRouter();
@@ -189,6 +222,9 @@ export function PlayJoinClient() {
   const [shareNote, setShareNote] = useState<string | null>(null);
   const [showJoin, setShowJoin] = useState(false);
   const [loading, setLoading] = useState(true);
+  /** 読み込みが長いとき・通信できなかったときに「もう一度読み込む」を出す */
+  const [loadSlow, setLoadSlow] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pendingSpot, setPendingSpot] = useState("");
@@ -218,7 +254,7 @@ export function PlayJoinClient() {
 
     (async () => {
       try {
-        const gameRes = await fetch(`/api/play/${encodeURIComponent(token)}`, { cache: "no-store" });
+        const gameRes = await fetchPlayGame(token);
         const gameJson = await gameRes.json();
         if (!gameRes.ok) {
           if (!cancelled) setError(gameJson.error ?? "ゲームが見つかりません");
@@ -289,7 +325,7 @@ export function PlayJoinClient() {
           router.replace(`/play/${token}`);
         }
       } catch {
-        if (!cancelled) setError("読み込みに失敗しました");
+        if (!cancelled) setLoadFailed(true);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -299,6 +335,13 @@ export function PlayJoinClient() {
       cancelled = true;
     };
   }, [token]);
+
+  // どんな理由でも「読み込み中」のまま止まって見えないよう、長いときは読み込み直せるようにする。
+  useEffect(() => {
+    if (!loading) return;
+    const timer = window.setTimeout(() => setLoadSlow(true), LOAD_SLOW_MS);
+    return () => window.clearTimeout(timer);
+  }, [loading]);
 
   // 通常画面の「ゲームに戻る」に出す名前と進捗を残す。進捗が動いたときだけ時刻を進める。
   const playTitle = game ? game.start?.title.trim() || game.name : "";
@@ -480,11 +523,28 @@ export function PlayJoinClient() {
     );
   }
 
+  if (loadFailed && !game) {
+    return (
+      <main className="play-game">
+        <div className="play-game__card">
+          <p>{copy.loadFailed}</p>
+          <ReloadButton label={copy.reload} />
+        </div>
+      </main>
+    );
+  }
+
   if (loading || !game) {
     return (
       <main className="play-game">
         <div className="play-game__card">
           <p>{copy.loading}</p>
+          {loadSlow ? (
+            <>
+              <p className="mt-2 text-[0.85rem] opacity-80">{copy.loadSlow}</p>
+              <ReloadButton label={copy.reload} />
+            </>
+          ) : null}
         </div>
       </main>
     );

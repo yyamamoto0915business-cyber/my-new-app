@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { publicPlayAudience, publicPlayLimit, publicPlayParticipation, publicPlayStart, type GameAudience, type GameParticipation, type GamePlayLimit, type PublicPlayStart } from "@/lib/organizer/game-experience";
+import { publicPlayAudience, publicPlayMoment, publicPlayLimit, publicPlayParticipation, publicPlayStart, type GameAudience, type GameParticipation, type GamePlayLimit, type PublicPlayStart } from "@/lib/organizer/game-experience";
 import { publicQuiz, readStoredQuiz } from "@/lib/organizer/quiz-play";
 import { readGameLook } from "@/lib/organizer/game-look";
 import { publicMission, readStoredMission } from "@/lib/organizer/mission-play";
@@ -13,9 +13,8 @@ import { readStoredLottery } from "@/lib/organizer/lottery";
 import { readStoredSurvey } from "@/lib/organizer/survey";
 import { readStoredTournament } from "@/lib/organizer/tournament";
 import { getOrganizerGameType, isOrganizerGameTypeId } from "@/lib/organizer/game-types";
-import { playEventEntryHeld, playEventGate, playGameEntryHeld, playGameEntryStatus, getPlayDb, joinPlayGame, playGamePublished } from "@/lib/organizer/play";
+import { playEventEntryHeld, playEventGate, playGameEntryHeld, playGameEntryStatus, getPlayDb, joinPlayGame } from "@/lib/organizer/play";
 import { readPlayUserId } from "@/lib/organizer/play-user";
-import { loadPlayMoment } from "@/lib/organizer/play-moment";
 
 type Params = { params: Promise<{ token: string }> };
 
@@ -50,19 +49,11 @@ function formatPlayPeriod(startsAt: string | null, endsAt: string | null): strin
   return null;
 }
 
-async function loadPublicStart(
-  gameId: string,
+/** 開始画面・参加できる人・遊べる回数を、読み込んだ設定から作る */
+function publicStartFromSettings(
+  settings: unknown,
   type: string,
-): Promise<{ start: PublicPlayStart; audience: GameAudience; playLimit: GamePlayLimit; participation: GameParticipation }> {
-  const blank = { start: publicPlayStart(null), audience: "anyone" as const, playLimit: "once" as const, participation: "onsite" as const };
-  const db = getPlayDb();
-  if (!db) return blank;
-  const { data, error } = await db.from("organizer_games").select("settings").eq("id", gameId).maybeSingle();
-  if (error) {
-    console.error("play start settings:", error);
-    return blank;
-  }
-  const settings = (data as { settings?: unknown } | null)?.settings;
+): { start: PublicPlayStart; audience: GameAudience; playLimit: GamePlayLimit; participation: GameParticipation } {
   return {
     start: publicPlayStart(settings),
     audience: publicPlayAudience(settings),
@@ -83,6 +74,8 @@ export async function GET(_req: NextRequest, { params }: Params) {
     return NextResponse.json({ error: "データベースに接続できません" }, { status: 503 });
   }
 
+  // 参加者を待たせないよう、ログインの確認はゲームを探すのと同時に進める。
+  const userIdPromise = readPlayUserId();
   const { data, error } = await supabase.rpc("get_play_game_by_join_token", {
     p_token: token,
   });
@@ -96,37 +89,63 @@ export async function GET(_req: NextRequest, { params }: Params) {
     return NextResponse.json({ error: "ゲームが見つかりません" }, { status: 404 });
   }
   const playDb = getPlayDb();
-  if (playDb && !(await playGamePublished(playDb, row.id))) {
-    return NextResponse.json({ error: "ゲームが見つかりません" }, { status: 404 });
+  // 公開中かどうかと設定は、1回でまとめて読む（前は設定を何度も読み直していた）。
+  let settings: unknown = null;
+  if (playDb) {
+    const { data: gameRow, error: gameError } = await playDb
+      .from("organizer_games")
+      .select("status, settings")
+      .eq("id", row.id)
+      .maybeSingle();
+    if (gameError) {
+      console.error("play game settings:", gameError);
+      return NextResponse.json({ error: "ゲームの取得に失敗しました" }, { status: 500 });
+    }
+    if ((gameRow as { status?: string } | null)?.status !== "published") {
+      return NextResponse.json({ error: "ゲームが見つかりません" }, { status: 404 });
+    }
+    settings = (gameRow as { settings?: unknown } | null)?.settings ?? null;
   }
 
   const type = isOrganizerGameTypeId(row.type) ? row.type : "stamp";
-  const userId = await readPlayUserId();
-  let accountNickname: string | null = null;
-  if (userId && playDb) {
-    const { data: owned } = await playDb
-      .from("organizer_game_players")
-      .select("nickname")
-      .eq("game_id", row.id)
-      .eq("account_user_id", userId)
-      .maybeSingle();
-    if (typeof owned?.nickname === "string" && owned.nickname.trim()) {
-      accountNickname = owned.nickname;
-    }
-  }
-  const [opening, moment, eventGate] = await Promise.all([
-    loadPublicStart(row.id, type),
-    loadPlayMoment(row.id),
+  const opening = playDb
+    ? publicStartFromSettings(settings, type)
+    : { start: publicPlayStart(null), audience: "anyone" as const, playLimit: "once" as const, participation: "onsite" as const };
+  const userId = await userIdPromise;
+  const [accountNickname, eventGate, entry, eventEntry] = await Promise.all([
+    userId && playDb
+      ? playDb
+          .from("organizer_game_players")
+          .select("nickname")
+          .eq("game_id", row.id)
+          .eq("account_user_id", userId)
+          .maybeSingle()
+          .then(({ data: owned }) =>
+            typeof owned?.nickname === "string" && owned.nickname.trim() ? (owned.nickname as string) : null,
+          )
+      : Promise.resolve(null),
     // 参加者を絞ったゲームは、対象イベントへの申し込みが先。
-    playDb ? playEventGate(playDb, row.id, userId) : Promise.resolve(null),
+    playDb && (opening.audience === "event" || opening.audience === "pass")
+      ? playEventGate(playDb, row.id, userId)
+      : Promise.resolve(null),
+    // ゲームだけで申し込みを受け付けるとき、申し込み済みかどうか。
+    opening.audience === "entry" && playDb
+      ? Promise.all([playGameEntryStatus(playDb, row.id, settings), playGameEntryHeld(playDb, row.id, userId)]).then(
+          ([status, applied]) => ({
+            applied,
+            note: status.note,
+            deadline: status.deadline,
+            remaining: status.capacity != null ? Math.max(status.capacity - status.count, 0) : null,
+            full: status.full,
+            closed: status.closed,
+          }),
+        )
+      : Promise.resolve(null),
+    // 対象イベントに申し込んだアカウントは、ニックネーム・合言葉なしで参加できる（スタンプラリー以外）。
+    type !== "stamp" && playDb ? playEventEntryHeld(playDb, row.id, userId) : Promise.resolve(false),
   ]);
   const start = opening.start;
-  // スタンプラリー以外は、設定（問題・お題など）を一度だけ読む。
-  let settings: unknown = null;
-  if (type !== "stamp" && playDb) {
-    const { data: settingsRow } = await playDb.from("organizer_games").select("settings").eq("id", row.id).maybeSingle();
-    settings = (settingsRow as { settings?: unknown } | null)?.settings ?? null;
-  }
+  const moment = publicPlayMoment(settings, null);
   let quiz = null;
   if (type === "quiz") {
     const stored = readStoredQuiz(settings);
@@ -182,27 +201,11 @@ export async function GET(_req: NextRequest, { params }: Params) {
     audience: opening.audience,
     playLimit: opening.playLimit,
     participation: opening.participation,
-    eventGate: opening.audience === "event" || opening.audience === "pass" ? eventGate : null,
-    // ゲームだけで申し込みを受け付けるとき、申し込み済みかどうか。
-    entry:
-      opening.audience === "entry" && playDb
-        ? await (async () => {
-            const { data: entryRow } = await playDb.from("organizer_games").select("settings").eq("id", row.id).maybeSingle();
-            const status = await playGameEntryStatus(playDb, row.id, (entryRow as { settings?: unknown } | null)?.settings);
-            return {
-              applied: await playGameEntryHeld(playDb, row.id, userId),
-              note: status.note,
-              deadline: status.deadline,
-              remaining: status.capacity != null ? Math.max(status.capacity - status.count, 0) : null,
-              full: status.full,
-              closed: status.closed,
-            };
-          })()
-        : null,
+    eventGate,
+    entry,
     signedIn: Boolean(userId),
     accountNickname,
-    // 対象イベントに申し込んだアカウントは、ニックネーム・合言葉なしで参加できる（スタンプラリー以外）。
-    eventEntry: type !== "stamp" && playDb ? await playEventEntryHeld(playDb, row.id, userId) : false,
+    eventEntry,
     start: {
       ...start,
       periodLabel: start.showPeriod ? formatPlayPeriod(row.starts_at, row.ends_at) : null,
