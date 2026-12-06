@@ -56,11 +56,17 @@ export default function PlayCodePage() {
   /** 同じコードで何度も自動で探しにいかない */
   const triedRef = useRef<string | null>(null);
 
-  // 参加パスの「コードを入れて始める」から来たときは、コードを入れておく。
   useEffect(() => {
+    const input = inputRef.current;
+    // 画面の準備が終わる前に打った文字は、入力欄に残っているので拾う（電波が弱いと準備に時間がかかる）。
+    const typedEarly = input?.value ?? "";
+    // 参加パスの「コードを入れて始める」から来たときは、コードを入れておく。
     const fromUrl = new URLSearchParams(window.location.search).get("code");
-    if (fromUrl) setCode((current) => current || cleanCode(fromUrl));
-    else inputRef.current?.focus();
+    if (typedEarly) onChange(typedEarly);
+    else if (fromUrl) onChange(fromUrl);
+    input?.focus();
+    // 最初の1回だけ
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function find(value: string) {
@@ -89,6 +95,9 @@ export default function PlayCodePage() {
 
   function onChange(raw: string) {
     const next = cleanCode(raw);
+    // 入力欄は React に値を持たせない（持たせると、準備中に打った文字が消える）。直した文字はここで入れ直す。
+    const input = inputRef.current;
+    if (input && input.value !== next) input.value = next;
     setCode(next);
     setError(null);
     // 6文字そろったら、そのまま探しにいく
@@ -144,7 +153,7 @@ export default function PlayCodePage() {
           </div>
           <input
             ref={inputRef}
-            value={code}
+            defaultValue=""
             onChange={(event) => onChange(event.target.value)}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
