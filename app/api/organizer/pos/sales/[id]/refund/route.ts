@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { getApiUser } from "@/lib/api-auth";
 import { createClient } from "@/lib/supabase/server";
-import { getOrganizerIdByProfileId } from "@/lib/db/recruitments-mvp";
+import { getOrganizerAccess, roleAtLeast } from "@/lib/organizer/team";
 import {
   getPosSaleById,
   markPosSaleRefunded,
@@ -34,10 +34,11 @@ export async function POST(_request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: "データベースに接続できません" }, { status: 503 });
   }
 
-  const organizerId = await getOrganizerIdByProfileId(supabase, user.id);
-  if (!organizerId) {
+  const access = await getOrganizerAccess(supabase, user.id);
+  if (!access) {
     return NextResponse.json({ error: "主催者登録が必要です" }, { status: 403 });
   }
+  const organizerId = access.organizerId;
 
   let sale;
   try {
@@ -49,6 +50,10 @@ export async function POST(_request: NextRequest, { params }: Params) {
 
   if (!sale) {
     return NextResponse.json({ error: "会計が見つかりません" }, { status: 404 });
+  }
+  // TEAM：実際にお金が戻る返金（カード・スマホ決済）は管理者以上。現金の取り消し（記録だけ）はスタッフもできる
+  if (sale.paymentMethod !== "cash" && !roleAtLeast(access.role, "admin")) {
+    return NextResponse.json({ error: "カード・スマホ決済の返金は管理者以上だけができます" }, { status: 403 });
   }
   if (sale.status === "refunded") {
     // 前回ポイントを戻せていなかったときのために、もう一度戻す（二重には戻らない）

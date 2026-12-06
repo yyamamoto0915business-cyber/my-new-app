@@ -15,7 +15,7 @@ type Params = { params: Promise<{ id: string; appId: string }> };
  */
 export async function POST(_req: NextRequest, { params }: Params) {
   const { id: recruitmentId, appId } = await params;
-  const auth = await requireOrganizerApi("editor");
+  const auth = await requireOrganizerApi("admin");
   if (!auth.ok) return auth.response;
   const stripe = getStripe();
   if (!stripe) return NextResponse.json({ error: "決済の準備ができていません" }, { status: 503 });
