@@ -1,0 +1,166 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { QRCodeSVG } from "qrcode.react";
+import { Check, ExternalLink, Nfc, Smartphone } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const yen = (n: number) => `¥${n.toLocaleString("ja-JP")}`;
+
+export type PosPayDone = {
+  method: "cash" | "online" | "tap";
+  payYen: number;
+  changeYen: number | null;
+  pointsUsed: number;
+};
+
+/**
+ * レジのお支払いを、画面いっぱいに1つだけ見せる。
+ * - 待っている：大きな金額と、お客様に向けて読み取ってもらう大きな QR（スマホ払い）
+ * - 終わった：大きなチェックと金額・おつり（少しすると自動で閉じる）
+ */
+export function PosPaySheet(
+  props:
+    | {
+        mode: "online" | "tap";
+        payYen: number;
+        checkoutUrl?: string;
+        appLink?: string;
+        cancelling: boolean;
+        cancelLabel: string;
+        onCancel: () => void;
+        children?: React.ReactNode;
+      }
+    | { mode: "done"; done: PosPayDone; onClose: () => void }
+) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  // 開いている間は後ろの画面をスクロールさせない
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
+
+  const onClose = props.mode === "done" ? props.onClose : null;
+  // おつりを渡す間は長めに出しておく
+  const closeAfter = props.mode === "done" && (props.done.changeYen ?? 0) > 0 ? 6000 : 2600;
+  useEffect(() => {
+    if (!onClose) return;
+    const t = window.setTimeout(onClose, closeAfter);
+    return () => window.clearTimeout(t);
+  }, [onClose, closeAfter]);
+
+  if (!mounted) return null;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[200] flex flex-col bg-[#f7f6f1]"
+      role="dialog"
+      aria-modal="true"
+      aria-label={props.mode === "done" ? "お支払い完了" : "お支払いを待っています"}
+    >
+      {props.mode === "done" ? (
+        <button
+          type="button"
+          onClick={props.onClose}
+          className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center"
+        >
+          <span className="flex h-20 w-20 items-center justify-center rounded-full bg-[#2d7a4f] text-white shadow-[0_10px_30px_rgba(45,122,79,0.3)]">
+            <Check className="h-11 w-11" strokeWidth={3} aria-hidden />
+          </span>
+          <p className="mt-2 text-[15px] font-bold text-[#2d7a4f]">
+            {props.done.method === "cash" ? "会計が終わりました" : "お支払いが終わりました"}
+          </p>
+          <p className="text-[44px] font-bold leading-none tabular-nums text-[#163828]">{yen(props.done.payYen)}</p>
+          {props.done.method === "cash" && props.done.changeYen !== null && props.done.changeYen > 0 ? (
+            <p className="mt-2 rounded-[16px] bg-white px-6 py-3 text-[15px] font-bold text-[#7a5800] shadow-[0_4px_14px_rgba(22,56,40,0.06)]">
+              おつり <span className="ml-1 text-[28px] tabular-nums text-[#163828]">{yen(props.done.changeYen)}</span>
+            </p>
+          ) : null}
+          {props.done.pointsUsed > 0 ? (
+            <p className="text-[13px] text-[#5f6d64]">{props.done.pointsUsed}pt 使いました</p>
+          ) : null}
+          <p className="mt-6 text-[12px] text-[#8a968c]">タップすると、すぐレジに戻ります</p>
+        </button>
+      ) : (
+        <>
+          <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-5 pb-4 pt-[calc(28px+env(safe-area-inset-top,0px))] text-center">
+            <p className="text-[13px] font-bold tracking-[0.1em] text-[#b0913f]">お会計</p>
+            <p className="mt-1 text-[48px] font-bold leading-none tabular-nums text-[#163828]">{yen(props.payYen)}</p>
+
+            {props.mode === "online" && props.checkoutUrl ? (
+              <>
+                <div className="mt-6 rounded-[24px] bg-white p-5 shadow-[0_10px_30px_rgba(22,56,40,0.08)]">
+                  <QRCodeSVG value={props.checkoutUrl} size={236} level="M" />
+                </div>
+                <p className="mt-4 flex items-center gap-1.5 text-[16px] font-bold text-[#163828]">
+                  <Smartphone className="h-5 w-5 text-[#2d7a4f]" aria-hidden />
+                  お客様のスマホで読み取ってもらう
+                </p>
+                <p className="mt-1 text-[13px] leading-relaxed text-[#5f6d64]">
+                  Apple Pay・Google Pay・カードで払えます。払い終わると、この画面は自動で切りかわります
+                </p>
+              </>
+            ) : (
+              <>
+                <span className="mt-8 flex h-28 w-28 items-center justify-center rounded-full bg-white shadow-[0_10px_30px_rgba(22,56,40,0.08)]">
+                  <Nfc className="h-14 w-14 text-[#173f2c]" aria-hidden />
+                </span>
+                <p className="mt-4 text-[16px] font-bold text-[#163828]">レジのアプリで、カードをかざしてもらう</p>
+                <p className="mt-1 text-[13px] leading-relaxed text-[#5f6d64]">Visa などのカード。Suica・iD・QUICPay は使えません</p>
+                {props.appLink ? (
+                  <a href={props.appLink} className="mt-3 text-[13px] font-bold text-[#173f2c] underline underline-offset-2">
+                    レジのアプリを開く
+                  </a>
+                ) : null}
+              </>
+            )}
+
+            <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#eaf1ec] px-3.5 py-1.5 text-[12.5px] font-bold text-[#2d7a4f]">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#2d7a4f] opacity-60" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#2d7a4f]" />
+              </span>
+              お支払いを待っています
+            </p>
+
+            {props.children ? <div className="mt-4 w-full max-w-[420px] text-left">{props.children}</div> : null}
+          </div>
+
+          <div className="shrink-0 border-t border-[#e6e1d2] bg-white px-5 pb-[calc(14px+env(safe-area-inset-bottom,0px))] pt-3">
+            <div className="mx-auto flex max-w-[420px] flex-col gap-2">
+              <button
+                type="button"
+                onClick={props.onCancel}
+                disabled={props.cancelling}
+                className={cn(
+                  "h-12 w-full rounded-[14px] border border-[#f0c9c0] bg-white text-[15px] font-bold text-[#a3341f]",
+                  props.cancelling && "opacity-60"
+                )}
+              >
+                {props.cancelling ? "やめています…" : props.cancelLabel}
+              </button>
+              {props.mode === "online" && props.checkoutUrl ? (
+                <a
+                  href={props.checkoutUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-1 py-1 text-[12.5px] font-bold text-[#5f6d64] underline underline-offset-2"
+                >
+                  このスマホで決済ページを開く
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                </a>
+              ) : null}
+            </div>
+          </div>
+        </>
+      )}
+    </div>,
+    document.body
+  );
+}

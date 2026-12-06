@@ -9,7 +9,6 @@ import {
   Banknote,
   CreditCard,
   ChevronDown,
-  ExternalLink,
   Maximize2,
   Minimize2,
   Minus,
@@ -23,7 +22,6 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { QRCodeSVG } from "qrcode.react";
 import { cn } from "@/lib/utils";
 import { usePosFocusMode } from "@/hooks/use-pos-focus-mode";
 import {
@@ -39,6 +37,7 @@ import {
 import { planPointExchange } from "@/lib/pos/point-exchange";
 import { planPointDiscount, POINT_DISCOUNT_STEP, stepPointDiscount } from "@/lib/pos/point-discount";
 import { PosPointsScanModal, type PosPointsHolderView } from "@/components/organizer/pos/PosPointsScanModal";
+import { PosPaySheet, type PosPayDone } from "@/components/organizer/pos/PosPaySheet";
 import { MascotLoading } from "@/components/common/MascotLoading";
 
 type DayEvent = {
@@ -128,11 +127,15 @@ export function OrganizerPosPage() {
     points: PendingPoints | null;
   } | null>(null);
   const [cancellingPending, setCancellingPending] = useState(false);
+  /** 会計が終わったときの大きな表示（少しすると自動で閉じる） */
+  const [payDone, setPayDone] = useState<PosPayDone | null>(null);
   const [stripeReady, setStripeReady] = useState(false);
   const [stripeSubmitted, setStripeSubmitted] = useState(false);
   const [stripeConfigured, setStripeConfigured] = useState(true);
   const [stripeStatusReady, setStripeStatusReady] = useState(false);
   const [posTapConfigured, setPosTapConfigured] = useState(false);
+  /** カードタッチは、レジ用の別アプリ（machiglyph-pos）が出てから。それまでは選べないようにする */
+  const tapAvailable = posTapConfigured && process.env.NEXT_PUBLIC_POS_TAP_APP === "1";
   const [refundingSaleId, setRefundingSaleId] = useState<string | null>(null);
   /**
    * スマホ：商品を直す・消すときだけの状態。売っている最中に鉛筆やごみ箱を押し間違えないよう、ふだんは出さない。
@@ -322,7 +325,12 @@ export function OrganizerPosPage() {
         const res = await fetch(`/api/organizer/pos/sales/${saleId}`, { cache: "no-store" });
         const json = await res.json();
         if (res.ok && json.sale?.status === "paid") {
-          setMessage(pendingTap ? "カードタッチが完了しました。" : "スマホ決済が完了しました。");
+          setPayDone({
+            method: pendingTap ? "tap" : "online",
+            payYen: pending.payYen,
+            changeYen: null,
+            pointsUsed: pending.points?.pointsUsed ?? 0,
+          });
           setCart([]);
           setCashReceived("");
           setPointsHolder(null);
@@ -565,20 +573,23 @@ export function OrganizerPosPage() {
 
       if (paymentMethod === "cash") {
         const used = Number(json.sale.pointsUsed) || 0;
-        setMessage(`会計完了：${formatYen(json.sale.totalYen)}${used > 0 ? `（${used}pt 使用）` : ""}`);
+        setPayDone({
+          method: "cash",
+          payYen: Number(json.sale.totalYen) || 0,
+          changeYen: json.sale.cashChangeYen == null ? null : Number(json.sale.cashChangeYen),
+          pointsUsed: used,
+        });
         clearCart();
         await loadSales(eventId);
       } else if (paymentMethod === "tap") {
         const appLink = json.appLink as string;
         setPendingTap({ saleId: json.sale.id, appLink, payYen: Number(json.sale.totalYen) || 0, points: pendingPointsOf(json) });
-        setMessage("iPhoneアプリを開き、カードをかざしてください。");
         if (appLink) {
           window.location.href = appLink;
         }
       } else {
         const url = json.checkoutUrl as string;
         setPendingOnline({ saleId: json.sale.id, checkoutUrl: url, payYen: Number(json.sale.totalYen) || 0, points: pendingPointsOf(json) });
-        setMessage("QRをお客様のスマホで読み取ってもらい、Apple Pay または Google Pay で支払ってもらってください。");
       }
     } catch {
       setError("会計に失敗しました");
@@ -791,65 +802,31 @@ export function OrganizerPosPage() {
         </div>
       )}
 
-      {pendingTap && (
-        <div className="org-pos__online-wait">
-          <div className="org-pos__online-wait-copy">
-            <p>カードのタッチを待っています…</p>
-            <p className="org-pos__muted">
-              主催者用 iPhone アプリを開き、Visa などのカードを端末の上部にかざしてください。Suica・iD・QUICPay は使えません。
-            </p>
-            <PendingPointsNote payYen={pendingTap.payYen} points={pendingTap.points} />
-            <div className="org-pos__online-wait-actions">
-              <a href={pendingTap.appLink} className="org-pos__link-btn">
-                iPhoneアプリを開く
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-              <button
-                type="button"
-                className="org-pos__cancel-pending"
-                disabled={cancellingPending}
-                onClick={() => void cancelPending()}
-              >
-                {cancellingPending ? "やめています…" : pendingTap.points ? "やめてポイントを戻す" : "やめる"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {pendingOnline && (
-        <div className="org-pos__online-wait">
-          <div className="org-pos__online-wait-copy">
-            <p>お客様のスマホ決済を待っています…</p>
-            <p className="org-pos__muted">
-              QRをお客様のスマホで読み取ってもらってください。決済画面では Apple Pay または Google Pay を選ぶと、カード番号の入力は不要です。
-            </p>
-            <PendingPointsNote payYen={pendingOnline.payYen} points={pendingOnline.points} />
-            <div className="org-pos__online-wait-actions">
-              <a
-                href={pendingOnline.checkoutUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="org-pos__link-btn"
-              >
-                決済ページを開く
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-              <button
-                type="button"
-                className="org-pos__cancel-pending"
-                disabled={cancellingPending}
-                onClick={() => void cancelPending()}
-              >
-                {cancellingPending ? "やめています…" : pendingOnline.points ? "やめてポイントを戻す" : "やめる"}
-              </button>
-            </div>
-          </div>
-          <div className="org-pos__qr" aria-hidden>
-            <QRCodeSVG value={pendingOnline.checkoutUrl} size={128} level="M" />
-          </div>
-        </div>
-      )}
+      {pendingTap ? (
+        <PosPaySheet
+          mode="tap"
+          payYen={pendingTap.payYen}
+          appLink={pendingTap.appLink}
+          cancelling={cancellingPending}
+          cancelLabel={pendingTap.points ? "やめてポイントを戻す" : "やめる"}
+          onCancel={() => void cancelPending()}
+        >
+          <PendingPointsNote payYen={pendingTap.payYen} points={pendingTap.points} />
+        </PosPaySheet>
+      ) : pendingOnline ? (
+        <PosPaySheet
+          mode="online"
+          payYen={pendingOnline.payYen}
+          checkoutUrl={pendingOnline.checkoutUrl}
+          cancelling={cancellingPending}
+          cancelLabel={pendingOnline.points ? "やめてポイントを戻す" : "やめる"}
+          onCancel={() => void cancelPending()}
+        >
+          <PendingPointsNote payYen={pendingOnline.payYen} points={pendingOnline.points} />
+        </PosPaySheet>
+      ) : payDone ? (
+        <PosPaySheet mode="done" done={payDone} onClose={() => setPayDone(null)} />
+      ) : null}
 
       <section
         className={cn("org-pos__summary", showSummaryDetail && "is-open")}
@@ -1300,7 +1277,7 @@ export function OrganizerPosPage() {
 
                 <fieldset className="org-pos__pay">
                   <legend>お支払い方法</legend>
-                  <div className="org-pos__pay-options org-pos__pay-options--3">
+                  <div className={cn("org-pos__pay-options", tapAvailable && "org-pos__pay-options--3")}>
                     <button
                       type="button"
                       className={cn("org-pos__pay-opt", paymentMethod === "cash" && "is-active")}
@@ -1319,14 +1296,16 @@ export function OrganizerPosPage() {
                       </span>
                       スマホ払い
                     </button>
-                    <button
-                      type="button"
-                      className={cn("org-pos__pay-opt", paymentMethod === "tap" && "is-active")}
-                      onClick={() => setPaymentMethod("tap")}
-                    >
-                      <Nfc className="h-4 w-4" />
-                      カードタッチ
-                    </button>
+                    {tapAvailable ? (
+                      <button
+                        type="button"
+                        className={cn("org-pos__pay-opt", paymentMethod === "tap" && "is-active")}
+                        onClick={() => setPaymentMethod("tap")}
+                      >
+                        <Nfc className="h-4 w-4" />
+                        カードタッチ
+                      </button>
+                    ) : null}
                   </div>
                 </fieldset>
 
