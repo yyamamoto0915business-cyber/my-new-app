@@ -11,10 +11,16 @@ type StripeConnectOnboardingPlugin = {
   }>;
 };
 
-async function loadPlugin(): Promise<StripeConnectOnboardingPlugin | null> {
+// Capacitor の部品（registerPlugin の戻り値）は、どんな名前でも「アプリの処理」として受けるので、then も持っているように見える。
+// そのまま async 関数で返すと、Promise がそれを then で待ってしまい、いつまでも終わらない。必ず箱に入れて返す。
+let cached: { plugin: StripeConnectOnboardingPlugin } | null = null;
+
+async function loadPlugin(): Promise<{ plugin: StripeConnectOnboardingPlugin } | null> {
+  if (cached) return cached;
   const { Capacitor, registerPlugin } = await import("@capacitor/core");
   if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable("StripeConnectOnboarding")) return null;
-  return registerPlugin<StripeConnectOnboardingPlugin>("StripeConnectOnboarding");
+  cached = { plugin: registerPlugin<StripeConnectOnboardingPlugin>("StripeConnectOnboarding") };
+  return cached;
 }
 
 /** このアプリで、アプリの中の入力が使えるか */
@@ -32,9 +38,9 @@ export async function canUseNativeConnectOnboarding(): Promise<boolean> {
  */
 export async function openNativeConnectOnboarding(publishableKey: string): Promise<"closed" | "failed"> {
   try {
-    const plugin = await loadPlugin();
-    if (!plugin) return "failed";
-    const res = await plugin.open({
+    const loaded = await loadPlugin();
+    if (!loaded) return "failed";
+    const res = await loaded.plugin.open({
       publishableKey,
       sessionUrl: new URL("/api/connect/account-session", window.location.origin).toString(),
       title: "受取設定の入力",
