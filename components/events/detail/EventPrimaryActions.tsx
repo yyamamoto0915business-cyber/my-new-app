@@ -18,6 +18,7 @@ import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { cn } from "@/lib/utils";
 import { useEventOrganizerConsultOptional } from "@/app/events/[id]/event-organizer-consult-provider";
 import { showToast } from "@/lib/toast";
+import { goToCheckout } from "@/lib/native/open-checkout";
 
 function buildCalendarUrl(
   title: string,
@@ -148,7 +149,7 @@ export function EventPrimaryActions({
         });
         const j = await res.json();
         if (res.ok && j.url) {
-          window.location.href = j.url;
+          void goToCheckout(j.url);
           return;
         }
         showToast(j.error ?? "申し込みに失敗しました");

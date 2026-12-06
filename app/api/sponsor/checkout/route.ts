@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { checkoutReturnUrl } from "@/lib/checkout-return";
 import Stripe from "stripe";
 import { createClient } from "@/lib/supabase/server";
 import { getOrganizerIdByEventId } from "@/lib/db/events";
@@ -112,8 +113,8 @@ export async function POST(request: NextRequest) {
         platformFeeJpy: String(platformFeeJpy),
       },
     },
-    success_url: `${appUrl}/events/${eventId}?sponsor=success`,
-    cancel_url: `${appUrl}/events/${eventId}?sponsor=cancel`,
+    success_url: checkoutReturnUrl(request, appUrl, `/events/${eventId}?sponsor=success`),
+    cancel_url: checkoutReturnUrl(request, appUrl, `/events/${eventId}?sponsor=cancel`),
     customer_email: sponsorEmail?.trim() || undefined,
   });
 

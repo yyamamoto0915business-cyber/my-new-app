@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { NATIVE_AUTH_CALLBACK, inAppLinkPath, safeInAppPath } from "@/lib/native/app-shell";
+import { NATIVE_AUTH_CALLBACK, inAppLinkPath, safeInAppPath, checkoutReturnPath } from "@/lib/native/app-shell";
 
 function paramsFromCallback(url: string): URLSearchParams | null {
   if (url.startsWith("jp.machiglyph.app://")) {
@@ -36,6 +36,13 @@ export function NativeAppBridge() {
       const { App } = await import("@capacitor/app");
       const { Browser } = await import("@capacitor/browser");
       const handle = await App.addListener("appUrlOpen", async ({ url }) => {
+        // 支払いを終えて、アプリの中の小さいブラウザから戻ってきた：閉じて、支払いのあとの画面へ
+        const back = checkoutReturnPath(url);
+        if (back) {
+          await Browser.close().catch(() => undefined);
+          window.location.assign(back);
+          return;
+        }
         // チームの招待リンクなど：アプリの中でその画面を開く
         const linkPath = inAppLinkPath(url);
         if (linkPath) {

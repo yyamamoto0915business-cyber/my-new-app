@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Heart, HandHeart } from "lucide-react";
 import { useIosAppShell } from "@/hooks/use-ios-app-shell";
+import { goToCheckout } from "@/lib/native/open-checkout";
 
 const SUPPORT_AMOUNTS = [500, 1000, 3000] as const;
 
@@ -28,7 +29,7 @@ export function EventDetailSupportBanner({ eventId }: Props) {
       });
       const json = await res.json();
       if (res.ok && json.url) {
-        window.location.href = json.url;
+        void goToCheckout(json.url);
         return;
       }
       setError(json.error ?? "送信できませんでした");

@@ -6,6 +6,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { CalendarDays, Check, ChevronLeft, CreditCard, Loader2, MapPin, RotateCcw, ShieldCheck, Store } from "lucide-react";
 import { MascotLoading } from "@/components/common/MascotLoading";
 import { cn } from "@/lib/utils";
+import { goToCheckout } from "@/lib/native/open-checkout";
 
 /**
  * 出店者：出店料のお支払い（承認されたあと、通知から開く）。
@@ -101,7 +102,7 @@ function VendorFeeContent() {
         setError(json.error ?? "お支払いの画面を開けませんでした");
         return;
       }
-      window.location.href = json.url;
+      void goToCheckout(json.url);
     } finally {
       setBusy(false);
     }

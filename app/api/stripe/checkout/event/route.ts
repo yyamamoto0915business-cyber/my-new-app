@@ -1,4 +1,5 @@
 import { answersToStripeMetadata, sanitizeEventQuestions, validateEventAnswers } from "@/lib/event-questions";
+import { checkoutReturnUrl } from "@/lib/checkout-return";
 import { getRegistrationError } from "@/lib/event-registration";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -144,8 +145,8 @@ export async function POST(request: NextRequest) {
       amount: String(price),
       ...answersToStripeMetadata(checkedAnswers.answers),
     },
-    success_url: `${appUrl}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${appUrl}/events/${eventId}?event=cancel`,
+    success_url: checkoutReturnUrl(request, appUrl, "/payment/success?session_id={CHECKOUT_SESSION_ID}"),
+    cancel_url: checkoutReturnUrl(request, appUrl, `/events/${eventId}?event=cancel`),
     customer_email: user.email ?? undefined,
   });
 

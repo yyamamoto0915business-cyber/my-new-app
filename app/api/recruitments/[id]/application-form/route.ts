@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { applicationFormPath } from "@/lib/recruitment-application-form";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getApiUser } from "@/lib/api-auth";
 import {
   fetchMyApplication,
@@ -235,6 +237,20 @@ export async function POST(request: NextRequest, { params }: Params) {
         .update({ role_assigned: answers.desired_role.trim() })
         .eq("id", application.id)
         .eq("user_id", user.id);
+    }
+    // 出し終えたので、「応募フォームの入力が必要です」のお知らせはもういらない（残すと、出したのにまだ必要に見える）
+    try {
+      const admin = createAdminClient();
+      if (admin) {
+        await admin
+          .from("notifications")
+          .delete()
+          .eq("user_id", user.id)
+          .eq("title", "応募フォームの入力が必要です")
+          .eq("link", applicationFormPath(recruitmentId));
+      }
+    } catch (e) {
+      console.warn("application-form notice cleanup:", e instanceof Error ? e.message : e);
     }
     return NextResponse.json({ success: true, formCompleted: true });
   } catch (e) {

@@ -25,6 +25,7 @@ import {
 import { cn } from "@/lib/utils";
 import type { EventAnswers } from "@/lib/event-questions";
 import { showToast } from "@/lib/toast";
+import { goToCheckout } from "@/lib/native/open-checkout";
 
 type Props = {
   event: Event | EventPurchaseData;
@@ -195,7 +196,7 @@ export function EventPurchasePrimaryCta({
         });
         const j = await res.json();
         if (res.ok && j.url) {
-          window.location.href = j.url;
+          void goToCheckout(j.url);
           return;
         }
         if (j.code === "answers_required") {
