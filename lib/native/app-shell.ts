@@ -72,3 +72,28 @@ export function safeInAppPath(raw: string | null | undefined): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/";
   return raw;
 }
+
+/** 支払いのあと、アプリへ戻してよい画面（支払い画面から戻る先だけ） */
+const CHECKOUT_RETURN = /^\/(volunteer\/[0-9a-f-]{36}\/fee|payment\/success|events\/[0-9a-zA-Z_-]+)\/?$/;
+
+/**
+ * アプリの中の小さいブラウザで支払いを終えたあと、jp.machiglyph.app://checkout-return?to=… で戻ってきたときの行き先。
+ * 戻ってよい画面でなければ null。
+ */
+export function checkoutReturnPath(url: string): string | null {
+  const prefix = APP_SCHEME + "checkout-return";
+  if (!url.startsWith(prefix)) return null;
+  try {
+    const to = new URL(url.replace(APP_SCHEME, "https://app.local/")).searchParams.get("to") ?? "";
+    const path = safeInAppPath(to);
+    const pathname = path.split(/[?#]/)[0];
+    return CHECKOUT_RETURN.test(pathname) ? path : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 支払いを終えたあと、アプリへ戻るためのアドレス */
+export function checkoutReturnSchemeLink(to: string): string {
+  return `${APP_SCHEME}checkout-return?to=${encodeURIComponent(to)}`;
+}

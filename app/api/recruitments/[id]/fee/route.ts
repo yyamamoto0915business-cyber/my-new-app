@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { checkoutReturnUrl } from "@/lib/checkout-return";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getApiUser } from "@/lib/api-auth";
@@ -91,7 +92,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
 }
 
 /** POST: カード払いの画面（Stripe Checkout）を作る */
-export async function POST(_req: NextRequest, { params }: Params) {
+export async function POST(req: NextRequest, { params }: Params) {
   const { id } = await params;
   const user = await getApiUser();
   if (!user) return NextResponse.json({ error: "ログインが必要です" }, { status: 401 });
@@ -147,8 +148,8 @@ export async function POST(_req: NextRequest, { params }: Params) {
       },
       metadata: meta,
       customer_email: user.email ?? undefined,
-      success_url: `${appUrl}/volunteer/${r.id}/fee?paid=1`,
-      cancel_url: `${appUrl}/volunteer/${r.id}/fee`,
+      success_url: checkoutReturnUrl(req, appUrl, `/volunteer/${r.id}/fee?paid=1`),
+      cancel_url: checkoutReturnUrl(req, appUrl, `/volunteer/${r.id}/fee`),
     });
     if (!session.url) return NextResponse.json({ error: "お支払いの画面を作れませんでした" }, { status: 500 });
     return NextResponse.json({ url: session.url });

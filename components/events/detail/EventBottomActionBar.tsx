@@ -11,6 +11,7 @@ import {
   MOBILE_EVENT_BOTTOM_ACTION_BAR_PX,
 } from "./layout-constants";
 import { showToast } from "@/lib/toast";
+import { goToCheckout } from "@/lib/native/open-checkout";
 
 type ParticipationMode = "required" | "optional" | "none";
 
@@ -81,7 +82,7 @@ export function EventBottomActionBar({
         });
         const j = await res.json();
         if (res.ok && j.url) {
-          window.location.href = j.url;
+          void goToCheckout(j.url);
           return;
         }
         showToast(j.error ?? "申し込みに失敗しました");

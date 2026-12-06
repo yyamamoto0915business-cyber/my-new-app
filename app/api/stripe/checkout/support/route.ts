@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { checkoutReturnUrl } from "@/lib/checkout-return";
 import { createClient } from "@/lib/supabase/server";
 import { getApiUser } from "@/lib/api-auth";
 import { getStripe, getAppUrl } from "@/lib/stripe";
@@ -83,8 +84,8 @@ export async function POST(request: NextRequest) {
       userId: user.id,
       amount: String(amount),
     },
-    success_url: `${appUrl}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${appUrl}/events/${eventId}?support=cancel`,
+    success_url: checkoutReturnUrl(request, appUrl, "/payment/success?session_id={CHECKOUT_SESSION_ID}"),
+    cancel_url: checkoutReturnUrl(request, appUrl, `/events/${eventId}?support=cancel`),
     customer_email: user.email ?? undefined,
   });
 

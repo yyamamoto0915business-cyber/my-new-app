@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { goToCheckout } from "@/lib/native/open-checkout";
 
 const SUPPORT_AMOUNTS = [500, 1000, 3000] as const;
 
@@ -28,7 +29,7 @@ export function EventSupportCard({ eventId }: Props) {
       });
       const json = await res.json();
       if (res.ok && json.url) {
-        window.location.href = json.url;
+        void goToCheckout(json.url);
         return;
       }
       if (res.ok && !json.url) {

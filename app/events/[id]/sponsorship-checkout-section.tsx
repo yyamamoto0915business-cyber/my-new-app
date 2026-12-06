@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { goToCheckout } from "@/lib/native/open-checkout";
 
 const TIERS = [
   { amount: 10000, label: "1万円" },
@@ -36,7 +37,7 @@ export function SponsorshipCheckoutSection({ eventId }: Props) {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "エラー");
-      if (json.url) window.location.href = json.url;
+      if (json.url) void goToCheckout(json.url);
     } catch (e) {
       setError(e instanceof Error ? e.message : "エラー");
     } finally {
