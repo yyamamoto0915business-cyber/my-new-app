@@ -1,0 +1,10 @@
+{
+  "name": "machiglyph-pos-tap-to-pay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MachiGlyph の iPhone アプリで、レジのカードタッチ（Stripe Terminal の Tap to Pay on iPhone）を使うための部品",
+  "files": ["ios/Sources", "Package.swift"],
+  "capacitor": {
+    "ios": { "src": "ios" }
+  }
+}

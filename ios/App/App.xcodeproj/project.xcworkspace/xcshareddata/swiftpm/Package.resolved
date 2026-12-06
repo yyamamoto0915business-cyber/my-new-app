@@ -18,6 +18,15 @@
         "revision" : "99c3712681ea9710df768b627ff44c0bd5390f6a",
         "version" : "27.0.0"
       }
+    },
+    {
+      "identity" : "stripe-terminal-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/stripe/stripe-terminal-ios",
+      "state" : {
+        "revision" : "00cd46de3ad9a7847c5d8ccb30abcf311a1e26e0",
+        "version" : "5.8.1"
+      }
     }
   ],
   "version" : 3

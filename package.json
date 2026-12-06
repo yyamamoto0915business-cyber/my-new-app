@@ -46,6 +46,7 @@
     "leaflet": "^1.9.4",
     "leaflet-defaulticon-compatibility": "^0.1.2",
     "lucide-react": "^0.577.0",
+    "machiglyph-pos-tap-to-pay": "file:native-plugins/pos-tap-to-pay",
     "machiglyph-stripe-connect-onboarding": "file:native-plugins/stripe-connect-onboarding",
     "maplibre-gl": "^5.24.0",
     "next": "^16.2.4",
