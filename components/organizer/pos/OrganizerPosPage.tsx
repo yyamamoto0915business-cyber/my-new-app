@@ -38,6 +38,7 @@ import { planPointExchange } from "@/lib/pos/point-exchange";
 import { planPointDiscount, POINT_DISCOUNT_STEP, stepPointDiscount } from "@/lib/pos/point-discount";
 import { PosPointsScanModal, type PosPointsHolderView } from "@/components/organizer/pos/PosPointsScanModal";
 import { PosPaySheet, type PosPayDone } from "@/components/organizer/pos/PosPaySheet";
+import { cancelPosTap, collectPosTap, isPosTapSupported } from "@/lib/native/pos-tap-to-pay";
 import { MascotLoading } from "@/components/common/MascotLoading";
 
 type DayEvent = {
@@ -134,8 +135,12 @@ export function OrganizerPosPage() {
   const [stripeConfigured, setStripeConfigured] = useState(true);
   const [stripeStatusReady, setStripeStatusReady] = useState(false);
   const [posTapConfigured, setPosTapConfigured] = useState(false);
-  /** カードタッチは、レジ用の別アプリ（machiglyph-pos）が出てから。それまでは選べないようにする */
-  const tapAvailable = posTapConfigured && process.env.NEXT_PUBLIC_POS_TAP_APP === "1";
+  /** カードタッチは、この iPhone アプリで使えるときだけ（部品・対応 iPhone・Apple の許可） */
+  const [tapSupported, setTapSupported] = useState(false);
+  const tapAvailable = posTapConfigured && tapSupported;
+  /** カードタッチがうまくいかなかったときの説明（もう一度かざせる） */
+  const [tapProblem, setTapProblem] = useState<string | null>(null);
+  const [tapRunning, setTapRunning] = useState(false);
   const [refundingSaleId, setRefundingSaleId] = useState<string | null>(null);
   /**
    * スマホ：商品を直す・消すときだけの状態。売っている最中に鉛筆やごみ箱を押し間違えないよう、ふだんは出さない。
@@ -228,6 +233,11 @@ export function OrganizerPosPage() {
 
   useEffect(() => {
     setProductModalHostReady(true);
+    let alive = true;
+    void isPosTapSupported().then((ok) => alive && setTapSupported(ok));
+    return () => {
+      alive = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -513,6 +523,8 @@ export function OrganizerPosPage() {
     const pending = pendingOnline ?? pendingTap;
     if (!pending || cancellingPending) return;
     setCancellingPending(true);
+    if (pendingTap) await cancelPosTap();
+    setTapProblem(null);
     setError(null);
     try {
       const res = await fetch(`/api/organizer/pos/sales/${pending.saleId}/cancel`, { method: "POST" });
@@ -536,6 +548,26 @@ export function OrganizerPosPage() {
       setError("やめる処理に失敗しました。もう一度押してください。");
     } finally {
       setCancellingPending(false);
+    }
+  }
+
+  /** この iPhone でカードを読む。払えたらすぐ「終わりました」を出す（売上の記録は Stripe の知らせで付く） */
+  async function runTap(pending: { saleId: string; payYen: number; points: PendingPoints | null }) {
+    setTapProblem(null);
+    setTapRunning(true);
+    const result = await collectPosTap(pending.saleId);
+    setTapRunning(false);
+    if (result.status === "paid") {
+      setPayDone({ method: "tap", payYen: pending.payYen, changeYen: null, pointsUsed: pending.points?.pointsUsed ?? 0 });
+      setCart([]);
+      setCashReceived("");
+      setPointsHolder(null);
+      setPendingTap(null);
+      void loadSales(eventId);
+    } else if (result.status === "canceled") {
+      setTapProblem("カードの読み取りを止めました。もう一度かざすか、やめてください。");
+    } else {
+      setTapProblem(result.message ? `うまく読み取れませんでした（${result.message}）` : "うまく読み取れませんでした。");
     }
   }
 
@@ -583,10 +615,9 @@ export function OrganizerPosPage() {
         await loadSales(eventId);
       } else if (paymentMethod === "tap") {
         const appLink = json.appLink as string;
-        setPendingTap({ saleId: json.sale.id, appLink, payYen: Number(json.sale.totalYen) || 0, points: pendingPointsOf(json) });
-        if (appLink) {
-          window.location.href = appLink;
-        }
+        const next = { saleId: json.sale.id as string, appLink, payYen: Number(json.sale.totalYen) || 0, points: pendingPointsOf(json) };
+        setPendingTap(next);
+        void runTap(next);
       } else {
         const url = json.checkoutUrl as string;
         setPendingOnline({ saleId: json.sale.id, checkoutUrl: url, payYen: Number(json.sale.totalYen) || 0, points: pendingPointsOf(json) });
@@ -806,7 +837,9 @@ export function OrganizerPosPage() {
         <PosPaySheet
           mode="tap"
           payYen={pendingTap.payYen}
-          appLink={pendingTap.appLink}
+          tapProblem={tapProblem}
+          tapRunning={tapRunning}
+          onRetry={() => void runTap(pendingTap)}
           cancelling={cancellingPending}
           cancelLabel={pendingTap.points ? "やめてポイントを戻す" : "やめる"}
           onCancel={() => void cancelPending()}

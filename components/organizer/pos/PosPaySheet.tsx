@@ -26,7 +26,10 @@ export function PosPaySheet(
         mode: "online" | "tap";
         payYen: number;
         checkoutUrl?: string;
-        appLink?: string;
+        /** カードタッチ：うまくいかなかったときの説明と、もう一度かざす */
+        tapProblem?: string | null;
+        tapRunning?: boolean;
+        onRetry?: () => void;
         cancelling: boolean;
         cancelLabel: string;
         onCancel: () => void;
@@ -111,12 +114,24 @@ export function PosPaySheet(
                 <span className="mt-8 flex h-28 w-28 items-center justify-center rounded-full bg-white shadow-[0_10px_30px_rgba(22,56,40,0.08)]">
                   <Nfc className="h-14 w-14 text-[#173f2c]" aria-hidden />
                 </span>
-                <p className="mt-4 text-[16px] font-bold text-[#163828]">レジのアプリで、カードをかざしてもらう</p>
-                <p className="mt-1 text-[13px] leading-relaxed text-[#5f6d64]">Visa などのカード。Suica・iD・QUICPay は使えません</p>
-                {props.appLink ? (
-                  <a href={props.appLink} className="mt-3 text-[13px] font-bold text-[#173f2c] underline underline-offset-2">
-                    レジのアプリを開く
-                  </a>
+                <p className="mt-4 text-[16px] font-bold text-[#163828]">この iPhone に、カードかスマホをかざしてもらう</p>
+                <p className="mt-1 text-[13px] leading-relaxed text-[#5f6d64]">
+                  Visa・Mastercard などのタッチ決済。Suica・iD・QUICPay は使えません
+                </p>
+                {props.tapProblem ? (
+                  <div className="mt-4 w-full max-w-[420px] rounded-[14px] border border-[#f0d6c4] bg-[#fff8f3] px-4 py-3 text-left">
+                    <p className="text-[13px] leading-relaxed text-[#8a3f1c]">{props.tapProblem}</p>
+                    {props.onRetry ? (
+                      <button
+                        type="button"
+                        onClick={props.onRetry}
+                        disabled={props.tapRunning}
+                        className="mt-2.5 h-11 w-full rounded-[12px] bg-[#173f2c] text-[14px] font-bold text-white disabled:opacity-50"
+                      >
+                        もう一度かざしてもらう
+                      </button>
+                    ) : null}
+                  </div>
                 ) : null}
               </>
             )}

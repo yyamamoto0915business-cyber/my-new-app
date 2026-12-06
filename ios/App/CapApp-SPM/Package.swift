@@ -18,6 +18,7 @@ let package = Package(
         .package(name: "CapacitorPushNotifications", path: "../../../node_modules/@capacitor/push-notifications"),
         .package(name: "CapacitorSplashScreen", path: "../../../node_modules/@capacitor/splash-screen"),
         .package(name: "CapgoNativePurchases", path: "../../../node_modules/@capgo/native-purchases"),
+        .package(name: "MachiglyphPosTapToPay", path: "../../../native-plugins/pos-tap-to-pay"),
         .package(name: "MachiglyphStripeConnectOnboarding", path: "../../../native-plugins/stripe-connect-onboarding")
     ],
     targets: [
@@ -32,6 +33,7 @@ let package = Package(
                 .product(name: "CapacitorPushNotifications", package: "CapacitorPushNotifications"),
                 .product(name: "CapacitorSplashScreen", package: "CapacitorSplashScreen"),
                 .product(name: "CapgoNativePurchases", package: "CapgoNativePurchases"),
+                .product(name: "MachiglyphPosTapToPay", package: "MachiglyphPosTapToPay"),
                 .product(name: "MachiglyphStripeConnectOnboarding", package: "MachiglyphStripeConnectOnboarding")
             ]
         )
