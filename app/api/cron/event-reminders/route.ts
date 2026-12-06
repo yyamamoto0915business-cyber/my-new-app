@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createNotification } from "@/lib/db/notifications";
+import { remindUnfinishedConnect } from "@/lib/organizer/connect-reminders";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -70,8 +71,17 @@ export async function GET(request: NextRequest) {
     }
   }
 
+  // 受取設定の入力が途中の主催者に、続きからの入力をお知らせする（失敗しても上の結果は返す）
+  let connect: { checked: number; sent: number } | { error: string };
+  try {
+    connect = await remindUnfinishedConnect(admin);
+  } catch (e) {
+    connect = { error: e instanceof Error ? e.message : String(e) };
+  }
+
   return NextResponse.json({
     processed: due?.length ?? 0,
     sent,
+    connect,
   });
 }
