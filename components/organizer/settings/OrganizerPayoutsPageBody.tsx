@@ -8,6 +8,7 @@ import { OrganizerWorkspacePageHeader } from "@/components/organizer/OrganizerWo
 import { OrganizerPageShell } from "@/components/organizer/OrganizerPageShell";
 import { OrganizerPayoutsHero } from "@/components/organizer/payouts/OrganizerPayoutsHero";
 import { isIosAppShell } from "@/lib/native/app-shell";
+import { canUseNativeConnectOnboarding, openNativeConnectOnboarding } from "@/lib/native/stripe-connect-onboarding";
 import { EmbeddedConnectOnboarding } from "@/components/organizer/payouts/EmbeddedConnectOnboarding";
 import { useOrganizerBilling } from "@/hooks/use-organizer-billing";
 
@@ -166,8 +167,11 @@ export function OrganizerPayoutsPageBody() {
   const [embedOpen, setEmbedOpen] = useState(false);
   const [embedStarting, setEmbedStarting] = useState(false);
   async function startEmbedded() {
-    // iPhone アプリの中では、Stripe のログイン（別の窓）が開けず「アカウントの認証中にエラー」になるので、Stripe の画面で入力する
-    if (!process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || isIosAppShell()) {
+    const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "";
+    // iPhone アプリの中では、ウェブの部品は Stripe のログイン（別の窓）が開けず止まる。
+    // Stripe の iPhone 用の部品が入ったアプリならそれで入力し、入る前のアプリは Stripe の画面で入力する
+    const native = isIosAppShell();
+    if (!publishableKey || (native && !(await canUseNativeConnectOnboarding()))) {
       void handleConnect();
       return;
     }
@@ -199,6 +203,13 @@ export function OrganizerPayoutsPageBody() {
         }
       } else if (!check.ok) {
         setActionError(check.error ?? "入力の画面を開けませんでした");
+        return;
+      }
+      if (native) {
+        setEmbedStarting(false);
+        const result = await openNativeConnectOnboarding(publishableKey);
+        if (result === "failed") void handleConnect();
+        else void refetch();
         return;
       }
       setEmbedOpen(true);
