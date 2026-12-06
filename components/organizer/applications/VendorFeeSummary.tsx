@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, CreditCard, Loader2, RotateCcw, Send, X } from "lucide-react";
+import { createPortal } from "react-dom";
+import { CreditCard, Loader2, RotateCcw, Send, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Application } from "./ApplicationCard";
 
@@ -92,18 +93,19 @@ export function VendorFeeSummary({
     }
   };
 
+  /** 返金の確かめ中のお店（もう一度押すと返金する） */
+  const [confirmId, setConfirmId] = useState<string | null>(null);
   const refund = async (a: Application) => {
-    if (
-      !window.confirm(
-        `${nameOf(a)}さんの出店料 ¥${(a.fee_payment?.amount ?? 0).toLocaleString("ja-JP")} を全額返金しますか？\nあなたの受け取りから戻します。取り消せません。`
-      )
-    )
-      return;
+    setConfirmId(null);
     setBusy(a.id);
     try {
       const res = await fetch(`/api/recruitments/${recruitmentId}/applications/${a.id}/fee-refund`, { method: "POST" });
       const j = (await res.json().catch(() => ({}))) as { error?: string };
-      setNote(res.ok ? { ok: true, text: "返金しました" } : { ok: false, text: j.error ?? "返金できませんでした" });
+      setNote(
+        res.ok
+          ? { ok: true, text: `${nameOf(a)}さんに返金しました。お店にもお知らせが届きます` }
+          : { ok: false, text: j.error ?? "返金できませんでした" }
+      );
       if (res.ok) onChanged();
     } finally {
       setBusy(null);
@@ -148,7 +150,7 @@ export function VendorFeeSummary({
               onClick={() => setOpen(true)}
               className="inline-flex h-9 items-center rounded-[10px] border border-[#e6dcc0] bg-white px-3 text-[12.5px] font-bold text-[#7a5f1c]"
             >
-              お店ごと
+              {paid.length > 0 ? "お店ごと・返金" : "お店ごと"}
             </button>
           ) : null}
         </span>
@@ -167,8 +169,8 @@ export function VendorFeeSummary({
         </p>
       ) : null}
 
-      {open ? (
-        <div className="fixed inset-0 z-[130] flex items-end justify-center min-[600px]:items-center" role="dialog" aria-modal="true" aria-label="お店ごとの出店料">
+      {open && typeof document !== "undefined" ? createPortal(
+        <div className="fixed inset-0 z-[200] flex items-end justify-center min-[600px]:items-center" role="dialog" aria-modal="true" aria-label="お店ごとの出店料">
           <button type="button" aria-label="閉じる" onClick={() => setOpen(false)} className="absolute inset-0 bg-[#0e2a1d]/40 backdrop-blur-[2px]" />
           <div className="relative max-h-[80dvh] w-full max-w-[460px] overflow-y-auto rounded-t-[22px] bg-white px-4 pb-[calc(18px+env(safe-area-inset-bottom,0px))] pt-4 shadow-[0_-12px_32px_rgba(14,42,29,0.18)] min-[600px]:rounded-[22px] min-[600px]:pb-4">
             <div className="flex items-center justify-between">
@@ -180,6 +182,11 @@ export function VendorFeeSummary({
             <p className="mt-0.5 text-[12px] text-[#7b877f]">
               集まった出店料 ¥{total.toLocaleString("ja-JP")}（手数料を引く前）
             </p>
+            {paid.length > 0 ? (
+              <p className="mt-1.5 rounded-[10px] bg-[#fffbf0] px-3 py-2 text-[12px] leading-relaxed text-[#7a5f1c]">
+                払ったお店には、ここから1店ずつ返金できます。返金はあなたの受け取りから戻します
+              </p>
+            ) : null}
             <ul className="mt-3 divide-y divide-[#f0ede4] overflow-hidden rounded-[14px] border border-[#ebeee8]">
               {due.map((a) => {
                 const p = a.fee_payment;
@@ -196,18 +203,35 @@ export function VendorFeeSummary({
                       </span>
                     </span>
                     {p?.status === "paid" ? (
-                      <>
-                        <Check className="h-4 w-4 shrink-0 text-[#2f9a5a]" aria-hidden />
+                      confirmId === a.id ? (
+                        <span className="flex shrink-0 items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setConfirmId(null)}
+                            className="h-9 rounded-[10px] border border-[#e6e2d6] bg-white px-3 text-[12.5px] font-bold text-[#5f6d64]"
+                          >
+                            やめる
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void refund(a)}
+                            disabled={busy !== null}
+                            className="h-9 rounded-[10px] bg-[#a14646] px-3 text-[12.5px] font-bold text-white disabled:opacity-60"
+                          >
+                            ¥{p.amount.toLocaleString("ja-JP")} を返金
+                          </button>
+                        </span>
+                      ) : (
                         <button
                           type="button"
-                          onClick={() => void refund(a)}
+                          onClick={() => setConfirmId(a.id)}
                           disabled={busy !== null}
-                          className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[#ead2c8] px-2.5 text-[11.5px] font-bold text-[#a14646] disabled:opacity-60"
+                          className="inline-flex h-9 shrink-0 items-center gap-1 rounded-[10px] border border-[#ead2c8] bg-white px-3 text-[12.5px] font-bold text-[#a14646] disabled:opacity-60"
                         >
-                          {busy === a.id ? <Loader2 className="h-3 w-3 animate-spin" aria-hidden /> : <RotateCcw className="h-3 w-3" aria-hidden />}
-                          返金
+                          {busy === a.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <RotateCcw className="h-3.5 w-3.5" aria-hidden />}
+                          返金する
                         </button>
-                      </>
+                      )
                     ) : (
                       <span
                         className={cn(
@@ -226,7 +250,8 @@ export function VendorFeeSummary({
               <p className={cn("mt-2 text-[12px] font-bold", note.ok ? "text-[#1f6a42]" : "text-[#b04c22]")}>{note.text}</p>
             ) : null}
           </div>
-        </div>
+        </div>,
+        document.body
       ) : null}
     </section>
   );
@@ -252,13 +277,16 @@ export function FeePaymentDetail({
   const p = application.fee_payment;
   const due = DUE.has(application.status);
 
+  const [confirming, setConfirming] = useState(false);
   const refund = async () => {
-    if (!window.confirm(`出店料 ¥${(p?.amount ?? 0).toLocaleString("ja-JP")} を全額返金しますか？\nあなたの受け取りから戻します。取り消せません。`)) return;
+    setConfirming(false);
     setBusy(true);
     try {
       const res = await fetch(`/api/recruitments/${recruitmentId}/applications/${application.id}/fee-refund`, { method: "POST" });
       const j = (await res.json().catch(() => ({}))) as { error?: string };
-      setNote(res.ok ? { ok: true, text: "返金しました" } : { ok: false, text: j.error ?? "返金できませんでした" });
+      setNote(
+        res.ok ? { ok: true, text: "返金しました。お店にもお知らせが届きます" } : { ok: false, text: j.error ?? "返金できませんでした" }
+      );
       if (res.ok) onChanged();
     } finally {
       setBusy(false);
@@ -308,10 +336,10 @@ export function FeePaymentDetail({
             <span className="text-[13px] font-semibold text-[#7b877f]">承認すると、支払いのお願いが届きます</span>
           )}
         </p>
-        {p?.status === "paid" ? (
+        {p?.status === "paid" && !confirming ? (
           <button
             type="button"
-            onClick={() => void refund()}
+            onClick={() => setConfirming(true)}
             disabled={busy}
             className="inline-flex h-9 shrink-0 items-center gap-1 rounded-[10px] border border-[#ead2c8] bg-white px-3 text-[12.5px] font-bold text-[#a14646] disabled:opacity-60"
           >
@@ -330,6 +358,30 @@ export function FeePaymentDetail({
           </button>
         ) : null}
       </div>
+      {p?.status === "paid" && confirming ? (
+        <div className="mt-2 rounded-[12px] border border-[#ead2c8] bg-white px-3 py-2.5">
+          <p className="text-[12.5px] leading-relaxed text-[#7b3a2a]">
+            ¥{p.amount.toLocaleString("ja-JP")} を全額返金します。あなたの受け取りから戻します。取り消せません。
+          </p>
+          <div className="mt-2 flex gap-2">
+            <button
+              type="button"
+              onClick={() => setConfirming(false)}
+              className="h-10 flex-1 rounded-[10px] border border-[#e6e2d6] bg-white text-[13px] font-bold text-[#5f6d64]"
+            >
+              やめる
+            </button>
+            <button
+              type="button"
+              onClick={() => void refund()}
+              disabled={busy}
+              className="h-10 flex-1 rounded-[10px] bg-[#a14646] text-[13px] font-bold text-white disabled:opacity-60"
+            >
+              返金する
+            </button>
+          </div>
+        </div>
+      ) : null}
       {note ? (
         <p className={cn("mt-1 text-[12px] font-bold", note.ok ? "text-[#1f6a42]" : "text-[#b04c22]")} role="status">
           {note.text}
