@@ -4,7 +4,7 @@ import Stripe from "stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe, getStripeSecretKey } from "@/lib/stripe";
 import { markPosSalePaidByPaymentIntent, markPosSalePaidBySession, markPosSaleRefundedByPaymentIntent } from "@/lib/db/pos";
-import { POS_TAP_PAYMENT_TYPE } from "@/lib/pos/tap-app";
+import { POS_TAP_PAYMENT_TYPE, POS_WALLET_PAYMENT_TYPE } from "@/lib/pos/tap-app";
 import { cancelPosSaleFromStripe, restorePointsForRefundedStripeSale } from "@/lib/pos/pending-sales";
 import { writeConnectFlags } from "@/lib/organizer/connect-sync";
 import { organizerPlanColumnForPrice } from "@/lib/organizer-plan-prices";
@@ -263,7 +263,7 @@ export async function POST(request: NextRequest) {
 
       case "payment_intent.succeeded": {
         const pi = event.data.object as Stripe.PaymentIntent;
-        if (pi.metadata?.type === POS_TAP_PAYMENT_TYPE) {
+        if (pi.metadata?.type === POS_TAP_PAYMENT_TYPE || pi.metadata?.type === POS_WALLET_PAYMENT_TYPE) {
           await markPosSalePaidByPaymentIntent(
             supabase,
             pi.id,
@@ -285,7 +285,7 @@ export async function POST(request: NextRequest) {
       // レジのカードタッチ：取り消された → 同じく取り消してポイントを戻す
       case "payment_intent.canceled": {
         const pi = event.data.object as Stripe.PaymentIntent;
-        if (pi.metadata?.type === POS_TAP_PAYMENT_TYPE) {
+        if (pi.metadata?.type === POS_TAP_PAYMENT_TYPE || pi.metadata?.type === POS_WALLET_PAYMENT_TYPE) {
           await cancelPosSaleFromStripe(supabase, { paymentIntentId: pi.id });
         }
         break;
