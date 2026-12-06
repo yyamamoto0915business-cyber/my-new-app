@@ -182,6 +182,8 @@ function ApplicantListItem({
   onSelect,
   feeOnline = false,
   showArrival = false,
+  onAccept,
+  onReject,
 }: {
   application: Application;
   index: number;
@@ -192,8 +194,12 @@ function ApplicantListItem({
   showArrival?: boolean;
   onToggleCheck: () => void;
   onSelect: () => void;
+  /** 未確認のとき、一覧のまま決める */
+  onAccept?: () => void;
+  onReject?: () => void;
 }) {
   const name = resolveDisplayName(application);
+  const isPending = application.status === "pending" || application.status === "on_hold";
   const meta = statusMeta(application.status);
   const avatarColor = AVATAR_COLORS[index % AVATAR_COLORS.length];
   const message = application.message?.trim();
@@ -251,6 +257,34 @@ function ApplicantListItem({
             {feeChip ? <span className={cn("rounded-full px-1.5 py-px text-[10px] font-bold", feeChip.className)}>{feeChip.label}</span> : null}
           </p>
           {message ? <p className="mt-1 line-clamp-1 text-[12px] text-[#5f6d64]">{message}</p> : null}
+          {isPending && onAccept ? (
+            <div className="mt-2 flex gap-1.5">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onAccept();
+                }}
+                className="inline-flex h-8 items-center gap-1 rounded-[9px] bg-[#173f2c] px-3 text-[12px] font-bold text-[#f6ebc8] hover:bg-[#1f4d36]"
+              >
+                <Check className="h-3.5 w-3.5" aria-hidden />
+                承認
+              </button>
+              {onReject ? (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onReject();
+                  }}
+                  className="inline-flex h-8 items-center gap-1 rounded-[9px] border border-[#e6e2d6] bg-white px-3 text-[12px] font-bold text-[#7b4a3a] hover:bg-[#fdf3ef]"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden />
+                  見送る
+                </button>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </div>
     </article>
@@ -509,9 +543,7 @@ export function ApplicationsManagementPcView({
   const [bulkOpen, setBulkOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [publishing, setPublishing] = useState(false);
-  const [photoIndex, setPhotoIndex] = useState(0);
-  const photos = coverImages.filter(Boolean);
-  const photo = photos.length > 0 ? photos[Math.min(photoIndex, photos.length - 1)] : null;
+  const photo = coverImages.filter(Boolean)[0] ?? null;
 
   const vendor = recruitmentType === "vendor";
   const status = recruitmentStatus ?? "public";
@@ -586,21 +618,6 @@ export function ApplicationsManagementPcView({
     { key: "rejected" as const, label: "見送り", count: rejectedCount },
   ];
 
-  const stats: { label: string; value: string; sub?: string; tone?: "alert"; Icon: typeof Users; bar?: number }[] = [
-    { label: "申し込み", value: `${total}`, sub: "件", Icon: Inbox },
-    { label: "未確認", value: `${unconfirmedCount}`, sub: "件", Icon: Clock, tone: unconfirmedCount > 0 ? "alert" : undefined },
-    { label: "承認済み", value: `${acceptedCount}`, sub: vendor ? "店" : "人", Icon: Check },
-    limit
-      ? {
-          label: vendor ? "区画の埋まり" : "定員の埋まり",
-          value: `${acceptedCount} / ${limit}`,
-          sub: vendor ? "区画" : "人",
-          Icon: vendor ? LayoutGrid : Users,
-          bar: Math.min(1, acceptedCount / limit),
-        }
-      : { label: "見送り", value: `${rejectedCount}`, sub: "件", Icon: X },
-  ];
-
   const statusPill =
     status === "draft"
       ? { label: "下書き", className: "bg-[#fbf3dc] text-[#8a6a1f]" }
@@ -619,154 +636,120 @@ export function ApplicationsManagementPcView({
           ]}
         />
 
-        {/* ── 募集の帯 ───────────── */}
-        <header
-          className={cn(
-            "relative overflow-hidden rounded-[22px] border border-[#e6e1d2] shadow-[0_6px_22px_rgba(22,56,40,0.06)]",
-            "grid grid-cols-[minmax(0,32%)_minmax(0,1fr)] bg-white",
-          )}
-        >
+        {/* ── 募集の見出し（1行。下の一覧と詳しい情報を画面の上のほうに出すため薄くする） ───────────── */}
+        <header className="flex items-center gap-3.5 rounded-[18px] border border-[#e6e1d2] bg-white px-3.5 py-3 shadow-[0_4px_16px_rgba(22,56,40,0.05)]">
           {photo ? (
-            // お店・キッチンカーの管理画面と同じ：左に設定した写真を大きく（2枚以上なら下に小さく並べる）
-            <div className="relative min-h-[150px] bg-[#eef2ec]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photo} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-2xl" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photo} alt="" className="absolute inset-0 h-full w-full object-contain" />
-              {photos.length > 1 ? (
-                <div className="absolute bottom-2.5 left-2.5 flex gap-1.5">
-                  {photos.slice(0, 5).map((u, i) => (
-                    <button
-                      key={u + i}
-                      type="button"
-                      onClick={() => setPhotoIndex(i)}
-                      aria-label={`写真${i + 1}`}
-                      className={cn(
-                        "h-9 w-12 overflow-hidden rounded-[6px] border-2 bg-white/60",
-                        i === photoIndex ? "border-white" : "border-transparent opacity-75 hover:opacity-100",
-                      )}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={u} alt="" className="h-full w-full object-cover" />
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-            </div>
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={photo} alt="" className="h-14 w-14 shrink-0 rounded-[12px] object-cover" />
           ) : (
-            // 写真がないとき：お店・キッチンカーの管理画面と同じく、点線の「カバー写真を追加」
-            <div className="flex min-h-[150px] bg-[#faf7ee] p-2.5">
-              <button
-                type="button"
-                onClick={onEdit}
-                className="flex flex-1 flex-col items-center justify-center gap-1 rounded-[14px] border-[1.5px] border-dashed border-[#d6ccb0] bg-[#fffcf3] text-[13px] font-bold text-[#8a6d1f] transition hover:bg-[#fbf3dc]"
-              >
-                <span className="flex items-center gap-1.5">
-                  <ImageIcon className="h-4 w-4" aria-hidden />
-                  カバー写真を追加
-                </span>
-                <span className="text-[11px] font-semibold text-[#a8956a]">一覧や公開ページの上に大きく出ます</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={onEdit}
+              title="カバー写真を追加"
+              className="flex h-14 w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-[12px] border-[1.5px] border-dashed border-[#d6ccb0] bg-[#fffcf3] text-[9.5px] font-bold text-[#8a6d1f] hover:bg-[#fbf3dc]"
+            >
+              <ImageIcon className="h-4 w-4" aria-hidden />
+              写真
+            </button>
           )}
-          <div className="relative px-6 py-4">
-            <p className="flex items-center gap-2 text-[10.5px] font-bold tracking-[0.24em] text-[#b0913f]">
-              <span className="h-px w-6 bg-[#d9bc6e]" aria-hidden />
-              {vendor ? "出店者募集" : "スタッフ募集"} ・ 応募の管理
-            </p>
-            <div className="mt-1.5 flex items-center gap-2.5">
-              <h1 className="min-w-0 text-[24px] font-semibold leading-snug text-[#163828] [text-wrap:balance]" style={{ fontFamily: SERIF }}>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <span className="shrink-0 text-[10.5px] font-bold tracking-[0.16em] text-[#b0913f]">{vendor ? "出店者募集" : "スタッフ募集"}</span>
+              <h1 className="min-w-0 truncate text-[19px] font-semibold text-[#163828]" style={{ fontFamily: SERIF }}>
                 {recruitmentTitle}
               </h1>
-              <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-[11.5px] font-bold", statusPill.className)}>{statusPill.label}</span>
+              <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold", statusPill.className)}>{statusPill.label}</span>
             </div>
-            <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] font-semibold text-[#3f5248]">
-              <span className="inline-flex items-center gap-1.5">
+            <p className="mt-1 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[12px] font-semibold text-[#3f5248]">
+              <span className="inline-flex items-center gap-1">
                 <Calendar className="h-3.5 w-3.5 text-[#b0913f]" aria-hidden />
                 {formatEventDate(startAt)}
               </span>
-              <span className="inline-flex items-center gap-1.5">
+              <span className="inline-flex items-center gap-1">
                 <Clock className="h-3.5 w-3.5 text-[#b0913f]" aria-hidden />
                 {timeLabel}
               </span>
-              {eventTitle?.trim() || roleSummary ? (
-                <span className="inline-flex min-w-0 items-center gap-1.5">
+              {limit ? (
+                <span className="inline-flex items-center gap-1.5">
+                  {vendor ? <LayoutGrid className="h-3.5 w-3.5 text-[#b0913f]" aria-hidden /> : <Users className="h-3.5 w-3.5 text-[#b0913f]" aria-hidden />}
+                  {vendor ? "区画" : "定員"} <b className="tabular-nums">{acceptedCount}/{limit}</b>
+                  <span className="h-1.5 w-14 overflow-hidden rounded-full bg-[#efece3]">
+                    <span
+                      className="block h-full rounded-full bg-gradient-to-r from-[#2f7d4e] to-[#c9a54e]"
+                      style={{ width: `${Math.round(Math.min(1, acceptedCount / limit) * 100)}%` }}
+                    />
+                  </span>
+                </span>
+              ) : eventTitle?.trim() || roleSummary ? (
+                <span className="inline-flex min-w-0 items-center gap-1">
                   <LayoutGrid className="h-3.5 w-3.5 shrink-0 text-[#b0913f]" aria-hidden />
                   <span className="truncate">{eventTitle?.trim() || roleSummary}</span>
                 </span>
               ) : null}
             </p>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              {status === "draft" ? (
-                <button
-                  type="button"
-                  onClick={() => void publish()}
-                  disabled={publishing}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-[12px] border-[1.5px] border-[#d9bc6e] bg-gradient-to-b from-[#245a3e] to-[#173f2c] px-4 text-[13px] font-bold text-[#f6ebc8] shadow-[0_3px_10px_rgba(14,42,29,0.18)] disabled:opacity-60"
-                >
-                  <Send className="h-4 w-4" aria-hidden />
-                  {publishing ? "公開しています…" : "この募集を公開する"}
-                </button>
-              ) : null}
-              <Link
-                href={publicPath}
-                target="_blank"
-                rel="noopener"
-                className="inline-flex h-10 items-center gap-1.5 rounded-[12px] border border-[#dbe5dd] bg-white px-4 text-[13px] font-bold text-[#173f2c] hover:bg-[#f4f8f3]"
-              >
-                <Eye className="h-4 w-4" aria-hidden />
-                {status === "public" ? "公開ページを見る" : "見た目を確かめる"}
-              </Link>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {status === "draft" ? (
               <button
                 type="button"
-                onClick={onEdit}
-                className="inline-flex h-10 items-center gap-1.5 rounded-[12px] border border-[#dbe5dd] bg-white px-4 text-[13px] font-bold text-[#173f2c] hover:bg-[#f4f8f3]"
+                onClick={() => void publish()}
+                disabled={publishing}
+                className="inline-flex h-9 items-center gap-1.5 rounded-[11px] border-[1.5px] border-[#d9bc6e] bg-gradient-to-b from-[#245a3e] to-[#173f2c] px-3.5 text-[12.5px] font-bold text-[#f6ebc8] disabled:opacity-60"
               >
-                <Pencil className="h-4 w-4" aria-hidden />
-                編集する
+                <Send className="h-3.5 w-3.5" aria-hidden />
+                {publishing ? "公開しています…" : "公開する"}
               </button>
-              {status === "public" ? (
-                <button
-                  type="button"
-                  onClick={() => void copyLink()}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-[12px] border border-[#dbe5dd] bg-white px-4 text-[13px] font-bold text-[#173f2c] hover:bg-[#f4f8f3]"
-                >
-                  {copied ? <Check className="h-4 w-4 text-[#2f9a5a]" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
-                  {copied ? "コピーしました" : "リンクをコピー"}
-                </button>
-              ) : null}
-            </div>
+            ) : null}
+            <Link
+              href={publicPath}
+              target="_blank"
+              rel="noopener"
+              className="inline-flex h-9 items-center gap-1.5 rounded-[11px] border border-[#dbe5dd] bg-white px-3 text-[12.5px] font-bold text-[#173f2c] hover:bg-[#f4f8f3]"
+            >
+              <Eye className="h-3.5 w-3.5" aria-hidden />
+              {status === "public" ? "公開ページ" : "見た目"}
+            </Link>
+            <button
+              type="button"
+              onClick={onEdit}
+              className="inline-flex h-9 items-center gap-1.5 rounded-[11px] border border-[#dbe5dd] bg-white px-3 text-[12.5px] font-bold text-[#173f2c] hover:bg-[#f4f8f3]"
+            >
+              <Pencil className="h-3.5 w-3.5" aria-hidden />
+              編集
+            </button>
+            {status === "public" ? (
+              <button
+                type="button"
+                onClick={() => void copyLink()}
+                title="リンクをコピー"
+                className="inline-flex h-9 items-center gap-1.5 rounded-[11px] border border-[#dbe5dd] bg-white px-3 text-[12.5px] font-bold text-[#173f2c] hover:bg-[#f4f8f3]"
+              >
+                {copied ? <Check className="h-3.5 w-3.5 text-[#2f9a5a]" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
+                {copied ? "コピーしました" : "リンク"}
+              </button>
+            ) : null}
           </div>
         </header>
 
-        {/* ── 4つの数字 ───────────── */}
-        <dl className="grid grid-cols-4 gap-3">
-          {stats.map((s) => (
-            <div
-              key={s.label}
-              className={cn(
-                "rounded-[16px] border bg-white px-4 py-2.5",
-                s.tone === "alert" ? "border-[#f0c2aa] bg-[#fff8f3]" : "border-[#e6e1d2]",
-              )}
-            >
-              <dt className={cn("flex items-center gap-1.5 text-[11px] font-bold", s.tone === "alert" ? "text-[#b04c22]" : "text-[#9a8550]")}>
-                <s.Icon className="h-3.5 w-3.5" aria-hidden />
-                {s.label}
-              </dt>
-              <dd className="mt-1 flex items-baseline gap-1 text-[#163828]">
-                <span className="text-[22px] font-bold leading-none tabular-nums" style={{ fontFamily: SERIF }}>
-                  {s.value}
-                </span>
-                {s.sub ? <span className="text-[11.5px] font-semibold text-[#7b877f]">{s.sub}</span> : null}
-              </dd>
-              {s.bar != null ? (
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#efece3]">
-                  <div className="h-full rounded-full bg-gradient-to-r from-[#2f7d4e] to-[#c9a54e]" style={{ width: `${Math.round(s.bar * 100)}%` }} />
-                </div>
-              ) : null}
-            </div>
-          ))}
-        </dl>
+        {/* ── 承認を待っている申し込みがあるとき ───────────── */}
+        {unconfirmedCount > 0 ? (
+          <div className="flex items-center gap-3 rounded-[14px] border border-[#f0c2aa] bg-[#fff8f3] px-4 py-2.5">
+            <Clock className="h-4 w-4 shrink-0 text-[#b04c22]" aria-hidden />
+            <p className="min-w-0 flex-1 text-[13px] font-bold text-[#8a3f1c]">
+              承認を待っている申し込みが <span className="tabular-nums">{unconfirmedCount}</span> 件あります
+              <span className="ml-2 text-[12px] font-semibold text-[#a86a4c]">一覧の「承認」か、右の詳しい情報から決められます</span>
+            </p>
+            {statusFilter !== "pending" ? (
+              <button
+                type="button"
+                onClick={() => onStatusSelect("pending")}
+                className="h-8 shrink-0 rounded-[9px] bg-[#b04c22] px-3 text-[12px] font-bold text-white"
+              >
+                未確認だけ見る
+              </button>
+            ) : null}
+          </div>
+        ) : null}
         {feeSlot}
       </div>
 
@@ -929,6 +912,8 @@ export function ApplicationsManagementPcView({
                     });
                   }}
                   onSelect={() => onSelect(app)}
+                  onAccept={() => onAccept(app.id)}
+                  onReject={() => onReject(app.id)}
                 />
               ))
             )}
