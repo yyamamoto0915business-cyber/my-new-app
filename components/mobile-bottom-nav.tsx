@@ -8,7 +8,7 @@ import { isMessagesConversationRoute } from "@/lib/is-messages-conversation-rout
 import { isProfileEditRoute } from "@/lib/is-profile-edit-route";
 import { isEventFormRoute } from "@/lib/is-event-form-route";
 import { isAuthRoute } from "@/lib/is-auth-route";
-import { isPlayRoute } from "@/lib/is-play-route";
+import { isPlayRoute, isStandaloneRoute } from "@/lib/is-play-route";
 import { isCheckinScanRoute } from "@/lib/is-checkin-scan-route";
 import { isOrganizerDashboardPath } from "@/lib/top-mode-active";
 import { cn } from "@/lib/utils";
@@ -106,6 +106,7 @@ export function MobileBottomNav() {
     // 主催者モードは専用の下部ナビ（OrganizerBottomNav）を出す
     isOrganizerDashboardPath(pathname) ||
     isPlayRoute(pathname) ||
+    isStandaloneRoute(pathname) ||
     isCheckinScanRoute(pathname) ||
     isMessagesConversationRoute(pathname) ||
     isProfileEditRoute(pathname) ||
