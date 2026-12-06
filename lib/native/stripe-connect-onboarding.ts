@@ -9,6 +9,8 @@ type StripeConnectOnboardingPlugin = {
     loadFailed?: boolean;
     message?: string;
   }>;
+  /** ビルド8から。ビルド7では使えない（呼んでも失敗するだけ） */
+  close(): Promise<{ closed?: boolean }>;
 };
 
 // Capacitor の部品（registerPlugin の戻り値）は、どんな名前でも「アプリの処理」として受けるので、then も持っているように見える。
@@ -37,16 +39,79 @@ export async function canUseNativeConnectOnboarding(): Promise<boolean> {
  * 戻り値：closed＝入力を閉じた（読み直す）、failed＝開けなかった（Stripe の画面へ切りかえる）
  */
 export async function openNativeConnectOnboarding(publishableKey: string): Promise<"closed" | "failed"> {
+  let stopWatch: (() => void) | null = null;
   try {
     const loaded = await loadPlugin();
     if (!loaded) return "failed";
-    const res = await loaded.plugin.open({
+    const opening = loaded.plugin.open({
       publishableKey,
       sessionUrl: new URL("/api/connect/account-session", window.location.origin).toString(),
       title: "受取設定の入力",
     });
+    stopWatch = watchConnectFinished(() => {
+      void loaded.plugin.close().catch(() => {});
+    });
+    const res = await opening;
     return res.loadFailed ? "failed" : "closed";
   } catch {
     return "failed";
+  } finally {
+    stopWatch?.();
   }
+}
+
+type ConnectState = { charges: boolean; submitted: boolean };
+
+async function readConnectState(): Promise<ConnectState | null> {
+  try {
+    const res = await fetch("/api/organizer/billing", { cache: "no-store" });
+    if (!res.ok) return null;
+    const j = (await res.json()) as {
+      organizer?: { stripe_account_charges_enabled?: boolean; stripe_account_details_submitted?: boolean };
+    };
+    return {
+      charges: j.organizer?.stripe_account_charges_enabled === true,
+      submitted: j.organizer?.stripe_account_details_submitted === true,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 入力の画面を開いている間、受取設定の状態を数秒おきに確かめる。
+ * 入力が終わった（受け取りが始まった・入力済みになった）のに Stripe の画面がくるくるのまま止まることがあるので、そのときは閉じる。
+ * 最初の状態が読めたあと、「受け取りが始まった」か「入力済みになった」に変わったら onFinished を1回だけ呼ぶ。
+ */
+function watchConnectFinished(onFinished: () => void): () => void {
+  let stopped = false;
+  let timer: number | null = null;
+  let first: ConnectState | null = null;
+  const startedAt = Date.now();
+  const tick = async () => {
+    if (stopped) return;
+    const now = await readConnectState();
+    if (stopped) return;
+    if (now) {
+      if (!first) first = now;
+      else if ((now.charges && !first.charges) || (now.submitted && !first.submitted)) {
+        stopped = true;
+        onFinished();
+        return;
+      }
+      if (first.charges) {
+        // もう受け取り中なら、見張る必要はない
+        stopped = true;
+        return;
+      }
+    }
+    // 30分たったらやめる（開いたまま置いておかれたとき）
+    if (Date.now() - startedAt > 30 * 60 * 1000) return;
+    timer = window.setTimeout(() => void tick(), 5000);
+  };
+  void tick();
+  return () => {
+    stopped = true;
+    if (timer !== null) window.clearTimeout(timer);
+  };
 }
