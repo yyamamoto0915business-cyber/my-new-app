@@ -24,6 +24,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePosFocusMode } from "@/hooks/use-pos-focus-mode";
+import { useOrganizerRole } from "@/hooks/use-organizer-role";
+import { roleAtLeast } from "@/lib/organizer/team";
 import {
   POS_CATEGORIES,
   formatYen,
@@ -95,6 +97,9 @@ function emptySummary(): PosSalesSummary {
 export function OrganizerPosPage() {
   const searchParams = useSearchParams();
   const { focus, toggleFocus } = usePosFocusMode();
+  const role = useOrganizerRole();
+  // カード・スマホ決済の返金は管理者以上（現金の取り消しはスタッフもできる）。役割の読み込み中は出さない
+  const canRefundOnline = Boolean(role && roleAtLeast(role, "admin"));
   const [events, setEvents] = useState<DayEvent[]>([]);
   const [eventId, setEventId] = useState<string>("");
   const [products, setProducts] = useState<PosProduct[]>([]);
@@ -951,7 +956,7 @@ export function OrganizerPosPage() {
                             : ""}
                         </span>
                       </div>
-                      {sale.status === "paid" ? (
+                      {sale.status === "paid" && (sale.paymentMethod === "cash" || canRefundOnline) ? (
                         <button
                           type="button"
                           className="org-pos__refund-btn"
