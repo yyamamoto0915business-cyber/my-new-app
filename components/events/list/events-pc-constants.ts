@@ -51,4 +51,4 @@ export const EVENTS_PC_PAGE_SIZES = [12, 24, 48] as const;
 export const EVENTS_MOBILE_PAGE_STEP = 10;
 
 /** モバイル一覧グリッド（2列） */
-export const EVENTS_MOBILE_GRID_CLASS = "grid grid-cols-2 gap-2.5";
+export const EVENTS_MOBILE_GRID_CLASS = "grid grid-cols-2 gap-2.5 min-[760px]:grid-cols-3 min-[760px]:gap-3";

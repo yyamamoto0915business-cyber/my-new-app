@@ -109,7 +109,7 @@ const EDITOR_CSS = `
 .ge-hero__name { margin: 0.15rem 0 0; font-family: "Shippori Mincho", "Noto Serif JP", serif; font-size: 1.12rem; font-weight: 600; line-height: 1.35; letter-spacing: 0.03em; color: #173f2c; }
 .ge-hero__name small { display: block; margin-bottom: 0.1rem; font-family: inherit; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; color: #a3812f; }
 .ge-qr-toggle { display: flex; width: 100%; align-items: center; justify-content: center; gap: 0.4rem; min-height: 44px; margin-top: 0.6rem; border-radius: 0.85rem; border: 1px solid #e1d6b4; background: #fff; font-size: 0.86rem; font-weight: 800; color: #173f2c; }
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .ge-hero { gap: 0.75rem; padding: 0.9rem; }
   .ge-hero__cover { width: 72px; height: 72px; border-radius: 0.85rem; }
   .ge-hero__info { min-width: 0; }
@@ -536,7 +536,7 @@ export function OrganizerGameEditor() {
         <div className="grid grid-cols-2 gap-2">
           <Link
             href={`/organizer/games/${game.id}/analytics`}
-            className="rounded-[16px] border border-[#e6e1d2] bg-white px-3.5 py-2.5 active:bg-[#fafcf9] min-[900px]:hover:border-[#cfdcd2]"
+            className="rounded-[16px] border border-[#e6e1d2] bg-white px-3.5 py-2.5 active:bg-[#fafcf9] min-[1100px]:hover:border-[#cfdcd2]"
           >
             <span className="flex items-center gap-1 text-[11px] font-bold text-[#9a8550]">
               <Users className="h-3.5 w-3.5" aria-hidden />
@@ -551,7 +551,7 @@ export function OrganizerGameEditor() {
           </Link>
           <Link
             href={`/organizer/games/${game.id}/analytics`}
-            className="flex items-center gap-2.5 rounded-[16px] border border-[#e6e1d2] bg-white px-3.5 py-2.5 active:bg-[#fafcf9] min-[900px]:hover:border-[#cfdcd2]"
+            className="flex items-center gap-2.5 rounded-[16px] border border-[#e6e1d2] bg-white px-3.5 py-2.5 active:bg-[#fafcf9] min-[1100px]:hover:border-[#cfdcd2]"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-[#eef4f0] text-[#2d7a4f]" aria-hidden>
               <BarChart3 className="h-[18px] w-[18px]" />
@@ -574,7 +574,7 @@ export function OrganizerGameEditor() {
             <GameJoinCodePanel gameId={game.id} published={live} />
           </div>
           {/* QR の入口はここだけ：表示・保存（スマホはたたむ）と印刷 */}
-          <div className="mt-2.5 grid grid-cols-2 gap-2 min-[900px]:hidden">
+          <div className="mt-2.5 grid grid-cols-2 gap-2 min-[1100px]:hidden">
             <button
               type="button"
               onClick={() => setQrOpen((v) => !v)}
@@ -589,7 +589,7 @@ export function OrganizerGameEditor() {
               QRを印刷
             </Link>
           </div>
-          <div className={qrOpen ? "mt-2.5" : "mt-2.5 max-[899px]:hidden"}>
+          <div className={qrOpen ? "mt-2.5" : "mt-2.5 max-[1099px]:hidden"}>
             <GameQrCard
               title="参加用QR"
               caption="ニックネームと合言葉で参加・再開できます。"
@@ -598,7 +598,7 @@ export function OrganizerGameEditor() {
             />
           </div>
           {/* .ge-btn は display を持つので、隠すのは外の箱で */}
-          <div className="mt-2.5 max-[899px]:hidden">
+          <div className="mt-2.5 max-[1099px]:hidden">
             <Link href={`/organizer/games/${game.id}/print`} className="ge-btn w-full">
               <Printer className="h-4 w-4" aria-hidden />
               会場に貼るQRを印刷する

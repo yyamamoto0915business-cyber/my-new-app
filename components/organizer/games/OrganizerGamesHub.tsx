@@ -327,7 +327,7 @@ function PcGameCard({ game }: { game: OrganizerGame }) {
 
 /** スマホのはじめの画面で、作る・一覧・データの3枚を横に並べる。 */
 const HUB_DATA_CSS = `
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .org-hub .org-hub__mobile-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
   .org-hub .org-hub__mobile-create,
   .org-hub .org-hub__mobile-library { min-height: 8.2rem; padding: 0.85rem 0.35rem 0.75rem; text-decoration: none; }
@@ -605,7 +605,7 @@ export function OrganizerGamesHub({ pickOnly = false }: { pickOnly?: boolean } =
             alt=""
             fill
             priority
-            sizes="(min-width: 900px) 1200px, 100vw"
+            sizes="(min-width: 1100px) 1200px, 100vw"
           />
           <div className="org-hub-pc__hero-copy">
             <h2 id="org-hub-pc-hero-heading">次の「楽しい」を、つくろう。</h2>

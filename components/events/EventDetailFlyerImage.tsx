@@ -111,7 +111,7 @@ export function EventDetailFlyerImage({
             src={url}
             alt={alt}
             fill
-            sizes={variant === "mobileHero" ? "100vw" : "(min-width: 900px) 280px, 100vw"}
+            sizes={variant === "mobileHero" ? "100vw" : "(min-width: 1100px) 280px, 100vw"}
             className={isPcHero && !isWideHero ? imgContain : imgCover}
             priority={priority}
             onLoadingComplete={(img) => setDims(img.naturalWidth, img.naturalHeight)}

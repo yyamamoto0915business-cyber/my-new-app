@@ -78,7 +78,7 @@ function ImgIco({ stroke = "currentColor" }: { stroke?: string }) {
 
 function Opt({ children }: { children: React.ReactNode }) {
   return (
-    <span className="text-[9px] min-[900px]:text-[10px] text-[#8c8a84] px-[6px] min-[900px]:px-[7px] py-[1px] bg-[#F5F4EF] rounded-[20px] border-[0.5px] border-[#DEDAD2]">
+    <span className="text-[9px] min-[1100px]:text-[10px] text-[#8c8a84] px-[6px] min-[1100px]:px-[7px] py-[1px] bg-[#F5F4EF] rounded-[20px] border-[0.5px] border-[#DEDAD2]">
       {children}
     </span>
   );
@@ -706,7 +706,7 @@ function ProfileEditPageInner() {
   const mobileSaveDisabled = tab === "participant" ? pSaving : oSaving;
 
   return (
-    <div className="mg-profile-mobile-page flex min-h-0 w-full flex-1 flex-col bg-[#EDECE7] max-[899px]:h-dvh max-[899px]:max-h-dvh max-[899px]:overflow-hidden min-[900px]:mx-0 min-[900px]:mt-0 min-[900px]:h-full min-[900px]:max-h-[calc(100dvh-var(--mg-pc-top-nav-h,52px))] min-[900px]:w-full min-[900px]:overflow-hidden">
+    <div className="mg-profile-mobile-page flex min-h-0 w-full flex-1 flex-col bg-[#EDECE7] max-[1099px]:h-dvh max-[1099px]:max-h-dvh max-[1099px]:overflow-hidden min-[1100px]:mx-0 min-[1100px]:mt-0 min-[1100px]:h-full min-[1100px]:max-h-[calc(100dvh-var(--mg-pc-top-nav-h,52px))] min-[1100px]:w-full min-[1100px]:overflow-hidden">
       {/* Hidden file inputs */}
       <input ref={pFileRef} type="file" accept="image/*" className="hidden" onChange={handlePAvatarFile} />
       <input ref={pCamRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handlePAvatarFile} />
@@ -716,7 +716,7 @@ function ProfileEditPageInner() {
 
       {/* ══ MOBILE — 1ページで全部編集でき、下の「保存する」1つで保存する ══ */}
       {/* タブレット縦（640〜899px）では横に伸ばさず、真ん中に 600px の幅でまとめる */}
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden min-[640px]:mx-auto min-[640px]:w-full min-[640px]:max-w-[600px] min-[640px]:border-x min-[640px]:border-[#DEDAD2] min-[640px]:bg-white min-[900px]:hidden">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden min-[640px]:mx-auto min-[640px]:w-full min-[640px]:max-w-[600px] min-[640px]:border-x min-[640px]:border-[#DEDAD2] min-[640px]:bg-white min-[1100px]:hidden">
         {/* Header（グローバル MobileTopHeader 非表示のため safe-area をここで確保） */}
         <div className="flex shrink-0 items-center gap-2 border-b border-[#DEDAD2] bg-white px-3 pb-2 pt-[max(8px,env(safe-area-inset-top,0px))]">
           <button
@@ -969,7 +969,7 @@ function ProfileEditPageInner() {
       </div>
 
       {/* ══ PC ══ */}
-      <div className="hidden min-h-0 min-[900px]:flex min-[900px]:flex-1 min-[900px]:w-full min-[900px]:flex-col min-[900px]:overflow-hidden">
+      <div className="hidden min-h-0 min-[1100px]:flex min-[1100px]:flex-1 min-[1100px]:w-full min-[1100px]:flex-col min-[1100px]:overflow-hidden">
         {/* Page header */}
         <div className="flex shrink-0 items-center gap-3 border-b bg-white px-5 py-2" style={{ borderColor: PC.border }}>
           <button

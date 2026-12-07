@@ -21,13 +21,13 @@ export function OrganizerWorkspacePageHeader({
 }: Props) {
   return (
     <header
-      className={`flex flex-col gap-3 min-[900px]:flex-row min-[900px]:items-start min-[900px]:justify-between ${
-        compact ? "max-[899px]:flex-row max-[899px]:items-center max-[899px]:justify-between max-[899px]:gap-2" : ""
+      className={`flex flex-col gap-3 min-[1100px]:flex-row min-[1100px]:items-start min-[1100px]:justify-between ${
+        compact ? "max-[1099px]:flex-row max-[1099px]:items-center max-[1099px]:justify-between max-[1099px]:gap-2" : ""
       } ${className}`}
     >
       <div className="min-w-0">
         <h1
-          className={`font-[family-name:var(--font-shippori-mincho),var(--font-serif-display),serif] font-medium tracking-[0.03em] text-[#1a2214] min-[900px]:text-[24px] ${
+          className={`font-[family-name:var(--font-shippori-mincho),var(--font-serif-display),serif] font-medium tracking-[0.03em] text-[#1a2214] min-[1100px]:text-[24px] ${
             compact ? "text-[15px] leading-snug" : "text-[22px]"
           }`}
         >
@@ -35,8 +35,8 @@ export function OrganizerWorkspacePageHeader({
         </h1>
         {subtitle ? (
           <p
-            className={`max-w-2xl text-[13px] leading-relaxed text-[#566358] min-[900px]:mt-1.5 ${
-              compact ? "max-[899px]:hidden" : "mt-1.5"
+            className={`max-w-2xl text-[13px] leading-relaxed text-[#566358] min-[1100px]:mt-1.5 ${
+              compact ? "max-[1099px]:hidden" : "mt-1.5"
             }`}
           >
             {subtitle}
@@ -46,7 +46,7 @@ export function OrganizerWorkspacePageHeader({
       {actions ? (
         <div
           className={`flex shrink-0 flex-wrap items-center gap-2 ${
-            compact ? "max-[899px]:[&_a]:whitespace-nowrap" : ""
+            compact ? "max-[1099px]:[&_a]:whitespace-nowrap" : ""
           }`}
         >
           {actions}

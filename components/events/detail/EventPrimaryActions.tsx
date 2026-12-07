@@ -612,7 +612,7 @@ export function EventPrimaryActions({
 
   return (
     <section id="event-cta" className="space-y-4">
-      <div className="space-y-4 min-[900px]:hidden">
+      <div className="space-y-4 min-[1100px]:hidden">
         {participationMode === "required" && (
           <>
             {applied ? (

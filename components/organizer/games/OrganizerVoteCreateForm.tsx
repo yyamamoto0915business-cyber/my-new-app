@@ -79,7 +79,7 @@ const field =
   "mt-1.5 w-full rounded-xl border border-[#d8e4dc] bg-white px-3.5 py-2.5 text-[14px] text-[#1e3828] outline-none transition focus:border-[#2e8a5a] focus:ring-2 focus:ring-[#2e8a5a]/15";
 const labelCls = "block text-[13px] font-semibold text-[#1e3828]";
 const card =
-  "space-y-5 rounded-2xl border border-[#e8ece6] bg-white p-5 shadow-[0_4px_18px_rgba(30,56,40,0.04)] min-[900px]:p-6";
+  "space-y-5 rounded-2xl border border-[#e8ece6] bg-white p-5 shadow-[0_4px_18px_rgba(30,56,40,0.04)] min-[1100px]:p-6";
 
 function Choice({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -496,7 +496,7 @@ export function OrganizerVoteCreateForm() {
               <h2 className="text-[18px] font-bold text-[#1e3828]">何を決めますか？</h2>
               <p className="mt-1 text-[12.5px] text-[#6a7a70]">例を押すと、お題とヒントが入ります。あとから自由に直せます。</p>
             </div>
-            <div className="grid grid-cols-2 gap-2 min-[900px]:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2 min-[1100px]:grid-cols-4">
               {TEMPLATES.map((t) => {
                 const on = vote.prompt === t.prompt;
                 return (

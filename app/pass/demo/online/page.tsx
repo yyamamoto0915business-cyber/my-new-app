@@ -100,7 +100,7 @@ export default function PassOnlineDemoPage() {
 
   return (
     <div className="min-h-dvh bg-[var(--mg-paper,#faf9f6)]">
-      <div className="mx-auto max-w-[1100px] px-4 py-4 min-[900px]:px-7 min-[900px]:py-5">
+      <div className="mx-auto max-w-[1100px] px-4 py-4 min-[1100px]:px-7 min-[1100px]:py-5">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-[11px] font-medium text-[#6a7468]">デモ</p>
@@ -167,7 +167,7 @@ export default function PassOnlineDemoPage() {
           </div>
         </div>
 
-        <div className="grid gap-4 min-[900px]:grid-cols-2">
+        <div className="grid gap-4 min-[1100px]:grid-cols-2">
           <section className="min-w-0">
             <h2 className="mb-2 text-[12px] font-semibold text-[#6a7468]">
               PC詳細パネル

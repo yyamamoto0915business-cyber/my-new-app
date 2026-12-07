@@ -4213,15 +4213,11 @@
   color: var(--rally-muted);
 }
 
-/* ===== iPad・PC（幅900px以上）：スマホの細い列のままにしない（2026-12） ===== */
-@media (min-width: 900px) {
+/* ===== iPad・PC（幅760px以上）：スマホの細い列のままにしない（2026-12） ===== */
+@media (min-width: 760px) {
   .rally-app,
   .rally-tabs {
     width: min(48rem, 100%);
-  }
-  /* 上のメニューの帯（PC の形）の高さを引いて、地図の下の端が下のタブに隠れないようにする。 */
-  .rally-spots {
-    min-height: calc(100dvh - var(--mg-pc-top-nav-h, 52px) - 5rem - env(safe-area-inset-bottom, 0px));
   }
   /* 地図は横いっぱい。案内カードは左下に置き、地図を広く見せる。 */
   .rally-app:has(.rally-spots--map) {
@@ -4246,5 +4242,12 @@
   .rally-map:has(.rally-mapnext) .rally-map__locate,
   .rally-map:has(.rally-mapnext.is-folded) .rally-map__locate {
     bottom: 7.2rem;
+  }
+}
+
+/* PC の形（幅1100px以上）では上にメニューの帯があるので、その高さを引いて地図の下がタブに隠れないようにする。 */
+@media (min-width: 1100px) {
+  .rally-spots {
+    min-height: calc(100dvh - var(--mg-pc-top-nav-h, 52px) - 5rem - env(safe-area-inset-bottom, 0px));
   }
 }

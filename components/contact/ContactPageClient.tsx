@@ -187,7 +187,7 @@ export function ContactPageClient({ isGuest }: { isGuest: boolean }) {
             <div>
               <label
                 htmlFor={`${idPrefix}-contact-name`}
-                className="mb-1.5 flex items-center text-[12px] font-medium text-[#1e3828] min-[900px]:text-[13px]"
+                className="mb-1.5 flex items-center text-[12px] font-medium text-[#1e3828] min-[1100px]:text-[13px]"
               >
                 お名前
                 <ReqBadge tone={badgeTone} />
@@ -207,7 +207,7 @@ export function ContactPageClient({ isGuest }: { isGuest: boolean }) {
             <div>
               <label
                 htmlFor={`${idPrefix}-contact-email`}
-                className="mb-1.5 flex items-center text-[12px] font-medium text-[#1e3828] min-[900px]:text-[13px]"
+                className="mb-1.5 flex items-center text-[12px] font-medium text-[#1e3828] min-[1100px]:text-[13px]"
               >
                 返信先のメールアドレス
                 <ReqBadge tone={badgeTone} />
@@ -243,7 +243,7 @@ export function ContactPageClient({ isGuest }: { isGuest: boolean }) {
         <div>
           <label
             htmlFor={`${idPrefix}-contact-category`}
-            className="mb-1.5 flex items-center text-[12px] font-medium text-[#1e3828] min-[900px]:text-[13px]"
+            className="mb-1.5 flex items-center text-[12px] font-medium text-[#1e3828] min-[1100px]:text-[13px]"
           >
             お問い合わせ内容
             <ReqBadge tone={badgeTone} />
@@ -267,7 +267,7 @@ export function ContactPageClient({ isGuest }: { isGuest: boolean }) {
         <div>
           <label
             htmlFor={`${idPrefix}-contact-subject`}
-            className="mb-1.5 flex items-center text-[12px] font-medium text-[#1e3828] min-[900px]:text-[13px]"
+            className="mb-1.5 flex items-center text-[12px] font-medium text-[#1e3828] min-[1100px]:text-[13px]"
           >
             件名
             <ReqBadge tone={badgeTone} />
@@ -287,7 +287,7 @@ export function ContactPageClient({ isGuest }: { isGuest: boolean }) {
         <div>
           <label
             htmlFor={`${idPrefix}-contact-body`}
-            className="mb-1.5 flex items-center text-[12px] font-medium text-[#1e3828] min-[900px]:text-[13px]"
+            className="mb-1.5 flex items-center text-[12px] font-medium text-[#1e3828] min-[1100px]:text-[13px]"
           >
             {variant === "pc" ? "お問い合わせ内容" : "詳細"}
             <ReqBadge tone={badgeTone} />
@@ -339,9 +339,9 @@ export function ContactPageClient({ isGuest }: { isGuest: boolean }) {
   );
 
   return (
-    <div className="min-h-screen-dvh bg-[var(--mg-paper)] min-[900px]:bg-[#eef3f0]">
+    <div className="min-h-screen-dvh bg-[var(--mg-paper)] min-[1100px]:bg-[#eef3f0]">
       {/* —— Mobile —— */}
-      <main className="mx-auto max-w-2xl px-4 py-3 sm:px-6 sm:py-6 min-[900px]:hidden">
+      <main className="mx-auto max-w-2xl px-4 py-3 sm:px-6 sm:py-6 min-[1100px]:hidden">
         <section className="relative overflow-hidden rounded-[14px] bg-[#eef6f0]">
           <div className="pointer-events-none absolute inset-y-0 right-0 w-[55%]">
             <Image
@@ -404,7 +404,7 @@ export function ContactPageClient({ isGuest }: { isGuest: boolean }) {
       </main>
 
       {/* —— PC —— */}
-      <main className="relative mx-auto hidden max-w-[940px] px-6 py-5 min-[900px]:block min-[1200px]:px-8">
+      <main className="relative mx-auto hidden max-w-[940px] px-6 py-5 min-[1100px]:block min-[1200px]:px-8">
         {/* Soft page atmosphere */}
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-[220px] overflow-hidden opacity-[0.35]"

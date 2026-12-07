@@ -22,7 +22,7 @@ export default function OrganizerMobileNav({
   if (isEventFormRoute(pathname)) return null;
 
   return (
-    <nav aria-label="主催者メニュー" className="min-[900px]:hidden">
+    <nav aria-label="主催者メニュー" className="min-[1100px]:hidden">
       <ul
         className={cn(
           "grid min-h-[44px]",

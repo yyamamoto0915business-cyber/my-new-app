@@ -12,7 +12,7 @@ function EventsLayoutBody({ children }: { children: React.ReactNode }) {
       <div
         className={cn(
           "min-h-screen-dvh",
-          isEventDetail ? "min-[900px]:bg-[var(--mg-paper)]" : "min-[900px]:bg-[#F5F8F5]"
+          isEventDetail ? "min-[1100px]:bg-[var(--mg-paper)]" : "min-[1100px]:bg-[#F5F8F5]"
         )}
       >
         {children}

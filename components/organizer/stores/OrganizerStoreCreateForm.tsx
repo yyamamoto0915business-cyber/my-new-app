@@ -83,9 +83,9 @@ export function OrganizerStoreCreateForm({ kind = "store" }: Props) {
   const accent = isKitchen ? { color: "#2f6fae", bg: "#e6f1fa" } : { color: "#2f7d4e", bg: "#e6f3ea" };
 
   return (
-    <div className="store-create mx-auto w-full max-w-xl space-y-4 pb-28 min-[900px]:max-w-none min-[900px]:space-y-0 min-[900px]:pb-0">
+    <div className="store-create mx-auto w-full max-w-xl space-y-4 pb-28 min-[1100px]:max-w-none min-[1100px]:space-y-0 min-[1100px]:pb-0">
       {/* PC・iPad 横：イベント・ボランティアの作成と同じ上の帯（戻る・見出し・作る） */}
-      <div className="sticky top-0 z-10 -mx-6 -mt-2.5 mb-5 hidden items-center gap-4 border-b border-[#d8d4cc] bg-white px-6 py-2 shadow-[0_1px_0_rgba(15,23,42,0.04)] min-[900px]:flex">
+      <div className="sticky top-0 z-10 -mx-6 -mt-2.5 mb-5 hidden items-center gap-4 border-b border-[#d8d4cc] bg-white px-6 py-2 shadow-[0_1px_0_rgba(15,23,42,0.04)] min-[1100px]:flex">
         <Link href={backHref} className="flex shrink-0 items-center gap-1 text-[11px] font-medium text-[#4a4844] hover:text-[#173f2c]">
           <ArrowLeft className="size-3" strokeWidth={2.2} aria-hidden />
           掲載管理に戻る
@@ -112,14 +112,14 @@ export function OrganizerStoreCreateForm({ kind = "store" }: Props) {
 
       <Link
         href={backHref}
-        className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#2D7A4F] hover:underline min-[900px]:hidden"
+        className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#2D7A4F] hover:underline min-[1100px]:hidden"
       >
         <ArrowLeft className="size-3.5" strokeWidth={2.4} aria-hidden />
         掲載管理に戻る
       </Link>
 
       {/* 見出しと「期限なし・ずっと掲載」を1枚にまとめる（スマホ・PC 共通。イベント・ボランティアの作成と同じ見出しの形） */}
-      <header className="flex items-center gap-3 min-[900px]:hidden">
+      <header className="flex items-center gap-3 min-[1100px]:hidden">
         <span
           className={
             isKitchen
@@ -142,13 +142,13 @@ export function OrganizerStoreCreateForm({ kind = "store" }: Props) {
         </div>
       </header>
 
-      <div className="min-[900px]:mx-auto min-[900px]:grid min-[900px]:max-w-[1040px] min-[900px]:grid-cols-[minmax(0,1fr)_320px] min-[900px]:items-start min-[900px]:gap-5">
+      <div className="min-[1100px]:mx-auto min-[1100px]:grid min-[1100px]:max-w-[1040px] min-[1100px]:grid-cols-[minmax(0,1fr)_320px] min-[1100px]:items-start min-[1100px]:gap-5">
       <form
         id="store-create-form"
-        className="space-y-4 rounded-[18px] border border-[#e6e2d6] bg-white p-4 shadow-[0_1px_4px_rgba(23,63,44,0.05)] min-[900px]:p-6"
+        className="space-y-4 rounded-[18px] border border-[#e6e2d6] bg-white p-4 shadow-[0_1px_4px_rgba(23,63,44,0.05)] min-[1100px]:p-6"
         onSubmit={(e) => void handleSubmit(e)}
       >
-        <p className="text-[12px] leading-relaxed text-[#6b776f] min-[900px]:hidden">
+        <p className="text-[12px] leading-relaxed text-[#6b776f] min-[1100px]:hidden">
           まず4つだけ。写真やメニュー、{isKitchen ? "出店の予定" : "アクセス"}は、作ったあとに入れられます。下書きで作るので、すぐには公開されません。
         </p>
 
@@ -237,7 +237,7 @@ export function OrganizerStoreCreateForm({ kind = "store" }: Props) {
         {error ? <p className="org-store-intro__error">{error}</p> : null}
 
         {/* PC はここにもボタン（上の帯と同じ働き） */}
-        <div className="hidden justify-end min-[900px]:flex">
+        <div className="hidden justify-end min-[1100px]:flex">
           <button type="submit" className="org-store-intro__save" disabled={saving}>
             {saving ? "作成中…" : "作成して編集へ"}
           </button>
@@ -245,7 +245,7 @@ export function OrganizerStoreCreateForm({ kind = "store" }: Props) {
       </form>
 
       {/* PC：右に「利用者にはこう見えます」の見本と、作ったあとに入れられるもの */}
-      <aside className="hidden space-y-3 min-[900px]:sticky min-[900px]:top-[calc(var(--mg-pc-top-nav-h,52px)+4rem)] min-[900px]:block">
+      <aside className="hidden space-y-3 min-[1100px]:sticky min-[1100px]:top-[calc(var(--mg-pc-top-nav-h,52px)+4rem)] min-[1100px]:block">
         <p className="px-1 text-[11.5px] font-bold tracking-[0.06em] text-[#a3812f]">利用者にはこう見えます</p>
         <div className="overflow-hidden rounded-[18px] border border-[#e6e2d6] bg-white shadow-[0_4px_16px_rgba(23,63,44,0.07)]">
           <div className="flex aspect-[16/9] items-center justify-center" style={{ background: accent.bg, color: accent.color }}>
@@ -295,7 +295,7 @@ export function OrganizerStoreCreateForm({ kind = "store" }: Props) {
       </div>
 
       {/* スマホ：作るボタンは画面の下に固定（下のナビは作成中は出さない） */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e8e6e0] bg-white/95 px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.04)] backdrop-blur min-[900px]:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e8e6e0] bg-white/95 px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.04)] backdrop-blur min-[1100px]:hidden">
         <button
           type="submit"
           form="store-create-form"

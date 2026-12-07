@@ -49,7 +49,7 @@ const field =
   "mt-1.5 w-full rounded-xl border border-[#d8e4dc] bg-white px-3.5 py-2.5 text-[14px] text-[#1e3828] outline-none transition focus:border-[#2e8a5a] focus:ring-2 focus:ring-[#2e8a5a]/15";
 const labelCls = "block text-[13px] font-semibold text-[#1e3828]";
 const card =
-  "space-y-5 rounded-2xl border border-[#e8ece6] bg-white p-5 shadow-[0_4px_18px_rgba(30,56,40,0.04)] min-[900px]:p-6";
+  "space-y-5 rounded-2xl border border-[#e8ece6] bg-white p-5 shadow-[0_4px_18px_rgba(30,56,40,0.04)] min-[1100px]:p-6";
 
 const SAMPLE = ["チームあおば", "まちの灯", "ひだまりFC", "こはるズ", "そら組", "みどりの会"];
 

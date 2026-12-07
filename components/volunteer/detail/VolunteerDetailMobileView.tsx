@@ -122,7 +122,7 @@ export function VolunteerDetailMobileView({
 
   return (
     <div
-      className="min-[900px]:hidden"
+      className="min-[1100px]:hidden"
       style={{
         paddingBottom: `calc(${MOBILE_VOLUNTEER_CTA_BAR_PX + MOBILE_NAV_ICON_ROW_PX + 16}px + env(safe-area-inset-bottom, 0px))`,
       }}
@@ -369,7 +369,7 @@ export function VolunteerDetailMobileView({
 
       {/* Bottom CTA bar */}
       <div
-        className="fixed inset-x-0 z-40 border-t border-[#DDE8DF] bg-white/95 px-3 py-2.5 backdrop-blur-sm min-[900px]:hidden"
+        className="fixed inset-x-0 z-40 border-t border-[#DDE8DF] bg-white/95 px-3 py-2.5 backdrop-blur-sm min-[1100px]:hidden"
         style={{
           bottom: `calc(${MOBILE_NAV_ICON_ROW_PX}px + env(safe-area-inset-bottom, 0px))`,
         }}

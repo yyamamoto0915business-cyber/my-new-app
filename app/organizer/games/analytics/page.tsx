@@ -7,7 +7,7 @@ export default function OrganizerGamesAnalyticsIndexPage() {
     <OrganizerRegistrationGate>
       <OrganizerPageShell
         variant="workspace"
-        contentClassName="mx-auto w-full max-w-7xl pb-16 min-[900px]:pb-2"
+        contentClassName="mx-auto w-full max-w-7xl pb-16 min-[1100px]:pb-2"
       >
         <OrganizerGameAnalyticsEntry />
       </OrganizerPageShell>

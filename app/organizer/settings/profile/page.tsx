@@ -7,7 +7,7 @@ import ProfileEditPage from "@/app/profile/edit/page";
  */
 export default function OrganizerProfileSettingsPage() {
   return (
-    <div className="-mx-4 -mt-2 -mb-[calc(12px+env(safe-area-inset-bottom,0px))] sm:-mx-6 sm:-mt-3 min-[900px]:-mx-6 min-[900px]:-my-2.5">
+    <div className="-mx-4 -mt-2 -mb-[calc(12px+env(safe-area-inset-bottom,0px))] sm:-mx-6 sm:-mt-3 min-[1100px]:-mx-6 min-[1100px]:-my-2.5">
       <ProfileEditPage />
     </div>
   );

@@ -13,7 +13,7 @@ export function ImmersiveAwareFooter() {
 
   if (visibility === "desktop-only") {
     return (
-      <div className="hidden min-[900px]:block">
+      <div className="hidden min-[1100px]:block">
         <SiteFooter />
       </div>
     );

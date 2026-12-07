@@ -45,7 +45,7 @@ export function EventDetailSupportBanner({ eventId }: Props) {
 
   return (
     <section className="overflow-hidden bg-[#faf6ee]">
-      <div className="flex flex-col gap-3 p-4 min-[900px]:flex-row min-[900px]:items-center min-[900px]:justify-between min-[900px]:px-5 min-[900px]:py-3.5">
+      <div className="flex flex-col gap-3 p-4 min-[1100px]:flex-row min-[1100px]:items-center min-[1100px]:justify-between min-[1100px]:px-5 min-[1100px]:py-3.5">
         <div className="flex min-w-0 items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/80 text-amber-800">
             <HandHeart className="h-5 w-5" aria-hidden />
@@ -64,7 +64,7 @@ export function EventDetailSupportBanner({ eventId }: Props) {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded-lg bg-[#9a6b2f] px-5 text-sm font-semibold text-white transition hover:opacity-90 min-[900px]:self-center"
+            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded-lg bg-[#9a6b2f] px-5 text-sm font-semibold text-white transition hover:opacity-90 min-[1100px]:self-center"
           >
             <Heart className="h-4 w-4" aria-hidden />
             応援する
@@ -72,7 +72,7 @@ export function EventDetailSupportBanner({ eventId }: Props) {
         ) : (
           <form
             onSubmit={handleSubmit}
-            className="w-full max-w-md space-y-3 min-[900px]:shrink-0"
+            className="w-full max-w-md space-y-3 min-[1100px]:shrink-0"
           >
             <div className="flex flex-wrap gap-2">
               {SUPPORT_AMOUNTS.map((a) => (

@@ -65,11 +65,11 @@ export function EventDetailOverviewGrid({
   const isLong = desc.length > 120;
 
   return (
-    <div className="grid gap-3 min-[900px]:grid-cols-6">
+    <div className="grid gap-3 min-[1100px]:grid-cols-6">
       {desc ? (
         <EventDetailSectionCard
           title="概要"
-          className={showParticipationSummary ? "min-[900px]:col-span-3" : "min-[900px]:col-span-6"}
+          className={showParticipationSummary ? "min-[1100px]:col-span-3" : "min-[1100px]:col-span-6"}
           compact
         >
           <p
@@ -96,7 +96,7 @@ export function EventDetailOverviewGrid({
       {showParticipationSummary ? (
         <EventDetailSectionCard
           title="参加方法"
-          className={desc ? "min-[900px]:col-span-3" : "min-[900px]:col-span-6"}
+          className={desc ? "min-[1100px]:col-span-3" : "min-[1100px]:col-span-6"}
           compact
         >
           <EventParticipationMethodCards
@@ -116,7 +116,7 @@ export function EventDetailOverviewGrid({
         </EventDetailSectionCard>
       ) : null}
 
-      <EventDetailSectionCard title="アクセス" className="min-[900px]:col-span-2" compact>
+      <EventDetailSectionCard title="アクセス" className="min-[1100px]:col-span-2" compact>
         <EventDetailAccessBlock
           location={location}
           address={address}
@@ -127,7 +127,7 @@ export function EventDetailOverviewGrid({
         />
       </EventDetailSectionCard>
 
-      <EventDetailSectionCard title="このイベントの主催者" className="min-[900px]:col-span-2" compact>
+      <EventDetailSectionCard title="このイベントの主催者" className="min-[1100px]:col-span-2" compact>
         <EventOrganizerCard
           variant="embedded"
           organizerName={organizerName}
@@ -139,7 +139,7 @@ export function EventDetailOverviewGrid({
         />
       </EventDetailSectionCard>
 
-      <EventDetailSectionCard title="ボランティア募集" className="min-[900px]:col-span-2" compact>
+      <EventDetailSectionCard title="ボランティア募集" className="min-[1100px]:col-span-2" compact>
         <EventDetailVolunteerPromo
           eventId={eventId}
           returnTo={`/events/${eventId}`}

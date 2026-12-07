@@ -164,7 +164,7 @@ export function GamePassTicket({ pass }: { pass: ParticipationPass }) {
     <div className="flex min-h-0 flex-col">
       <article className="relative flex flex-col overflow-hidden rounded-2xl border border-[#dce8de] bg-white shadow-[0_6px_20px_rgba(40,60,48,0.07)]">
         <div className="relative aspect-[2/1] w-full shrink-0 overflow-hidden bg-[#eef2ee]">
-          <Image src={pass.eventImage} alt="" fill className="object-cover" sizes="(max-width: 900px) 100vw, 400px" priority />
+          <Image src={pass.eventImage} alt="" fill className="object-cover" sizes="(max-width: 1100px) 100vw, 400px" priority />
           <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-[#1f7a4a] shadow-sm">
             <Gamepad2 className="h-3.5 w-3.5" aria-hidden />
             {game.typeLabel}

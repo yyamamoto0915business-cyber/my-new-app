@@ -32,7 +32,7 @@ export function GamePlayStyleSwitch() {
   return (
     <section className="mb-3 rounded-[18px] border border-[#e6e2d6] bg-white p-3.5 shadow-[0_1px_4px_rgba(23,63,44,0.05)]" aria-label="遊び方">
       <p className="mb-2 text-[12px] font-bold text-[#a3812f]">{purpose.label}・遊び方を選ぶ</p>
-      <ul className="grid grid-cols-2 gap-1.5 min-[900px]:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-1.5 min-[1100px]:grid-cols-3">
         {purpose.types.map((id: OrganizerGameTypeId) => {
           const t = getOrganizerGameType(id);
           const on = id === type;

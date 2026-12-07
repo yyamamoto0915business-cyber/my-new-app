@@ -67,7 +67,7 @@ export function EventDetailPcHero({ event }: Props) {
   return (
     <section
       aria-label="イベント概要"
-      className="hidden min-[900px]:block overflow-hidden rounded-2xl border border-[var(--mg-line)] bg-white shadow-[0_1px_4px_rgba(44,42,40,0.05)]"
+      className="hidden min-[1100px]:block overflow-hidden rounded-2xl border border-[var(--mg-line)] bg-white shadow-[0_1px_4px_rgba(44,42,40,0.05)]"
     >
       <div className="grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <DetailImageSwitcher

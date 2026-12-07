@@ -537,7 +537,7 @@ export function ApplicationFormPcView({
         "flex-col overflow-hidden bg-[#f3f4f1]",
         forceShow
           ? "flex h-full min-h-0"
-          : "hidden h-[calc(100dvh-var(--mg-pc-top-nav-h,52px))] min-[900px]:flex"
+          : "hidden h-[calc(100dvh-var(--mg-pc-top-nav-h,52px))] min-[1100px]:flex"
       )}
     >
       <form

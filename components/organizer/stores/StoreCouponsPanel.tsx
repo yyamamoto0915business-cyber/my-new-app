@@ -58,7 +58,7 @@ function stateOf(c: StoreCouponWithStats, today: string): { label: string; tone:
 }
 
 const inputCls =
-  "w-full rounded-[12px] border border-[#dbe3dc] bg-white px-3 py-2.5 text-[16px] text-[#163828] outline-none focus:border-[#2f7d4e] min-[900px]:text-[14px]";
+  "w-full rounded-[12px] border border-[#dbe3dc] bg-white px-3 py-2.5 text-[16px] text-[#163828] outline-none focus:border-[#2f7d4e] min-[1100px]:text-[14px]";
 
 export function StoreCouponsPanel({ storeId, storeStatus }: { storeId: string; storeStatus: string }) {
   const [coupons, setCoupons] = useState<StoreCouponWithStats[] | null>(null);
@@ -200,7 +200,7 @@ export function StoreCouponsPanel({ storeId, storeStatus }: { storeId: string; s
 
       {/* 作る・直す */}
       {editing ? (
-        <div className="mt-3 space-y-3 rounded-[18px] border border-[#ead9a6] bg-[#fffbf1] p-3.5 min-[900px]:p-4">
+        <div className="mt-3 space-y-3 rounded-[18px] border border-[#ead9a6] bg-[#fffbf1] p-3.5 min-[1100px]:p-4">
           <p className="text-[14px] font-bold text-[#163828]">{editing.id ? "クーポンを直す" : "新しいクーポン"}</p>
           {!editing.id ? (
             <div className="flex flex-wrap gap-1.5">
@@ -310,7 +310,7 @@ export function StoreCouponsPanel({ storeId, storeStatus }: { storeId: string; s
           <p className="mt-1 text-[12.5px] leading-relaxed text-[#5f6d64]">「はじめての方 1時間無料」のようなクーポンを作ると、お店のページに出ます。</p>
         </div>
       ) : (
-        <ul className="mt-3 grid gap-2.5 min-[900px]:grid-cols-2">
+        <ul className="mt-3 grid gap-2.5 min-[1100px]:grid-cols-2">
           {coupons.map((c) => {
             const st = stateOf(c, today);
             const period = c.startsOn && c.endsOn ? `${md(c.startsOn)}〜${md(c.endsOn)}` : c.endsOn ? `${md(c.endsOn)}まで` : c.startsOn ? `${md(c.startsOn)}から` : "期限なし";
@@ -430,13 +430,13 @@ function ClaimsSheet({ storeId, coupon, onChanged, onClose }: { storeId: string;
   const unused = (claims ?? []).filter((c) => !c.usedAt).length;
 
   return createPortal(
-    <div className="fixed inset-0 z-[120] flex items-end justify-center bg-black/40 min-[900px]:items-center" onClick={onClose}>
+    <div className="fixed inset-0 z-[120] flex items-end justify-center bg-black/40 min-[1100px]:items-center" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label="受け取った人"
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[85dvh] w-full flex-col rounded-t-[22px] bg-white pb-[env(safe-area-inset-bottom,0px)] shadow-xl min-[900px]:max-w-[520px] min-[900px]:rounded-[22px]"
+        className="flex max-h-[85dvh] w-full flex-col rounded-t-[22px] bg-white pb-[env(safe-area-inset-bottom,0px)] shadow-xl min-[1100px]:max-w-[520px] min-[1100px]:rounded-[22px]"
       >
         <div className="flex items-start gap-2 border-b border-[#eef1ec] px-4 pb-3 pt-4">
           <div className="min-w-0 flex-1">

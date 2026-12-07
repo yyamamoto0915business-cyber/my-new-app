@@ -83,18 +83,18 @@ function StatCell({ label, shortLabel, href, icon }: StatItem) {
   return (
     <Link
       href={href}
-      className="flex min-h-[64px] min-w-0 flex-1 flex-col items-center justify-start gap-1 bg-[#ffffff] px-1 py-2 text-center transition-colors hover:bg-[#f7faf8] active:bg-[#eaf4ee] min-[900px]:min-h-[36px] min-[900px]:flex-none min-[900px]:flex-row min-[900px]:items-center min-[900px]:justify-center min-[900px]:gap-1.5 min-[900px]:rounded-full min-[900px]:bg-white/70 min-[900px]:px-2 min-[900px]:py-1 min-[900px]:hover:bg-white"
+      className="flex min-h-[64px] min-w-0 flex-1 flex-col items-center justify-start gap-1 bg-[#ffffff] px-1 py-2 text-center transition-colors hover:bg-[#f7faf8] active:bg-[#eaf4ee] min-[1100px]:min-h-[36px] min-[1100px]:flex-none min-[1100px]:flex-row min-[1100px]:items-center min-[1100px]:justify-center min-[1100px]:gap-1.5 min-[1100px]:rounded-full min-[1100px]:bg-white/70 min-[1100px]:px-2 min-[1100px]:py-1 min-[1100px]:hover:bg-white"
       aria-label={label}
       title={label}
     >
       <div
-        className="flex h-9 w-9 items-center justify-center rounded-full min-[900px]:h-8 min-[900px]:w-8"
+        className="flex h-9 w-9 items-center justify-center rounded-full min-[1100px]:h-8 min-[1100px]:w-8"
         style={{ backgroundColor: MG_GREEN_SOFT, color: MG_GREEN_DARK }}
       >
         {icon}
       </div>
-      <p className="min-h-[2.4em] max-w-[4.75rem] text-[11px] font-medium leading-snug tracking-[0.02em] text-[#5c5a56] min-[900px]:min-h-0 min-[900px]:max-w-none min-[900px]:text-[12px] min-[900px]:hidden">
-        <span className="min-[900px]:hidden">{label}</span>
+      <p className="min-h-[2.4em] max-w-[4.75rem] text-[11px] font-medium leading-snug tracking-[0.02em] text-[#5c5a56] min-[1100px]:min-h-0 min-[1100px]:max-w-none min-[1100px]:text-[12px] min-[1100px]:hidden">
+        <span className="min-[1100px]:hidden">{label}</span>
         <span className="hidden">{shortLabel}</span>
       </p>
     </Link>
@@ -206,27 +206,27 @@ export function MypageMobileProfileCard({
             fill
             priority
             className="object-cover object-[72%_center] saturate-[1.12] contrast-[1.06]"
-            sizes="(max-width: 899px) 100vw, 1280px"
+            sizes="(max-width: 1099px) 100vw, 1280px"
           />
         </div>
         <div
-          className="pointer-events-none absolute inset-0 min-[900px]:hidden"
+          className="pointer-events-none absolute inset-0 min-[1100px]:hidden"
           style={{
             background:
               "linear-gradient(90deg, #ffffff 0%, rgba(255,255,255,.94) 30%, rgba(255,255,255,.62) 48%, rgba(255,255,255,.18) 68%, transparent 88%)",
           }}
         />
         <div
-          className="pointer-events-none absolute inset-0 hidden min-[900px]:block"
+          className="pointer-events-none absolute inset-0 hidden min-[1100px]:block"
           style={{
             background:
               "linear-gradient(90deg, #ffffff 0%, rgba(255,255,255,.86) 16%, rgba(255,255,255,.42) 36%, rgba(255,255,255,.1) 56%, transparent 74%)",
           }}
         />
 
-        <div className="relative z-[1] px-3 pb-2 pt-2 min-[900px]:px-5 min-[900px]:py-3">
-          <div className="flex items-center justify-between gap-3 min-[900px]:gap-4">
-            <div className="flex min-w-0 flex-1 items-center gap-2.5 min-[900px]:gap-3">
+        <div className="relative z-[1] px-3 pb-2 pt-2 min-[1100px]:px-5 min-[1100px]:py-3">
+          <div className="flex items-center justify-between gap-3 min-[1100px]:gap-4">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5 min-[1100px]:gap-3">
               <Link href="/profile/edit" className="relative shrink-0" aria-label="プロフィールを編集">
                 <div
                   className="relative h-14 w-14 overflow-hidden rounded-full"
@@ -242,16 +242,16 @@ export function MypageMobileProfileCard({
                 </span>
               </Link>
 
-              <div className="min-w-0 shrink min-[900px]:flex min-[900px]:min-w-[7.5rem] min-[900px]:flex-col min-[900px]:items-start min-[900px]:gap-0.5">
+              <div className="min-w-0 shrink min-[1100px]:flex min-[1100px]:min-w-[7.5rem] min-[1100px]:flex-col min-[1100px]:items-start min-[1100px]:gap-0.5">
                 <p
-                  className="text-[9px] font-semibold tracking-[0.22em] min-[900px]:hidden"
+                  className="text-[9px] font-semibold tracking-[0.22em] min-[1100px]:hidden"
                   style={{ color: MG_GREEN_DARK }}
                 >
                   MY PAGE
                 </p>
                 <div className="flex min-w-0 items-center gap-1.5">
                   <h1
-                    className="mt-px min-w-0 truncate text-[17px] font-bold leading-tight text-[#18181a] min-[900px]:mt-0 min-[900px]:max-w-[12rem] min-[900px]:text-[18px]"
+                    className="mt-px min-w-0 truncate text-[17px] font-bold leading-tight text-[#18181a] min-[1100px]:mt-0 min-[1100px]:max-w-[12rem] min-[1100px]:text-[18px]"
                     style={{ fontFamily: "'Noto Serif JP', serif" }}
                   >
                     {displayName}
@@ -259,7 +259,7 @@ export function MypageMobileProfileCard({
                   <AccountVisibilityChip className="mt-0 shrink-0" />
                 </div>
                 {region && (
-                  <p className="mt-0.5 flex min-w-0 items-center gap-1 text-[11px] min-[900px]:mt-0" style={{ color: MG_MUTED }}>
+                  <p className="mt-0.5 flex min-w-0 items-center gap-1 text-[11px] min-[1100px]:mt-0" style={{ color: MG_MUTED }}>
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="shrink-0">
                       <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
                       <circle cx="12" cy="10" r="3" />
@@ -270,14 +270,14 @@ export function MypageMobileProfileCard({
               </div>
 
               {social ? (
-                <div className="hidden shrink-0 items-stretch overflow-hidden rounded-2xl bg-white/65 shadow-sm ring-1 ring-white/80 backdrop-blur-sm min-[900px]:flex">
+                <div className="hidden shrink-0 items-stretch overflow-hidden rounded-2xl bg-white/65 shadow-sm ring-1 ring-white/80 backdrop-blur-sm min-[1100px]:flex">
                   <SocialCountLinks social={social} compact />
                 </div>
               ) : null}
 
               {/* PC：マイページは中央の細い列なので、ボタンは絵だけにして1行に収める（マウスを重ねると名前が出る） */}
               <nav
-                className="hidden shrink-0 items-center gap-0.5 min-[900px]:flex"
+                className="hidden shrink-0 items-center gap-0.5 min-[1100px]:flex"
                 aria-label="マイページメニュー"
               >
                 {statItems.map((item) => (
@@ -314,7 +314,7 @@ export function MypageMobileProfileCard({
       {/* スマホ：数字の行に「お気に入り」も並べて1行にする（前はこの下に「投稿・お気に入り」の大きなボタンの段があり、
           「投稿」はマイアルバムと同じ画面だった） */}
       {social ? (
-        <div className="relative z-[2] flex items-stretch border-t border-[#eceae3] bg-[#ffffff] min-[900px]:hidden">
+        <div className="relative z-[2] flex items-stretch border-t border-[#eceae3] bg-[#ffffff] min-[1100px]:hidden">
           <SocialCountLinks social={social} />
           <Link
             href="/saved"

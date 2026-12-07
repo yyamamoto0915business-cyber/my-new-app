@@ -231,7 +231,7 @@
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-hub .org-hub__templates {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -265,7 +265,7 @@
   display: none;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .org-hub.org-hub {
     gap: 0.9rem;
   }
@@ -731,7 +731,7 @@
   display: none;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-hub #created-games {
     display: none;
   }
@@ -1320,7 +1320,7 @@
   }
 }
 
-@media (min-width: 900px) and (max-width: 1199px) {
+@media (min-width: 1100px) and (max-width: 1199px) {
   .org-hub-pc {
     padding: 1.8rem 1.6rem 2.2rem;
   }
@@ -1376,7 +1376,7 @@
   }
 }
 
-@media (min-width: 900px) and (prefers-reduced-motion: reduce) {
+@media (min-width: 1100px) and (prefers-reduced-motion: reduce) {
   .org-hub-pc__template,
   .org-hub-pc__template-mascot,
   .org-hub-pc__game-link,
@@ -1386,7 +1386,7 @@
 }
 
 /* スマホ・タブレット：作ったゲームは横に流さず、1行ずつ縦に並べる（タブレットは2列）。色は深い緑と金色 */
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .org-hub .org-hub__rail {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -1420,7 +1420,7 @@
     color: #173f2c;
   }
 }
-@media (min-width: 600px) and (max-width: 899px) {
+@media (min-width: 600px) and (max-width: 1099px) {
   .org-hub .org-hub__rail {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1474,7 +1474,7 @@
   display: none;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-hub.is-pick-only {
     max-width: 1040px;
     margin-inline: auto;

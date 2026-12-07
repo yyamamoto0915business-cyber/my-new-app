@@ -102,7 +102,7 @@ export function GameCreateShell({
       {/* スマホは右の「プレビュー」と同じ働きなので、押せる所を減らすため出さない */}
       <button
         type="button"
-        className={`${styles.textAction}${preview ? " max-[899px]:!hidden" : ""}`}
+        className={`${styles.textAction}${preview ? " max-[1099px]:!hidden" : ""}`}
         disabled={saving}
         onClick={onTry}
       >

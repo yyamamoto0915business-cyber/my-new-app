@@ -53,7 +53,7 @@ export function usePreviewZoom(stageRef: RefObject<HTMLDivElement | null>, phone
       const style = getComputedStyle(stage);
       const padX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
       // スマホの全画面では、横幅いっぱいに合わせる（高さで縮めると押す所が小さくなった。はみ出す分は上下にスクロール）
-      const phone = !window.matchMedia("(min-width: 900px)").matches;
+      const phone = !window.matchMedia("(min-width: 1100px)").matches;
       const next = phone
         ? Math.min(1, (width - padX - 4) / phoneW)
         : Math.min(1, (width - padX - 4) / phoneW, (height - 4) / phoneH);

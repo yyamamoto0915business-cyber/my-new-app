@@ -107,7 +107,7 @@ export default function PlayCodePage() {
   const activeIndex = Math.min(code.length, CODE_LENGTH - 1);
 
   return (
-    <main className="mx-auto w-full max-w-[26rem] px-5 pb-10 pt-6 text-center min-[900px]:pt-12">
+    <main className="mx-auto w-full max-w-[26rem] px-5 pb-10 pt-6 text-center min-[1100px]:pt-12">
       <span
         className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#eaf6ee] text-[#2d7a4f]"
         aria-hidden

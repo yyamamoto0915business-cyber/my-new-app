@@ -89,7 +89,7 @@ export function MyAlbumProfileHeader({
           fill
           priority
           className="object-cover object-[82%_center]"
-          sizes="(max-width: 899px) 100vw, 1180px"
+          sizes="(max-width: 1099px) 100vw, 1180px"
         />
         <span className="mg-album-cover__wash" aria-hidden />
 

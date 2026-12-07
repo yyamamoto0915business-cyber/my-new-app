@@ -383,11 +383,11 @@ export default function OrganizerDashboardClient() {
         <button
           type="button"
           onClick={() => setShowPlanModal(true)}
-          className="flex w-full items-center gap-2 rounded-[10px] bg-white px-3 py-2 text-left shadow-[0_1px_6px_rgba(0,0,0,0.05)] transition-opacity active:opacity-85 min-[900px]:gap-3 min-[900px]:rounded-[12px] min-[900px]:px-3.5 min-[900px]:py-3"
+          className="flex w-full items-center gap-2 rounded-[10px] bg-white px-3 py-2 text-left shadow-[0_1px_6px_rgba(0,0,0,0.05)] transition-opacity active:opacity-85 min-[1100px]:gap-3 min-[1100px]:rounded-[12px] min-[1100px]:px-3.5 min-[1100px]:py-3"
           style={{ border: "0.5px solid #e8e6e0" }}
         >
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full min-[900px]:h-2 min-[900px]:w-2" style={{ background: "#E8853A" }} />
-          <span className="min-w-0 flex-1 text-[11px] leading-snug min-[900px]:text-[12px]" style={{ color: "#333" }}>
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full min-[1100px]:h-2 min-[1100px]:w-2" style={{ background: "#E8853A" }} />
+          <span className="min-w-0 flex-1 text-[11px] leading-snug min-[1100px]:text-[12px]" style={{ color: "#333" }}>
             Proで公開枠が無制限になります
           </span>
           <span className="shrink-0 text-[#bbb]" aria-hidden>›</span>
@@ -401,11 +401,11 @@ export default function OrganizerDashboardClient() {
       node: (
         <Link
           href="/organizer/settings/payouts"
-          className="flex items-center gap-2 rounded-[10px] bg-white px-3 py-2 shadow-[0_1px_6px_rgba(0,0,0,0.05)] transition-opacity active:opacity-85 min-[900px]:gap-3 min-[900px]:rounded-[12px] min-[900px]:px-3.5 min-[900px]:py-3"
+          className="flex items-center gap-2 rounded-[10px] bg-white px-3 py-2 shadow-[0_1px_6px_rgba(0,0,0,0.05)] transition-opacity active:opacity-85 min-[1100px]:gap-3 min-[1100px]:rounded-[12px] min-[1100px]:px-3.5 min-[1100px]:py-3"
           style={{ border: "0.5px solid #e8e6e0" }}
         >
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full min-[900px]:h-2 min-[900px]:w-2" style={{ background: "#E8708A" }} />
-          <span className="min-w-0 flex-1 text-[11px] font-medium leading-snug min-[900px]:text-[12px]" style={{ color: "#333" }}>
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full min-[1100px]:h-2 min-[1100px]:w-2" style={{ background: "#E8708A" }} />
+          <span className="min-w-0 flex-1 text-[11px] font-medium leading-snug min-[1100px]:text-[12px]" style={{ color: "#333" }}>
             Stripeの売上受取設定が未完了です
           </span>
           <span className="shrink-0 text-[#bbb]" aria-hidden>›</span>
@@ -419,11 +419,11 @@ export default function OrganizerDashboardClient() {
       node: (
         <Link
           href="/organizer/events/new"
-          className="flex items-center gap-2 rounded-[10px] bg-white px-3 py-2 shadow-[0_1px_6px_rgba(0,0,0,0.05)] transition-opacity active:opacity-85 min-[900px]:gap-3 min-[900px]:rounded-[12px] min-[900px]:px-3.5 min-[900px]:py-3"
+          className="flex items-center gap-2 rounded-[10px] bg-white px-3 py-2 shadow-[0_1px_6px_rgba(0,0,0,0.05)] transition-opacity active:opacity-85 min-[1100px]:gap-3 min-[1100px]:rounded-[12px] min-[1100px]:px-3.5 min-[1100px]:py-3"
           style={{ border: "0.5px solid #e8e6e0" }}
         >
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full min-[900px]:h-2 min-[900px]:w-2" style={{ background: "#6BBF3E" }} />
-          <span className="min-w-0 flex-1 text-[11px] leading-snug min-[900px]:text-[12px]" style={{ color: "#333" }}>
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full min-[1100px]:h-2 min-[1100px]:w-2" style={{ background: "#6BBF3E" }} />
+          <span className="min-w-0 flex-1 text-[11px] leading-snug min-[1100px]:text-[12px]" style={{ color: "#333" }}>
             最初のイベントを作成して公開しましょう
           </span>
           <span className="shrink-0 text-[#bbb]" aria-hidden>›</span>
@@ -434,17 +434,17 @@ export default function OrganizerDashboardClient() {
 
   if (loading) {
     return (
-      <OrganizerPageShell variant="hero" contentClassName="space-y-2 min-[900px]:space-y-2.5">
+      <OrganizerPageShell variant="hero" contentClassName="space-y-2 min-[1100px]:space-y-2.5">
         <OrganizerHeroBleed>
           <div className={organizerHeroDenseSkeletonClass} />
         </OrganizerHeroBleed>
-        <div className="mx-auto w-full max-w-2xl min-[900px]:max-w-5xl space-y-2 pt-1 min-[900px]:space-y-3">
-          <div className="h-[72px] animate-pulse rounded-[12px] bg-[#d8e4e0] min-[900px]:h-[90px] min-[900px]:rounded-[16px]" />
-          <div className="grid grid-cols-2 gap-1.5 min-[900px]:grid-cols-4 min-[900px]:gap-2">
-            <div className="h-[52px] animate-pulse rounded-[10px] bg-[#d8e4e0] min-[900px]:h-[68px]" />
-            <div className="h-[52px] animate-pulse rounded-[10px] bg-[#d8e4e0] min-[900px]:h-[68px]" />
-            <div className="h-[52px] animate-pulse rounded-[10px] bg-[#d8e4e0] min-[900px]:h-[68px]" />
-            <div className="h-[52px] animate-pulse rounded-[10px] bg-[#d8e4e0] min-[900px]:h-[68px]" />
+        <div className="mx-auto w-full max-w-2xl min-[1100px]:max-w-5xl space-y-2 pt-1 min-[1100px]:space-y-3">
+          <div className="h-[72px] animate-pulse rounded-[12px] bg-[#d8e4e0] min-[1100px]:h-[90px] min-[1100px]:rounded-[16px]" />
+          <div className="grid grid-cols-2 gap-1.5 min-[1100px]:grid-cols-4 min-[1100px]:gap-2">
+            <div className="h-[52px] animate-pulse rounded-[10px] bg-[#d8e4e0] min-[1100px]:h-[68px]" />
+            <div className="h-[52px] animate-pulse rounded-[10px] bg-[#d8e4e0] min-[1100px]:h-[68px]" />
+            <div className="h-[52px] animate-pulse rounded-[10px] bg-[#d8e4e0] min-[1100px]:h-[68px]" />
+            <div className="h-[52px] animate-pulse rounded-[10px] bg-[#d8e4e0] min-[1100px]:h-[68px]" />
           </div>
         </div>
       </OrganizerPageShell>
@@ -452,7 +452,7 @@ export default function OrganizerDashboardClient() {
   }
 
   return (
-    <OrganizerPageShell variant="hero" contentClassName="space-y-2 pb-16 sm:pb-8 min-[900px]:space-y-2.5 min-[900px]:pb-8">
+    <OrganizerPageShell variant="hero" contentClassName="space-y-2 pb-16 sm:pb-8 min-[1100px]:space-y-2.5 min-[1100px]:pb-8">
       <OrganizerHeroBleed>
         <OrganizerManagementHeroBanner
           compact
@@ -463,7 +463,7 @@ export default function OrganizerDashboardClient() {
         />
       </OrganizerHeroBleed>
 
-      <div className="mx-auto w-full max-w-2xl min-[900px]:max-w-5xl space-y-2 pt-2 min-[900px]:space-y-3 min-[900px]:pt-3">
+      <div className="mx-auto w-full max-w-2xl min-[1100px]:max-w-5xl space-y-2 pt-2 min-[1100px]:space-y-3 min-[1100px]:pt-3">
         {/* プランカード */}
         {planSummary && (
           <PlanCard
@@ -476,7 +476,7 @@ export default function OrganizerDashboardClient() {
 
         {/* 注目・未完了（モバイルは1ブロックにまとめる） */}
         {insightItems.length > 0 && (
-          <div className={insightItems.length > 1 ? "space-y-1.5 min-[900px]:space-y-2" : ""}>
+          <div className={insightItems.length > 1 ? "space-y-1.5 min-[1100px]:space-y-2" : ""}>
             {insightItems.map((item) => (
               <div key={item.key}>{item.node}</div>
             ))}
@@ -484,40 +484,40 @@ export default function OrganizerDashboardClient() {
         )}
 
         {/* KPI + イベント作成（モバイルは1行に統合） */}
-        <div className="grid grid-cols-2 gap-1.5 min-[900px]:grid-cols-4 min-[900px]:gap-2">
+        <div className="grid grid-cols-2 gap-1.5 min-[1100px]:grid-cols-4 min-[1100px]:gap-2">
           <div
-            className="rounded-[10px] px-3 py-2 shadow-[0_2px_8px_rgba(0,0,0,0.04)] min-[900px]:px-3.5 min-[900px]:py-3"
+            className="rounded-[10px] px-3 py-2 shadow-[0_2px_8px_rgba(0,0,0,0.04)] min-[1100px]:px-3.5 min-[1100px]:py-3"
             style={{ background: "#fff", border: "0.5px solid #e8e6e0" }}
           >
-            <div className="text-[16px] font-semibold leading-none min-[900px]:text-[22px]" style={{ color: "#2B3A6B" }}>{kpis.hosting}</div>
-            <div className="mt-0.5 text-[9px] leading-tight min-[900px]:mt-1 min-[900px]:text-[10px]" style={{ color: "#999" }}>
-              <span className="min-[900px]:hidden">公開中</span>
-              <span className="hidden min-[900px]:inline">公開中イベント</span>
+            <div className="text-[16px] font-semibold leading-none min-[1100px]:text-[22px]" style={{ color: "#2B3A6B" }}>{kpis.hosting}</div>
+            <div className="mt-0.5 text-[9px] leading-tight min-[1100px]:mt-1 min-[1100px]:text-[10px]" style={{ color: "#999" }}>
+              <span className="min-[1100px]:hidden">公開中</span>
+              <span className="hidden min-[1100px]:inline">公開中イベント</span>
             </div>
           </div>
           <div
-            className="rounded-[10px] px-3 py-2 shadow-[0_2px_8px_rgba(0,0,0,0.04)] min-[900px]:px-3.5 min-[900px]:py-3"
+            className="rounded-[10px] px-3 py-2 shadow-[0_2px_8px_rgba(0,0,0,0.04)] min-[1100px]:px-3.5 min-[1100px]:py-3"
             style={{ background: "#fff", border: "0.5px solid #e8e6e0" }}
           >
-            <div className="text-[16px] font-semibold leading-none min-[900px]:text-[22px]" style={{ color: "#b0b0b0" }}>{draftCount}</div>
-            <div className="mt-0.5 text-[9px] min-[900px]:mt-1 min-[900px]:text-[10px]" style={{ color: "#999" }}>下書き</div>
+            <div className="text-[16px] font-semibold leading-none min-[1100px]:text-[22px]" style={{ color: "#b0b0b0" }}>{draftCount}</div>
+            <div className="mt-0.5 text-[9px] min-[1100px]:mt-1 min-[1100px]:text-[10px]" style={{ color: "#999" }}>下書き</div>
           </div>
           <div
-            className="rounded-[10px] px-3 py-2 shadow-[0_2px_8px_rgba(0,0,0,0.04)] min-[900px]:px-3.5 min-[900px]:py-3"
+            className="rounded-[10px] px-3 py-2 shadow-[0_2px_8px_rgba(0,0,0,0.04)] min-[1100px]:px-3.5 min-[1100px]:py-3"
             style={{ background: "#fff", border: "0.5px solid #e8e6e0" }}
           >
-            <div className="text-[16px] font-semibold leading-none min-[900px]:text-[22px]" style={{ color: "#b0b0b0" }}>{kpis.recruitingPublic}</div>
-            <div className="mt-0.5 text-[9px] leading-tight min-[900px]:mt-1 min-[900px]:text-[10px]" style={{ color: "#999" }}>
+            <div className="text-[16px] font-semibold leading-none min-[1100px]:text-[22px]" style={{ color: "#b0b0b0" }}>{kpis.recruitingPublic}</div>
+            <div className="mt-0.5 text-[9px] leading-tight min-[1100px]:mt-1 min-[1100px]:text-[10px]" style={{ color: "#999" }}>
               ボランティア募集中
             </div>
           </div>
           <Link
             href="/organizer/messages"
-            className="block rounded-[10px] px-3 py-2 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition-opacity active:opacity-85 min-[900px]:px-3.5 min-[900px]:py-3"
+            className="block rounded-[10px] px-3 py-2 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition-opacity active:opacity-85 min-[1100px]:px-3.5 min-[1100px]:py-3"
             style={{ background: "#fff", border: "0.5px solid #e8e6e0" }}
           >
-            <div className="text-[16px] font-semibold leading-none min-[900px]:text-[22px]" style={{ color: "#E8708A" }}>{kpis.unreadMessages}</div>
-            <div className="mt-0.5 text-[9px] leading-tight min-[900px]:mt-1 min-[900px]:text-[10px]" style={{ color: "#999" }}>
+            <div className="text-[16px] font-semibold leading-none min-[1100px]:text-[22px]" style={{ color: "#E8708A" }}>{kpis.unreadMessages}</div>
+            <div className="mt-0.5 text-[9px] leading-tight min-[1100px]:mt-1 min-[1100px]:text-[10px]" style={{ color: "#999" }}>
               メッセージ 未読
             </div>
           </Link>
@@ -525,19 +525,19 @@ export default function OrganizerDashboardClient() {
 
         <OrganizerCreateSplitButton />
 
-        <div className="grid gap-2 min-[900px]:grid-cols-2 min-[900px]:gap-4 min-[900px]:items-stretch">
+        <div className="grid gap-2 min-[1100px]:grid-cols-2 min-[1100px]:gap-4 min-[1100px]:items-stretch">
         {/* 最近のイベント */}
-        <div className="overflow-hidden rounded-[10px] shadow-[0_2px_8px_rgba(0,0,0,0.04)] min-[900px]:flex min-[900px]:min-h-0 min-[900px]:flex-col min-[900px]:rounded-[12px]" style={{ background: "#fff", border: "0.5px solid #e8e6e0" }}>
-          <div className="flex items-center justify-between px-3 py-2 min-[900px]:px-3.5 min-[900px]:py-2.5" style={{ borderBottom: "0.5px solid #e8e6e0" }}>
+        <div className="overflow-hidden rounded-[10px] shadow-[0_2px_8px_rgba(0,0,0,0.04)] min-[1100px]:flex min-[1100px]:min-h-0 min-[1100px]:flex-col min-[1100px]:rounded-[12px]" style={{ background: "#fff", border: "0.5px solid #e8e6e0" }}>
+          <div className="flex items-center justify-between px-3 py-2 min-[1100px]:px-3.5 min-[1100px]:py-2.5" style={{ borderBottom: "0.5px solid #e8e6e0" }}>
             <div className="text-[11px] font-medium" style={{ color: "#1a1a1a" }}>最近のイベント</div>
             <Link href="/organizer/events" className="text-[10px]" style={{ color: "#2B3A6B", opacity: 0.7 }}>すべて見る →</Link>
           </div>
           {recentEvents.length === 0 ? (
-            <div className="px-3 py-5 text-center min-[900px]:px-3.5 min-[900px]:py-8">
-              <div className="text-[11px] min-[900px]:text-[12px]" style={{ color: "#bbb" }}>イベントはまだありません</div>
+            <div className="px-3 py-5 text-center min-[1100px]:px-3.5 min-[1100px]:py-8">
+              <div className="text-[11px] min-[1100px]:text-[12px]" style={{ color: "#bbb" }}>イベントはまだありません</div>
               <Link
                 href="/organizer/events/new"
-                className="mt-2 inline-block rounded-[10px] px-3.5 py-1.5 text-[11px] font-medium text-white min-[900px]:mt-3 min-[900px]:px-4 min-[900px]:py-2"
+                className="mt-2 inline-block rounded-[10px] px-3.5 py-1.5 text-[11px] font-medium text-white min-[1100px]:mt-3 min-[1100px]:px-4 min-[1100px]:py-2"
                 style={{ background: "#6BBF3E" }}
               >
                 作成する
@@ -552,23 +552,23 @@ export default function OrganizerDashboardClient() {
                   <Link
                     key={event.id}
                     href={`/organizer/events/${event.id}`}
-                    className="flex items-center gap-2.5 px-3 py-2 transition-opacity active:opacity-80 min-[900px]:gap-3 min-[900px]:px-3.5 min-[900px]:py-2.5"
+                    className="flex items-center gap-2.5 px-3 py-2 transition-opacity active:opacity-80 min-[1100px]:gap-3 min-[1100px]:px-3.5 min-[1100px]:py-2.5"
                     style={{
                       borderBottom: isLast ? "none" : "0.5px solid #e8e6e0",
                     }}
                   >
                     <div
-                      className="flex h-[30px] w-[30px] shrink-0 flex-col items-center justify-center rounded-[6px] min-[900px]:h-[34px] min-[900px]:w-[34px] min-[900px]:rounded-[7px]"
+                      className="flex h-[30px] w-[30px] shrink-0 flex-col items-center justify-center rounded-[6px] min-[1100px]:h-[34px] min-[1100px]:w-[34px] min-[1100px]:rounded-[7px]"
                       style={{ background: "#EEF4FB" }}
                     >
-                      <span className="text-[13px] font-medium leading-none min-[900px]:text-[14px]" style={{ color: "#2B3A6B" }}>{day}</span>
+                      <span className="text-[13px] font-medium leading-none min-[1100px]:text-[14px]" style={{ color: "#2B3A6B" }}>{day}</span>
                       <span className="text-[7px]" style={{ color: "#2B3A6B", opacity: 0.6 }}>{month}</span>
                     </div>
                     <span className="min-w-0 flex-1 truncate text-[11px] font-medium" style={{ color: "#1a1a1a" }}>
                       {event.title}
                     </span>
                     <span
-                      className="shrink-0 rounded-[8px] px-1.5 py-0.5 text-[9px] min-[900px]:rounded-[10px] min-[900px]:px-2"
+                      className="shrink-0 rounded-[8px] px-1.5 py-0.5 text-[9px] min-[1100px]:rounded-[10px] min-[1100px]:px-2"
                       style={
                         event.status === "public"
                           ? { background: "#EAF6DE", color: "#3a7a10" }
@@ -585,16 +585,16 @@ export default function OrganizerDashboardClient() {
         </div>
 
         {/* ボランティア募集 */}
-        <div className="overflow-hidden rounded-[10px] shadow-[0_2px_8px_rgba(0,0,0,0.04)] min-[900px]:mt-0 min-[900px]:flex min-[900px]:min-h-0 min-[900px]:flex-col min-[900px]:rounded-[12px]" style={{ background: "#fff", border: "0.5px solid #e8e6e0" }}>
-          <div className="flex items-center justify-between px-3 py-2 min-[900px]:px-3.5 min-[900px]:py-2.5" style={{ borderBottom: "0.5px solid #e8e6e0" }}>
+        <div className="overflow-hidden rounded-[10px] shadow-[0_2px_8px_rgba(0,0,0,0.04)] min-[1100px]:mt-0 min-[1100px]:flex min-[1100px]:min-h-0 min-[1100px]:flex-col min-[1100px]:rounded-[12px]" style={{ background: "#fff", border: "0.5px solid #e8e6e0" }}>
+          <div className="flex items-center justify-between px-3 py-2 min-[1100px]:px-3.5 min-[1100px]:py-2.5" style={{ borderBottom: "0.5px solid #e8e6e0" }}>
             <div className="text-[11px] font-medium" style={{ color: "#1a1a1a" }}>ボランティア募集</div>
             <Link href="/organizer/recruitments" className="text-[10px]" style={{ color: "#2B3A6B", opacity: 0.7 }}>すべて見る →</Link>
           </div>
-          <div className="flex items-center justify-between gap-2 px-3 py-2.5 min-[900px]:flex min-[900px]:flex-1 min-[900px]:flex-col min-[900px]:justify-center min-[900px]:px-3.5 min-[900px]:py-4 min-[900px]:text-center">
+          <div className="flex items-center justify-between gap-2 px-3 py-2.5 min-[1100px]:flex min-[1100px]:flex-1 min-[1100px]:flex-col min-[1100px]:justify-center min-[1100px]:px-3.5 min-[1100px]:py-4 min-[1100px]:text-center">
             <p className="text-[11px]" style={{ color: "#bbb" }}>募集中の活動はありません</p>
             <Link
               href="/organizer/recruitments/new"
-              className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium transition-colors min-[900px]:hidden"
+              className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium transition-colors min-[1100px]:hidden"
               style={{ color: "#6BBF3E" }}
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6BBF3E" strokeWidth={2.5} strokeLinecap="round" aria-hidden>
@@ -606,7 +606,7 @@ export default function OrganizerDashboardClient() {
           </div>
           <Link
             href="/organizer/recruitments/new"
-            className="hidden items-center justify-center gap-1.5 px-3.5 py-2.5 text-[11px] font-medium transition-colors min-[900px]:flex"
+            className="hidden items-center justify-center gap-1.5 px-3.5 py-2.5 text-[11px] font-medium transition-colors min-[1100px]:flex"
             style={{ borderTop: "0.5px solid #e8e6e0", color: "#6BBF3E" }}
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6BBF3E" strokeWidth={2.5} strokeLinecap="round" aria-hidden>

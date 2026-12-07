@@ -40,7 +40,7 @@ function CardCoverImage({ imageUrl, alt }: { imageUrl: string | null; alt: strin
         src={url}
         alt={alt}
         fill
-        sizes="(min-width: 1200px) 220px, (min-width: 900px) 25vw, 45vw"
+        sizes="(min-width: 1200px) 220px, (min-width: 1100px) 25vw, 45vw"
         className={className}
         onError={() => setFailed(true)}
       />

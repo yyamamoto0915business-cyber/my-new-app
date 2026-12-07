@@ -223,11 +223,11 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
   }
 
   const field =
-    "h-11 w-full rounded-[12px] border border-[#dfe6e0] bg-white px-3.5 text-[16px] text-[#1f2f26] outline-none transition focus:border-[#c9a54e] focus:ring-2 focus:ring-[#f3e6bf] min-[900px]:text-[14.5px]";
+    "h-11 w-full rounded-[12px] border border-[#dfe6e0] bg-white px-3.5 text-[16px] text-[#1f2f26] outline-none transition focus:border-[#c9a54e] focus:ring-2 focus:ring-[#f3e6bf] min-[1100px]:text-[14.5px]";
 
   return (
     <form
-      className="space-y-3 min-[900px]:space-y-4"
+      className="space-y-3 min-[1100px]:space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
         void save();
@@ -235,7 +235,7 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
     >
       {/* 基本 */}
       <Card icon={<Store className="size-4" aria-hidden />} title="基本" note="公開ページの一番上に出ます" summary={name.trim() ? [name.trim(), category.trim()].filter(Boolean).join("・") : ""}>
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 min-[900px]:grid-cols-[repeat(2,minmax(0,1fr))]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 min-[1100px]:grid-cols-[repeat(2,minmax(0,1fr))]">
           <Field label={nameLabel} required>
             <input type="text" value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} className={field} />
           </Field>
@@ -249,7 +249,7 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
               className={field}
             />
           </Field>
-          <div className="min-[900px]:col-span-2">
+          <div className="min-[1100px]:col-span-2">
             <Field label="ひとこと（キャッチコピー）" hint="店名のすぐ下に出ます" count={tagline.length} max={120} goal={40}>
               <AutoGrow value={tagline} onChange={setTagline} placeholder="例：朝6時から使える、アーケード内のコワーキングスペース" maxLength={120} minRows={1} singleLine />
             </Field>
@@ -263,7 +263,7 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
         title="写真"
         note={`1枚目がカバーになります・${photos.length}/${MAX_PHOTOS}枚`}
       >
-        <ul className="grid grid-cols-2 gap-2.5 tablet:grid-cols-4 min-[900px]:grid-cols-6">
+        <ul className="grid grid-cols-2 gap-2.5 tablet:grid-cols-4 min-[1100px]:grid-cols-6">
           {photos.map((src, i) => (
             <li key={src + i} className="flex min-w-0 flex-col gap-1.5">
               <div className={cn("group relative aspect-square overflow-hidden rounded-[14px] border bg-[#eef2ec]", i === 0 ? "border-[#d9bc6e] ring-2 ring-[#f3e6bf]" : "border-[#e3e8e2]")}>
@@ -295,7 +295,7 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
                     className="flex h-7 min-w-0 items-center justify-center gap-0.5 rounded-full bg-white/90 px-2 text-[11px] font-bold text-[#173f2c] shadow"
                   >
                     <Star className="size-3.5 shrink-0" aria-hidden />
-                    <span className="hidden truncate min-[900px]:inline">カバーに</span>
+                    <span className="hidden truncate min-[1100px]:inline">カバーに</span>
                   </button>
                 ) : null}
                 <button type="button" onClick={() => move(i, 1)} disabled={i === photos.length - 1} aria-label="後ろへ" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white/90 text-[#173f2c] shadow disabled:opacity-0">
@@ -310,7 +310,7 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
                 maxLength={MAX_PHOTO_CAPTION}
                 placeholder="一言を入れる"
                 aria-label={`写真${i + 1}の一言`}
-                className="h-9 w-full min-w-0 rounded-[10px] border border-[#e3e8e2] bg-[#fafbf9] px-2.5 text-[16px] text-[#1f2f26] outline-none placeholder:text-[#b4bdb6] focus:border-[#c9a54e] focus:bg-white min-[900px]:text-[12.5px]"
+                className="h-9 w-full min-w-0 rounded-[10px] border border-[#e3e8e2] bg-[#fafbf9] px-2.5 text-[16px] text-[#1f2f26] outline-none placeholder:text-[#b4bdb6] focus:border-[#c9a54e] focus:bg-white min-[1100px]:text-[12.5px]"
               />
             </li>
           ))}
@@ -358,7 +358,7 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
 
       {/* 営業・場所 */}
       <Card icon={<Clock className="size-4" aria-hidden />} title="営業・場所" note="公開ページの「ひと目で分かる情報」に出ます" summary={isKitchen ? "" : hoursLabel.trim()}>
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 min-[900px]:grid-cols-[repeat(2,minmax(0,1fr))]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 min-[1100px]:grid-cols-[repeat(2,minmax(0,1fr))]">
           {!isKitchen ? (
             <Field label="営業時間" hint="「10:00〜18:00」のように書くと、営業中かどうかが自動で出ます">
               <input type="text" value={hoursLabel} onChange={(e) => setHoursLabel(e.target.value)} placeholder="例：10:00〜18:00（火曜定休）" maxLength={40} className={field} />
@@ -413,7 +413,7 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
       {/* 保存の帯（変えたところがあるときだけ、下についてくる） */}
       <div
         className={cn(
-          "sticky bottom-[calc(10px+env(safe-area-inset-bottom,0px))] z-20 transition-all min-[900px]:bottom-3",
+          "sticky bottom-[calc(10px+env(safe-area-inset-bottom,0px))] z-20 transition-all min-[1100px]:bottom-3",
           dirty || saving || error || savedFlash ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0",
         )}
         aria-live="polite"
@@ -459,29 +459,29 @@ function Card({
   const [open, setOpen] = useState(!summary);
   const closed = collapsible && !open;
   return (
-    <section className="rounded-[18px] border border-[#e3e8e2] bg-white p-3.5 shadow-[0_2px_10px_rgba(22,56,40,0.04)] min-[900px]:rounded-[20px] min-[900px]:p-5">
-      <div className={cn("flex items-center gap-2", closed ? "max-[899px]:mb-0" : "", "mb-2.5 min-[900px]:mb-3")}>
+    <section className="rounded-[18px] border border-[#e3e8e2] bg-white p-3.5 shadow-[0_2px_10px_rgba(22,56,40,0.04)] min-[1100px]:rounded-[20px] min-[1100px]:p-5">
+      <div className={cn("flex items-center gap-2", closed ? "max-[1099px]:mb-0" : "", "mb-2.5 min-[1100px]:mb-3")}>
         <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#fbf5e3] text-[#b0913f]">{icon}</span>
         <div className="min-w-0 flex-1">
           <h3 className="text-[14.5px] font-bold text-[#163828]">{title}</h3>
           {closed && summary ? (
-            <p className="truncate text-[12px] font-semibold text-[#2f6b47] min-[900px]:hidden">✓ {summary}</p>
+            <p className="truncate text-[12px] font-semibold text-[#2f6b47] min-[1100px]:hidden">✓ {summary}</p>
           ) : null}
-          {note ? <p className={cn("truncate text-[11.5px] text-[#8a968c]", closed && "max-[899px]:hidden")}>{note}</p> : null}
+          {note ? <p className={cn("truncate text-[11.5px] text-[#8a968c]", closed && "max-[1099px]:hidden")}>{note}</p> : null}
         </div>
         {collapsible ? (
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={!closed}
-            className="flex h-9 shrink-0 items-center gap-0.5 rounded-full px-2.5 text-[12px] font-bold text-[#1f5e3a] min-[900px]:hidden"
+            className="flex h-9 shrink-0 items-center gap-0.5 rounded-full px-2.5 text-[12px] font-bold text-[#1f5e3a] min-[1100px]:hidden"
           >
             {closed ? "直す" : "閉じる"}
             <ChevronDown className={cn("size-4 transition", !closed && "rotate-180")} aria-hidden />
           </button>
         ) : null}
       </div>
-      <div className={cn(closed && "max-[899px]:hidden")}>{children}</div>
+      <div className={cn(closed && "max-[1099px]:hidden")}>{children}</div>
     </section>
   );
 }
@@ -534,7 +534,7 @@ function AutoGrow({
       onKeyDown={singleLine ? (e) => e.key === "Enter" && e.preventDefault() : undefined}
       placeholder={placeholder}
       maxLength={maxLength}
-      className="block w-full resize-none overflow-hidden rounded-[12px] border border-[#dfe6e0] bg-white px-3.5 py-2.5 text-[16px] leading-relaxed text-[#1f2f26] outline-none transition focus:border-[#c9a54e] focus:ring-2 focus:ring-[#f3e6bf] min-[900px]:text-[14.5px]"
+      className="block w-full resize-none overflow-hidden rounded-[12px] border border-[#dfe6e0] bg-white px-3.5 py-2.5 text-[16px] leading-relaxed text-[#1f2f26] outline-none transition focus:border-[#c9a54e] focus:ring-2 focus:ring-[#f3e6bf] min-[1100px]:text-[14.5px]"
     />
   );
 }

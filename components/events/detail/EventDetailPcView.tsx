@@ -42,7 +42,7 @@ export function EventDetailPcView({
   const { recruitment, hasRecruitment } = useEventVolunteerRecruitment(eventId);
 
   return (
-    <div className="hidden min-[900px]:block">
+    <div className="hidden min-[1100px]:block">
       <div className="grid grid-cols-1 items-start gap-0 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 pr-6">
           <div className="overflow-hidden rounded-2xl border border-[#e8edd8] bg-white shadow-[0_1px_4px_rgba(44,42,40,0.05)]">

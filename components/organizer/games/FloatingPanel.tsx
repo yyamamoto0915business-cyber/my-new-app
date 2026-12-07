@@ -38,7 +38,7 @@ const SHEET_CSS = `
 function useIsPhone() {
   const [phone, setPhone] = useState(false);
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 899px)");
+    const mq = window.matchMedia("(max-width: 1099px)");
     const update = () => setPhone(mq.matches);
     update();
     mq.addEventListener("change", update);

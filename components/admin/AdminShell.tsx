@@ -185,7 +185,7 @@ export function AdminShell({
   return (
     <div className="mg-admin min-h-screen-dvh" style={{ background: "#f7f6f2" }}>
       <div
-        className="sticky top-0 z-[90] flex items-center justify-between gap-3 px-4 py-2 text-[12px] font-semibold tracking-[0.06em] min-[900px]:top-[var(--mg-pc-top-nav-h,52px)]"
+        className="sticky top-0 z-[90] flex items-center justify-between gap-3 px-4 py-2 text-[12px] font-semibold tracking-[0.06em] min-[1100px]:top-[var(--mg-pc-top-nav-h,52px)]"
         style={{ background: "#173f2c", color: "#f6ebc8" }}
       >
         <div className="flex items-center gap-2">
@@ -235,7 +235,7 @@ export function AdminShell({
           className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl shadow-sm ring-1 ring-[#e6e2d6] lg:ml-3"
           style={{ background: "#f4faf6" }}
         >
-          <main className="flex-1 overflow-x-hidden px-3 py-3 pb-[calc(84px+env(safe-area-inset-bottom,0px))] md:px-5 md:py-4 min-[900px]:pb-4">
+          <main className="flex-1 overflow-x-hidden px-3 py-3 pb-[calc(84px+env(safe-area-inset-bottom,0px))] md:px-5 md:py-4 min-[1100px]:pb-4">
             {children}
           </main>
         </div>

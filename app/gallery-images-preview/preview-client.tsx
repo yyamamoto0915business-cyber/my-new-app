@@ -74,7 +74,7 @@ export function GalleryImagesPreviewClient() {
 
       <div className={frameClass}>
         {tab === "create" ? (
-          <div className="space-y-3 p-4 min-[900px]:p-6">
+          <div className="space-y-3 p-4 min-[1100px]:p-6">
             <div>
               <p className="mb-2 text-[13px] font-semibold text-[#4a4844]">
                 アイキャッチ画像 <span className="text-[11px] font-normal text-[#8a8680]">任意</span>
@@ -127,7 +127,7 @@ export function GalleryImagesPreviewClient() {
         ) : null}
 
         {tab === "detail" ? (
-          <div className="p-4 min-[900px]:p-6">
+          <div className="p-4 min-[1100px]:p-6">
             <p className="mb-3 text-[12px] font-medium text-[#8a8680]">
               詳細ヒーロー（サムネをタップで切り替え）
             </p>
@@ -155,7 +155,7 @@ export function GalleryImagesPreviewClient() {
         ) : null}
 
         {tab === "list" ? (
-          <div className="p-4 min-[900px]:p-6">
+          <div className="p-4 min-[1100px]:p-6">
             <p className="mb-3 text-[12px] font-medium text-[#8a8680]">
               検索・一覧カード（代表画像のみ）
             </p>

@@ -61,7 +61,7 @@ export function MachiPcHero({
         fill
         priority
         className="object-cover object-[88%_center]"
-        sizes="(min-width: 900px) 1280px, 100vw"
+        sizes="(min-width: 1100px) 1280px, 100vw"
       />
       <div
         className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#f7f4f0]/96 via-[#f7f4f0]/70 to-transparent"
