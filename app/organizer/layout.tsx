@@ -5,6 +5,7 @@ import { OrganizerMainChrome } from "@/components/organizer/OrganizerMainChrome"
 import { OrganizerRoleGate } from "@/components/organizer/OrganizerRoleGate";
 import { OrganizerTeamReturnBar } from "@/components/organizer/team/OrganizerTeamReturnBar";
 import { OrganizerProSyncer } from "@/components/organizer/OrganizerProSyncer";
+import { TapToPayAwareness } from "@/components/organizer/tap-to-pay/TapToPayAwareness";
 import { OrganizerRegisteredProvider } from "@/components/organizer/OrganizerRegistrationGate";
 import { getOrganizerNavState } from "@/lib/organizer/get-organizer-nav-state";
 import { getDeveloperAdminContext } from "@/lib/admin-auth";
@@ -52,6 +53,7 @@ export default async function OrganizerLayout({
   return (
     <div className="org-workspace-shell flex min-h-0 flex-col bg-[#f9f9f7] [--mg-organizer-subheader-h:44px] min-[900px]:mt-[var(--mg-pc-top-nav-h)] min-[900px]:min-h-[calc(100dvh-var(--mg-pc-top-nav-h))]">
       <OrganizerProSyncer plan={organizerNavPlan(organizerRegistered, planTier)} />
+      <TapToPayAwareness />
       {/*
         モバイルサブヘッダー（上部ヘッダーの下に sticky）。
         登録済みの主催者は下部ナビと運営ページで行き来するので、タブ帯は出さない。

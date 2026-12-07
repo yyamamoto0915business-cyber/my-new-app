@@ -291,6 +291,29 @@ export async function POST(request: NextRequest) {
         break;
       }
 
+      // iPhone のタッチ決済：承認されなかった → 主催者に知らせる（アプリを閉じて結果を見ていなくても分かるように。Apple の決まり 5.12）
+      case "payment_intent.payment_failed": {
+        const pi = event.data.object as Stripe.PaymentIntent;
+        if (pi.metadata?.type === POS_TAP_PAYMENT_TYPE) {
+          const { data: sale } = await supabase
+            .from("pos_sales")
+            .select("organizer_id, total_yen")
+            .eq("stripe_payment_intent_id", pi.id)
+            .maybeSingle();
+          const row = sale as { organizer_id: string; total_yen: number } | null;
+          if (row) {
+            const { notifyOrganizerTeam } = await import("@/lib/organizer/notify-team");
+            const reason = pi.last_payment_error?.message ? `（${pi.last_payment_error.message}）` : "";
+            await notifyOrganizerTeam(row.organizer_id, {
+              title: `iPhone のタッチ決済が承認されませんでした（¥${row.total_yen.toLocaleString("ja-JP")}）`,
+              body: `お客様のカードが承認されませんでした${reason}。お会計がまだなら、ほかの払い方をお願いしてください。`,
+              link: "/organizer/pos",
+            });
+          }
+        }
+        break;
+      }
+
       case "customer.subscription.created":
       case "customer.subscription.updated": {
         const sub = event.data.object as Stripe.Subscription;

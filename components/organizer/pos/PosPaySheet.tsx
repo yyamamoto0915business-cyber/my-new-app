@@ -31,6 +31,8 @@ export function PosPaySheet(
         /** カードタッチ：うまくいかなかったときの説明と、もう一度かざす */
         tapProblem?: string | null;
         tapRunning?: boolean;
+        /** 会計中の段階（準備中・かざす・処理中）と準備の進み具合 */
+        tapStage?: { stage: string | null; progress: number | null } | null;
         onRetry?: () => void;
         /** 領収書を作るための会計 ID（読み取れなかったときも領収書を渡せるように） */
         saleId?: string;
@@ -127,10 +129,29 @@ export function PosPaySheet(
                 <span className="mt-8 flex h-28 w-28 items-center justify-center rounded-full bg-white shadow-[0_10px_30px_rgba(22,56,40,0.08)]">
                   <Nfc className="h-14 w-14 text-[#173f2c]" aria-hidden />
                 </span>
-                <p className="mt-4 text-[16px] font-bold text-[#163828]">この iPhone に、カードかスマホをかざしてもらう</p>
-                <p className="mt-1 text-[13px] leading-relaxed text-[#5f6d64]">
-                  Visa・Mastercard などのタッチ決済。Suica・iD・QUICPay は使えません
-                </p>
+                {props.tapStage?.stage === "preparing" || props.tapStage?.stage === "updating" ? (
+                  <>
+                    <p className="mt-4 text-[16px] font-bold text-[#163828]">iPhone のタッチ決済を準備しています…</p>
+                    <p className="mt-1 text-[13px] leading-relaxed text-[#5f6d64]">もうすぐ使えます。このままお待ちください</p>
+                    {props.tapStage.progress != null ? (
+                      <div className="mt-3 h-2 w-full max-w-[260px] overflow-hidden rounded-full bg-[#e3ece5]">
+                        <div className="h-full rounded-full bg-[#2d7a4f]" style={{ width: `${Math.max(4, Math.round(props.tapStage.progress * 100))}%` }} />
+                      </div>
+                    ) : null}
+                  </>
+                ) : props.tapStage?.stage === "processing" ? (
+                  <>
+                    <p className="mt-4 text-[16px] font-bold text-[#163828]">お支払いを処理しています…</p>
+                    <p className="mt-1 text-[13px] leading-relaxed text-[#5f6d64]">結果が出るまで、そのままお待ちください</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="mt-4 text-[16px] font-bold text-[#163828]">この iPhone に、カードかスマホをかざしてもらう</p>
+                    <p className="mt-1 text-[13px] leading-relaxed text-[#5f6d64]">
+                      Visa・Mastercard などのタッチ決済。Suica・iD・QUICPay は使えません
+                    </p>
+                  </>
+                )}
                 {props.tapProblem ? (
                   <div className="mt-4 w-full max-w-[420px] rounded-[14px] border border-[#f0d6c4] bg-[#fff8f3] px-4 py-3 text-left">
                     <p className="text-[13px] leading-relaxed text-[#8a3f1c]">{props.tapProblem}</p>

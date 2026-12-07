@@ -4,7 +4,7 @@ import { getOrganizerAccess } from "@/lib/organizer/team";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight, Crown, HelpCircle, Landmark, UserRound, UsersRound } from "lucide-react";
+import { ChevronRight, Crown, HelpCircle, Landmark, UserRound, UsersRound, CreditCard } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useSupabaseUser } from "@/hooks/use-supabase-user";
 import { ProfileBannerAvatar } from "@/components/profile/profile-banner-avatar";
@@ -371,6 +371,12 @@ export function OrganizerSettingsMobileView({
                   ? { label: "設定済み", tone: "ok" }
                   : { label: receiving ?? "未設定", tone: "warn" }
             }
+          />
+          <SettingRow
+            href="/organizer/settings/tap-to-pay"
+            icon={<CreditCard className="h-4 w-4" />}
+            title="iPhone のタッチ決済"
+            sub="有効にする・かざし方を見る"
           />
           <SettingRow
             href="/organizer/settings/account"

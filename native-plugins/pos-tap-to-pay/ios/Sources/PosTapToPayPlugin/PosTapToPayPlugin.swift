@@ -16,7 +16,8 @@ public class PosTapToPayPlugin: CAPPlugin, CAPBridgedPlugin, DiscoveryDelegate, 
         CAPPluginMethod(name: "isSupported", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "collect", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cancel", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "showHowToTap", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "showHowToTap", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "prepare", returnType: CAPPluginReturnPromise)
     ]
 
     private var tokenProvider: WebViewTokenProvider?
@@ -41,6 +42,11 @@ public class PosTapToPayPlugin: CAPPlugin, CAPBridgedPlugin, DiscoveryDelegate, 
                 return
             }
             self.ensureInitialized(origin: originUrl)
+            // Apple の決まり 1.4：iOS 17.6 より前は「iOS を新しくしてください」と案内する
+            if !Self.osIsNewEnough {
+                call.resolve(["supported": false, "reason": "os_update"])
+                return
+            }
             let result = Terminal.shared.supportsReaders(of: .tapToPay, discoveryMethod: .tapToPay, simulated: false)
             switch result {
             case .success:
@@ -76,6 +82,63 @@ public class PosTapToPayPlugin: CAPPlugin, CAPBridgedPlugin, DiscoveryDelegate, 
         }
     }
 
+    // MARK: - 前もって準備する・有効にする
+
+    /// アプリを開いたとき・前に戻ってきたとき・設定の「有効にする」で呼ぶ（Apple の決まり 1.5・3.5・3.6）。
+    /// 引数：origin、locationId、onBehalfOf、merchantDisplayName、tosAcceptancePermitted（true のときだけ Apple の規約の画面を出してよい＝管理者）
+    /// 結果：connected と、つながらなかったときの code（tos_not_accepted・tos_canceled・os_update・banned・busy・failed）
+    @objc func prepare(_ call: CAPPluginCall) {
+        guard let origin = call.getString("origin"), let originUrl = URL(string: origin), originUrl.scheme == "https",
+              let locationId = call.getString("locationId"), !locationId.isEmpty else {
+            call.reject("origin and locationId are required")
+            return
+        }
+        guard Self.osIsNewEnough else {
+            call.resolve(["connected": false, "code": "os_update"])
+            return
+        }
+        let onBehalfOf = call.getString("onBehalfOf")
+        let merchantName = call.getString("merchantDisplayName")
+        let tosPermitted = call.getBool("tosAcceptancePermitted") ?? false
+        DispatchQueue.main.async {
+            guard !self.busy else {
+                call.resolve(["connected": Terminal.isInitialized() && Terminal.shared.connectionStatus == .connected, "code": "busy"])
+                return
+            }
+            self.busy = true
+            self.ensureInitialized(origin: originUrl)
+            Task { @MainActor in
+                defer { self.busy = false }
+                do {
+                    try await self.connectIfNeeded(locationId: locationId, onBehalfOf: onBehalfOf, merchantName: merchantName, tosAcceptancePermitted: tosPermitted)
+                    self.notifyListeners("tapProgress", data: ["stage": "ready"])
+                    call.resolve(["connected": true])
+                } catch {
+                    call.resolve(["connected": false, "code": Self.code(for: error), "message": (error as NSError).localizedDescription])
+                }
+            }
+        }
+    }
+
+    /// Stripe のエラーを、ウェブで説明を分けるための短い印にする
+    private static func code(for error: Error) -> String {
+        let ns = error as NSError
+        guard ns.domain == "com.stripe-terminal" else { return "failed" }
+        switch ns.code {
+        case 3930: return "tos_not_accepted"   // SCPErrorTapToPayReaderTOSNotYetAccepted
+        case 2970: return "tos_canceled"       // SCPErrorTapToPayReaderTOSAcceptanceCanceled
+        case 2960: return "tos_icloud"    // iCloud へのサインインが必要
+        case 3920: return "banned"             // SCPErrorTapToPayReaderDeviceBanned
+        default: return "failed"
+        }
+    }
+
+    /// Tap to Pay on iPhone は iOS 17.6 以上で使う（Apple の決まり 1.4）
+    private static var osIsNewEnough: Bool {
+        let v = ProcessInfo.processInfo.operatingSystemVersion
+        return (v.majorVersion, v.minorVersion) >= (17, 6)
+    }
+
     // MARK: - カードを読む
 
     /// 引数：origin（MachiGlyph のサイト）、clientSecret（PaymentIntent）、locationId、onBehalfOf（主催者の Stripe アカウント）、merchantDisplayName
@@ -88,6 +151,7 @@ public class PosTapToPayPlugin: CAPPlugin, CAPBridgedPlugin, DiscoveryDelegate, 
         }
         let onBehalfOf = call.getString("onBehalfOf")
         let merchantName = call.getString("merchantDisplayName")
+        let tosPermitted = call.getBool("tosAcceptancePermitted") ?? false
 
         DispatchQueue.main.async {
             guard !self.busy else {
@@ -99,9 +163,15 @@ public class PosTapToPayPlugin: CAPPlugin, CAPBridgedPlugin, DiscoveryDelegate, 
             Task { @MainActor in
                 defer { self.busy = false }
                 do {
-                    try await self.connectIfNeeded(locationId: locationId, onBehalfOf: onBehalfOf, merchantName: merchantName)
+                    // 画面に「準備中 → かざす → 処理中」を出すための知らせ（Apple の決まり 5.7・5.8）
+                    if Terminal.shared.connectionStatus != .connected {
+                        self.notifyListeners("tapProgress", data: ["stage": "preparing"])
+                    }
+                    try await self.connectIfNeeded(locationId: locationId, onBehalfOf: onBehalfOf, merchantName: merchantName, tosAcceptancePermitted: tosPermitted)
                     let intent = try await self.retrieve(clientSecret: clientSecret)
+                    self.notifyListeners("tapProgress", data: ["stage": "reading"])
                     let collected = try await self.collectPaymentMethod(intent)
+                    self.notifyListeners("tapProgress", data: ["stage": "processing"])
                     let confirmed = try await self.confirm(collected)
                     call.resolve(["status": "paid", "paymentIntentId": confirmed.stripeId ?? ""])
                 } catch {
@@ -109,6 +179,7 @@ public class PosTapToPayPlugin: CAPPlugin, CAPBridgedPlugin, DiscoveryDelegate, 
                     let canceled = ns.domain == "com.stripe-terminal" && (ns.code == ErrorCode.canceled.rawValue)
                     call.resolve([
                         "status": canceled ? "canceled" : "failed",
+                        "code": Self.code(for: error),
                         "message": ns.localizedDescription,
                     ])
                 }
@@ -143,7 +214,7 @@ public class PosTapToPayPlugin: CAPPlugin, CAPBridgedPlugin, DiscoveryDelegate, 
     }
 
     @MainActor
-    private func connectIfNeeded(locationId: String, onBehalfOf: String?, merchantName: String?) async throws {
+    private func connectIfNeeded(locationId: String, onBehalfOf: String?, merchantName: String?, tosAcceptancePermitted: Bool) async throws {
         if Terminal.shared.connectionStatus == .connected { return }
         let config = try TapToPayDiscoveryConfigurationBuilder().build()
         let reader: Reader? = await withCheckedContinuation { (cont: CheckedContinuation<Reader?, Never>) in
@@ -159,11 +230,13 @@ public class PosTapToPayPlugin: CAPPlugin, CAPBridgedPlugin, DiscoveryDelegate, 
             }
         }
         guard let reader = reader else {
-            throw NSError(domain: "machiglyph.pos", code: 1, userInfo: [NSLocalizedDescriptionKey: "この iPhone ではカードタッチを始められませんでした"])
+            throw NSError(domain: "machiglyph.pos", code: 1, userInfo: [NSLocalizedDescriptionKey: "この iPhone では iPhone のタッチ決済を始められませんでした"])
         }
         let builder = TapToPayConnectionConfigurationBuilder(delegate: self, locationId: locationId)
         if let onBehalfOf = onBehalfOf, !onBehalfOf.isEmpty { builder.setOnBehalfOf(onBehalfOf) }
         if let merchantName = merchantName, !merchantName.isEmpty { builder.setMerchantDisplayName(merchantName) }
+        // Apple の規約に同意できるのは管理者だけ（Apple の決まり 3.8）。管理者でなければ規約の画面は出さず、tos_not_accepted で返す
+        builder.setTosAcceptancePermitted(tosAcceptancePermitted)
         let connectionConfig = try builder.build()
         try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
             Terminal.shared.connectReader(reader, connectionConfig: connectionConfig) { _, error in
@@ -200,7 +273,7 @@ public class PosTapToPayPlugin: CAPPlugin, CAPBridgedPlugin, DiscoveryDelegate, 
         }
     }
 
-    private static let unknown = NSError(domain: "machiglyph.pos", code: 0, userInfo: [NSLocalizedDescriptionKey: "カードタッチに失敗しました"])
+    private static let unknown = NSError(domain: "machiglyph.pos", code: 0, userInfo: [NSLocalizedDescriptionKey: "iPhone のタッチ決済に失敗しました"])
 
     // MARK: - DiscoveryDelegate
 
@@ -212,9 +285,16 @@ public class PosTapToPayPlugin: CAPPlugin, CAPBridgedPlugin, DiscoveryDelegate, 
 
     // MARK: - TapToPayReaderDelegate（画面は iPhone の仕組みが出すので、ここでは何もしない）
 
-    public func tapToPayReader(_ reader: Reader, didStartInstallingUpdate update: ReaderSoftwareUpdate, cancelable: Cancelable?) {}
-    public func tapToPayReader(_ reader: Reader, didReportReaderSoftwareUpdateProgress progress: Float) {}
-    public func tapToPayReader(_ reader: Reader, didFinishInstallingUpdate update: ReaderSoftwareUpdate?, error: Error?) {}
+    // 準備（はじめての設定・更新）の進み具合をウェブに知らせる（Apple の決まり 3.9.1）
+    public func tapToPayReader(_ reader: Reader, didStartInstallingUpdate update: ReaderSoftwareUpdate, cancelable: Cancelable?) {
+        notifyListeners("tapProgress", data: ["stage": "updating", "progress": 0])
+    }
+    public func tapToPayReader(_ reader: Reader, didReportReaderSoftwareUpdateProgress progress: Float) {
+        notifyListeners("tapProgress", data: ["stage": "updating", "progress": progress])
+    }
+    public func tapToPayReader(_ reader: Reader, didFinishInstallingUpdate update: ReaderSoftwareUpdate?, error: Error?) {
+        notifyListeners("tapProgress", data: ["stage": "updating", "progress": 1])
+    }
     public func tapToPayReader(_ reader: Reader, didRequestReaderInput inputOptions: ReaderInputOptions) {}
     public func tapToPayReader(_ reader: Reader, didRequestReaderDisplayMessage displayMessage: ReaderDisplayMessage) {}
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
@@ -43,12 +43,16 @@ import { PosPaySheet, type PosPayDone } from "@/components/organizer/pos/PosPayS
 import {
   cancelPosTap,
   collectPosTap,
+  getTapStage,
+  resetTapStage,
+  subscribeTapStage,
   hasSeenPosTapHowTo,
   isPosTapSupported,
   markPosTapHowToSeen,
   showPosTapHowTo,
 } from "@/lib/native/pos-tap-to-pay";
 import { MascotLoading } from "@/components/common/MascotLoading";
+import { TapHowToSheet } from "@/components/organizer/tap-to-pay/TapToPayEnableCard";
 
 type DayEvent = {
   id: string;
@@ -154,6 +158,8 @@ export function OrganizerPosPage() {
   const tapAvailable = posTapConfigured && tapSupported;
   /** かざし方の説明（Apple の画面を出せない古い iOS のとき、こちらで用意した説明を出す） */
   const [tapHowToFallback, setTapHowToFallback] = useState(false);
+  /** 会計中の段階（準備中・かざす・処理中）。Apple の決まり 5.7・5.8 */
+  const tapStage = useSyncExternalStore(subscribeTapStage, getTapStage, getTapStage);
   /** カードタッチがうまくいかなかったときの説明（もう一度かざせる） */
   const [tapProblem, setTapProblem] = useState<string | null>(null);
   const [tapRunning, setTapRunning] = useState(false);
@@ -583,6 +589,7 @@ export function OrganizerPosPage() {
   /** この iPhone でカードを読む。払えたらすぐ「終わりました」を出す（売上の記録は Stripe の知らせで付く） */
   async function runTap(pending: { saleId: string; payYen: number; points: PendingPoints | null }) {
     setTapProblem(null);
+    resetTapStage();
     setTapRunning(true);
     const result = await collectPosTap(pending.saleId);
     setTapRunning(false);
@@ -593,6 +600,14 @@ export function OrganizerPosPage() {
       setPointsHolder(null);
       setPendingTap(null);
       void loadSales(eventId);
+    } else if (result.code === "tos_not_accepted") {
+      setTapProblem("iPhone のタッチ決済がまだ有効になっていません。オーナーか管理者に「設定 → iPhone のタッチ決済」から有効にしてもらってください。いまはほかの払い方を使ってください。");
+    } else if (result.code === "tos_canceled" || result.code === "tos_icloud") {
+      setTapProblem(
+        result.code === "tos_icloud"
+          ? "Apple の利用規約に同意するには、この iPhone で Apple アカウントにサインインしてください。"
+          : "Apple の利用規約に同意すると、iPhone のタッチ決済が使えます。もう一度押して同意してください。"
+      );
     } else if (result.status === "canceled") {
       setTapProblem("カードの読み取りを止めました。もう一度かざすか、やめてください。");
     } else {
@@ -863,35 +878,7 @@ export function OrganizerPosPage() {
         </div>
       )}
 
-      {tapHowToFallback ? (
-        <div className="org-pos__howto" role="dialog" aria-modal="true" aria-labelledby="pos-howto-title">
-          <div className="org-pos__howto-card">
-            <p className="org-pos__howto-kicker">
-              <Nfc className="h-4 w-4" aria-hidden />
-              iPhone のタッチ決済
-            </p>
-            <h2 id="pos-howto-title">かざし方</h2>
-            <ol>
-              <li>
-                <strong>会計する</strong>
-                <span>金額を確かめて「会計する」を押すと、読み取りの画面が出ます。</span>
-              </li>
-              <li>
-                <strong>iPhone の上のほうにかざす</strong>
-                <span>お客様のカード、または Apple Pay などのスマホ・時計を、画面の上のふち近くに当ててもらいます。</span>
-              </li>
-              <li>
-                <strong>チェックが出るまでそのまま</strong>
-                <span>読み取れたら音とチェックで知らせます。暗証番号を求められたら、お客様に画面で入れてもらいます。</span>
-              </li>
-            </ol>
-            <p className="org-pos__howto-note">使えるのは Visa・Mastercard・JCB・American Express などのタッチ決済です。Suica・iD・QUICPay は使えません。</p>
-            <button type="button" className="org-pos__howto-close" onClick={() => setTapHowToFallback(false)}>
-              わかりました
-            </button>
-          </div>
-        </div>
-      ) : null}
+      {tapHowToFallback ? <TapHowToSheet onClose={() => setTapHowToFallback(false)} /> : null}
 
       {pendingTap ? (
         <PosPaySheet
@@ -899,6 +886,7 @@ export function OrganizerPosPage() {
           payYen={pendingTap.payYen}
           tapProblem={tapProblem}
           tapRunning={tapRunning}
+          tapStage={tapRunning ? tapStage : null}
           onRetry={() => void runTap(pendingTap)}
           saleId={pendingTap.saleId}
           cancelling={cancellingPending}
