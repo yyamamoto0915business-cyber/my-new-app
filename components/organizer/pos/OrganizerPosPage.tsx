@@ -40,7 +40,14 @@ import { planPointExchange } from "@/lib/pos/point-exchange";
 import { planPointDiscount, POINT_DISCOUNT_STEP, stepPointDiscount } from "@/lib/pos/point-discount";
 import { PosPointsScanModal, type PosPointsHolderView } from "@/components/organizer/pos/PosPointsScanModal";
 import { PosPaySheet, type PosPayDone } from "@/components/organizer/pos/PosPaySheet";
-import { cancelPosTap, collectPosTap, isPosTapSupported } from "@/lib/native/pos-tap-to-pay";
+import {
+  cancelPosTap,
+  collectPosTap,
+  hasSeenPosTapHowTo,
+  isPosTapSupported,
+  markPosTapHowToSeen,
+  showPosTapHowTo,
+} from "@/lib/native/pos-tap-to-pay";
 import { MascotLoading } from "@/components/common/MascotLoading";
 
 type DayEvent = {
@@ -145,6 +152,8 @@ export function OrganizerPosPage() {
   /** カードタッチは、この iPhone アプリで使えるときだけ（部品・対応 iPhone・Apple の許可） */
   const [tapSupported, setTapSupported] = useState(false);
   const tapAvailable = posTapConfigured && tapSupported;
+  /** かざし方の説明（Apple の画面を出せない古い iOS のとき、こちらで用意した説明を出す） */
+  const [tapHowToFallback, setTapHowToFallback] = useState(false);
   /** カードタッチがうまくいかなかったときの説明（もう一度かざせる） */
   const [tapProblem, setTapProblem] = useState<string | null>(null);
   const [tapRunning, setTapRunning] = useState(false);
@@ -558,6 +567,18 @@ export function OrganizerPosPage() {
     }
   }
 
+  /** かざし方の説明を出す（Apple の決まり：はじめてカードタッチを使う前に見せる。あとからも開ける） */
+  async function openTapHowTo() {
+    markPosTapHowToSeen();
+    const shown = await showPosTapHowTo();
+    if (!shown) setTapHowToFallback(true);
+  }
+
+  function chooseTap() {
+    setPaymentMethod("tap");
+    if (!hasSeenPosTapHowTo()) void openTapHowTo();
+  }
+
   /** この iPhone でカードを読む。払えたらすぐ「終わりました」を出す（売上の記録は Stripe の知らせで付く） */
   async function runTap(pending: { saleId: string; payYen: number; points: PendingPoints | null }) {
     setTapProblem(null);
@@ -839,6 +860,36 @@ export function OrganizerPosPage() {
           </button>
         </div>
       )}
+
+      {tapHowToFallback ? (
+        <div className="org-pos__howto" role="dialog" aria-modal="true" aria-labelledby="pos-howto-title">
+          <div className="org-pos__howto-card">
+            <p className="org-pos__howto-kicker">
+              <Nfc className="h-4 w-4" aria-hidden />
+              カードタッチ
+            </p>
+            <h2 id="pos-howto-title">かざし方</h2>
+            <ol>
+              <li>
+                <strong>会計する</strong>
+                <span>金額を確かめて「会計する」を押すと、読み取りの画面が出ます。</span>
+              </li>
+              <li>
+                <strong>iPhone の上のほうにかざす</strong>
+                <span>お客様のカード、または Apple Pay などのスマホ・時計を、画面の上のふち近くに当ててもらいます。</span>
+              </li>
+              <li>
+                <strong>チェックが出るまでそのまま</strong>
+                <span>読み取れたら音とチェックで知らせます。暗証番号を求められたら、お客様に画面で入れてもらいます。</span>
+              </li>
+            </ol>
+            <p className="org-pos__howto-note">使えるのは Visa・Mastercard・JCB・American Express などのタッチ決済です。Suica・iD・QUICPay は使えません。</p>
+            <button type="button" className="org-pos__howto-close" onClick={() => setTapHowToFallback(false)}>
+              わかりました
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {pendingTap ? (
         <PosPaySheet
@@ -1342,7 +1393,7 @@ export function OrganizerPosPage() {
                       <button
                         type="button"
                         className={cn("org-pos__pay-opt", paymentMethod === "tap" && "is-active")}
-                        onClick={() => setPaymentMethod("tap")}
+                        onClick={chooseTap}
                       >
                         <Nfc className="h-4 w-4" />
                         カードタッチ
@@ -1401,15 +1452,16 @@ export function OrganizerPosPage() {
 
                 {paymentMethod === "tap" && (
                   <div className="org-pos__tap-help">
-                    <p className="org-pos__tap-help-title">Visaなどを、このiPhoneにかざす決済です</p>
+                    <p className="org-pos__tap-help-title">お客様のカードやスマホを、このiPhoneにかざしてもらう決済です</p>
                     <p>
                       {posTapConfigured
-                        ? "ウェブで会計したあと、主催者用 iPhone アプリを開き、カードをかざします。Suica・iD・QUICPay は対象外です。"
+                        ? "「会計する」を押すと読み取りの画面が出ます。iPhone の上のほうに、カード・Apple Pay などをかざしてもらってください。Suica・iD・QUICPay は使えません。"
                         : "カードタッチの店舗設定がまだです。いまはスマホ払いを使ってください。"}
                     </p>
-                    <p>
-                      アプリが手元にない場合は、お客さんのスマホ払い（Apple Pay / Google Pay）を使ってください。
-                    </p>
+                    <button type="button" className="org-pos__tap-howto-btn" onClick={() => void openTapHowTo()}>
+                      <Nfc className="h-4 w-4" aria-hidden />
+                      かざし方を見る
+                    </button>
                     {stripeReady ? (
                       <button
                         type="button"

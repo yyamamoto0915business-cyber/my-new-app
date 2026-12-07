@@ -3,6 +3,7 @@ import UIKit
 import WebKit
 import Capacitor
 import StripeTerminal
+import ProximityReader
 
 /// レジのカードタッチ（Tap to Pay on iPhone）。お客様のカードやスマホを、この iPhone にかざしてもらう。
 /// 会計（PaymentIntent）はウェブのレジが作り、ここではカードを読んで支払いを確定するだけ。
@@ -14,7 +15,8 @@ public class PosTapToPayPlugin: CAPPlugin, CAPBridgedPlugin, DiscoveryDelegate, 
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "isSupported", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "collect", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "cancel", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "cancel", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "showHowToTap", returnType: CAPPluginReturnPromise)
     ]
 
     private var tokenProvider: WebViewTokenProvider?
@@ -45,6 +47,31 @@ public class PosTapToPayPlugin: CAPPlugin, CAPBridgedPlugin, DiscoveryDelegate, 
                 call.resolve(["supported": true])
             case .failure(let error):
                 call.resolve(["supported": false, "reason": error.localizedDescription])
+            }
+        }
+    }
+
+    // MARK: - かざし方の説明（Apple の決まり：はじめて使う前に見せる）
+
+    /// iOS 18 以上は Apple が用意した「かざし方」の画面を出す（言葉も Apple が日本語にしてくれる）。
+    /// それより前の iOS では shown: false を返し、ウェブ側で用意した説明を出す。
+    @objc func showHowToTap(_ call: CAPPluginCall) {
+        guard #available(iOS 18.0, *) else {
+            call.resolve(["shown": false, "reason": "requires iOS 18"])
+            return
+        }
+        Task { @MainActor in
+            guard let vc = self.bridge?.viewController else {
+                call.resolve(["shown": false, "reason": "no view controller"])
+                return
+            }
+            do {
+                let discovery = ProximityReaderDiscovery()
+                let content = try await discovery.content(for: .payment(.howToTap))
+                try await discovery.presentContent(content, from: vc)
+                call.resolve(["shown": true])
+            } catch {
+                call.resolve(["shown": false, "reason": error.localizedDescription])
             }
         }
     }

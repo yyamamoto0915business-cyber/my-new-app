@@ -14,6 +14,8 @@ type PosTapToPayPlugin = {
     merchantDisplayName?: string;
   }): Promise<{ status: "paid" | "canceled" | "failed"; message?: string; paymentIntentId?: string }>;
   cancel(): Promise<{ canceled: boolean }>;
+  /** iOS 18 以上：Apple の「かざし方」の画面を出す。出せなかったら shown: false */
+  showHowToTap(): Promise<{ shown: boolean; reason?: string }>;
 };
 
 // Capacitor の部品は then も持っているように見えるので、async 関数でそのまま返さず箱に入れる
@@ -77,5 +79,39 @@ export async function cancelPosTap(): Promise<void> {
     await loaded?.plugin.cancel();
   } catch {
     /* 止められなくても、会計の取り消しはサーバーでする */
+  }
+}
+
+const HOWTO_SEEN_KEY = "mg-pos-tap-howto-seen";
+
+/** かざし方の説明をもう見たか（この端末で） */
+export function hasSeenPosTapHowTo(): boolean {
+  try {
+    return window.localStorage.getItem(HOWTO_SEEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function markPosTapHowToSeen(): void {
+  try {
+    window.localStorage.setItem(HOWTO_SEEN_KEY, "1");
+  } catch {
+    /* 保存できなくても、次にまた出るだけ */
+  }
+}
+
+/**
+ * Apple の「かざし方」の画面を出す（iOS 18 以上のアプリ）。
+ * 出せたら true。古い iOS・部品の古いアプリでは false を返すので、そのときはウェブで用意した説明を出す。
+ */
+export async function showPosTapHowTo(): Promise<boolean> {
+  try {
+    const loaded = await loadPlugin();
+    if (!loaded) return false;
+    const res = await loaded.plugin.showHowToTap();
+    return res.shown === true;
+  } catch {
+    return false;
   }
 }
