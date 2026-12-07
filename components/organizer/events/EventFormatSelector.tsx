@@ -36,7 +36,7 @@ export function EventFormatSelector({ value, onChange }: Props) {
               aria-checked={selected}
               onClick={() => onChange(opt.value)}
               className={[
-                "flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-[12px] border px-1 py-1.5 text-center transition min-[1100px]:min-h-0 min-[1100px]:flex-row min-[1100px]:rounded-[8px]",
+                "flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-[12px] border px-1 py-1.5 text-center transition min-[900px]:min-h-0 min-[900px]:flex-row min-[900px]:rounded-[8px]",
                 selected
                   ? "border-[1.5px] border-[#173f2c] bg-[#eef4ef] text-[#173f2c]"
                   : "border-[#e6e2d6] bg-white text-[#5c5a54] hover:bg-[#f5f4f0]",

@@ -398,13 +398,13 @@ export function EventManageView({ eventId }: { eventId: string }) {
   };
 
   const secondaryBtn =
-    "inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[12px] border border-[#dbe5dd] bg-white text-[13px] font-bold text-[#173f2c] active:bg-[#f4f8f3] min-[1100px]:hover:bg-[#f4f8f3]";
+    "inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[12px] border border-[#dbe5dd] bg-white text-[13px] font-bold text-[#173f2c] active:bg-[#f4f8f3] min-[900px]:hover:bg-[#f4f8f3]";
   const primaryBtn =
     "flex h-11 w-full items-center justify-center gap-1.5 rounded-[14px] border-[1.5px] border-[#d9bc6e] bg-gradient-to-b from-[#245a3e] to-[#173f2c] text-[14px] font-bold text-[#f6ebc8] shadow-[0_4px_12px_rgba(14,42,29,0.2)] disabled:opacity-60";
 
   return (
-    <div className="@container/ev min-h-screen-dvh bg-[linear-gradient(180deg,#fbf9f3_0%,#f7f6f0_40%,#f7f9f6_100%)] min-[1100px]:min-h-0 min-[1100px]:bg-none">
-      <div className="mx-auto flex w-full max-w-[960px] flex-col gap-3 px-3.5 pb-28 pt-2 min-[1100px]:gap-4 min-[1100px]:px-0 min-[1100px]:pb-10 min-[1100px]:pt-3">
+    <div className="@container/ev min-h-screen-dvh bg-[linear-gradient(180deg,#fbf9f3_0%,#f7f6f0_40%,#f7f9f6_100%)] min-[900px]:min-h-0 min-[900px]:bg-none">
+      <div className="mx-auto flex w-full max-w-[960px] flex-col gap-3 px-3.5 pb-28 pt-2 min-[900px]:gap-4 min-[900px]:px-0 min-[900px]:pb-10 min-[900px]:pt-3">
         <Link
           href={LISTINGS_HREF}
           className="-ml-1 inline-flex w-fit items-center gap-0.5 rounded-full px-1.5 py-1 text-[12.5px] font-bold text-[#5f6d64] active:bg-[#eef1ec]"
@@ -470,7 +470,7 @@ export function EventManageView({ eventId }: { eventId: string }) {
                       <button
                         type="button"
                         aria-label="そのほかの操作"
-                        className="-mr-1.5 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#6b766f] active:bg-[#eef1ec] min-[1100px]:hover:bg-[#eef1ec]"
+                        className="-mr-1.5 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#6b766f] active:bg-[#eef1ec] min-[900px]:hover:bg-[#eef1ec]"
                       >
                         <MoreHorizontal className="h-5 w-5" aria-hidden />
                       </button>
@@ -631,7 +631,7 @@ export function EventManageView({ eventId }: { eventId: string }) {
               "block rounded-[14px] border bg-white px-2 py-2 @min-[640px]/ev:rounded-[16px] @min-[640px]/ev:px-4 @min-[640px]/ev:py-3",
               s.tone === "alert" ? "border-[#f0c2aa] bg-[#fff8f3]" : "border-[#e6e1d2]",
               // 押せない数字（見るだけ）は、白い枠にせず地の色に近づけて見分ける
-              s.href ? "active:bg-[#fafcf9] min-[1100px]:hover:border-[#cfdcd2]" : "border-[#ece7da] bg-[#f8f6ef]"
+              s.href ? "active:bg-[#fafcf9] min-[900px]:hover:border-[#cfdcd2]" : "border-[#ece7da] bg-[#f8f6ef]"
             );
             return s.href ? (
               <Link key={s.label} href={s.href} className={cls}>
@@ -654,7 +654,7 @@ export function EventManageView({ eventId }: { eventId: string }) {
                 <Link
                   href={en.href}
                   className={cn(
-                    "flex items-center gap-3 rounded-[16px] border px-3.5 active:bg-[#fafcf9] min-[1100px]:hover:border-[#cfdcd2]",
+                    "flex items-center gap-3 rounded-[16px] border px-3.5 active:bg-[#fafcf9] min-[900px]:hover:border-[#cfdcd2]",
                     en.hint
                       ? "min-h-[44px] border-dashed border-[#d9e2db] bg-transparent py-1.5 opacity-80 @min-[640px]/ev:min-h-[58px]"
                       : "min-h-[58px] bg-white py-2.5",

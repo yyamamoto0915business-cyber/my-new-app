@@ -24,8 +24,8 @@ export function PublishSuccessCard({
   notice,
 }: Props) {
   return (
-    <div className="mx-auto w-full max-w-md px-1 py-2 min-[1100px]:py-6">
-      <div className="rounded-[16px] border border-[#e8e6e0] bg-white px-5 py-8 text-center shadow-[0_1px_0_rgba(15,23,42,0.04)] min-[1100px]:px-8 min-[1100px]:py-10">
+    <div className="mx-auto w-full max-w-md px-1 py-2 min-[900px]:py-6">
+      <div className="rounded-[16px] border border-[#e8e6e0] bg-white px-5 py-8 text-center shadow-[0_1px_0_rgba(15,23,42,0.04)] min-[900px]:px-8 min-[900px]:py-10">
         <div className="relative mx-auto mb-5 flex h-[72px] w-[72px] items-center justify-center">
           <span
             aria-hidden
@@ -64,7 +64,7 @@ export function PublishSuccessCard({
           </div>
         </div>
 
-        <h2 className="text-[20px] font-bold leading-snug text-[#3d8a24] min-[1100px]:text-[22px]">
+        <h2 className="text-[20px] font-bold leading-snug text-[#3d8a24] min-[900px]:text-[22px]">
           公開が完了しました！
         </h2>
         <p className="mt-3 text-[13px] leading-relaxed text-[#1a1a1a]">

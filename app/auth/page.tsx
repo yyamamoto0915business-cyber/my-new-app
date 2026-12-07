@@ -258,7 +258,7 @@ function AuthPageContent() {
     <>
       <AuthMobileBackground />
       {/* PC: 上部ナビ＋左サイドバー内に収める（fixed だと入場アニメの transform で下端が切れる） */}
-      <div className="relative z-[10] hidden min-h-0 min-[1100px]:ml-20 min-[1100px]:mt-[var(--mg-pc-top-nav-h)] min-[1100px]:flex min-[1100px]:h-[calc(100dvh-var(--mg-pc-top-nav-h))] min-[1100px]:w-[calc(100%-5rem)]">
+      <div className="relative z-[10] hidden min-h-0 min-[900px]:ml-20 min-[900px]:mt-[var(--mg-pc-top-nav-h)] min-[900px]:flex min-[900px]:h-[calc(100dvh-var(--mg-pc-top-nav-h))] min-[900px]:w-[calc(100%-5rem)]">
         <AuthPcPageLayout>
           <AuthPcHeroPanel />
           <AuthPcFormContent {...formProps} />
@@ -268,7 +268,7 @@ function AuthPageContent() {
       {/* モバイル: 水彩背景 + 新デザインフォーム（新規登録時は縦スクロール）
           app/template.tsx の包みが高さを持たないため、ここで画面の高さを決めてスクロールさせる */}
       <div
-        className="relative h-[100dvh] min-h-0 flex-1 overflow-y-auto overscroll-y-contain min-[1100px]:hidden"
+        className="relative h-[100dvh] min-h-0 flex-1 overflow-y-auto overscroll-y-contain min-[900px]:hidden"
         style={{
           scrollPaddingBottom:
             "calc(80px + 2.75rem + env(safe-area-inset-bottom, 0px))",

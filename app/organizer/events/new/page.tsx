@@ -150,7 +150,7 @@ function PcStepBar({
   const canPublish = publishDisabledReason === null && !submitting;
 
   return (
-    <header className="z-10 hidden shrink-0 border-b border-[#d8d4cc] bg-white shadow-[0_1px_0_rgba(15,23,42,0.04)] min-[1100px]:block">
+    <header className="z-10 hidden shrink-0 border-b border-[#d8d4cc] bg-white shadow-[0_1px_0_rgba(15,23,42,0.04)] min-[900px]:block">
       {/* 戻る・手順・下書き保存・公開を1段に */}
       <div className="flex items-center gap-4 px-6 py-1.5">
         <button
@@ -555,7 +555,7 @@ function NewEventPageContent() {
     <div
       ref={formTopRef}
       data-event-form
-      className="relative z-[1] flex min-w-0 flex-col min-[1100px]:-mx-6 min-[1100px]:-my-2.5 min-[1100px]:flex min-[1100px]:h-[calc(100dvh-var(--mg-pc-top-nav-h,52px))] min-[1100px]:max-h-[calc(100dvh-var(--mg-pc-top-nav-h,52px))] min-[1100px]:min-h-0 min-[1100px]:flex-1 min-[1100px]:overflow-hidden min-[1100px]:bg-white"
+      className="relative z-[1] flex min-w-0 flex-col min-[900px]:-mx-6 min-[900px]:-my-2.5 min-[900px]:flex min-[900px]:h-[calc(100dvh-var(--mg-pc-top-nav-h,52px))] min-[900px]:max-h-[calc(100dvh-var(--mg-pc-top-nav-h,52px))] min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:overflow-hidden min-[900px]:bg-white"
     >
 
       {/* ── PC step bar ── */}
@@ -570,7 +570,7 @@ function NewEventPageContent() {
       />
 
       {/* ── Mobile header ── */}
-      <div className="min-[1100px]:hidden sticky top-0 z-20 -mx-4 border-b border-[#ece8dc] bg-white pt-[env(safe-area-inset-top,0px)] sm:-mx-6">
+      <div className="min-[900px]:hidden sticky top-0 z-20 -mx-4 border-b border-[#ece8dc] bg-white pt-[env(safe-area-inset-top,0px)] sm:-mx-6">
         <div className="flex items-center gap-2 px-3 py-2">
           <button type="button" onClick={goPrev} aria-label="戻る" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F3F2EF]">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#555" strokeWidth="2.5" strokeLinecap="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
@@ -596,23 +596,23 @@ function NewEventPageContent() {
 
       {/* ── Toast ── */}
       {toast && (
-        <div className={`mx-4 mt-3 min-[1100px]:mx-6 rounded-xl border px-4 py-3 text-sm ${toast.type === "success" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-red-200 bg-red-50 text-red-800"}`} role="status">
+        <div className={`mx-4 mt-3 min-[900px]:mx-6 rounded-xl border px-4 py-3 text-sm ${toast.type === "success" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-red-200 bg-red-50 text-red-800"}`} role="status">
           {toast.message}
         </div>
       )}
       {copyLoading && <p className="mx-4 mt-3 text-sm text-[#888]">複製元の内容を読み込み中…</p>}
       {submitError && (
-        <div className="mx-4 mt-3 min-[1100px]:mx-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{submitError}</div>
+        <div className="mx-4 mt-3 min-[900px]:mx-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{submitError}</div>
       )}
 
       {/* ── Content area ── */}
-      <div className="flex min-h-0 flex-1 flex-col min-[1100px]:flex-row min-[1100px]:overflow-hidden min-[1100px]:bg-white min-[1100px]:border-t min-[1100px]:border-[#e8e6e0]">
+      <div className="flex min-h-0 flex-1 flex-col min-[900px]:flex-row min-[900px]:overflow-hidden min-[900px]:bg-white min-[900px]:border-t min-[900px]:border-[#e8e6e0]">
 
         {/* Left/main panels */}
-        <div className="evf-main flex min-h-0 min-w-0 flex-1 flex-col min-[1100px]:overflow-hidden min-[1100px]:bg-white">
+        <div className="evf-main flex min-h-0 min-w-0 flex-1 flex-col min-[900px]:overflow-hidden min-[900px]:bg-white">
           {/* PC の見出し（スマホの作成画面と同じ「英字の小見出し＋明朝体の見出し」） */}
           {currentStep < 4 && !showPassSettings ? (
-            <div className="mx-auto hidden w-full max-w-[720px] items-baseline gap-3 pt-4 pb-2.5 min-[1100px]:flex">
+            <div className="mx-auto hidden w-full max-w-[720px] items-baseline gap-3 pt-4 pb-2.5 min-[900px]:flex">
               <OrgEyebrow>EVENT</OrgEyebrow>
               <h1 className="text-[18px] font-semibold tracking-[0.04em] text-[#173f2c]" style={{ fontFamily: ORG_SERIF }}>
                 {currentStep === 1 ? "イベントを作る" : `${stepLabels[currentStep]}を入力`}
@@ -667,21 +667,21 @@ function NewEventPageContent() {
           {/* ══ STEP 4: 確認・公開 ══ */}
           {currentStep === 4 && (
             publishDone ? (
-              <div className="min-h-0 flex-1 overflow-y-auto p-4 min-[1100px]:p-6">
+              <div className="min-h-0 flex-1 overflow-y-auto p-4 min-[900px]:p-6">
                 <EventPublishSuccess eventId={publishedId} isPreview={previewSuccess} />
               </div>
             ) : (
-            <div className="p-4 min-[1100px]:flex min-[1100px]:min-h-0 min-[1100px]:flex-1 min-[1100px]:flex-row min-[1100px]:overflow-hidden min-[1100px]:p-0">
+            <div className="p-4 min-[900px]:flex min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:flex-row min-[900px]:overflow-hidden min-[900px]:p-0">
               {missingRequired ? (
-                <div ref={missingRef} className="mb-4 scroll-mt-28 min-[1100px]:hidden">
+                <div ref={missingRef} className="mb-4 scroll-mt-28 min-[900px]:hidden">
                   {missingBox}
                 </div>
               ) : null}
               {/* 基本情報確認 */}
-              <div className="min-[1100px]:flex-1 min-[1100px]:min-h-0 min-[1100px]:overflow-y-auto min-[1100px]:border-r min-[1100px]:border-[#e8e6e0] min-[1100px]:p-6 pb-4 min-[1100px]:pb-7 max-[1099px]:mb-3 max-[1099px]:rounded-[16px] max-[1099px]:border max-[1099px]:border-[#e6e2d6] max-[1099px]:bg-white max-[1099px]:px-4 max-[1099px]:pt-3 max-[1099px]:pb-2 max-[1099px]:shadow-[0_1px_4px_rgba(23,63,44,0.05)]">
+              <div className="min-[900px]:flex-1 min-[900px]:min-h-0 min-[900px]:overflow-y-auto min-[900px]:border-r min-[900px]:border-[#e8e6e0] min-[900px]:p-6 pb-4 min-[900px]:pb-7 max-[899px]:mb-3 max-[899px]:rounded-[16px] max-[899px]:border max-[899px]:border-[#e6e2d6] max-[899px]:bg-white max-[899px]:px-4 max-[899px]:pt-3 max-[899px]:pb-2 max-[899px]:shadow-[0_1px_4px_rgba(23,63,44,0.05)]">
                 <div className="mb-[10px] flex items-center justify-between">
-                  <span className="text-[12px] font-[600] tracking-[.05em] text-[#888] max-[1099px]:text-[14px] max-[1099px]:font-bold max-[1099px]:text-[#173f2c]">基本情報</span>
-                  <button type="button" onClick={() => goToStep(1)} className="-my-1.5 -mr-2 rounded-[6px] px-2 py-1.5 text-[12px] font-[500] text-[#173f2c] hover:bg-[#eef5f0] max-[1099px]:mr-0 max-[1099px]:rounded-full max-[1099px]:border max-[1099px]:border-[#e1d6b4] max-[1099px]:px-3 max-[1099px]:py-1 max-[1099px]:font-semibold">編集</button>
+                  <span className="text-[12px] font-[600] tracking-[.05em] text-[#888] max-[899px]:text-[14px] max-[899px]:font-bold max-[899px]:text-[#173f2c]">基本情報</span>
+                  <button type="button" onClick={() => goToStep(1)} className="-my-1.5 -mr-2 rounded-[6px] px-2 py-1.5 text-[12px] font-[500] text-[#173f2c] hover:bg-[#eef5f0] max-[899px]:mr-0 max-[899px]:rounded-full max-[899px]:border max-[899px]:border-[#e1d6b4] max-[899px]:px-3 max-[899px]:py-1 max-[899px]:font-semibold">編集</button>
                 </div>
                 {[
                   { label: "イベント名", val: form.title || null },
@@ -699,10 +699,10 @@ function NewEventPageContent() {
               </div>
 
               {/* 開催・詳細確認 */}
-              <div className="min-[1100px]:flex-1 min-[1100px]:min-h-0 min-[1100px]:overflow-y-auto min-[1100px]:border-r min-[1100px]:border-[#e8e6e0] min-[1100px]:p-6 pb-4 min-[1100px]:pb-7 max-[1099px]:mb-3 max-[1099px]:rounded-[16px] max-[1099px]:border max-[1099px]:border-[#e6e2d6] max-[1099px]:bg-white max-[1099px]:px-4 max-[1099px]:pt-3 max-[1099px]:pb-2 max-[1099px]:shadow-[0_1px_4px_rgba(23,63,44,0.05)]">
+              <div className="min-[900px]:flex-1 min-[900px]:min-h-0 min-[900px]:overflow-y-auto min-[900px]:border-r min-[900px]:border-[#e8e6e0] min-[900px]:p-6 pb-4 min-[900px]:pb-7 max-[899px]:mb-3 max-[899px]:rounded-[16px] max-[899px]:border max-[899px]:border-[#e6e2d6] max-[899px]:bg-white max-[899px]:px-4 max-[899px]:pt-3 max-[899px]:pb-2 max-[899px]:shadow-[0_1px_4px_rgba(23,63,44,0.05)]">
                 <div className="mb-[10px] flex items-center justify-between">
-                  <span className="text-[12px] font-[600] tracking-[.05em] text-[#888] max-[1099px]:text-[14px] max-[1099px]:font-bold max-[1099px]:text-[#173f2c]">開催情報</span>
-                  <button type="button" onClick={() => goToStep(2)} className="-my-1.5 -mr-2 rounded-[6px] px-2 py-1.5 text-[12px] font-[500] text-[#173f2c] hover:bg-[#eef5f0] max-[1099px]:mr-0 max-[1099px]:rounded-full max-[1099px]:border max-[1099px]:border-[#e1d6b4] max-[1099px]:px-3 max-[1099px]:py-1 max-[1099px]:font-semibold">編集</button>
+                  <span className="text-[12px] font-[600] tracking-[.05em] text-[#888] max-[899px]:text-[14px] max-[899px]:font-bold max-[899px]:text-[#173f2c]">開催情報</span>
+                  <button type="button" onClick={() => goToStep(2)} className="-my-1.5 -mr-2 rounded-[6px] px-2 py-1.5 text-[12px] font-[500] text-[#173f2c] hover:bg-[#eef5f0] max-[899px]:mr-0 max-[899px]:rounded-full max-[899px]:border max-[899px]:border-[#e1d6b4] max-[899px]:px-3 max-[899px]:py-1 max-[899px]:font-semibold">編集</button>
                 </div>
                 {[
                   { label: "開催日時", val: dateStr !== "—" ? dateStr : null },
@@ -728,8 +728,8 @@ function NewEventPageContent() {
                   </div>
                 ))}
                 <div className="mt-[20px] mb-[10px] flex items-center justify-between">
-                  <span className="text-[12px] font-[600] tracking-[.05em] text-[#888] max-[1099px]:text-[14px] max-[1099px]:font-bold max-[1099px]:text-[#173f2c]">詳細情報</span>
-                  <button type="button" onClick={() => goToStep(3)} className="-my-1.5 -mr-2 rounded-[6px] px-2 py-1.5 text-[12px] font-[500] text-[#173f2c] hover:bg-[#eef5f0] max-[1099px]:mr-0 max-[1099px]:rounded-full max-[1099px]:border max-[1099px]:border-[#e1d6b4] max-[1099px]:px-3 max-[1099px]:py-1 max-[1099px]:font-semibold">編集</button>
+                  <span className="text-[12px] font-[600] tracking-[.05em] text-[#888] max-[899px]:text-[14px] max-[899px]:font-bold max-[899px]:text-[#173f2c]">詳細情報</span>
+                  <button type="button" onClick={() => goToStep(3)} className="-my-1.5 -mr-2 rounded-[6px] px-2 py-1.5 text-[12px] font-[500] text-[#173f2c] hover:bg-[#eef5f0] max-[899px]:mr-0 max-[899px]:rounded-full max-[899px]:border max-[899px]:border-[#e1d6b4] max-[899px]:px-3 max-[899px]:py-1 max-[899px]:font-semibold">編集</button>
                 </div>
                 {[
                   { label: "定員", val: form.capacity ? `${form.capacity}人` : "未設定（無制限）" },
@@ -745,9 +745,9 @@ function NewEventPageContent() {
               </div>
 
               {/* 公開アクション */}
-              <div className="min-[1100px]:flex-1 min-[1100px]:min-h-0 min-[1100px]:overflow-y-auto min-[1100px]:p-6 pb-20 min-[1100px]:pb-7">
+              <div className="min-[900px]:flex-1 min-[900px]:min-h-0 min-[900px]:overflow-y-auto min-[900px]:p-6 pb-20 min-[900px]:pb-7">
                 <div className="mb-[10px] text-[12px] font-[600] tracking-[.05em] text-[#888]">公開の確認</div>
-                {missingRequired && <div className="mb-[16px] hidden min-[1100px]:block">{missingBox}</div>}
+                {missingRequired && <div className="mb-[16px] hidden min-[900px]:block">{missingBox}</div>}
                 <div className="mb-[16px] rounded-[10px] border border-[#e8e6e0] bg-[#fafaf8] p-[14px]">
                   <p className="mb-[8px] text-[13px] leading-[1.7] text-[#555]">
                     保存は下書きとして行われます。
@@ -767,7 +767,7 @@ function NewEventPageContent() {
                     type="button"
                     onClick={() => { if (!agreedToTerms) { showToast("error","利用規約への同意が必要です"); return; } if (missingRequired) { showToast("error","必須項目を入力してください"); return; } setShowPublishConfirm(true); }}
                     disabled={!!submitting}
-                    className="w-full rounded-[9px] py-[12px] text-[14px] font-[600] text-white transition disabled:opacity-50 max-[1099px]:hidden"
+                    className="w-full rounded-[9px] py-[12px] text-[14px] font-[600] text-white transition disabled:opacity-50 max-[899px]:hidden"
                     style={{ background: !missingRequired && agreedToTerms ? "#2f7d4e" : "#bbb" }}
                   >
                     {submitting === "publish" ? "公開中…" : "公開する"}
@@ -796,12 +796,12 @@ function NewEventPageContent() {
 
       {/* 下に固定したボタン列のぶんの余白（スマホ） */}
       {!publishDone && !showPassSettings ? (
-        <div className="h-[calc(76px+env(safe-area-inset-bottom,0px))] shrink-0 min-[1100px]:hidden" aria-hidden />
+        <div className="h-[calc(76px+env(safe-area-inset-bottom,0px))] shrink-0 min-[900px]:hidden" aria-hidden />
       ) : null}
 
       {/* ── Footer nav (mobile step 1–3) ── */}
       {currentStep < 4 && !showPassSettings && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e8e6e0] bg-white/95 px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.04)] backdrop-blur min-[1100px]:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e8e6e0] bg-white/95 px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.04)] backdrop-blur min-[900px]:hidden">
           <div className="mx-auto flex max-w-[680px] items-center gap-2">
             {/* 戻る（2ページ目から）・下書き保存は控えめに、「次へ」をいちばん目立たせる */}
             {currentStep > 1 ? (
@@ -835,7 +835,7 @@ function NewEventPageContent() {
         </div>
       )}
       {currentStep === 4 && !publishDone && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e8e6e0] bg-white/95 px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.04)] backdrop-blur min-[1100px]:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e8e6e0] bg-white/95 px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.04)] backdrop-blur min-[900px]:hidden">
           <div className="mx-auto flex max-w-[680px] items-center gap-2">
             <button
               type="button"

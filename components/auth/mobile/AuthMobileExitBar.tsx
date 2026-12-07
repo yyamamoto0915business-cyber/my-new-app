@@ -33,7 +33,7 @@ export function AuthMobileExitBar() {
   };
 
   return (
-    <div className="relative z-[11] flex items-center gap-2 px-3 pb-1 pt-[max(10px,env(safe-area-inset-top))] min-[1100px]:hidden">
+    <div className="relative z-[11] flex items-center gap-2 px-3 pb-1 pt-[max(10px,env(safe-area-inset-top))] min-[900px]:hidden">
       <button
         type="button"
         onClick={goBack}

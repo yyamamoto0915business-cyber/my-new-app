@@ -38,7 +38,7 @@ export function OrganizerTeamReturnBar() {
   }
 
   return (
-    <div className="mb-2 mt-1 flex items-center gap-2.5 rounded-[14px] border border-[#ecdcae] bg-[#fbf5e3] py-2 pl-3 pr-2 min-[1100px]:mt-0">
+    <div className="mb-2 mt-1 flex items-center gap-2.5 rounded-[14px] border border-[#ecdcae] bg-[#fbf5e3] py-2 pl-3 pr-2 min-[900px]:mt-0">
       <ArrowLeftRight className="h-4 w-4 shrink-0 text-[#b0913f]" aria-hidden />
       <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-[#6b5a2e]">
         <span className="block truncate font-bold text-[#163828]">{current.name}</span>

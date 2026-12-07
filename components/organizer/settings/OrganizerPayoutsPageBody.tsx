@@ -250,7 +250,7 @@ export function OrganizerPayoutsPageBody() {
         className="org-payouts-page"
         contentClassName="mx-auto w-full max-w-3xl space-y-3"
       >
-        <div className="h-12 animate-pulse rounded-xl bg-[#e4ede0] min-[1100px]:h-16" />
+        <div className="h-12 animate-pulse rounded-xl bg-[#e4ede0] min-[900px]:h-16" />
         <div className="h-52 animate-pulse rounded-2xl bg-[#d8e8dc]" />
       </OrganizerPageShell>
     );
@@ -267,19 +267,19 @@ export function OrganizerPayoutsPageBody() {
   return (
     <OrganizerPageShell
       className="org-payouts-page"
-      contentClassName="mx-auto w-full max-w-3xl space-y-2.5 min-[1100px]:space-y-3 min-[1100px]:max-w-6xl"
+      contentClassName="mx-auto w-full max-w-3xl space-y-2.5 min-[900px]:space-y-3 min-[1100px]:max-w-6xl"
     >
       <OrganizerWorkspacePageHeader
-        className="min-[1100px]:hidden"
+        className="min-[900px]:hidden"
         compact
         title="売上受取設定"
         subtitle="カード売上を、登録した口座で受け取る設定です。"
       />
-      <div className="hidden min-[1100px]:block">
+      <div className="hidden min-[900px]:block">
         <OrganizerPayoutsHero />
       </div>
 
-      <div className="w-full space-y-2.5 min-[1100px]:space-y-3">
+      <div className="w-full space-y-2.5 min-[900px]:space-y-3">
         {loadError ? (
           <StripeConnectErrorAlert
             message={loadError}

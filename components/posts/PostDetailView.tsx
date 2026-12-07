@@ -92,7 +92,7 @@ function DesktopPostDetailView({ post, viewer }: Props) {
 
   return (
     <div
-      className="posts-detail-page hidden min-[1100px]:block"
+      className="posts-detail-page hidden min-[900px]:block"
       style={
         {
           "--post-category-color": badgeColor,

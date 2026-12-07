@@ -33,20 +33,20 @@ function TicketNotches({ featured }: { featured: boolean }) {
     <>
       <span
         className={[
-          "pointer-events-none absolute top-0 z-10 h-2.5 w-2.5 rounded-full bg-[var(--mg-paper,#faf9f6)] ring-1 ring-[#e0e8e0] min-[1100px]:h-3 min-[1100px]:w-3",
+          "pointer-events-none absolute top-0 z-10 h-2.5 w-2.5 rounded-full bg-[var(--mg-paper,#faf9f6)] ring-1 ring-[#e0e8e0] min-[900px]:h-3 min-[900px]:w-3",
           featured
-            ? "right-[108px] min-[1100px]:right-[120px]"
-            : "right-[100px] min-[1100px]:right-[104px]",
+            ? "right-[108px] min-[900px]:right-[120px]"
+            : "right-[100px] min-[900px]:right-[104px]",
         ].join(" ")}
         style={{ transform: "translate(50%, -50%)" }}
         aria-hidden
       />
       <span
         className={[
-          "pointer-events-none absolute bottom-0 z-10 h-2.5 w-2.5 rounded-full bg-[var(--mg-paper,#faf9f6)] ring-1 ring-[#e0e8e0] min-[1100px]:h-3 min-[1100px]:w-3",
+          "pointer-events-none absolute bottom-0 z-10 h-2.5 w-2.5 rounded-full bg-[var(--mg-paper,#faf9f6)] ring-1 ring-[#e0e8e0] min-[900px]:h-3 min-[900px]:w-3",
           featured
-            ? "right-[108px] min-[1100px]:right-[120px]"
-            : "right-[100px] min-[1100px]:right-[104px]",
+            ? "right-[108px] min-[900px]:right-[120px]"
+            : "right-[100px] min-[900px]:right-[104px]",
         ].join(" ")}
         style={{ transform: "translate(50%, 50%)" }}
         aria-hidden
@@ -90,8 +90,8 @@ export function PassListCard({
         className={[
           "grid items-stretch",
           isFeatured
-            ? "grid-cols-[78px_minmax(0,1fr)_108px] min-[1100px]:grid-cols-[88px_minmax(0,1fr)_120px]"
-            : "grid-cols-[64px_minmax(0,1fr)_100px] min-[1100px]:grid-cols-[64px_minmax(0,1fr)_104px]",
+            ? "grid-cols-[78px_minmax(0,1fr)_108px] min-[900px]:grid-cols-[88px_minmax(0,1fr)_120px]"
+            : "grid-cols-[64px_minmax(0,1fr)_100px] min-[900px]:grid-cols-[64px_minmax(0,1fr)_104px]",
         ].join(" ")}
       >
         {/* 画像 */}
@@ -101,8 +101,8 @@ export function PassListCard({
           className={[
             "relative shrink-0 self-stretch overflow-hidden text-left",
             isFeatured
-              ? "min-h-[78px] min-[1100px]:min-h-[86px]"
-              : "min-h-[68px] min-[1100px]:min-h-[72px]",
+              ? "min-h-[78px] min-[900px]:min-h-[86px]"
+              : "min-h-[68px] min-[900px]:min-h-[72px]",
           ].join(" ")}
           aria-label={`${pass.eventTitle}を選択`}
         >
@@ -111,7 +111,7 @@ export function PassListCard({
             alt=""
             fill
             className="object-cover"
-            sizes={isFeatured ? "(max-width: 1099px) 78px, 88px" : "(max-width: 1099px) 64px, 64px"}
+            sizes={isFeatured ? "(max-width:899px) 78px, 88px" : "(max-width:899px) 64px, 64px"}
           />
         </button>
 
@@ -122,8 +122,8 @@ export function PassListCard({
           className={[
             "min-w-0 text-left",
             isFeatured
-              ? "px-2.5 py-2 min-[1100px]:px-3"
-              : "px-2 py-2 min-[1100px]:px-2.5",
+              ? "px-2.5 py-2 min-[900px]:px-3"
+              : "px-2 py-2 min-[900px]:px-2.5",
           ].join(" ")}
         >
           <h3
@@ -174,14 +174,14 @@ export function PassListCard({
               </span>
             ) : null}
             {pass.kind === "game" ? null : (
-              <span className="hidden min-[1100px]:inline-flex">
+              <span className="hidden min-[900px]:inline-flex">
                 <PassQuantityBadge label={formatTicketQuantity(pass)} />
               </span>
             )}
             {formatLabel ? (
               <span className="inline-flex shrink-0 items-center rounded-full bg-[#eef8e8] px-1.5 py-0.5 text-[10.5px] font-semibold text-[#3a7a10]">
-                <span className="min-[1100px]:hidden">{formatLabel}</span>
-                <span className="hidden min-[1100px]:inline">
+                <span className="min-[900px]:hidden">{formatLabel}</span>
+                <span className="hidden min-[900px]:inline">
                   {pass.eventFormat === "online" ? "オンライン開催" : "ハイブリッド開催"}
                 </span>
               </span>
@@ -194,8 +194,8 @@ export function PassListCard({
           className={[
             "relative flex flex-col items-stretch justify-center border-l border-dashed border-[#c8d8cc]",
             isFeatured
-              ? "gap-1 px-2 py-2 min-[1100px]:px-2.5"
-              : "gap-1 px-1.5 py-2 min-[1100px]:px-2",
+              ? "gap-1 px-2 py-2 min-[900px]:px-2.5"
+              : "gap-1 px-1.5 py-2 min-[900px]:px-2",
           ].join(" ")}
         >
           <span
@@ -248,7 +248,7 @@ export function PassListCard({
           <Link
             href={pass.game ? pass.game.joinPath : `/events/${pass.eventId}`}
             onClick={(e) => e.stopPropagation()}
-            className="hidden items-center gap-0.5 text-[10.5px] font-medium text-[#2d7a4f] transition hover:underline min-[1100px]:inline-flex"
+            className="hidden items-center gap-0.5 text-[10.5px] font-medium text-[#2d7a4f] transition hover:underline min-[900px]:inline-flex"
           >
             {pass.game ? "ゲームのページ" : "イベント詳細"}
             <ArrowRight className="h-2.5 w-2.5" aria-hidden />

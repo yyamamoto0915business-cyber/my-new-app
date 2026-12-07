@@ -108,7 +108,7 @@ export function MobileTopHeader({ className }: Props) {
       ref={headerRef}
       data-mg-chrome="mobile-top"
       className={cn(
-        "sticky top-0 z-40 min-[1100px]:hidden pt-[env(safe-area-inset-top,0px)]",
+        "sticky top-0 z-40 min-[900px]:hidden pt-[env(safe-area-inset-top,0px)]",
         organizerArea
           ? "bg-white shadow-[0_1px_0_rgba(15,23,42,0.06)]"
           : "bg-gradient-to-b from-[#eef6ee] via-[#f7fbf6] to-[#fbfcf9]",

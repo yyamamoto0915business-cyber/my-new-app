@@ -307,7 +307,7 @@ export function OrganizerEventCard({
   return (
     <article className="org-event-row-card">
       {/* ── PC: 横並びカード（コンパクト行） ── */}
-      <div className="org-event-row-card__pc-row hidden min-[1100px]:flex">
+      <div className="org-event-row-card__pc-row hidden min-[900px]:flex">
         <Link
           href={`/organizer/events/${event.id}`}
           className="org-event-row-card__thumb shrink-0"
@@ -604,7 +604,7 @@ export function OrganizerEventCard({
       </div>
 
       {/* ── モバイル（募集一覧と同系統のコンパクト行） ── */}
-      <div className="org-event-row-card__mobile p-2 min-[1100px]:hidden">
+      <div className="org-event-row-card__mobile p-2 min-[900px]:hidden">
         {/* 1段目：日付のカレンダー・題名・状態と時刻（右上に「あと◯日」） */}
         <div className="flex items-start gap-3">
           <EventDateTile date={event.date} status={displayStatus} past={timing.past} />

@@ -125,7 +125,7 @@ export function OrganizerStoresList({ kind = "store" }: Props) {
       />
 
       {loading ? (
-        <div className="grid gap-3 min-[1100px]:grid-cols-2">
+        <div className="grid gap-3 min-[900px]:grid-cols-2">
           {[1, 2].map((i) => (
             <div
               key={i}
@@ -162,14 +162,14 @@ export function OrganizerStoresList({ kind = "store" }: Props) {
       ) : null}
 
       {!loading && stores.length > 0 ? (
-        <ul className="grid gap-3 min-[1100px]:grid-cols-2">
+        <ul className="grid gap-3 min-[900px]:grid-cols-2">
           {stores.map((store) => (
             <li key={store.id}>
               <Link
                 href={`${basePath}/${store.id}`}
                 className="group flex overflow-hidden rounded-2xl border border-[#d5e2d8] bg-white transition hover:border-[#9fb8a4] hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)]"
               >
-                <div className="relative h-[7.5rem] w-[6.5rem] shrink-0 bg-[#e8eee9] min-[1100px]:h-auto min-[1100px]:w-36">
+                <div className="relative h-[7.5rem] w-[6.5rem] shrink-0 bg-[#e8eee9] min-[900px]:h-auto min-[900px]:w-36">
                   {store.coverImageUrl ? (
                     <Image
                       src={store.coverImageUrl}

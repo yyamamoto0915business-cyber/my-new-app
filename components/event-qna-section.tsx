@@ -40,7 +40,7 @@ export function EventQnASection({ eventId }: Props) {
 
   const shellClass = "pt-1";
   const titleClass =
-    "text-[15px] font-semibold text-[var(--ed-ink,var(--mg-ink))] min-[1100px]:text-lg";
+    "text-[15px] font-semibold text-[var(--ed-ink,var(--mg-ink))] min-[900px]:text-lg";
   const cardClass = "ed-qna-card p-3.5";
 
   if (loading) {
@@ -72,7 +72,7 @@ export function EventQnASection({ eventId }: Props) {
 
   return (
     <div className={shellClass}>
-      <h2 className="sr-only min-[1100px]:not-sr-only min-[1100px]:mb-3 min-[1100px]:text-lg min-[1100px]:font-semibold min-[1100px]:text-[var(--mg-ink)]">
+      <h2 className="sr-only min-[900px]:not-sr-only min-[900px]:mb-3 min-[900px]:text-lg min-[900px]:font-semibold min-[900px]:text-[var(--mg-ink)]">
         よくある質問
       </h2>
       <ul className="space-y-2.5">

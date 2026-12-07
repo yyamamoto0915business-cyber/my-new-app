@@ -13,7 +13,7 @@ type Props = { searchParams: Promise<{ tab?: string | string[] }> };
 export default async function OrganizerGuidePage({ searchParams }: Props) {
   const { tab } = await searchParams;
   return (
-    <div className="-mx-4 -mt-2 sm:-mx-6 sm:-mt-3 min-[1100px]:-mx-6 min-[1100px]:-my-2.5">
+    <div className="-mx-4 -mt-2 sm:-mx-6 sm:-mt-3 min-[900px]:-mx-6 min-[900px]:-my-2.5">
       <GuideView tab={tab ? parseGuideTab(tab) : "host"} basePath="/organizer/guide" defaultTab="host" />
     </div>
   );

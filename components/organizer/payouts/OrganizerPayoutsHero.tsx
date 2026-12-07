@@ -6,7 +6,7 @@ import Image from "next/image";
 export function OrganizerPayoutsHero() {
   return (
     <section
-      className="relative mb-2 hidden overflow-hidden rounded-[14px] px-3.5 py-3 shadow-[0_2px_12px_rgba(26,34,20,0.06)] min-[1100px]:block"
+      className="relative mb-2 hidden overflow-hidden rounded-[14px] px-3.5 py-3 shadow-[0_2px_12px_rgba(26,34,20,0.06)] min-[900px]:block"
       style={{
         background:
           "linear-gradient(100deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.72) 36%, rgba(245,248,245,0.38) 58%, transparent 82%), url(/events/pc-hero-landscape.jpg) center 40% / cover no-repeat",

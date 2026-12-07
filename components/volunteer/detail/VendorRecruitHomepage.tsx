@@ -298,14 +298,14 @@ export function VendorRecruitHomepage({
     );
 
   return (
-    <div className="bg-[linear-gradient(180deg,#fbf9f3_0%,#f7f6f0_40%,#f7f9f6_100%)] pb-12 min-[1100px]:pb-16">
+    <div className="bg-[linear-gradient(180deg,#fbf9f3_0%,#f7f6f0_40%,#f7f9f6_100%)] pb-12 min-[900px]:pb-16">
       {ownerPreview ? (
-        <div className="sticky top-[calc(var(--mg-mobile-top-header-h,52px)+env(safe-area-inset-top,0px))] z-40 border-b border-[#ecdcae] bg-[#fbf3df]/95 px-4 py-2 text-center text-[12.5px] font-bold text-[#7a5f1c] backdrop-blur min-[1100px]:top-[var(--mg-pc-top-nav-h)]">
+        <div className="sticky top-[calc(var(--mg-mobile-top-header-h,52px)+env(safe-area-inset-top,0px))] z-40 border-b border-[#ecdcae] bg-[#fbf3df]/95 px-4 py-2 text-center text-[12.5px] font-bold text-[#7a5f1c] backdrop-blur min-[900px]:top-[var(--mg-pc-top-nav-h)]">
           {ownerPreview === "draft" ? "下書きの見本です（あなただけに見えています）" : "終了した募集です（あなただけに見えています）"}
         </div>
       ) : null}
       {/* もどる */}
-      <div className="mx-auto max-w-[1120px] px-3 pb-2 pt-2 tablet:px-5 min-[1100px]:px-8">
+      <div className="mx-auto max-w-[1120px] px-3 pb-2 pt-2 tablet:px-5 min-[900px]:px-8">
         <Link href="/?kind=volunteer" className="inline-flex items-center gap-1 text-[13px] font-bold text-[#1f5e3a]">
           <ChevronLeft className="size-4" aria-hidden />
           まちの情報
@@ -313,8 +313,8 @@ export function VendorRecruitHomepage({
       </div>
 
       {/* ── カバー ───────────── */}
-      <section aria-label={role.title} className="mx-auto w-full max-w-[1120px] tablet:px-5 min-[1100px]:px-8">
-        <div className="relative h-[min(58vw,270px)] overflow-hidden bg-[#173f2c] tablet:h-[340px] tablet:rounded-[28px] min-[1100px]:h-[380px]">
+      <section aria-label={role.title} className="mx-auto w-full max-w-[1120px] tablet:px-5 min-[900px]:px-8">
+        <div className="relative h-[min(58vw,270px)] overflow-hidden bg-[#173f2c] tablet:h-[340px] tablet:rounded-[28px] min-[900px]:h-[380px]">
           {cover ? (
             <button type="button" onClick={() => setLightbox(0)} className="absolute inset-0" aria-label="写真を大きく見る">
               <Image src={cover} alt="" fill priority sizes="(max-width: 1120px) 100vw, 1120px" className="object-cover" unoptimized />
@@ -335,7 +335,7 @@ export function VendorRecruitHomepage({
         </div>
 
         {/* ── 募集のカード（写真に少し重ねる） ───────────── */}
-        <div className="relative z-[1] -mt-7 px-3 tablet:-mt-10 tablet:px-6 min-[1100px]:px-10">
+        <div className="relative z-[1] -mt-7 px-3 tablet:-mt-10 tablet:px-6 min-[900px]:px-10">
           <div className="rounded-[22px] border border-[#e6ebe5] bg-white px-4 py-4 shadow-[0_10px_30px_rgba(22,56,40,0.10)] tablet:px-6 tablet:py-5">
             <div className="flex flex-col gap-3 tablet:gap-4">
               <div className="min-w-0">
@@ -344,7 +344,7 @@ export function VendorRecruitHomepage({
                   出店者募集
                 </p>
                 <h1
-                  className="mt-1 text-[23px] font-semibold leading-snug text-[#163828] [overflow-wrap:anywhere] [text-wrap:balance] [word-break:keep-all] tablet:text-[30px] min-[1100px]:text-[34px]"
+                  className="mt-1 text-[23px] font-semibold leading-snug text-[#163828] [overflow-wrap:anywhere] [text-wrap:balance] [word-break:keep-all] tablet:text-[30px] min-[900px]:text-[34px]"
                   style={{ fontFamily: SERIF }}
                 >
                   {role.title}
@@ -356,7 +356,7 @@ export function VendorRecruitHomepage({
                 ) : null}
               </div>
 
-              <div className="flex flex-col gap-3 min-[1100px]:flex-row min-[1100px]:items-center min-[1100px]:justify-between">
+              <div className="flex flex-col gap-3 min-[900px]:flex-row min-[900px]:items-center min-[900px]:justify-between">
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
                   {closed ? (
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f1f1ee] px-2.5 py-1 text-[12px] font-bold text-[#6b776f]">
@@ -380,7 +380,7 @@ export function VendorRecruitHomepage({
                   ) : null}
                 </div>
 
-                <div ref={actionsRef} className="flex shrink-0 gap-2 min-[1100px]:w-[440px]">
+                <div ref={actionsRef} className="flex shrink-0 gap-2 min-[900px]:w-[440px]">
                   {applyButton("flex-[2]")}
                   {role.organizerId ? (
                     <button
@@ -441,7 +441,7 @@ export function VendorRecruitHomepage({
 
       {/* ── おすすめポイント ───────────── */}
       {points.length > 0 ? (
-        <ul className="mx-auto mt-4 flex max-w-[1120px] flex-wrap justify-center gap-x-4 gap-y-2 px-4 tablet:mt-5 tablet:gap-x-5 tablet:px-5 min-[1100px]:px-8">
+        <ul className="mx-auto mt-4 flex max-w-[1120px] flex-wrap justify-center gap-x-4 gap-y-2 px-4 tablet:mt-5 tablet:gap-x-5 tablet:px-5 min-[900px]:px-8">
           {points.map((t) => (
             <li key={t} className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#2f4a3b] tablet:text-[14px]">
               <span className="flex size-5 items-center justify-center rounded-full bg-[#173f2c] text-[#e9d495]">
@@ -454,8 +454,8 @@ export function VendorRecruitHomepage({
       ) : null}
 
       {/* ── 見出しの帯（ついてくる） ───────────── */}
-      <div className="sticky top-[calc(var(--mg-mobile-top-header-h,52px)+env(safe-area-inset-top,0px))] z-30 mt-5 border-y border-[#ece7d8] bg-[#faf8f2]/95 backdrop-blur-md min-[1100px]:top-[var(--mg-pc-top-nav-h)]">
-        <div ref={navRef} className="mx-auto flex max-w-[1120px] gap-1 overflow-x-auto px-3 [scrollbar-width:none] tablet:px-5 min-[1100px]:px-8 [&::-webkit-scrollbar]:hidden">
+      <div className="sticky top-[calc(var(--mg-mobile-top-header-h,52px)+env(safe-area-inset-top,0px))] z-30 mt-5 border-y border-[#ece7d8] bg-[#faf8f2]/95 backdrop-blur-md min-[900px]:top-[var(--mg-pc-top-nav-h)]">
+        <div ref={navRef} className="mx-auto flex max-w-[1120px] gap-1 overflow-x-auto px-3 [scrollbar-width:none] tablet:px-5 min-[900px]:px-8 [&::-webkit-scrollbar]:hidden">
           {sections.map((s) => (
             <a
               key={s.id}
@@ -479,7 +479,7 @@ export function VendorRecruitHomepage({
       </div>
 
       {/* ── 中身 ───────────── */}
-      <div className="mx-auto mt-6 max-w-[880px] px-4 tablet:mt-8 tablet:px-6 min-[1100px]:mt-10">
+      <div className="mx-auto mt-6 max-w-[880px] px-4 tablet:mt-8 tablet:px-6 min-[900px]:mt-10">
         <div className="min-w-0 space-y-8 tablet:space-y-16">
           {/* 募集について */}
           <section id="vr-about" aria-labelledby="vr-about-h" className="scroll-mt-[120px]">
@@ -707,7 +707,7 @@ export function VendorRecruitHomepage({
       </div>
 
       {/* ── 最後のひと押し ───────────── */}
-      <section ref={ctaRef} className="mx-auto mt-8 max-w-[1120px] px-4 tablet:mt-14 tablet:px-5 min-[1100px]:px-8">
+      <section ref={ctaRef} className="mx-auto mt-8 max-w-[1120px] px-4 tablet:mt-14 tablet:px-5 min-[900px]:px-8">
         <div className="relative overflow-hidden rounded-[24px] bg-[#173f2c] px-5 py-6 text-center tablet:rounded-[28px] tablet:px-6 tablet:py-14">
           {cover ? <Image src={cover} alt="" fill sizes="1120px" className="object-cover opacity-35" unoptimized /> : null}
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(217,188,110,0.25),transparent_60%),linear-gradient(180deg,rgba(14,42,29,0.55),rgba(14,42,29,0.85))]" aria-hidden />

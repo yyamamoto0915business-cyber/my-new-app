@@ -455,7 +455,7 @@ function OrganizerRecruitmentDetailContent({
   return (
     <>
       <OrganizerPageShell
-        className="hidden min-h-0 min-[1100px]:flex min-[1100px]:flex-1 min-[1100px]:flex-col"
+        className="hidden min-h-0 min-[900px]:flex min-[900px]:flex-1 min-[900px]:flex-col"
         contentClassName="flex min-h-0 flex-1 flex-col overflow-hidden pb-0"
       >
         <ApplicationsManagementPcView
@@ -505,7 +505,7 @@ function OrganizerRecruitmentDetailContent({
         />
       </OrganizerPageShell>
 
-    <div className="min-[1100px]:hidden">
+    <div className="min-[900px]:hidden">
       <ApplicationsManagementMobileView
         recruitmentId={resolvedId}
         recruitmentTitle={recruitment.title}

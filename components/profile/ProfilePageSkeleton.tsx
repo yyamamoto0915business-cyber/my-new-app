@@ -1,9 +1,9 @@
 /** マイページの初期表示用スケルトン（ルート loading とクライアント取得中で共通） */
 export function ProfilePageSkeleton() {
   return (
-    <div className="mg-profile-mobile-page mg-mypage-mobile-white relative min-h-screen-dvh w-full min-[1100px]:bg-[#F7F8F5]">
+    <div className="mg-profile-mobile-page mg-mypage-mobile-white relative min-h-screen-dvh w-full min-[900px]:bg-[#F7F8F5]">
       {/* Mobile skeleton */}
-      <div className="mx-auto w-full max-w-screen-sm space-y-2.5 px-4 py-3 pb-24 animate-pulse min-[1100px]:hidden sm:pb-8">
+      <div className="mx-auto w-full max-w-screen-sm space-y-2.5 px-4 py-3 pb-24 animate-pulse min-[900px]:hidden sm:pb-8">
         <div className="overflow-hidden rounded-[14px] border border-[#e8e6e0] bg-[#ffffff]">
           <div className="h-[108px] bg-[#eaf4ee]" />
           <div className="grid grid-cols-4 divide-x divide-[#eceae3] border-t border-[#eceae3]">
@@ -38,7 +38,7 @@ export function ProfilePageSkeleton() {
       </div>
 
       {/* PC skeleton */}
-      <div className="mx-auto hidden w-full max-w-[1280px] animate-pulse flex-col gap-3 px-8 py-4 min-[1100px]:flex">
+      <div className="mx-auto hidden w-full max-w-[1280px] animate-pulse flex-col gap-3 px-8 py-4 min-[900px]:flex">
         <div className="h-[148px] overflow-hidden rounded-[14px] border border-[#E5E7E2] bg-[#EAF6EF]" />
         <div className="overflow-hidden rounded-[14px] border border-[#E5E7E2] bg-white">
           <div className="grid grid-cols-4 divide-x divide-[#E5E7E2]">

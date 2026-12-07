@@ -77,7 +77,7 @@ export function EventGalleryImagesInput({ urls, onChange, compact = false }: Pro
   };
 
   const tileCls =
-    "relative h-14 w-14 shrink-0 overflow-hidden rounded-[7px] border border-[#e0ddd6] bg-[#f5f4f0] min-[1100px]:h-16 min-[1100px]:w-16";
+    "relative h-14 w-14 shrink-0 overflow-hidden rounded-[7px] border border-[#e0ddd6] bg-[#f5f4f0] min-[900px]:h-16 min-[900px]:w-16";
 
   return (
     <div className={compact ? "space-y-1.5" : "space-y-1.5"}>

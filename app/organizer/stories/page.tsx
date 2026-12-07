@@ -41,13 +41,13 @@ export default function OrganizerStoriesPage() {
 
   return (
     <OrganizerRegistrationGate>
-      <OrganizerPageShell variant="hero" contentClassName="space-y-2.5 pb-16 min-[1100px]:space-y-3 min-[1100px]:pb-0">
+      <OrganizerPageShell variant="hero" contentClassName="space-y-2.5 pb-16 min-[900px]:space-y-3 min-[900px]:pb-0">
         <OrganizerHeroBleed>
           <OrganizerStoriesHeroBanner />
         </OrganizerHeroBleed>
 
         {/* モバイル：作成CTA */}
-        <div className="min-[1100px]:hidden">
+        <div className="min-[900px]:hidden">
           <Link
             href="/organizer/stories/new"
             className="flex w-full items-center justify-center gap-1.5 rounded-[12px] bg-[#2B3A6B] py-3 text-[13px] font-medium text-white shadow-[0_2px_12px_rgba(43,58,107,0.18)] transition-opacity active:opacity-90"
@@ -61,7 +61,7 @@ export default function OrganizerStoriesPage() {
         </div>
 
         {/* PC：作成CTA */}
-        <div className="hidden min-[1100px]:flex items-center justify-end">
+        <div className="hidden min-[900px]:flex items-center justify-end">
           <Link
             href="/organizer/stories/new"
             className="flex min-h-[40px] items-center gap-2 rounded-lg bg-[#2B3A6B] px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
@@ -76,9 +76,9 @@ export default function OrganizerStoriesPage() {
 
         {loading ? (
           <div className="space-y-3 animate-pulse">
-            <div className="grid grid-cols-3 gap-1.5 min-[1100px]:gap-2.5">
+            <div className="grid grid-cols-3 gap-1.5 min-[900px]:gap-2.5">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-[58px] rounded-lg bg-[#e8e6e0] min-[1100px]:h-[68px]"/>
+                <div key={i} className="h-[58px] rounded-lg bg-[#e8e6e0] min-[900px]:h-[68px]"/>
               ))}
             </div>
             <div className="h-[108px] rounded-lg bg-[#e8e6e0]"/>
@@ -87,7 +87,7 @@ export default function OrganizerStoriesPage() {
         ) : (
           <div className="space-y-3">
             {/* 統計 */}
-            <section aria-label="ストーリーの概要" className="grid w-full grid-cols-3 gap-1.5 min-[1100px]:gap-2.5">
+            <section aria-label="ストーリーの概要" className="grid w-full grid-cols-3 gap-1.5 min-[900px]:gap-2.5">
               <StatCard value={stats.total} label="全ストーリー" valueColor="#2B3A6B" bg="#EEF4FB" border="#C5DBE8" />
               <StatCard value={stats.published} label="公開中" valueColor="#4A9A2E" bg="#EAF6DE" border="#B8DEB0" />
               <StatCard value={stats.draft} label="下書き" valueColor="#9a7b20" bg="#FFF8E8" border="#E8D9A8" muted={stats.draft === 0} />
@@ -165,16 +165,16 @@ function StatCard({
 }) {
   return (
     <div
-      className="flex min-h-[58px] flex-col items-center justify-center rounded-lg border-[0.5px] px-1.5 py-2 text-center min-[1100px]:min-h-[68px] min-[1100px]:px-3 min-[1100px]:py-2.5"
+      className="flex min-h-[58px] flex-col items-center justify-center rounded-lg border-[0.5px] px-1.5 py-2 text-center min-[900px]:min-h-[68px] min-[900px]:px-3 min-[900px]:py-2.5"
       style={{ background: bg, borderColor: border }}
     >
       <p
-        className="text-[18px] font-bold tabular-nums leading-none min-[1100px]:text-[22px] min-[1100px]:font-semibold"
+        className="text-[18px] font-bold tabular-nums leading-none min-[900px]:text-[22px] min-[900px]:font-semibold"
         style={{ color: muted ? "#ccc" : valueColor }}
       >
         {value}
       </p>
-      <p className="mt-1 text-[10px] font-medium min-[1100px]:mt-1 min-[1100px]:text-[11px] min-[1100px]:font-normal" style={{ color: muted ? "#aaa" : valueColor }}>
+      <p className="mt-1 text-[10px] font-medium min-[900px]:mt-1 min-[900px]:text-[11px] min-[900px]:font-normal" style={{ color: muted ? "#aaa" : valueColor }}>
         {label}
       </p>
     </div>
@@ -191,15 +191,15 @@ function StoryCard({ story }: { story: Story }) {
 
   return (
     <li className="overflow-hidden rounded-lg border-[0.5px] border-[#e8e6e0] bg-white transition-colors hover:bg-[#fafaf8]">
-      <div className="flex gap-2.5 px-3 py-2.5 min-[1100px]:items-center min-[1100px]:gap-3.5 min-[1100px]:px-4 min-[1100px]:py-3">
-        <div className="relative h-11 w-[72px] shrink-0 overflow-hidden rounded-md bg-[#EEF4FB] min-[1100px]:h-14 min-[1100px]:w-[88px] min-[1100px]:rounded-lg">
+      <div className="flex gap-2.5 px-3 py-2.5 min-[900px]:items-center min-[900px]:gap-3.5 min-[900px]:px-4 min-[900px]:py-3">
+        <div className="relative h-11 w-[72px] shrink-0 overflow-hidden rounded-md bg-[#EEF4FB] min-[900px]:h-14 min-[900px]:w-[88px] min-[900px]:rounded-lg">
           {story.coverImageUrl && !imgError ? (
             <Image
               src={story.coverImageUrl}
               alt=""
               fill
               className="object-cover"
-              sizes="(max-width: 1099px) 72px, 88px"
+              sizes="(max-width: 899px) 72px, 88px"
               onError={() => setImgError(true)}
             />
           ) : (
@@ -215,24 +215,24 @@ function StoryCard({ story }: { story: Story }) {
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="line-clamp-2 text-[13px] font-[500] leading-snug text-[#1a1a1a] min-[1100px]:truncate min-[1100px]:text-[14px]">
+          <p className="line-clamp-2 text-[13px] font-[500] leading-snug text-[#1a1a1a] min-[900px]:truncate min-[900px]:text-[14px]">
             {story.title}
           </p>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-            <span className="text-[10px] text-[#888] min-[1100px]:text-[11px]">{formatDate(story.updatedAt)}</span>
-            <span className={`rounded-md px-1.5 py-px text-[9px] min-[1100px]:rounded-[10px] min-[1100px]:px-2 min-[1100px]:py-0.5 min-[1100px]:text-[10px] ${statusClass}`}>
+            <span className="text-[10px] text-[#888] min-[900px]:text-[11px]">{formatDate(story.updatedAt)}</span>
+            <span className={`rounded-md px-1.5 py-px text-[9px] min-[900px]:rounded-[10px] min-[900px]:px-2 min-[900px]:py-0.5 min-[900px]:text-[10px] ${statusClass}`}>
               {statusLabel}
             </span>
           </div>
           {story.lead && (
-            <p className="mt-0.5 line-clamp-1 text-[10px] leading-snug text-[#888] min-[1100px]:line-clamp-2 min-[1100px]:text-[11px]">
+            <p className="mt-0.5 line-clamp-1 text-[10px] leading-snug text-[#888] min-[900px]:line-clamp-2 min-[900px]:text-[11px]">
               {story.lead}
             </p>
           )}
         </div>
 
         {/* PC：インラインアクション */}
-        <div className="hidden shrink-0 items-center gap-1.5 min-[1100px]:flex">
+        <div className="hidden shrink-0 items-center gap-1.5 min-[900px]:flex">
           {story.status === "published" && story.slug && (
             <Link
               href={`/stories/${story.slug}`}
@@ -253,7 +253,7 @@ function StoryCard({ story }: { story: Story }) {
       </div>
 
       {/* モバイル：下部アクション */}
-      <div className="grid grid-cols-2 gap-px border-t border-[#e8e6e0] bg-[#e8e6e0] min-[1100px]:hidden">
+      <div className="grid grid-cols-2 gap-px border-t border-[#e8e6e0] bg-[#e8e6e0] min-[900px]:hidden">
         {story.status === "published" && story.slug ? (
           <Link
             href={`/stories/${story.slug}`}

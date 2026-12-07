@@ -51,13 +51,13 @@ export function GuideView({
 
   return (
     // relative z-[1]：サイト全体の模様（body::before）を文字の上に重ねない
-    <div className="relative z-[1] min-h-full bg-[#f4f3ef] pb-28 text-[#1f1d1a] min-[1100px]:pb-14">
+    <div className="relative z-[1] min-h-full bg-[#f4f3ef] pb-28 text-[#1f1d1a] min-[900px]:pb-14">
       {/* ── タブ（上に貼り付けて、スクロールしても切りかえられる） ── */}
       <nav
         aria-label="ガイドの種類"
-        className={`${stickyTabs ? "sticky top-[calc(var(--mg-mobile-top-header-h,52px)+env(safe-area-inset-top,0px))] z-20" : ""} border-b border-[#e6e1d3] bg-[#f4f3ef]/95 backdrop-blur min-[1100px]:top-[var(--mg-pc-top-nav-h,52px)]`}
+        className={`${stickyTabs ? "sticky top-[calc(var(--mg-mobile-top-header-h,52px)+env(safe-area-inset-top,0px))] z-20" : ""} border-b border-[#e6e1d3] bg-[#f4f3ef]/95 backdrop-blur min-[900px]:top-[var(--mg-pc-top-nav-h,52px)]`}
       >
-        <div className="mx-auto grid max-w-[1120px] grid-cols-3 gap-1.5 px-4 py-2 tablet:px-8 min-[1100px]:max-w-[640px]">
+        <div className="mx-auto grid max-w-[1120px] grid-cols-3 gap-1.5 px-4 py-2 tablet:px-8 min-[900px]:max-w-[640px]">
           {GUIDE_TABS.map((t) => {
             const active = t.id === tab;
             return (
@@ -107,13 +107,13 @@ export function GuideView({
         {/* ── はじめかた：番号・ひとこと・本物の画面（スマホは縦、広い画面は横に並べる） ── */}
         <Section title={section.stepsTitle}>
           {/* スマホは横にスライド（縦に積むと長くなるため）。広い画面は4つ横並び */}
-          <ol id={`guide-steps-${tab}`} className="-mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden tablet:mx-0 tablet:grid tablet:grid-cols-2 tablet:overflow-visible tablet:px-0 min-[1100px]:grid-cols-4">
+          <ol id={`guide-steps-${tab}`} className="-mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden tablet:mx-0 tablet:grid tablet:grid-cols-2 tablet:overflow-visible tablet:px-0 min-[900px]:grid-cols-4">
             {section.steps.map((step, i) => (
               <li key={step.title} className={`w-[78%] shrink-0 snap-start overflow-hidden ${CARD} tablet:w-auto`}>
                 <StepBody href={step.href}>
                 {step.image ? (
                   // スマホの形（黒い縁・角丸）を大きく置き、下はカードの端で切る。ひと目でスマホの画面とわかるように
-                  <div className="relative h-[210px] w-full shrink-0 overflow-hidden border-b border-[#ece7da] bg-gradient-to-b from-[#eef3ee] to-[#e4ebe4] min-[1100px]:h-[230px]">
+                  <div className="relative h-[210px] w-full shrink-0 overflow-hidden border-b border-[#ece7da] bg-gradient-to-b from-[#eef3ee] to-[#e4ebe4] min-[900px]:h-[230px]">
                     <div className="absolute left-1/2 top-4 h-[400px] w-[184px] -translate-x-1/2 overflow-hidden rounded-[28px] border-[5px] border-[#232a25] bg-white shadow-[0_10px_24px_rgba(23,63,44,0.22)]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -158,7 +158,7 @@ export function GuideView({
 
         {/* ── よくある質問（PC は2列） ── */}
         <Section title="よくある質問">
-          <div className="grid gap-2 min-[1100px]:grid-cols-2 min-[1100px]:items-start">
+          <div className="grid gap-2 min-[900px]:grid-cols-2 min-[900px]:items-start">
             {section.faqs.slice(0, 3).map((faq) => (
               <details key={faq.q} className={`group ${CARD}`}>
                 <summary className="flex min-h-[52px] cursor-pointer list-none items-center gap-2.5 px-4 py-2.5 [&::-webkit-details-marker]:hidden">
@@ -179,7 +179,7 @@ export function GuideView({
                 ほかの質問を見る（{section.faqs.length - 3}）
                 <ChevronDown className="h-4 w-4 transition-transform group-open/more:rotate-180" aria-hidden />
               </summary>
-              <div className="mt-2 grid gap-2 min-[1100px]:grid-cols-2 min-[1100px]:items-start">
+              <div className="mt-2 grid gap-2 min-[900px]:grid-cols-2 min-[900px]:items-start">
                 {section.faqs.slice(3).map((faq) => (
                   <details key={faq.q} className={`group ${CARD}`}>
                     <summary className="flex min-h-[52px] cursor-pointer list-none items-center gap-2.5 px-4 py-2.5 [&::-webkit-details-marker]:hidden">
@@ -346,7 +346,7 @@ function Plans({ compact = false }: { compact?: boolean }) {
           <ChevronDown className="h-4 w-4 shrink-0 text-[#8a857c] transition-transform group-open:rotate-180" aria-hidden />
         </summary>
         <div className="px-3 pb-3">
-      <ul className={`grid grid-cols-2 gap-2.5 ${compact ? "" : "min-[1100px]:grid-cols-4"}`}>
+      <ul className={`grid grid-cols-2 gap-2.5 ${compact ? "" : "min-[900px]:grid-cols-4"}`}>
         {plans.map((p) => (
           <li
             key={p.id}

@@ -54,7 +54,7 @@ export function EventDetailAccessBlock({
         "relative bg-zinc-100",
         isCompact
           ? "h-[96px] w-full overflow-hidden rounded-lg"
-          : "h-[140px] min-[1100px]:min-h-[200px]"
+          : "h-[140px] min-[900px]:min-h-[200px]"
       )}
     >
       <iframe
@@ -71,7 +71,7 @@ export function EventDetailAccessBlock({
     <div
       className={cn(
         "flex flex-col gap-2",
-        isCompact ? "pt-2" : "p-3 min-[1100px]:p-5",
+        isCompact ? "pt-2" : "p-3 min-[900px]:p-5",
         !showVenueDetails && "flex-row items-center justify-between gap-3 py-2.5"
       )}
     >
@@ -116,12 +116,12 @@ export function EventDetailAccessBlock({
   }
 
   return (
-    <section className="space-y-2 min-[1100px]:space-y-4">
-      <h2 className="sr-only text-base font-semibold text-[var(--mg-ink)] min-[1100px]:not-sr-only min-[1100px]:mb-0">
+    <section className="space-y-2 min-[900px]:space-y-4">
+      <h2 className="sr-only text-base font-semibold text-[var(--mg-ink)] min-[900px]:not-sr-only min-[900px]:mb-0">
         アクセス
       </h2>
       <div className="ed-content-card overflow-hidden">
-        <div className="grid min-[1100px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="grid min-[900px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           {mapBlock}
           {addressBlock}
         </div>

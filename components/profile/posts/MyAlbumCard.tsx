@@ -32,7 +32,7 @@ export function MyAlbumCard({
           alt=""
           fill
           className="object-cover"
-          sizes="(max-width: 600px) 46vw, (max-width: 1100px) 30vw, 220px"
+          sizes="(max-width: 600px) 46vw, (max-width: 900px) 30vw, 220px"
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center text-[#C5C2BA]">

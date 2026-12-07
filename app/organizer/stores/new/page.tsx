@@ -12,7 +12,7 @@ export default function OrganizerStoreNewPage() {
     <OrganizerRegistrationGate>
       <OrganizerPageShell
         variant="workspace"
-        contentClassName="mx-auto w-full max-w-6xl space-y-4 pb-16 min-[1100px]:pb-2"
+        contentClassName="mx-auto w-full max-w-6xl space-y-4 pb-16 min-[900px]:pb-2"
       >
         <OrganizerStoreCreateForm />
       </OrganizerPageShell>

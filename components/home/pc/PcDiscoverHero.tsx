@@ -65,7 +65,7 @@ export function PcDiscoverHero({
         fill
         priority
         className="object-cover object-[72%_center]"
-        sizes="(min-width: 1100px) 1280px, 100vw"
+        sizes="(min-width: 900px) 1280px, 100vw"
       />
       <div
         className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#eef4ee]/94 via-[#eef4ee]/62 to-transparent"

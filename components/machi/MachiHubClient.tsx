@@ -267,9 +267,9 @@ export function MachiHubClient() {
     : [...FEATURED_PREFECTURES];
 
   return (
-    <div className="min-h-screen-dvh min-[1100px]:bg-[#f5f5f4]">
+    <div className="min-h-screen-dvh min-[900px]:bg-[#f5f5f4]">
       {/* ── PC（モック準拠） ── */}
-      <main className="mx-auto hidden max-w-[1280px] space-y-4 bg-[#f5f5f4] px-8 py-4 pb-8 min-[1100px]:block">
+      <main className="mx-auto hidden max-w-[1280px] space-y-4 bg-[#f5f5f4] px-8 py-4 pb-8 min-[900px]:block">
         <MachiPcHero
           searchQuery={searchQuery}
           onSearchQueryChange={setSearchQuery}
@@ -484,7 +484,7 @@ export function MachiHubClient() {
       </main>
 
       {/* ── モバイル（イベント元UI準拠） ── */}
-      <main className="w-full space-y-2 bg-[#f7f4f0] px-3 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] pt-1 min-[1100px]:hidden">
+      <main className="w-full space-y-2 bg-[#f7f4f0] px-3 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] pt-1 min-[900px]:hidden">
         <MachiMobileHero
           searchQuery={searchQuery}
           onSearchQueryChange={setSearchQuery}

@@ -160,7 +160,7 @@ export function TownInfoKindFeed({ kind, searchQuery }: Props) {
           条件に合う{title}はまだありません
         </p>
       ) : (
-        <div className="grid grid-cols-2 gap-2.5 min-[1100px]:gap-3 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 min-[900px]:gap-3 lg:grid-cols-3 xl:grid-cols-4">
           {items.map((item) => (
             <MachiFeedCard key={item.id} item={item} />
           ))}
