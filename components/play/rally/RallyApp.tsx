@@ -10,6 +10,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Footprints,
   Gift,
   Heart,
@@ -691,10 +692,10 @@ function RallySpots({
 
   const filters: { id: MapFilter; label: string }[] = [
     { id: "all", label: copy.rally.filterAll },
-    ...categories.map((category) => ({ id: `cat:${category}` as MapFilter, label: copy.spotCategoryShort(category) })),
     { id: "open", label: copy.rally.filterOpen },
     { id: "done", label: copy.rally.filterDone },
     { id: "near", label: copy.rally.filterNear },
+    ...categories.map((category) => ({ id: `cat:${category}` as MapFilter, label: copy.spotCategoryShort(category) })),
   ];
 
   return (
@@ -754,6 +755,7 @@ function RallySpots({
               label={copy.rally.map}
               route={progress.ordered === true && filter === "all"}
               recenter={recenter}
+              nextId={!onAddSpot ? (pickNextSpot(progress, here)?.id ?? null) : null}
               onUnavailable={() => setFlatMap(true)}
             />
           )}
@@ -775,6 +777,9 @@ function RallySpots({
               <Plus aria-hidden />
               スポットを追加
             </button>
+          ) : null}
+          {!selected && !onAddSpot ? (
+            <NextSpotCard progress={progress} here={here} onSelect={(id) => onSelect(id)} onOpen={onOpenSpot} />
           ) : null}
           {selected ? (
             <MapSpotCard
@@ -817,6 +822,106 @@ function WalkLine({ meters }: { meters: number }) {
       <span aria-hidden>·</span>
       {copy.walkMinutes(meters)}
     </span>
+  );
+}
+
+/** 地図の下の案内。何個集めたかと、次に行くスポット（タップで地図がそこへ動く）。
+ * つまみを押すか下に払うと1行にたためる（歩いている間は地図を広く見られるように）。 */
+function NextSpotCard({
+  progress,
+  here,
+  onSelect,
+  onOpen,
+}: {
+  progress: PlayProgress;
+  here: Here | null;
+  onSelect: (spotId: string) => void;
+  onOpen: (spotId: string) => void;
+}) {
+  const copy = usePlayCopy();
+  const [folded, setFolded] = useState(false);
+  const touchY = useRef<number | null>(null);
+  const total = progress.spots.length;
+  const done = progress.spots.filter((spot) => spot.stamped).length;
+  const next = pickNextSpot(progress, here);
+  const d = next ? spotDistance(next, here) : null;
+  const directions =
+    next && next.lat != null && next.lng != null
+      ? `https://maps.apple.com/?daddr=${next.lat},${next.lng}&dirflg=w`
+      : null;
+  const left = next ? `あと${total - done}か所` : "コンプリート！";
+  return (
+    <div
+      className={folded ? "rally-mapnext is-folded" : "rally-mapnext"}
+      onTouchStart={(event) => {
+        touchY.current = event.touches[0]?.clientY ?? null;
+      }}
+      onTouchEnd={(event) => {
+        const start = touchY.current;
+        touchY.current = null;
+        const end = event.changedTouches[0]?.clientY;
+        if (start == null || end == null) return;
+        if (end - start > 36) setFolded(true);
+        if (start - end > 36) setFolded(false);
+      }}
+    >
+      <button
+        type="button"
+        className="rally-mapnext__grip"
+        onClick={() => setFolded((value) => !value)}
+        aria-label={folded ? "案内を広げる" : "案内をたたむ"}
+        aria-expanded={!folded}
+      >
+        <span aria-hidden />
+      </button>
+      {folded ? (
+        <button type="button" className="rally-mapnext__mini" onClick={() => setFolded(false)}>
+          <b>
+            {done}/{total}
+          </b>
+          <strong>{next ? next.name : left}</strong>
+          {next && d != null ? <em>{copy.rallyDistance(d)}</em> : null}
+          <ChevronUp aria-hidden />
+        </button>
+      ) : (
+        <>
+          <div className="rally-mapnext__progress">
+            <b>
+              {done}/{total}
+            </b>
+            <span className="rally-mapnext__bar" aria-hidden>
+              <span style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
+            </span>
+            <span>{left}</span>
+          </div>
+          {next ? (
+            <>
+              <button type="button" className="rally-mapnext__spot" onClick={() => onSelect(next.id)}>
+                <span className="rally-mapnext__thumb" aria-hidden>
+                  {next.imageUrl ? <img src={next.imageUrl} alt="" /> : <img src={spotIconUrl(next)} alt="" />}
+                </span>
+                <span className="rally-mapnext__text">
+                  <small>次のスポット</small>
+                  <strong>{next.name}</strong>
+                  {d != null ? <WalkLine meters={d} /> : null}
+                </span>
+              </button>
+              <div className="rally-mapnext__actions">
+                <button type="button" className="rally-mapnext__more" onClick={() => onOpen(next.id)}>
+                  {copy.rally.details}
+                </button>
+                {directions ? (
+                  <a className="rally-mapnext__go" href={directions} target="_blank" rel="noreferrer">
+                    <Navigation aria-hidden />
+                    ここへ行く
+                  </a>
+                ) : null}
+              </div>
+            </>
+          ) : null}
+        </>
+      )}
+    </div>
   );
 }
 
