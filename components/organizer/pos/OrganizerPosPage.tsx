@@ -100,6 +100,8 @@ export function OrganizerPosPage() {
   const role = useOrganizerRole();
   // カード・スマホ決済の返金は管理者以上（現金の取り消しはスタッフもできる）。役割の読み込み中は出さない
   const canRefundOnline = Boolean(role && roleAtLeast(role, "admin"));
+  // 商品の登録・編集は編集者以上（データベースのルールと同じ）。スタッフには出さない
+  const canEditProducts = Boolean(role && roleAtLeast(role, "editor"));
   const [events, setEvents] = useState<DayEvent[]>([]);
   const [eventId, setEventId] = useState<string>("");
   const [products, setProducts] = useState<PosProduct[]>([]);
@@ -980,7 +982,7 @@ export function OrganizerPosPage() {
           <div className="org-pos__catalog-head">
             <div className="org-pos__catalog-title-row">
               <h2 id="pos-catalog-heading">商品を選択</h2>
-              {products.length > 0 && (
+              {products.length > 0 && canEditProducts && (
                 <button
                   type="button"
                   className={cn("org-pos__edit-toggle", editMode && "is-active")}
@@ -996,7 +998,7 @@ export function OrganizerPosPage() {
                 </button>
               )}
             </div>
-            <div className="org-pos__catalog-actions">
+            <div className={cn("org-pos__catalog-actions", products.length <= 8 && "is-few")}>
               {products.length > 0 && (
                 <label className="org-pos__search">
                   <Search className="h-4 w-4" aria-hidden />
@@ -1008,16 +1010,18 @@ export function OrganizerPosPage() {
                   />
                 </label>
               )}
-              <button type="button" className="org-pos__add-product" onClick={openCreateProduct}>
-                <Plus className="h-4 w-4" />
-                商品を追加
-              </button>
+              {canEditProducts && (
+                <button type="button" className="org-pos__add-product" onClick={openCreateProduct}>
+                  <Plus className="h-4 w-4" />
+                  商品を追加
+                </button>
+              )}
             </div>
           </div>
 
-          {products.length > 0 && (
+          {new Set(products.map((p) => p.category)).size > 1 && (
             <div className="org-pos__cats" role="tablist" aria-label="カテゴリ">
-              {POS_CATEGORIES.map((c) => (
+              {POS_CATEGORIES.filter((c) => c.id === "all" || products.some((p) => p.category === c.id)).map((c) => (
                 <button
                   key={c.id}
                   type="button"

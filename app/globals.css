@@ -40503,3 +40503,76 @@ html.mg-app img {
   -webkit-user-select: none;
   user-select: none;
 }
+
+/*
+ * レジ（スマホ・縦の小さいタブレット）：全画面でも高さを固定せず、ページごと上下に動かす。
+ * 固定すると「ご注文内容」の欄がつぶれて数量を直せず、会計ボタンも下で切れる。
+ */
+@media (max-width: 799px) {
+  html[data-org-pos-focus="1"] .org-pos-shell,
+  html[data-org-pos-focus="1"] .org-pos {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+  html[data-org-pos-focus="1"] .org-pos__layout {
+    display: flex;
+    flex-direction: column;
+  }
+  html[data-org-pos-focus="1"] .org-pos__catalog,
+  html[data-org-pos-focus="1"] .org-pos__cart {
+    overflow: visible;
+  }
+  html[data-org-pos-focus="1"] .org-pos__cart {
+    border-top: 1px solid #d4d0c8;
+    border-left: 0;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+  .org-pos__cart-list,
+  html[data-org-pos-focus="1"] .org-pos__cart-list {
+    flex: none;
+    max-height: none;
+    overflow: visible;
+  }
+  /* 合計〜会計ボタンをまとめて貼りつけると背が高すぎて注文が隠れる。貼りつけるのは会計ボタンだけ */
+  .org-pos__cart:not(.is-empty) .org-pos__cart-footer {
+    position: static;
+    box-shadow: none;
+  }
+  .org-pos__cart .org-pos__checkout {
+    position: sticky;
+    bottom: calc(88px + 0.5rem + env(safe-area-inset-bottom, 0px));
+    z-index: 5;
+  }
+  html[data-org-pos-focus="1"] .org-pos__cart .org-pos__checkout {
+    bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* 上の帯を低くして、商品が早く見えるようにする */
+  html[data-org-pos-focus="1"] .org-pos__topbar {
+    gap: 0.35rem;
+  }
+  .org-pos__topbar-lead {
+    justify-content: space-between;
+    width: 100%;
+  }
+  /* 商品が少ないうちは検索を出さない */
+  .org-pos__catalog-actions.is-few .org-pos__search {
+    display: none;
+  }
+  /* そのぶん「商品を追加」は見出しと同じ行に置く */
+  .org-pos__catalog-head:has(.is-few) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .org-pos__catalog-head:has(.is-few) .org-pos__catalog-title-row {
+    flex: 1;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .org-pos__catalog-actions.is-few {
+    width: auto;
+  }
+}
