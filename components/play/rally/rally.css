@@ -3898,3 +3898,317 @@
     --grip: calc(34px / var(--preview-scale, 1));
   }
 }
+
+/* ===== 地図：リアルな地図に合わせた、丸い印と下の案内（2026-12） ===== */
+.rally-vpin__badge {
+  position: relative;
+  display: block;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--pin), 0 8px 16px rgba(20, 30, 25, 0.28);
+  overflow: hidden;
+  transition: transform 0.15s ease;
+}
+.rally-vpin__badge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.rally-vpin__badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.rally-vpin__badge img.is-icon {
+  object-fit: contain;
+  padding: 6px;
+  background: #f6f3ec;
+}
+.rally-vpin__face {
+  position: relative;
+  display: block;
+}
+.rally-vpin__face::after {
+  /* 下向きのしっぽ */
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 9px solid var(--pin);
+}
+.rally-vpin.is-stamped .rally-vpin__badge {
+  box-shadow: 0 0 0 3px #c9a452, 0 8px 16px rgba(20, 30, 25, 0.25);
+}
+.rally-vpin.is-stamped .rally-vpin__face::after {
+  border-top-color: #c9a452;
+}
+.rally-vpin.is-stamped .rally-vpin__check {
+  transform: none;
+  top: -4px;
+  right: -4px;
+  width: 22px;
+  height: 22px;
+  background: #c9a452;
+  z-index: 2;
+}
+.rally-vpin.is-selected .rally-vpin__badge {
+  transform: scale(1.16);
+}
+.rally-vpin__label {
+  margin-top: 8px;
+  box-shadow: 0 2px 6px rgba(20, 30, 25, 0.18);
+}
+.rally-vpin .rally-vpin__check {
+  transform: none;
+}
+
+/* 地図の操作ボタンは右下。下の案内カードの高さに合わせて上下する。 */
+.rally-map .maplibregl-ctrl-group {
+  border-radius: 1rem;
+}
+.rally-map .maplibregl-ctrl-bottom-right {
+  right: 0.35rem;
+  bottom: 1.2rem;
+  transition: bottom 0.25s ease;
+}
+.rally-map__locate {
+  top: auto;
+  right: 0.75rem;
+  bottom: 7.2rem;
+  transition: bottom 0.25s ease;
+}
+.rally-map:has(.rally-mapnext) .maplibregl-ctrl-bottom-right {
+  bottom: 16.4rem;
+}
+.rally-map:has(.rally-mapnext) .rally-map__locate {
+  bottom: 12.6rem;
+}
+.rally-map:has(.rally-mapnext.is-folded) .maplibregl-ctrl-bottom-right {
+  bottom: 9.4rem;
+}
+.rally-map:has(.rally-mapnext.is-folded) .rally-map__locate {
+  bottom: 5.6rem;
+}
+
+/* 次に行くスポットの印：少し大きく、ゆっくり弾む */
+.rally-vpin.is-next .rally-vpin__face {
+  animation: rally-vpin-hop 1.6s ease-in-out infinite;
+}
+.rally-vpin.is-next .rally-vpin__badge {
+  width: 60px;
+  height: 60px;
+  box-shadow: 0 0 0 3px var(--pin), 0 0 0 9px color-mix(in srgb, var(--pin) 22%, transparent),
+    0 10px 20px rgba(20, 30, 25, 0.3);
+}
+.rally-vpin__next {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  z-index: 3;
+  transform: translateX(-50%);
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--pin);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 16px;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(20, 30, 25, 0.25);
+}
+@keyframes rally-vpin-hop {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-7px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rally-vpin.is-next .rally-vpin__face { animation: none; }
+}
+
+/* 下の案内：進み具合と、次のスポット。つまみを押すか下に払うと小さくたためる。 */
+.rally-mapnext {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.35rem 0.85rem 0.85rem;
+  border-radius: 1.25rem;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 12px 30px rgba(20, 30, 25, 0.22);
+  backdrop-filter: blur(8px);
+  touch-action: pan-x;
+}
+.rally-mapnext__grip {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 0 0 -0.2rem;
+  padding: 0.2rem 0 0.25rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.rally-mapnext__grip span {
+  width: 2.4rem;
+  height: 0.3rem;
+  border-radius: 999px;
+  background: #d9d5cc;
+}
+.rally-mapnext__progress {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--rally-muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.rally-mapnext__progress b {
+  color: var(--rally-green);
+  font-size: 0.95rem;
+}
+.rally-mapnext__bar {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eceae4;
+}
+.rally-mapnext__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2f8a5b, #c9a452);
+}
+.rally-mapnext__spot {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.rally-mapnext__thumb {
+  flex: none;
+  width: 3.6rem;
+  height: 3.6rem;
+  overflow: hidden;
+  border-radius: 0.85rem;
+  background: var(--rally-green-soft);
+}
+.rally-mapnext__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rally-mapnext__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.rally-mapnext__text small {
+  color: #a8873e;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.rally-mapnext__text strong {
+  overflow: hidden;
+  color: #1d2a22;
+  font-size: 1rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rally-mapnext__text .rally-walk {
+  white-space: nowrap;
+}
+.rally-mapnext__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.rally-mapnext__actions a,
+.rally-mapnext__actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+.rally-mapnext__actions svg {
+  width: 1rem;
+  height: 1rem;
+}
+.rally-mapnext__go {
+  border: 0;
+  background: var(--rally-green);
+  color: #fff;
+}
+.rally-mapnext__more {
+  border: 1.5px solid #dcd6c8;
+  background: #fff;
+  color: #1d2a22;
+}
+/* たたんだとき：1行（進み具合・次の名前・距離） */
+.rally-mapnext__mini {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.1rem 0 0;
+  border: 0;
+  background: none;
+  color: #1d2a22;
+  text-align: left;
+  cursor: pointer;
+}
+.rally-mapnext__mini b {
+  color: var(--rally-green);
+  font-size: 0.95rem;
+}
+.rally-mapnext__mini strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rally-mapnext__mini em {
+  color: var(--rally-green);
+  font-size: 0.78rem;
+  font-style: normal;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.rally-mapnext__mini svg {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--rally-muted);
+}
