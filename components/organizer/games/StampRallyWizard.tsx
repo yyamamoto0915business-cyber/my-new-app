@@ -2510,7 +2510,7 @@ export function StampRallyWizard() {
               {/* スマホは右下の「プレビュー」と同じ働きなので出さない（ほかのゲームの作成とそろえる） */}
               <button
                 type="button"
-                className={`${styles.textAction} max-[899px]:!hidden`}
+                className={`${styles.textAction} max-[1099px]:!hidden`}
                 disabled={saving}
                 onClick={() => setTesting(true)}
               >

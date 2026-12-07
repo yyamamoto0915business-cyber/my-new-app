@@ -28,7 +28,7 @@ export function PcTownBrowseHero() {
         fill
         priority
         className="object-cover object-[72%_center]"
-        sizes="(min-width: 900px) 1000px, 100vw"
+        sizes="(min-width: 1100px) 1000px, 100vw"
       />
       <div
         className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#f7fbf4]/95 via-[#f7fbf4]/55 to-transparent"

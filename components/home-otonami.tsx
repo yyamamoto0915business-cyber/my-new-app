@@ -279,9 +279,9 @@ export function HomeOtonami() {
 
 
   return (
-    <div className="min-h-screen-dvh min-[900px]:bg-[#f3f4f1]">
+    <div className="min-h-screen-dvh min-[1100px]:bg-[#f3f4f1]">
       {/* PC（900px以上） */}
-      <main className="mx-auto hidden max-w-[1280px] space-y-4 bg-[#f3f4f1] px-8 py-4 pb-4 min-[900px]:block">
+      <main className="mx-auto hidden max-w-[1280px] space-y-4 bg-[#f3f4f1] px-8 py-4 pb-4 min-[1100px]:block">
         <PcTownBoardHero
           searchQuery={searchQuery}
           onSearchQueryChange={setSearchQuery}
@@ -376,7 +376,7 @@ export function HomeOtonami() {
       </main>
 
       {/* モバイル（見本「まちの情報フィード」の並び） */}
-      <main className="w-full space-y-4 bg-[#fbfcf9] px-3 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] pt-1 min-[900px]:hidden sm:max-w-none">
+      <main className="w-full space-y-4 bg-[#fbfcf9] px-3 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] pt-1 min-[1100px]:hidden sm:max-w-none">
         {/* 作り直し前の掲示板風ヒーロー（検索欄は紙のカードの中） */}
         <MobileTownBoardHero searchQuery={searchQuery} onSearchQueryChange={setSearchQuery} />
         <div className="space-y-3.5">

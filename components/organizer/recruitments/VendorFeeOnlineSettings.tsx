@@ -148,7 +148,7 @@ export function VendorFeeOnlineSettings({
                   refundPolicy === "custom" ? "例：前日までの中止は全額、当日の雨天中止は半額を返金" : "補足があれば（任意）例：雨天でも開催します"
                 }
                 aria-label="返金の決まりのメモ"
-                className="mt-2 w-full rounded-[10px] border border-[#e8e6e0] bg-white px-3 py-2 text-[16px] outline-none focus:border-[#173f2c] min-[900px]:text-[14px]"
+                className="mt-2 w-full rounded-[10px] border border-[#e8e6e0] bg-white px-3 py-2 text-[16px] outline-none focus:border-[#173f2c] min-[1100px]:text-[14px]"
               />
             ) : null}
             <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#8a968c]">

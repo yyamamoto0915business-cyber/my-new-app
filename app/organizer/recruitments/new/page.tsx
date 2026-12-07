@@ -146,9 +146,9 @@ function toDatetimeLocal(iso: string | null | undefined): string {
 
 
 const inp =
-  "w-full min-w-0 rounded-[10px] border border-[#e8e6e0] bg-[#fafaf8] px-[13px] py-[10px] text-[16px] min-[900px]:text-[13px] text-[#1a1a1a] outline-none transition focus:border-[#173f2c] focus:bg-white";
+  "w-full min-w-0 rounded-[10px] border border-[#e8e6e0] bg-[#fafaf8] px-[13px] py-[10px] text-[16px] min-[1100px]:text-[13px] text-[#1a1a1a] outline-none transition focus:border-[#173f2c] focus:bg-white";
 const inpSm =
-  "w-full min-w-0 rounded-[9px] border border-[#e8e6e0] bg-[#fafaf8] px-[12px] py-[9px] text-[16px] min-[900px]:text-[13px] text-[#1a1a1a] outline-none transition focus:border-[#173f2c] focus:bg-white";
+  "w-full min-w-0 rounded-[9px] border border-[#e8e6e0] bg-[#fafaf8] px-[12px] py-[9px] text-[16px] min-[1100px]:text-[13px] text-[#1a1a1a] outline-none transition focus:border-[#173f2c] focus:bg-white";
 const inpErr = "!border-[#E8708A]";
 
 function Fl({
@@ -161,7 +161,7 @@ function Fl({
   opt?: boolean;
 }) {
   return (
-    <div className="mb-[6px] flex items-center gap-[6px] text-[13px] font-[500] max-[899px]:font-semibold max-[899px]:text-[#1f2a24]">
+    <div className="mb-[6px] flex items-center gap-[6px] text-[13px] font-[500] max-[1099px]:font-semibold max-[1099px]:text-[#1f2a24]">
       {label}
       {required && (
         <span className="rounded-full bg-[#fbf3e1] px-[7px] py-[1px] text-[10px] font-[700] text-[#a3812f]">
@@ -285,21 +285,21 @@ function RoleList({
               value={role.name}
               onChange={(e) => onUpdate(i, "name", e.target.value)}
               placeholder={vocab.rolePlaceholder}
-              className="min-w-0 flex-1 rounded-[8px] border border-[#e8e6e0] bg-white px-[10px] py-[7px] text-[16px] min-[900px]:text-[13px] text-[#1a1a1a] outline-none focus:border-[#173f2c]"
+              className="min-w-0 flex-1 rounded-[8px] border border-[#e8e6e0] bg-white px-[10px] py-[7px] text-[16px] min-[1100px]:text-[13px] text-[#1a1a1a] outline-none focus:border-[#173f2c]"
             />
             <input
               type="number"
               min={1}
               value={role.count}
               onChange={(e) => onUpdate(i, "count", parseInt(e.target.value, 10) || 1)}
-              className="w-[58px] rounded-[8px] border border-[#e8e6e0] bg-white px-[8px] py-[7px] text-center text-[16px] min-[900px]:text-[13px] text-[#1a1a1a] outline-none focus:border-[#173f2c]"
+              className="w-[58px] rounded-[8px] border border-[#e8e6e0] bg-white px-[8px] py-[7px] text-center text-[16px] min-[1100px]:text-[13px] text-[#1a1a1a] outline-none focus:border-[#173f2c]"
             />
             <span className="whitespace-nowrap text-[12px] text-[#888]">{vocab.roleUnit}</span>
             <button
               type="button"
               onClick={() => onRemove(i)}
               disabled={roles.length <= 1}
-              className="flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-[7px] text-[#888] min-[900px]:h-[28px] min-[900px]:w-[28px] transition hover:bg-[#FEF2F2] hover:text-[#E8708A] disabled:opacity-30"
+              className="flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-[7px] text-[#888] min-[1100px]:h-[28px] min-[1100px]:w-[28px] transition hover:bg-[#FEF2F2] hover:text-[#E8708A] disabled:opacity-30"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
@@ -447,7 +447,7 @@ function PcSidePanel({
   const pct = Math.round((filled / Math.max(prog.length, 1)) * 100);
 
   return (
-    <aside className="flex w-[240px] shrink-0 flex-col border-l border-[#e8e6e0] bg-[#fafaf8] min-[900px]:min-h-0">
+    <aside className="flex w-[240px] shrink-0 flex-col border-l border-[#e8e6e0] bg-[#fafaf8] min-[1100px]:min-h-0">
       <div className="min-h-0 flex-1 overflow-y-auto p-2.5">
         <div className="rounded-[10px] border border-[#e8e6e0] bg-white p-2.5 shadow-sm">
           <div className="mb-2 flex items-center text-[12px] font-semibold text-[#1a1a1a]">
@@ -1111,14 +1111,14 @@ function NewRecruitmentPageContent() {
           value={form.description}
           onChange={(e) => update("description", e.target.value)}
           placeholder={vocab.descPlaceholder}
-          className={`${inp} min-h-[4.5rem] resize-none overflow-hidden leading-[1.7] max-[899px]:min-h-[8.5rem] ${errors.description ? inpErr : ""}`}
+          className={`${inp} min-h-[4.5rem] resize-none overflow-hidden leading-[1.7] max-[1099px]:min-h-[8.5rem] ${errors.description ? inpErr : ""}`}
           data-autogrow
         />
         <Fe msg={errors.description} />
       </FieldWrap>
       <FieldWrap>
         <Fl label="アイキャッチ画像" opt />
-        <div className="space-y-2 rounded-[10px] border border-[#ebe8e2] bg-[#fafaf8] p-2 min-[900px]:rounded-[12px] min-[900px]:p-3 @min-[600px]/form:grid @min-[600px]/form:grid-cols-2 @min-[600px]/form:items-start @min-[600px]/form:gap-3 @min-[600px]/form:space-y-0">
+        <div className="space-y-2 rounded-[10px] border border-[#ebe8e2] bg-[#fafaf8] p-2 min-[1100px]:rounded-[12px] min-[1100px]:p-3 @min-[600px]/form:grid @min-[600px]/form:grid-cols-2 @min-[600px]/form:items-start @min-[600px]/form:gap-3 @min-[600px]/form:space-y-0">
           <EventImageInput
             url={form.imageUrl}
             onChangeUrl={(url) => update("imageUrl", url)}
@@ -1168,7 +1168,7 @@ function NewRecruitmentPageContent() {
   const conditionFields = (
     <>
       <FieldWrap>
-        <div className="grid grid-cols-1 gap-[12px] min-[900px]:grid-cols-2">
+        <div className="grid grid-cols-1 gap-[12px] min-[1100px]:grid-cols-2">
           <div className="min-w-0">
             <Fl label={form.kind === "vendor" ? "出店の開始" : "開始日時"} opt />
             <EventFormPickerInput
@@ -1301,7 +1301,7 @@ function NewRecruitmentPageContent() {
               update("capacity", e.target.value ? parseInt(e.target.value, 10) : null)
             }
             placeholder="例：10"
-            className="w-[120px] rounded-[10px] border border-[#e8e6e0] bg-[#fafaf8] px-[13px] py-[10px] text-[16px] min-[900px]:text-[13px] text-[#1a1a1a] outline-none transition focus:border-[#173f2c] focus:bg-white"
+            className="w-[120px] rounded-[10px] border border-[#e8e6e0] bg-[#fafaf8] px-[13px] py-[10px] text-[16px] min-[1100px]:text-[13px] text-[#1a1a1a] outline-none transition focus:border-[#173f2c] focus:bg-white"
           />
           <span className="text-[13px] text-[#888]">{vocab.capacityUnit}</span>
         </div>
@@ -1312,7 +1312,7 @@ function NewRecruitmentPageContent() {
         type="button"
         onClick={() => setMoreOpen((v) => !v)}
         aria-expanded={moreOpen}
-        className="mt-1 flex min-h-[46px] w-full items-center justify-between rounded-[12px] border border-[#e6e2d6] bg-white px-3.5 text-[13.5px] font-bold text-[#173f2c] min-[900px]:min-h-[42px] min-[900px]:bg-[#fafaf8]"
+        className="mt-1 flex min-h-[46px] w-full items-center justify-between rounded-[12px] border border-[#e6e2d6] bg-white px-3.5 text-[13.5px] font-bold text-[#173f2c] min-[1100px]:min-h-[42px] min-[1100px]:bg-[#fafaf8]"
       >
         <span>
           {vocab.moreLabel}
@@ -1360,10 +1360,10 @@ function NewRecruitmentPageContent() {
   );
 
   return (
-    <div data-recruit-form className="relative z-[1] flex flex-col min-[900px]:-mx-6 min-[900px]:-my-2.5 min-[900px]:flex min-[900px]:h-[calc(100dvh-var(--mg-pc-top-nav-h,52px))] min-[900px]:max-h-[calc(100dvh-var(--mg-pc-top-nav-h,52px))] min-[900px]:min-h-0 min-[900px]:overflow-hidden min-[900px]:bg-white">
+    <div data-recruit-form className="relative z-[1] flex flex-col min-[1100px]:-mx-6 min-[1100px]:-my-2.5 min-[1100px]:flex min-[1100px]:h-[calc(100dvh-var(--mg-pc-top-nav-h,52px))] min-[1100px]:max-h-[calc(100dvh-var(--mg-pc-top-nav-h,52px))] min-[1100px]:min-h-0 min-[1100px]:overflow-hidden min-[1100px]:bg-white">
 
       {/* ── PC: Header（イベント作成と同型）── */}
-      <header className="z-10 hidden shrink-0 border-b border-[#d8d4cc] bg-white shadow-[0_1px_0_rgba(15,23,42,0.04)] min-[900px]:block">
+      <header className="z-10 hidden shrink-0 border-b border-[#d8d4cc] bg-white shadow-[0_1px_0_rgba(15,23,42,0.04)] min-[1100px]:block">
         <div className="flex items-center gap-4 px-6 py-1.5">
           <button
             type="button"
@@ -1439,7 +1439,7 @@ function NewRecruitmentPageContent() {
 
       {/* ── Mobile: Header + step indicator ── */}
       {/* 画面の端まで白く（外側の余白を打ち消す） */}
-      <div className="min-[900px]:hidden sticky top-0 z-10 -mx-4 border-b border-[#ece8dc] bg-white sm:-mx-6">
+      <div className="min-[1100px]:hidden sticky top-0 z-10 -mx-4 border-b border-[#ece8dc] bg-white sm:-mx-6">
         <div className="flex items-center gap-[8px] px-[14px] py-[9px]">
           <button
             type="button"
@@ -1476,13 +1476,13 @@ function NewRecruitmentPageContent() {
 
       {/* ── Global error ── */}
       {globalError && (
-        <div className="mx-4 mt-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 min-[900px]:mx-6">
+        <div className="mx-4 mt-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 min-[1100px]:mx-6">
           {globalError}
         </div>
       )}
 
       {/* ── PC: stepped layout ── */}
-      <div className="hidden min-h-0 min-[900px]:flex min-[900px]:flex-1 min-[900px]:overflow-hidden min-[900px]:border-t min-[900px]:border-[#e8e6e0]">
+      <div className="hidden min-h-0 min-[1100px]:flex min-[1100px]:flex-1 min-[1100px]:overflow-hidden min-[1100px]:border-t min-[1100px]:border-[#e8e6e0]">
         <div className="@container/page min-h-0 min-w-0 flex-1 overflow-y-auto bg-[#f7f6f2] px-6 pt-4 pb-16">
           {/* 見出し（スマホの作成画面と同じ「英字の小見出し＋明朝体の見出し」） */}
           <div className={`mx-auto mb-3 flex w-full flex-wrap items-baseline gap-x-3 gap-y-0.5 ${showPcPreview ? "max-w-[1120px]" : "max-w-[720px]"}`}>
@@ -1646,7 +1646,7 @@ function NewRecruitmentPageContent() {
       </div>
 
       {/* ── Mobile: 4ステップ（基本 → 日時・条件 → 応募フォーム → 確認）── */}
-      <div className="min-[900px]:hidden">
+      <div className="min-[1100px]:hidden">
 
         {step === 1 && (
           <div className="px-[14px] py-[12px]">
@@ -1845,7 +1845,7 @@ function NewRecruitmentPageContent() {
 
       {/* ── Mobile: Footer nav（「次へ」をいちばん大きく。戻る・下書きは小さく） ── */}
       {!publishDone ? (
-        <div className="min-[900px]:hidden sticky bottom-0 z-10 -mx-4 border-t border-[#e8e6e0] bg-white/95 px-3 sm:-mx-6 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.04)] backdrop-blur">
+        <div className="min-[1100px]:hidden sticky bottom-0 z-10 -mx-4 border-t border-[#e8e6e0] bg-white/95 px-3 sm:-mx-6 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.04)] backdrop-blur">
           <div className="flex items-center gap-2">
             {step > 1 ? (
               <button

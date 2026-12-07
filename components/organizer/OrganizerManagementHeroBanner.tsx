@@ -68,7 +68,7 @@ export function OrganizerManagementHeroBanner({
 
   if (dense) {
     return (
-      <div className="relative overflow-hidden border-b-[3px] border-[#c8a84b] h-[50px] min-[900px]:h-[52px]">
+      <div className="relative overflow-hidden border-b-[3px] border-[#c8a84b] h-[50px] min-[1100px]:h-[52px]">
         <div
           className="absolute inset-0"
           style={{ background: `linear-gradient(135deg, ${g0} 0%, ${g1} 100%)` }}
@@ -83,16 +83,16 @@ export function OrganizerManagementHeroBanner({
           }}
           aria-hidden
         />
-        <div className="relative z-[2] flex h-full items-center justify-between gap-3 px-4 min-[900px]:px-6">
-          <div className="flex min-w-0 items-baseline gap-2 min-[900px]:gap-2.5">
-            <p className="shrink-0 text-[8px] font-bold tracking-[0.14em] text-[#E8C547] min-[900px]:text-[9px] min-[900px]:tracking-[0.16em]">
+        <div className="relative z-[2] flex h-full items-center justify-between gap-3 px-4 min-[1100px]:px-6">
+          <div className="flex min-w-0 items-baseline gap-2 min-[1100px]:gap-2.5">
+            <p className="shrink-0 text-[8px] font-bold tracking-[0.14em] text-[#E8C547] min-[1100px]:text-[9px] min-[1100px]:tracking-[0.16em]">
               {labelEn}
             </p>
-            <p className="truncate font-serif text-[15px] font-light leading-none text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.35)] min-[900px]:text-[17px]">
+            <p className="truncate font-serif text-[15px] font-light leading-none text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.35)] min-[1100px]:text-[17px]">
               {titleJa}
             </p>
           </div>
-          <div className="hidden min-[900px]:block">{timeToggle}</div>
+          <div className="hidden min-[1100px]:block">{timeToggle}</div>
         </div>
       </div>
     );
@@ -101,10 +101,10 @@ export function OrganizerManagementHeroBanner({
   return (
     <div
       className={`relative overflow-hidden border-b-[3px] border-[#c8a84b] ${
-        compact ? "h-[54px] min-[900px]:h-[130px]" : "h-[76px] min-[900px]:h-[130px]"
+        compact ? "h-[54px] min-[1100px]:h-[130px]" : "h-[76px] min-[1100px]:h-[130px]"
       }`}
     >
-      <div className="absolute right-3.5 top-[22px] z-10 hidden min-[900px]:flex min-[900px]:gap-1">
+      <div className="absolute right-3.5 top-[22px] z-10 hidden min-[1100px]:flex min-[1100px]:gap-1">
         {timeToggle}
       </div>
 
@@ -191,18 +191,18 @@ export function OrganizerManagementHeroBanner({
       </svg>
 
       <div
-        className={`absolute left-4 right-3 z-[2] max-w-[min(920px,calc(100%-80px))] min-[900px]:left-6 ${
-          compact ? "bottom-2 min-[900px]:bottom-4" : "bottom-2.5 min-[900px]:bottom-4"
+        className={`absolute left-4 right-3 z-[2] max-w-[min(920px,calc(100%-80px))] min-[1100px]:left-6 ${
+          compact ? "bottom-2 min-[1100px]:bottom-4" : "bottom-2.5 min-[1100px]:bottom-4"
         }`}
       >
-        <p className="mb-0.5 font-bold text-[#E8C547] text-[9px] tracking-[0.15em] [text-shadow:0_0_1px_rgba(0,0,0,0.35),0_1px_3px_rgba(0,0,0,0.45)] min-[900px]:mb-[3px] min-[900px]:text-[10px] min-[900px]:tracking-[0.18em]">
+        <p className="mb-0.5 font-bold text-[#E8C547] text-[9px] tracking-[0.15em] [text-shadow:0_0_1px_rgba(0,0,0,0.35),0_1px_3px_rgba(0,0,0,0.45)] min-[1100px]:mb-[3px] min-[1100px]:text-[10px] min-[1100px]:tracking-[0.18em]">
           {labelEn}
         </p>
-        <p className="font-serif font-light leading-tight text-white text-[15px] leading-none [text-shadow:0_1px_2px_rgba(0,0,0,0.55),0_2px_10px_rgba(0,0,0,0.28)] min-[900px]:text-[clamp(20px,4.8vw,26px)] min-[900px]:leading-snug">
+        <p className="font-serif font-light leading-tight text-white text-[15px] leading-none [text-shadow:0_1px_2px_rgba(0,0,0,0.55),0_2px_10px_rgba(0,0,0,0.28)] min-[1100px]:text-[clamp(20px,4.8vw,26px)] min-[1100px]:leading-snug">
           {titleJa}
         </p>
         {subtitleJa ? (
-          <p className="mt-0.5 hidden text-xs font-medium text-white/95 [text-shadow:0_1px_2px_rgba(0,0,0,0.5)] min-[900px]:mt-1 min-[900px]:block">
+          <p className="mt-0.5 hidden text-xs font-medium text-white/95 [text-shadow:0_1px_2px_rgba(0,0,0,0.5)] min-[1100px]:mt-1 min-[1100px]:block">
             {subtitleJa}
           </p>
         ) : null}

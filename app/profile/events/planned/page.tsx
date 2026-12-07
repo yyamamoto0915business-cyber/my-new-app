@@ -34,8 +34,8 @@ export default function PlannedEventsPage() {
 
   return (
     <div className="min-h-screen-dvh bg-[#F5F8F5]">
-      <header className="sticky top-[var(--mg-mobile-top-header-h,0px)] z-30 border-b border-[#DDE8DF] bg-white/95 backdrop-blur-sm min-[900px]:top-0">
-        <div className="mx-auto flex max-w-2xl items-center gap-2 px-4 py-3 min-[900px]:max-w-4xl">
+      <header className="sticky top-[var(--mg-mobile-top-header-h,0px)] z-30 border-b border-[#DDE8DF] bg-white/95 backdrop-blur-sm min-[1100px]:top-0">
+        <div className="mx-auto flex max-w-2xl items-center gap-2 px-4 py-3 min-[1100px]:max-w-4xl">
           <Link
             href="/profile"
             className="inline-flex items-center gap-1 text-[13px] font-medium text-[#2D7A4F]"
@@ -44,7 +44,7 @@ export default function PlannedEventsPage() {
             マイページ
           </Link>
         </div>
-        <div className="mx-auto max-w-2xl px-4 pb-3 min-[900px]:max-w-4xl">
+        <div className="mx-auto max-w-2xl px-4 pb-3 min-[1100px]:max-w-4xl">
           <h1 className="text-lg font-semibold text-[#1A2214]">参加予定のイベント</h1>
           <p className="mt-0.5 text-[13px] text-[#566358]">
             イベント詳細で「参加予定にする」を押すとここに表示されます
@@ -52,7 +52,7 @@ export default function PlannedEventsPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-2xl px-4 py-6 pb-24 min-[900px]:max-w-4xl">
+      <main className="mx-auto max-w-2xl px-4 py-6 pb-24 min-[1100px]:max-w-4xl">
         {authLoading || loading ? (
           <div className="py-12 text-center text-sm text-[#566358]">読み込み中...</div>
         ) : !user ? (

@@ -15,21 +15,21 @@ import {
 export type EventFormStep = 1 | 2 | 3 | 4;
 
 export const eventFormInp =
-  "box-border block w-full max-w-full min-w-0 rounded-[10px] border border-[#e8e6e0] bg-[#fafaf8] px-[14px] py-[10px] min-[900px]:py-2 text-[16px] min-[900px]:text-[13px] text-[#1a1a1a] outline-none transition focus:border-[#173f2c] focus:bg-white";
+  "box-border block w-full max-w-full min-w-0 rounded-[10px] border border-[#e8e6e0] bg-[#fafaf8] px-[14px] py-[10px] min-[1100px]:py-2 text-[16px] min-[1100px]:text-[13px] text-[#1a1a1a] outline-none transition focus:border-[#173f2c] focus:bg-white";
 export const eventFormInpErr = "!border-[#E8708A]";
 export const eventFormInpSm =
-  "box-border block w-full max-w-full min-w-0 rounded-[9px] border border-[#e8e6e0] bg-[#fafaf8] px-3 py-2 text-[16px] min-[900px]:text-[13px] text-[#1a1a1a] outline-none transition focus:border-[#173f2c] focus:bg-white";
+  "box-border block w-full max-w-full min-w-0 rounded-[9px] border border-[#e8e6e0] bg-[#fafaf8] px-3 py-2 text-[16px] min-[1100px]:text-[13px] text-[#1a1a1a] outline-none transition focus:border-[#173f2c] focus:bg-white";
 export const eventFormFieldSubLbl = "mb-1.5 text-[11px] text-[#888]";
 export const eventFormDateTimeStack = "min-w-0 space-y-3";
 export const eventFormDateTimeRow =
   "grid min-w-0 grid-cols-2 gap-3 [&>*]:min-w-0";
 export const eventFormStackedFields = "min-w-0 space-y-3.5";
-export const eventFormFieldM = "mb-2 min-w-0 min-[900px]:mb-2.5";
+export const eventFormFieldM = "mb-2 min-w-0 min-[1100px]:mb-2.5";
 export const eventFormPcSectionHead =
-  "hidden min-[900px]:block mb-2.5 pb-2 border-b border-[#e8e6e0]";
+  "hidden min-[1100px]:block mb-2.5 pb-2 border-b border-[#e8e6e0]";
 export const eventFormPcSectionTitle = "text-[14px] font-semibold text-[#173f2c] mb-0.5";
 export const eventFormPcSectionSub = "text-[11.5px] text-[#5c5a54]";
-export const eventFormPcFieldStack = "hidden min-[900px]:block space-y-2";
+export const eventFormPcFieldStack = "hidden min-[1100px]:block space-y-2";
 
 export function EventFormLabel({
   label,
@@ -41,12 +41,12 @@ export function EventFormLabel({
   opt?: string;
 }) {
   return (
-    <div className="mb-1 flex items-center gap-[6px] text-[12.5px] font-[500] max-[899px]:mt-1 max-[899px]:text-[13px] max-[899px]:font-semibold max-[899px]:text-[#1f2a24]">
+    <div className="mb-1 flex items-center gap-[6px] text-[12.5px] font-[500] max-[1099px]:mt-1 max-[1099px]:text-[13px] max-[1099px]:font-semibold max-[1099px]:text-[#1f2a24]">
       {label}
       {required && (
-        <span className="text-[10px] font-[600] text-[#c8a84b] max-[899px]:rounded-full max-[899px]:bg-[#fbf3e1] max-[899px]:px-1.5 max-[899px]:py-px max-[899px]:font-bold max-[899px]:text-[#a3812f]">必須</span>
+        <span className="text-[10px] font-[600] text-[#c8a84b] max-[1099px]:rounded-full max-[1099px]:bg-[#fbf3e1] max-[1099px]:px-1.5 max-[1099px]:py-px max-[1099px]:font-bold max-[1099px]:text-[#a3812f]">必須</span>
       )}
-      {opt && <span className="text-[10px] text-[#888] max-[899px]:font-medium max-[899px]:text-[#9aa29c]">{opt}</span>}
+      {opt && <span className="text-[10px] text-[#888] max-[1099px]:font-medium max-[1099px]:text-[#9aa29c]">{opt}</span>}
     </div>
   );
 }
@@ -175,8 +175,8 @@ export function EventFormCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="mb-1.5 min-w-0 overflow-hidden rounded-[16px] border border-[#e6e2d6] bg-white p-4 shadow-[0_1px_4px_rgba(23,63,44,0.05)] min-[900px]:mb-2 min-[900px]:rounded-[10px] min-[900px]:p-3 min-[900px]:shadow-none">
-      <div className="mb-2 flex items-center gap-1.5 text-[15px] font-bold text-[#173f2c] min-[900px]:mb-0.5 min-[900px]:text-[13px] min-[900px]:font-[600] min-[900px]:text-inherit">
+    <div className="mb-1.5 min-w-0 overflow-hidden rounded-[16px] border border-[#e6e2d6] bg-white p-4 shadow-[0_1px_4px_rgba(23,63,44,0.05)] min-[1100px]:mb-2 min-[1100px]:rounded-[10px] min-[1100px]:p-3 min-[1100px]:shadow-none">
+      <div className="mb-2 flex items-center gap-1.5 text-[15px] font-bold text-[#173f2c] min-[1100px]:mb-0.5 min-[1100px]:text-[13px] min-[1100px]:font-[600] min-[1100px]:text-inherit">
         {icon}
         {title}
       </div>
@@ -201,7 +201,7 @@ function EventFormTagPill({
     <button
       type="button"
       onClick={onToggle}
-      className="flex items-center gap-[5px] rounded-full border px-[12px] py-[6px] text-[12px] transition min-[900px]:px-2.5 min-[900px]:py-1 min-[900px]:text-[11.5px]"
+      className="flex items-center gap-[5px] rounded-full border px-[12px] py-[6px] text-[12px] transition min-[1100px]:px-2.5 min-[1100px]:py-1 min-[1100px]:text-[11.5px]"
       style={{
         background: on ? "#eef5f0" : "#fff",
         borderColor: on ? "#173f2c" : "#e8e6e0",
@@ -250,7 +250,7 @@ export function EventFormTagSelector({
   onEnglishGuideAvailableChange?: (value: boolean) => void;
 }) {
   return (
-    <div className="flex flex-wrap gap-[6px] min-[900px]:gap-1.5">
+    <div className="flex flex-wrap gap-[6px] min-[1100px]:gap-1.5">
       {EVENT_TAGS.map((tag) => {
         // 「英語対応」のタグと「英語の案内あり」は同じ意味なので、1つのボタンでそろえて切りかえる
         const linkedEnglish = tag.id === "english" && onEnglishGuideAvailableChange != null;
@@ -319,15 +319,15 @@ export function EventFormStepIndicator({
               type="button"
               onClick={() => onGo(n)}
               className={[
-                "flex shrink-0 cursor-pointer items-center gap-[3px] rounded-full transition-colors min-[900px]:gap-2 min-[900px]:px-2 min-[900px]:py-1",
-                isActive ? "min-[900px]:bg-[#eef5f0]" : "hover:bg-[#f5f4f0]",
-                "flex-col min-[900px]:flex-row",
+                "flex shrink-0 cursor-pointer items-center gap-[3px] rounded-full transition-colors min-[1100px]:gap-2 min-[1100px]:px-2 min-[1100px]:py-1",
+                isActive ? "min-[1100px]:bg-[#eef5f0]" : "hover:bg-[#f5f4f0]",
+                "flex-col min-[1100px]:flex-row",
               ].join(" ")}
             >
               <div
                 className={[
                   "flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full border text-[11px] font-bold transition-all",
-                  "min-[900px]:h-[28px] min-[900px]:w-[28px] min-[900px]:text-[12px]",
+                  "min-[1100px]:h-[28px] min-[1100px]:w-[28px] min-[1100px]:text-[12px]",
                   circleClass,
                 ].join(" ")}
               >
@@ -360,12 +360,12 @@ export function EventFormStepIndicator({
                 )}
               </div>
               <span
-                className={`hidden whitespace-nowrap text-[12px] min-[900px]:inline ${labelClass}`}
+                className={`hidden whitespace-nowrap text-[12px] min-[1100px]:inline ${labelClass}`}
               >
                 {label}
               </span>
               <span
-                className={`max-w-[4.5rem] truncate whitespace-nowrap text-[11px] leading-tight min-[900px]:hidden ${labelClass}`}
+                className={`max-w-[4.5rem] truncate whitespace-nowrap text-[11px] leading-tight min-[1100px]:hidden ${labelClass}`}
               >
                 {label}
               </span>
@@ -373,7 +373,7 @@ export function EventFormStepIndicator({
             {i < steps.length - 1 && (
               <div
                 className={[
-                  "mx-1 h-[2px] flex-1 min-[900px]:mx-3 min-[900px]:h-[2px]",
+                  "mx-1 h-[2px] flex-1 min-[1100px]:mx-3 min-[1100px]:h-[2px]",
                   current > n ? "bg-[#c9a54e]" : "bg-[#e6e2d6]",
                 ].join(" ")}
               />
@@ -564,7 +564,7 @@ export function EventFormSidePanel({
   const pct = Math.round((filled / prog.length) * 100);
 
   return (
-    <aside className="hidden min-[900px]:flex w-[240px] shrink-0 flex-col border-l border-[#e8e6e0] bg-[#fafaf8] min-[900px]:min-h-0">
+    <aside className="hidden min-[1100px]:flex w-[240px] shrink-0 flex-col border-l border-[#e8e6e0] bg-[#fafaf8] min-[1100px]:min-h-0">
       <div className="min-h-0 flex-1 overflow-y-auto p-2.5">
         <div className="rounded-[10px] border border-[#e8e6e0] bg-white p-2.5 shadow-sm">
           <div className="mb-2 flex items-center text-[12px] font-semibold text-[#1a1a1a]">
@@ -705,13 +705,13 @@ export function EventFormPickerInput({
       <input type={type} {...rest} className={`${className ?? ""} mg-picker-input pr-9`} />
       {empty ? (
         <span
-          className="mg-picker-placeholder pointer-events-none absolute inset-y-0 left-3 flex items-center text-[14px] text-[#9aa49d] min-[900px]:hidden"
+          className="mg-picker-placeholder pointer-events-none absolute inset-y-0 left-3 flex items-center text-[14px] text-[#9aa49d] min-[1100px]:hidden"
           aria-hidden
         >
           {label}
         </span>
       ) : null}
-      <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[#5f6d64] min-[900px]:hidden" aria-hidden>
+      <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[#5f6d64] min-[1100px]:hidden" aria-hidden>
         {type !== "time" ? (
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <rect x="3" y="4" width="18" height="18" rx="2" />

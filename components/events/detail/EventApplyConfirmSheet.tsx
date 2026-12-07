@@ -84,7 +84,7 @@ export function EventApplyConfirmSheet({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center p-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] min-[900px]:p-6"
+      className="fixed inset-0 z-[70] flex items-center justify-center p-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] min-[1100px]:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="event-apply-confirm-title"
@@ -115,12 +115,12 @@ export function EventApplyConfirmSheet({
           aria-hidden
         />
 
-        <div className="relative px-5 pb-1 pt-5 min-[900px]:px-6 min-[900px]:pt-6">
+        <div className="relative px-5 pb-1 pt-5 min-[1100px]:px-6 min-[1100px]:pt-6">
           <button
             type="button"
             onClick={onCancel}
             disabled={confirming}
-            className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/70 text-[#7a8a72] shadow-sm transition hover:bg-white hover:text-[#1a2818] disabled:opacity-50 min-[900px]:right-4 min-[900px]:top-4"
+            className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/70 text-[#7a8a72] shadow-sm transition hover:bg-white hover:text-[#1a2818] disabled:opacity-50 min-[1100px]:right-4 min-[1100px]:top-4"
             aria-label="閉じる"
           >
             <X className="h-4 w-4" strokeWidth={2} />
@@ -140,7 +140,7 @@ export function EventApplyConfirmSheet({
             </div>
             <h2
               id="event-apply-confirm-title"
-              className="mt-3 whitespace-nowrap text-[17px] font-semibold leading-[1.35] tracking-[-0.01em] text-[#1a2818] min-[900px]:text-[18px]"
+              className="mt-3 whitespace-nowrap text-[17px] font-semibold leading-[1.35] tracking-[-0.01em] text-[#1a2818] min-[1100px]:text-[18px]"
             >
               このイベントに申し込みますか？
             </h2>
@@ -151,7 +151,7 @@ export function EventApplyConfirmSheet({
           </p>
         </div>
 
-        <div className="relative mx-5 mt-4 mb-5 overflow-hidden rounded-2xl border border-[#e4ecd9] bg-white/95 shadow-[0_10px_28px_rgba(26,40,24,0.06)] min-[900px]:mx-6">
+        <div className="relative mx-5 mt-4 mb-5 overflow-hidden rounded-2xl border border-[#e4ecd9] bg-white/95 shadow-[0_10px_28px_rgba(26,40,24,0.06)] min-[1100px]:mx-6">
           <div
             className="h-[3px] w-full bg-[linear-gradient(90deg,#7cb56e_0%,#348b38_55%,#cfe6c8_100%)]"
             aria-hidden
@@ -179,7 +179,7 @@ export function EventApplyConfirmSheet({
         </div>
 
         {questions.length > 0 ? (
-          <div className="relative mx-5 mb-5 space-y-3.5 min-[900px]:mx-6">
+          <div className="relative mx-5 mb-5 space-y-3.5 min-[1100px]:mx-6">
             <p className="text-[12px] font-semibold tracking-[0.04em] text-[#6f8f5a]">主催者からの質問</p>
             {questions.map((q) => (
               <label key={q.id} className="block">
@@ -220,12 +220,12 @@ export function EventApplyConfirmSheet({
         ) : null}
 
         {error ? (
-          <p role="alert" className="relative mx-5 mb-3 rounded-xl bg-[#fdecec] px-3 py-2 text-[12.5px] text-[#b91c1c] min-[900px]:mx-6">
+          <p role="alert" className="relative mx-5 mb-3 rounded-xl bg-[#fdecec] px-3 py-2 text-[12.5px] text-[#b91c1c] min-[1100px]:mx-6">
             {error}
           </p>
         ) : null}
 
-        <div className="relative flex flex-col gap-1.5 px-5 pb-5 min-[900px]:px-6 min-[900px]:pb-6">
+        <div className="relative flex flex-col gap-1.5 px-5 pb-5 min-[1100px]:px-6 min-[1100px]:pb-6">
           <button
             type="button"
             onClick={onConfirm}

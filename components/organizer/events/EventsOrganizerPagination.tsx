@@ -83,7 +83,7 @@ export function EventsOrganizerPagination({
           </button>
         </nav>
       ) : (
-        <div className="hidden min-[900px]:block" aria-hidden />
+        <div className="hidden min-[1100px]:block" aria-hidden />
       )}
 
       <label className="org-events-pagination__size">

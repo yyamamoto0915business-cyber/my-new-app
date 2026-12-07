@@ -217,7 +217,7 @@ export function PassDetailPanel({
             alt=""
             fill
             className="object-cover"
-            sizes="(max-width: 900px) 100vw, 400px"
+            sizes="(max-width: 1100px) 100vw, 400px"
             priority
           />
         </div>

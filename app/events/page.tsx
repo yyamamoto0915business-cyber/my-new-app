@@ -116,7 +116,7 @@ function EventsPageContent() {
       setView("map");
       return;
     }
-    if (window.matchMedia("(min-width: 900px)").matches) {
+    if (window.matchMedia("(min-width: 1100px)").matches) {
       setView("list");
     }
   }, [searchParams]);
@@ -517,7 +517,7 @@ function EventsPageContent() {
   return (
     <div className="relative z-10 min-h-screen-dvh bg-[#F5F8F5]">
       {/* ===== PC Layout ===== */}
-      <div className="hidden min-[900px]:block px-4 py-4">
+      <div className="hidden min-[1100px]:block px-4 py-4">
         <div className={`mx-auto ${EVENTS_PC_MAX_WIDTH}`}>
           <div className="overflow-hidden rounded-[14px] border border-[#E8EBE6] bg-white shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
             <EventsPcHero searchQuery={searchQuery} onSearchQueryChange={setSearchQuery} />
@@ -712,7 +712,7 @@ function EventsPageContent() {
       </div>
 
       {/* ===== Mobile Layout ===== */}
-      <div className="mg-events-mobile-page min-[900px]:hidden min-h-screen-dvh w-full space-y-3 bg-[#fbfcf9] px-3 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] pt-0.5">
+      <div className="mg-events-mobile-page min-[1100px]:hidden min-h-screen-dvh w-full space-y-3 bg-[#fbfcf9] px-3 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] pt-0.5">
         <EventsMobileHero
           searchQuery={searchQuery}
           onSearchQueryChange={setSearchQuery}

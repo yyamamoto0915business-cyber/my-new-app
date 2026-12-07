@@ -2665,7 +2665,7 @@ textarea.play-look-text.is-edit.is-selected {
 .wizard-preview__targets {
   display: none;
 }
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .wizard-preview__targets {
     display: flex;
     gap: 0.4rem;

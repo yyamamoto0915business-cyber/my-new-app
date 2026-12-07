@@ -97,7 +97,7 @@ function ListingCategoryCard({ category }: { category: ListingCategory }) {
           />
         </div>
         <span className="org-listings-hub__arrow" aria-hidden>
-          <ArrowRight className="h-3.5 w-3.5 min-[900px]:h-[15px] min-[900px]:w-[15px]" strokeWidth={2.6} />
+          <ArrowRight className="h-3.5 w-3.5 min-[1100px]:h-[15px] min-[1100px]:w-[15px]" strokeWidth={2.6} />
         </span>
       </div>
     </>
@@ -127,13 +127,13 @@ function ListingCategoryCard({ category }: { category: ListingCategory }) {
 function AccountStatusSkeleton() {
   return (
     <div
-      className="grid grid-cols-3 gap-1.5 sm:gap-2 min-[900px]:gap-3"
+      className="grid grid-cols-3 gap-1.5 sm:gap-2 min-[1100px]:gap-3"
       aria-hidden
     >
       {[1, 2, 3].map((i) => (
         <div
           key={i}
-          className="h-[4.75rem] animate-pulse rounded-xl bg-[#e4ede0] min-[900px]:h-24 min-[900px]:rounded-2xl"
+          className="h-[4.75rem] animate-pulse rounded-xl bg-[#e4ede0] min-[1100px]:h-24 min-[1100px]:rounded-2xl"
         />
       ))}
     </div>
@@ -213,7 +213,7 @@ export function OrganizerListingsHub() {
           </div>
           <p>
             掲載した情報は MachiGlyph の利用者に公開されます。
-            <br className="hidden min-[900px]:inline" />
+            <br className="hidden min-[1100px]:inline" />
             ガイドラインを守って、わかりやすい情報を届けましょう。
           </p>
         </div>

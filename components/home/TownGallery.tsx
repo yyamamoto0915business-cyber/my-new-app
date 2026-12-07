@@ -41,7 +41,7 @@ export function TownGallery() {
   return (
     <section
       aria-label="みんなの投稿"
-      className="overflow-hidden rounded-[16px] border border-[#e6ddd0] bg-[#fbf7f0] p-4 min-[900px]:p-5"
+      className="overflow-hidden rounded-[16px] border border-[#e6ddd0] bg-[#fbf7f0] p-4 min-[1100px]:p-5"
     >
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
@@ -67,7 +67,7 @@ export function TownGallery() {
           {Array.from({ length: 8 }).map((_, i) => (
             <div
               key={i}
-              className="aspect-square w-[116px] shrink-0 animate-pulse rounded-[10px] bg-[#efe6d8] min-[900px]:w-[132px]"
+              className="aspect-square w-[116px] shrink-0 animate-pulse rounded-[10px] bg-[#efe6d8] min-[1100px]:w-[132px]"
             />
           ))}
         </div>
@@ -88,7 +88,7 @@ export function TownGallery() {
               <Link
                 key={post.id}
                 href={`/posts/${post.id}`}
-                className="group w-[116px] shrink-0 min-[900px]:w-[132px]"
+                className="group w-[116px] shrink-0 min-[1100px]:w-[132px]"
               >
                 <div className="relative aspect-square overflow-hidden rounded-[10px] bg-[#efe6d8] ring-1 ring-[#e6ddd0]">
                   {post.imageUrl ? (

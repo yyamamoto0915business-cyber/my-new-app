@@ -408,12 +408,12 @@ function ListingMenu({ item, onClose, onDeleted }: { item: Listing | null; onClo
         : []),
   ];
   return createPortal(
-    <div className="fixed inset-0 z-[1000] flex items-end justify-center bg-black/35 min-[900px]:items-center min-[900px]:p-6" role="dialog" aria-modal="true" aria-label={`${item.title}のメニュー`} onClick={onClose}>
+    <div className="fixed inset-0 z-[1000] flex items-end justify-center bg-black/35 min-[1100px]:items-center min-[1100px]:p-6" role="dialog" aria-modal="true" aria-label={`${item.title}のメニュー`} onClick={onClose}>
       <div
-        className="w-full max-w-lg rounded-t-[22px] bg-[#fbfcf9] px-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-2.5 min-[900px]:max-w-[460px] min-[900px]:rounded-[22px] min-[900px]:pb-4 min-[900px]:pt-3 min-[900px]:shadow-[0_24px_60px_rgba(14,42,29,0.25)]"
+        className="w-full max-w-lg rounded-t-[22px] bg-[#fbfcf9] px-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-2.5 min-[1100px]:max-w-[460px] min-[1100px]:rounded-[22px] min-[1100px]:pb-4 min-[1100px]:pt-3 min-[1100px]:shadow-[0_24px_60px_rgba(14,42,29,0.25)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-[#d5dbd6] min-[900px]:hidden" aria-hidden />
+        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-[#d5dbd6] min-[1100px]:hidden" aria-hidden />
         <div className="mb-2 flex items-start gap-2">
           <p className="min-w-0 flex-1 pt-2 text-[15px] font-bold leading-snug text-[#163828] [font-feature-settings:'palt']">{item.title}</p>
           <button type="button" onClick={onClose} aria-label="閉じる" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#5f6d64]">
@@ -742,7 +742,7 @@ export function OrganizerListingsMobile() {
       {/* 状態の切り替え・検索・種類は、スクロールしても上に残す */}
       <div
         ref={barRef}
-        className="sticky top-[calc(var(--mg-mobile-top-header-h,52px)+env(safe-area-inset-top,0px))] z-20 -mx-4 mt-3 space-y-2 bg-[#f9f9f6]/85 px-4 pb-2.5 pt-2 backdrop-blur-md min-[900px]:static min-[900px]:mx-0 min-[900px]:px-0"
+        className="sticky top-[calc(var(--mg-mobile-top-header-h,52px)+env(safe-area-inset-top,0px))] z-20 -mx-4 mt-3 space-y-2 bg-[#f9f9f6]/85 px-4 pb-2.5 pt-2 backdrop-blur-md min-[1100px]:static min-[1100px]:mx-0 min-[1100px]:px-0"
       >
         {/* 種類（いちばん上の切り替え）。6つを3つずつ2段のタイルにして、名前と件数を横に並べる（1行だと窮屈だった） */}
         <div role="tablist" aria-label="種類" className="grid grid-cols-3 gap-1.5 tablet:grid-cols-6">
@@ -866,7 +866,7 @@ export function OrganizerListingsMobile() {
                 <section key={id} aria-labelledby={`group-${id}`}>
                   {/* まとまりの見出し：上に残る切り替えのすぐ下に残す */}
                   <div
-                    className="sticky z-10 -mx-4 flex items-end gap-2 bg-[#f9f9f6]/90 px-5 pb-1.5 pt-2 backdrop-blur-md min-[900px]:static min-[900px]:mx-0 min-[900px]:px-1"
+                    className="sticky z-10 -mx-4 flex items-end gap-2 bg-[#f9f9f6]/90 px-5 pb-1.5 pt-2 backdrop-blur-md min-[1100px]:static min-[1100px]:mx-0 min-[1100px]:px-1"
                     style={{ top: `calc(var(--mg-mobile-top-header-h,52px) + env(safe-area-inset-top,0px) + ${barH}px)` }}
                   >
                     {meta.kind ? (

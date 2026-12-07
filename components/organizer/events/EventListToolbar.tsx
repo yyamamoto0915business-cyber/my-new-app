@@ -38,7 +38,7 @@ export function EventListToolbar({
 }: EventListToolbarProps) {
   return (
     <div className="org-events-toolbar org-events-toolbar--embedded">
-      <div className="flex flex-col gap-2 min-[900px]:flex-row min-[900px]:items-center min-[900px]:gap-3">
+      <div className="flex flex-col gap-2 min-[1100px]:flex-row min-[1100px]:items-center min-[1100px]:gap-3">
         <div className="org-events-toolbar__search-wrap relative min-w-0 flex-1">
           <svg
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9aa89c]"
@@ -94,7 +94,7 @@ export function EventListToolbar({
               type="button"
               onClick={onArchiveClick}
               aria-pressed={archiveActive}
-              className={`org-events-toolbar__archive-btn min-[900px]:hidden ${
+              className={`org-events-toolbar__archive-btn min-[1100px]:hidden ${
                 archiveActive ? "is-active" : ""
               }`}
             >

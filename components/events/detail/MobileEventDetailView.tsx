@@ -149,7 +149,7 @@ export function MobileEventDetailView({
 
   return (
     <div
-      className="mg-event-detail min-[900px]:hidden"
+      className="mg-event-detail min-[1100px]:hidden"
       style={
         {
           paddingBottom: `calc(${MOBILE_EVENT_DETAIL_MAIN_PADDING_BOTTOM_PX}px + env(safe-area-inset-bottom, 0px))`,

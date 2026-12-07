@@ -125,7 +125,7 @@ export function MobileBottomNav() {
     <nav
       data-mg-chrome="mobile-bottom"
       // 前と同じく、画面の下にぴったり付く帯にする
-      className="fixed bottom-0 left-0 right-0 z-50 border-t border-[#dde9e1] bg-[#f7fbf8]/98 pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-4px_16px_rgba(22,56,40,0.05)] backdrop-blur-sm min-[900px]:hidden"
+      className="fixed bottom-0 left-0 right-0 z-50 border-t border-[#dde9e1] bg-[#f7fbf8]/98 pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-4px_16px_rgba(22,56,40,0.05)] backdrop-blur-sm min-[1100px]:hidden"
       aria-label="モバイルナビゲーション"
       role="navigation"
       suppressHydrationWarning

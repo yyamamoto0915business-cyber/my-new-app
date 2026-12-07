@@ -32,7 +32,7 @@ export default function OrganizerArticlesPage() {
 
   return (
     <OrganizerRegistrationGate>
-      <OrganizerPageShell variant="hero" contentClassName="space-y-3 pb-16 min-[900px]:space-y-3 min-[900px]:pb-0">
+      <OrganizerPageShell variant="hero" contentClassName="space-y-3 pb-16 min-[1100px]:space-y-3 min-[1100px]:pb-0">
         <OrganizerHeroBleed className="-mx-5 sm:-mx-6">
           <OrganizerManagementHeroBanner
             dense

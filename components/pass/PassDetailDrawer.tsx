@@ -39,7 +39,7 @@ export function PassDetailDrawer({ open, pass, onClose, demoAccess }: Props) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[120] flex flex-col min-[900px]:hidden"
+      className="fixed inset-0 z-[120] flex flex-col min-[1100px]:hidden"
       role="dialog"
       aria-modal="true"
       aria-label="参加パス詳細"

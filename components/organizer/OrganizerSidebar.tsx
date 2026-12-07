@@ -77,10 +77,10 @@ export default function OrganizerSidebar({
   }
 
   const asideClass = cn(
-    "org-sidebar hidden min-[900px]:sticky min-[900px]:top-0 min-[900px]:z-20 min-[900px]:flex min-[900px]:shrink-0 min-[900px]:self-start min-[900px]:flex-col min-[900px]:pb-3 min-[900px]:pt-2",
+    "org-sidebar hidden min-[1100px]:sticky min-[1100px]:top-0 min-[1100px]:z-20 min-[1100px]:flex min-[1100px]:shrink-0 min-[1100px]:self-start min-[1100px]:flex-col min-[1100px]:pb-3 min-[1100px]:pt-2",
     open
-      ? "min-[900px]:w-[252px] min-[900px]:px-3"
-      : "min-[900px]:w-auto min-[900px]:px-1.5"
+      ? "min-[1100px]:w-[252px] min-[1100px]:px-3"
+      : "min-[1100px]:w-auto min-[1100px]:px-1.5"
   );
 
   if (!open) {

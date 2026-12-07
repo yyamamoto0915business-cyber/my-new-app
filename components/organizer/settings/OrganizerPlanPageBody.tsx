@@ -29,7 +29,7 @@ const MG_GOLD = "#b8860b";
 const MG_GOLD_DARK = "#8a6510";
 
 const pageBottomPad =
-  "max-[899px]:pb-[calc(2rem+env(safe-area-inset-bottom,0px))] min-[900px]:pb-8";
+  "max-[1099px]:pb-[calc(2rem+env(safe-area-inset-bottom,0px))] min-[1100px]:pb-8";
 
 function PlanIcon({
   src,
@@ -382,13 +382,13 @@ export function OrganizerPlanPageBody() {
         className={`org-plan-page ${pageBottomPad}`}
         contentClassName="mx-auto w-full max-w-6xl space-y-3"
       >
-        <div className="h-12 animate-pulse rounded-xl bg-[#e4ede0] min-[900px]:h-16" />
-        <div className="h-14 animate-pulse rounded-2xl bg-[#ebe4d8] min-[900px]:h-20" />
+        <div className="h-12 animate-pulse rounded-xl bg-[#e4ede0] min-[1100px]:h-16" />
+        <div className="h-14 animate-pulse rounded-2xl bg-[#ebe4d8] min-[1100px]:h-20" />
         <div className="grid grid-cols-2 gap-2 min-[1100px]:grid-cols-4">
-          <div className="h-36 animate-pulse rounded-2xl bg-[#d8e8dc] min-[900px]:h-64" />
-          <div className="h-36 animate-pulse rounded-2xl bg-[#d8e8dc] min-[900px]:h-64" />
-          <div className="h-36 animate-pulse rounded-2xl bg-[#d8e8dc] min-[900px]:h-64" />
-          <div className="h-36 animate-pulse rounded-2xl bg-[#d8e8dc] min-[900px]:h-64" />
+          <div className="h-36 animate-pulse rounded-2xl bg-[#d8e8dc] min-[1100px]:h-64" />
+          <div className="h-36 animate-pulse rounded-2xl bg-[#d8e8dc] min-[1100px]:h-64" />
+          <div className="h-36 animate-pulse rounded-2xl bg-[#d8e8dc] min-[1100px]:h-64" />
+          <div className="h-36 animate-pulse rounded-2xl bg-[#d8e8dc] min-[1100px]:h-64" />
         </div>
       </OrganizerPageShell>
     );
@@ -436,18 +436,18 @@ export function OrganizerPlanPageBody() {
   return (
     <OrganizerPageShell
       className={shellClass}
-      contentClassName="mx-auto w-full max-w-6xl space-y-3 min-[900px]:space-y-5"
+      contentClassName="mx-auto w-full max-w-6xl space-y-3 min-[1100px]:space-y-5"
     >
       <OrganizerWorkspacePageHeader
-        className="min-[900px]:hidden"
+        className="min-[1100px]:hidden"
         compact
         title="主催者プラン"
       />
-      <div className="hidden min-[900px]:block">
+      <div className="hidden min-[1100px]:block">
         <OrganizerPlanHero />
       </div>
 
-      <div className="w-full space-y-3 min-[900px]:space-y-5">
+      <div className="w-full space-y-3 min-[1100px]:space-y-5">
         {error ? (
           <p className="text-[12px] text-red-600 sm:text-sm">{error}</p>
         ) : data ? (
@@ -580,7 +580,7 @@ export function OrganizerPlanPageBody() {
             </section>
 
             {showSharedAgreement ? (
-              <div className="org-plan-agree-mobile min-[900px]:hidden">
+              <div className="org-plan-agree-mobile min-[1100px]:hidden">
                 <p>
                   お申し込み前に、
                   <Link href="/terms" target="_blank" className="org-plan-tier__legal-link">
@@ -722,7 +722,7 @@ export function OrganizerPlanPageBody() {
             )}
 
             <div
-              className="h-[calc(3.5rem+env(safe-area-inset-bottom,0px))] shrink-0 max-[899px]:block min-[900px]:hidden"
+              className="h-[calc(3.5rem+env(safe-area-inset-bottom,0px))] shrink-0 max-[1099px]:block min-[1100px]:hidden"
               aria-hidden
             />
           </>

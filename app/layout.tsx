@@ -126,7 +126,7 @@ export default function RootLayout({
             <MobileTopHeader />
           </Suspense>
           <MobileMainShell>
-            <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+            <div className="mg-page flex min-h-0 flex-1 flex-col">{children}</div>
             <ImmersiveAwareFooter />
           </MobileMainShell>
           <Suspense fallback={null}>

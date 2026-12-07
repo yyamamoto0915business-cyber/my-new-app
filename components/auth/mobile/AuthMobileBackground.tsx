@@ -5,7 +5,7 @@
 export function AuthMobileBackground() {
   return (
     <div
-      className="pointer-events-none fixed inset-0 z-0 min-[900px]:hidden"
+      className="pointer-events-none fixed inset-0 z-0 min-[1100px]:hidden"
       aria-hidden
       style={{ background: "linear-gradient(135deg, #FFFEFB 0%, #FFFAF2 35%, #FFFDF9 60%, #FDF7EC 100%)" }}
     >

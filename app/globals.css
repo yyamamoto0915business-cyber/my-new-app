@@ -101,13 +101,13 @@
 /*
  * 画面幅の決まり（PC・タブレット・スマホの3つ）
  *   スマホ      : 〜599px（何もつけない）
- *   タブレット  : 600〜899px（tablet:  だけのときは tablet:max-pc: を使う）
- *   PC          : 900px〜（pc:  ※ 前からある min-[900px]: と同じ）
+ *   タブレット  : 600〜1099px（tablet:  だけのときは tablet:max-pc: を使う）。iPad の縦はここ（スマホ版を大きく使う）
+ *   PC          : 1100px〜（pc:  ※ min-[1100px]: と同じ）。iPad の横はここ
  * 新しく作る・直すところは、この tablet: / pc: を使う。
  */
 @theme {
   --breakpoint-tablet: 600px;
-  --breakpoint-pc: 900px;
+  --breakpoint-pc: 1100px;
 }
 
 @theme inline {
@@ -317,13 +317,13 @@ body:has([data-follows-page])::before {
   background-color: #edece7;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .mg-mypage-mobile-white {
     background-color: #ffffff;
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .mg-profile-mobile-page {
     background-color: #F7F8F5;
   }
@@ -568,7 +568,7 @@ body:has([data-follows-page])::before {
   --mg-shadow: var(--ed-shadow-sm);
 }
 /* タブレット（600〜899px）：上の帯は端まで、中身は真ん中 680px にまとめて行を短くする */
-@media (min-width: 600px) and (max-width: 899px) {
+@media (min-width: 600px) and (max-width: 1099px) {
   .mg-event-detail > :not(header):not(.fixed) {
     max-width: 680px;
     margin-left: auto;
@@ -1229,7 +1229,7 @@ body:has(.org-workspace-shell) { background: #f9f9f7 !important; }
   line-height: 1.25;
 }
 /* タブレット（600〜899px）：スマホの形のまま、余白と見出しを少し大きくする */
-@media (min-width: 600px) and (max-width: 899px) {
+@media (min-width: 600px) and (max-width: 1099px) {
   .mg-mobile-section {
     padding: 12px;
   }
@@ -1301,7 +1301,7 @@ body:has(.org-workspace-shell) { background: #f9f9f7 !important; }
     inset 0 1px 0 rgba(255, 255, 255, 0.75),
     0 1px 2px rgba(16, 14, 10, 0.22);
 }
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .org-plan-tab-badge {
     right: 2px;
   }
@@ -4071,7 +4071,7 @@ body:has(.org-workspace-shell) { background: #f9f9f7 !important; }
 }
 
 /* PC ダッシュボード半幅パネル: 高さを抑えるため上段は横並び、ボタンも2列 */
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .mg-ticket-sales-card--compact .mg-ticket-sales-card__top--with-sales {
     display: grid;
     grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
@@ -4134,7 +4134,7 @@ body:has(.org-workspace-shell) { background: #f9f9f7 !important; }
 }
 
 /* イベント作成/編集フォーム: 外側スクロールを止め、画面内に収めて内側だけスクロール */
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-workspace-shell
     > .flex.min-h-0.flex-1
     > .flex.min-h-0.min-w-0.flex-1.flex-col:has([data-event-form]),
@@ -4193,7 +4193,7 @@ body:has(.org-workspace-shell) { background: #f9f9f7 !important; }
 }
 
 /* イベント作成フォーム: モバイルで date/time 入力がはみ出さないよう制約 */
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   /*
    * 外枠は画面の端から端まで（外側の余白 16px / 24px を打ち消し、内側に同じ余白をとる）。
    * 前は 16px 内側で切っていたので、上の白い帯が端まで届かず、左右に背景が見えていた。
@@ -4287,7 +4287,7 @@ body:has(.org-workspace-shell) { background: #f9f9f7 !important; }
   background: #e8f3ec;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-top-tabs {
     padding: 4px 8px;
   }
@@ -5081,14 +5081,14 @@ a.org-events-status-card--payout:hover {
   line-height: 1.45;
   color: #7a6a8a;
 }
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-events-mgmt--compact .org-events-list-shell__archive-hint {
     padding: 6px 12px 0;
     font-size: 10px;
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-events-list-tabs__tab {
     padding: 8px 14px;
     font-size: 13px;
@@ -5470,7 +5470,7 @@ a.org-events-status-card--payout:hover {
 }
 
 /* ── イベント管理（モバイルコンパクト） ── */
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .org-events-mgmt--compact {
     gap: 8px;
     font-size: 12px;
@@ -5925,7 +5925,7 @@ a.org-events-status-card--payout:hover {
 .org-events-mgmt__hero {
   display: none;
 }
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-events-mgmt__hero {
     display: block;
     position: relative;
@@ -6082,7 +6082,7 @@ a.org-events-status-card--payout:hover {
 .org-plan-page__hero {
   display: none;
 }
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-plan-page__hero {
     display: block;
     position: relative;
@@ -6140,7 +6140,7 @@ a.org-events-status-card--payout:hover {
   grid-template-columns: 1fr;
   gap: 12px;
 }
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-plan-page__grid {
     grid-template-columns: 1fr 1fr;
     align-items: stretch;
@@ -6540,7 +6540,7 @@ a.org-events-status-card--payout:hover {
   line-height: 1.45;
   color: #7a5800;
 }
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-plan-current {
     flex-direction: row;
     align-items: center;
@@ -6594,7 +6594,7 @@ a.org-events-status-card--payout:hover {
   gap: 12px;
   align-items: start;
 }
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-plan-tier-grid {
     gap: 16px;
     align-items: stretch;
@@ -6971,7 +6971,7 @@ a.org-events-status-card--payout:hover {
   color: inherit;
   text-align: left;
 }
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-plan-tier__hit {
     pointer-events: none;
   }
@@ -7003,7 +7003,7 @@ a.org-events-status-card--payout:hover {
 }
 
 /* 主催者プラン — モバイルコンパクト */
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .org-plan-current {
     display: flex;
     flex-direction: column;
@@ -7360,7 +7360,7 @@ a.org-events-status-card--payout:hover {
 .org-payouts-page__hero {
   display: none;
 }
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-payouts-page__hero {
     display: block;
     position: relative;
@@ -7417,7 +7417,7 @@ a.org-events-status-card--payout:hover {
     align-items: stretch;
   }
 }
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-payouts-page__grid {
     grid-template-columns: 1fr 1fr;
     align-items: stretch;
@@ -7754,7 +7754,7 @@ a.org-events-status-card--payout:hover {
     grid-template-columns: 1fr 1fr;
   }
 }
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-payouts-notes__cols {
     grid-template-columns: 1fr 1fr;
   }
@@ -7824,7 +7824,7 @@ a.org-events-status-card--payout:hover {
   padding-top: 0.05rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-listings-hub {
     gap: 1.1rem;
     padding-top: 0.35rem;
@@ -7835,7 +7835,7 @@ a.org-events-status-card--payout:hover {
   width: 100%;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .org-listings-hub {
     gap: 0.75rem;
   }
@@ -7851,7 +7851,7 @@ a.org-events-status-card--payout:hover {
   gap: 0.5rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-listings-hub__grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1.05rem;
@@ -7874,7 +7874,7 @@ a.org-events-status-card--payout:hover {
   overflow: visible;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-listings-hub__card {
     min-height: 372px;
     border-radius: 1.5rem;
@@ -7927,7 +7927,7 @@ a.org-events-status-card--payout:hover {
   padding: 0 0.1rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-listings-hub__card-top {
     gap: 0.3rem;
     padding: 0 0.35rem;
@@ -7946,7 +7946,7 @@ a.org-events-status-card--payout:hover {
   box-shadow: 0 2px 8px rgba(26, 34, 20, 0.06);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-listings-hub__icon-wrap {
     width: 3.6rem;
     height: 3.6rem;
@@ -7968,7 +7968,7 @@ a.org-events-status-card--payout:hover {
   line-height: 1.2;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-listings-hub__card-title {
     font-size: 1.12rem;
     line-height: 1.25;
@@ -7992,7 +7992,7 @@ a.org-events-status-card--payout:hover {
   font-size: 0.7rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-listings-hub__card.is-volunteer .org-listings-hub__card-title {
     font-size: 1.12rem;
   }
@@ -8006,7 +8006,7 @@ a.org-events-status-card--payout:hover {
   color: #6a7468;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-listings-hub__card-desc {
     margin: 0.1rem 0 0;
     max-width: 12.5rem;
@@ -8029,7 +8029,7 @@ a.org-events-status-card--payout:hover {
   color: #7a8578;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-listings-hub__soon {
     margin-top: 0.2rem;
     padding: 0.12rem 0.5rem;
@@ -8049,7 +8049,7 @@ a.org-events-status-card--payout:hover {
   padding-bottom: 0.55rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-listings-hub__visual {
     margin-top: 0.55rem;
     min-height: 9.5rem;
@@ -8074,7 +8074,7 @@ a.org-events-status-card--payout:hover {
   object-position: center bottom;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-listings-hub__illust {
     max-width: 13.5rem;
     max-height: 10.2rem;
@@ -8098,7 +8098,7 @@ a.org-events-status-card--payout:hover {
   z-index: 2;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-listings-hub__arrow {
     width: 2.2rem;
     height: 2.2rem;
@@ -8136,7 +8136,7 @@ a.org-events-status-card--payout:hover {
   gap: 0.75rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-games {
     gap: 0.65rem;
   }
@@ -8258,7 +8258,7 @@ a.org-events-status-card--payout:hover {
   background: radial-gradient(circle, rgba(255, 236, 170, 0.7) 0%, rgba(255, 236, 170, 0.12) 48%, transparent 72%);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-games__hero {
     min-height: 13.25rem;
     padding: 0.95rem 1.15rem 0.9rem 1.2rem;
@@ -8306,7 +8306,7 @@ a.org-events-status-card--payout:hover {
   pointer-events: none;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-games__hero-stickers {
     display: block;
     top: 52%;
@@ -8508,7 +8508,7 @@ a.org-events-status-card--payout:hover {
   box-shadow: 0 2px 8px rgba(184, 134, 42, 0.12);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-games__hero-copy {
     max-width: max-content;
     padding: 0.95rem 1.35rem 1rem 1.15rem;
@@ -8545,7 +8545,7 @@ a.org-events-status-card--payout:hover {
   background-image: linear-gradient(transparent 64%, rgba(176, 220, 156, 0.62) 64%, rgba(176, 220, 156, 0.62) 92%, transparent 92%);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-games__hero h1,
   .org-games__hero-copy > p {
     white-space: nowrap;
@@ -8569,7 +8569,7 @@ a.org-events-status-card--payout:hover {
   list-style: none;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-games__tags {
     flex-wrap: nowrap;
   }
@@ -9366,7 +9366,7 @@ a.org-games__type-card:hover {
   box-shadow: 0 1px 4px rgba(26, 34, 20, 0.06);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-hub__hero {
     min-height: 18.5rem;
   }
@@ -9438,7 +9438,7 @@ a.org-games__type-card:hover {
   }
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .org-hub {
     gap: 0.45rem;
   }
@@ -9663,7 +9663,7 @@ a.org-games__type-card:hover {
   gap: 0.55rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-games__cards {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -17457,7 +17457,7 @@ a.org-games__card:hover {
   font-weight: 700;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .play-game {
     padding: 0;
     min-height: 100dvh;
@@ -17623,7 +17623,7 @@ a.org-games__card:hover {
   padding: 0.8rem 0.85rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-listings-hub__about {
     flex-direction: row;
     align-items: center;
@@ -17686,7 +17686,7 @@ a.org-games__card:hover {
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-listings-hub__guide-btn {
     width: auto;
   }
@@ -17726,7 +17726,7 @@ a.org-games__card:hover {
   padding: 0.55rem 0.8rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-pos__topbar {
     padding: 0.55rem 0.95rem;
   }
@@ -17789,7 +17789,7 @@ html[data-org-pos-focus="1"] .mg-main-shell {
 }
 
 /* 下ナビの上に「ゲームに戻る」バーが出ているあいだは、そのぶん余白を足す。 */
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   html[data-play-bar="1"] .mg-main-shell {
     padding-bottom: calc(88px + 56px + env(safe-area-inset-bottom, 0px));
   }
@@ -18454,7 +18454,7 @@ a.org-pos__setup-text-btn {
   padding: 0.75rem 0.85rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-pos__catalog {
     padding: 0.85rem 1rem;
   }
@@ -19438,7 +19438,7 @@ a.org-pos__setup-text-btn {
   cursor: pointer;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   html:not([data-org-pos-focus="1"]) .org-pos__float-bar {
     bottom: calc(88px + 0.5rem + env(safe-area-inset-bottom, 0px));
   }
@@ -19601,13 +19601,13 @@ a.org-pos__setup-text-btn {
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-pos__modal-backdrop {
     padding: 1.25rem;
   }
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   html[data-org-pos-focus="1"] .org-pos__modal-backdrop {
     padding:
       max(0.75rem, env(safe-area-inset-top, 0px))
@@ -19695,7 +19695,7 @@ a.org-pos__setup-text-btn {
   background: #fff;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .org-pos__field input,
   .org-pos__field select {
     font-size: 16px;
@@ -19745,7 +19745,7 @@ a.org-pos__setup-text-btn {
   gap: 0.85rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-store-mgmt {
     gap: 0.7rem;
   }
@@ -19793,7 +19793,7 @@ a.org-pos__setup-text-btn {
 }
 
 /* 店舗管理モバイル: モック寄せのフラット背景 */
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   body:has([data-store-mgmt]) {
     background: #f7f7f7 !important;
   }
@@ -19816,7 +19816,7 @@ a.org-pos__setup-text-btn {
   gap: 0.75rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-store-mgmt__top {
     grid-template-columns: minmax(0, 1fr) 200px;
     gap: 0.7rem;
@@ -19977,7 +19977,7 @@ a.org-pos__setup-text-btn {
   box-shadow: 0 2px 12px rgba(26, 34, 20, 0.06);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-store-mgmt__hero.is-split {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     align-items: stretch;
@@ -19992,7 +19992,7 @@ a.org-pos__setup-text-btn {
   background: #e8ece9;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-store-mgmt__hero.is-split .org-store-mgmt__hero-media {
     align-self: start;
   }
@@ -20088,7 +20088,7 @@ a.org-pos__setup-text-btn {
   padding: 0.85rem 0.9rem 1rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-store-mgmt__hero-info {
     gap: 0.4rem;
     padding: 1rem 1.1rem 1.15rem;
@@ -20534,7 +20534,7 @@ a.org-pos__setup-text-btn {
   background: rgba(0, 0, 0, 0.2);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-store-mgmt__gallery-thumb {
     width: 3.5rem;
     height: 2.6rem;
@@ -20555,7 +20555,7 @@ a.org-pos__setup-text-btn {
   font-weight: 700;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-store-mgmt__gallery-more {
     width: 3.5rem;
     height: 2.6rem;
@@ -20737,7 +20737,7 @@ a.org-pos__setup-text-btn {
   padding: 0.95rem 0.9rem 1rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-store-mgmt__panel {
     padding: 1.15rem 1.2rem 1.2rem;
   }
@@ -20831,7 +20831,7 @@ a.org-pos__setup-text-btn {
   overflow-x: auto;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-store-mgmt__table-wrap {
     display: block;
   }
@@ -20980,7 +20980,7 @@ a.org-pos__setup-text-btn {
   list-style: none;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-store-mgmt__news-cards {
     display: none;
   }
@@ -21199,7 +21199,7 @@ a.org-pos__setup-text-btn {
   color: #b42318;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .org-store-mgmt__schedule-table-wrap {
     display: none;
   }
@@ -21219,7 +21219,7 @@ a.org-pos__setup-text-btn {
   color: #fff;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-store-mgmt__events-banner {
     flex-direction: row;
     align-items: flex-start;
@@ -21344,7 +21344,7 @@ a.org-pos__setup-text-btn {
 }
 
 /* ----- 店舗管理: モバイルコンパクト ----- */
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .org-store-mgmt {
     gap: 0.5rem;
   }
@@ -21803,7 +21803,7 @@ a.org-pos__setup-text-btn {
   gap: 0.55rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-store-intro__grid {
     grid-template-columns: 1fr 1fr;
     gap: 0.55rem 0.75rem;
@@ -21995,7 +21995,7 @@ a.org-pos__setup-text-btn {
   gap: 0.35rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-store-news-form__grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.4rem 0.65rem;
@@ -22075,7 +22075,7 @@ a.org-pos__setup-text-btn {
   padding-bottom: 0.65rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-store-mgmt__panel:has(.org-store-news-form) {
     padding-top: 0.85rem;
     padding-bottom: 0.75rem;
@@ -22138,7 +22138,7 @@ a.org-pos__setup-text-btn {
   box-shadow: 0 2px 14px rgba(26, 34, 20, 0.06);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .sd-hero {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     width: calc(100% - 3rem);
@@ -22170,7 +22170,7 @@ a.org-pos__setup-text-btn {
   overflow: hidden;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .sd-hero__media {
     align-self: stretch;
     aspect-ratio: auto;
@@ -22284,7 +22284,7 @@ a.org-pos__setup-text-btn {
   background: #2f9e5f;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .mg-store-detail--kitchen .sd-hero {
     margin: 0;
     border-radius: 0;
@@ -22451,7 +22451,7 @@ a.org-pos__setup-text-btn {
   padding: 1rem 1rem 1.15rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .sd-hero__panel {
     gap: 0.4rem;
     padding: 1rem 1.2rem 1.1rem;
@@ -22506,7 +22506,7 @@ a.org-pos__setup-text-btn {
   display: none;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .sd-hero__fav-label {
     display: inline;
   }
@@ -22546,7 +22546,7 @@ a.org-pos__setup-text-btn {
   line-height: 1.25;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .sd-hero__name {
     font-size: 1.65rem;
   }
@@ -22677,7 +22677,7 @@ button.sd-highlight:hover {
   padding-top: 0.15rem;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .sd-highlights {
     gap: 0.3rem;
   }
@@ -22703,7 +22703,7 @@ button.sd-highlight:hover {
   padding: 0 1rem 5.5rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .sd-shell {
     padding: 0 1.5rem 3rem;
   }
@@ -22757,7 +22757,7 @@ button.sd-highlight:hover {
   display: none;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .sd-tab {
     padding: 0.75rem 0.55rem;
     font-size: 0.74rem;
@@ -22779,7 +22779,7 @@ button.sd-highlight:hover {
   padding-top: 0.9rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .sd-layout {
     grid-template-columns: minmax(0, 1fr) 280px;
     gap: 1.15rem;
@@ -22793,7 +22793,7 @@ button.sd-highlight:hover {
   gap: 0.65rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .sd-aside {
     position: sticky;
     top: calc(var(--mg-pc-top-nav-h, 52px) + 3.1rem);
@@ -22805,7 +22805,7 @@ button.sd-highlight:hover {
   gap: 0.4rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .sd-actions {
     grid-template-columns: 1fr 1fr;
   }
@@ -23029,7 +23029,7 @@ button.sd-highlight:hover {
   padding: 0.55rem 0.45rem;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   /* 1. 地図カード: 上部の「ルートマップ」ボタンとアクセスタブに同じ地図があるため隠す */
   .mg-store-detail .sd-map-card {
     display: none;
@@ -23079,7 +23079,7 @@ button.sd-highlight:hover {
   min-height: 11rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .sd-map-embed--access {
     aspect-ratio: auto;
     min-height: 100%;
@@ -23100,7 +23100,7 @@ button.sd-highlight:hover {
   display: none;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   /* iframe内の「マップで開く」ボタンを枠外へ隠し、地図操作でページ
      スクロールが奪われないよう非操作のプレビューにする */
   .mg-store-detail .sd-map-embed iframe {
@@ -23208,7 +23208,7 @@ button.sd-highlight:hover {
   border-color: #a8c4b0;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .sd-access-card {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -23327,7 +23327,7 @@ button.sd-highlight:hover {
   gap: 0.85rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .sd-intro-grid {
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
     gap: 1rem;
@@ -23344,7 +23344,7 @@ button.sd-highlight:hover {
   max-height: 11.5rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .sd-intro-photo {
     aspect-ratio: auto;
     height: 100%;
@@ -23462,7 +23462,7 @@ button.sd-highlight:hover {
   grid-template-columns: 1fr 1fr;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .sd-menu-grid {
     grid-template-columns: repeat(4, 1fr);
   }
@@ -23473,7 +23473,7 @@ button.sd-highlight:hover {
   gap: 0.5rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .sd-menu-grid--preview {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -23635,7 +23635,7 @@ button.sd-highlight:hover {
   color: var(--sd-ink);
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   /* 1. おすすめメニュー: 2列2行 → 横スクロール1行（写真サイズと4件は維持） */
   .mg-store-detail .sd-menu-grid--preview {
     grid-template-columns: none;
@@ -24304,7 +24304,7 @@ button.sd-highlight:hover {
   aspect-ratio: auto;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .sd-map-embed--banner {
     height: 10rem;
     min-height: 10rem;
@@ -24348,7 +24348,7 @@ button.sd-highlight:hover {
   list-style: none;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-store-menu-list {
     grid-template-columns: 1fr 1fr;
     gap: 0.5rem;
@@ -24367,7 +24367,7 @@ button.sd-highlight:hover {
   padding: 0.4rem 0.5rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-store-menu-list__item {
     grid-template-columns: 3.2rem minmax(0, 1fr) auto;
     gap: 0.45rem;
@@ -24375,7 +24375,7 @@ button.sd-highlight:hover {
   }
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .org-store-menu-list__item {
     grid-template-columns: 3.1rem minmax(0, 1fr);
     gap: 0.45rem;
@@ -24394,7 +24394,7 @@ button.sd-highlight:hover {
   padding-left: 0.75rem;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .org-store-menu-list__item.is-no-thumb {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -24409,14 +24409,14 @@ button.sd-highlight:hover {
   flex-shrink: 0;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-store-menu-list__thumb {
     width: 3.2rem;
     height: 3.2rem;
   }
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .org-store-menu-list__thumb {
     width: 3.1rem;
     height: 3.1rem;
@@ -24442,7 +24442,7 @@ button.sd-highlight:hover {
   gap: 0.75rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-store-intro__media {
     grid-template-columns: 1fr 1fr;
     gap: 0.85rem;
@@ -24464,7 +24464,7 @@ button.sd-highlight:hover {
   gap: 0.55rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-store-intro--kitchen .org-store-intro__media {
     align-items: start;
     gap: 0.65rem;
@@ -24500,7 +24500,7 @@ button.sd-highlight:hover {
   padding: 0.25rem 0.75rem calc(5rem + env(safe-area-inset-bottom, 0px));
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .posts-board-main--pc {
     display: flex;
   }
@@ -25029,7 +25029,7 @@ button.sd-highlight:hover {
   }
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .posts-hero-item,
   .posts-hero-board-note {
     display: none;
@@ -25285,7 +25285,7 @@ button.posts-tab--active:not([disabled]):active {
 }
 
 /* ===== みんなの投稿：モバイル限定調整（PC は無変更） ===== */
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   /* ヒーロー：紙を上下中央に置き、木目や写真を上下に少し覗かせる */
   .posts-hero--signboard.posts-hero--compact {
     height: 132px;
@@ -26100,7 +26100,7 @@ button.posts-tab--active:not([disabled]):active {
   padding: 1rem 1rem calc(5rem + env(safe-area-inset-bottom, 0px));
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .posts-create-page-shell {
     padding: 1.25rem 2rem 2.5rem;
   }
@@ -26592,7 +26592,7 @@ button.posts-tab--active:not([disabled]):active {
   align-items: start;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .posts-create-layout {
     grid-template-columns: minmax(0, 1fr) 300px;
     gap: 1.5rem;
@@ -26929,7 +26929,7 @@ button.posts-tab--active:not([disabled]):active {
   gap: 0.85rem;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .posts-create-sidebar {
     order: -1;
   }
@@ -27229,7 +27229,7 @@ button.posts-tab--active:not([disabled]):active {
   padding-bottom: 0.6rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .posts-create-block--cat {
     display: flex;
     align-items: center;
@@ -27494,7 +27494,7 @@ button.posts-tab--active:not([disabled]):active {
 }
 
 /* モバイル：外枠を外してフラットに・入力欄を大きく（インスタ風） */
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .posts-create-row:not(.posts-create-row--half) {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
@@ -27557,7 +27557,7 @@ button.posts-tab--active:not([disabled]):active {
 }
 
 /* モバイル：詳細セクションの密度を上げて表示量を増やす */
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .posts-create-details__toggle {
     padding: 0.55rem 0.7rem;
   }
@@ -28199,7 +28199,7 @@ button.posts-tab--active:not([disabled]):active {
   animation: posts-create-sheet-up 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .posts-create-preview-sheet {
     align-items: center;
   }
@@ -28220,7 +28220,7 @@ button.posts-tab--active:not([disabled]):active {
   background: #d8cbb4;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .posts-create-preview-sheet__grip {
     display: none;
   }
@@ -28280,7 +28280,7 @@ button.posts-tab--active:not([disabled]):active {
 }
 
 /* ===== 投稿作成：モバイル最適化（スクロール量削減） ===== */
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   /* B: 「投稿する」バーをスティッキーにして常に見せる */
   /* 下のナビは隠したので、画面のいちばん下に置く。後ろの入力欄が透けないよう地は塗る */
   .posts-create-actions {
@@ -28484,7 +28484,7 @@ button.posts-tab--active:not([disabled]):active {
   padding: 1rem 1rem calc(5rem + env(safe-area-inset-bottom, 0px));
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .posts-detail-shell {
     padding: 1.5rem 1.5rem 3rem;
   }
@@ -28667,7 +28667,7 @@ button.posts-tab--active:not([disabled]):active {
   padding: 1.15rem 1.1rem 1.35rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .posts-detail-body {
     padding: 1.2rem 1.3rem 1.3rem;
   }
@@ -29145,7 +29145,7 @@ button.posts-tab--active:not([disabled]):active {
   box-shadow: 0 10px 28px rgba(60, 40, 20, 0.06);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .posts-comments {
     padding: 1.35rem 1.4rem 1.5rem;
   }
@@ -30401,7 +30401,7 @@ button.posts-tab--active:not([disabled]):active {
   color: #8a7f70;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .posts-detail-mobile {
     display: none;
   }
@@ -30582,7 +30582,7 @@ button.posts-tab--active:not([disabled]):active {
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .my-album-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1.15rem 1rem;
@@ -31053,7 +31053,7 @@ button.posts-tab--active:not([disabled]):active {
   color: #2d5a3f;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .my-album-hostbar {
     grid-template-columns: 5.25rem minmax(0, 1fr);
     row-gap: 0.72rem;
@@ -31086,7 +31086,7 @@ button.posts-tab--active:not([disabled]):active {
   z-index: 1;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .my-album-shell {
     padding: 1rem 2rem 3rem;
   }
@@ -31258,7 +31258,7 @@ button.posts-tab--active:not([disabled]):active {
   justify-content: center;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .my-album-hero__body {
     padding: 0 2.75rem 0 3.4rem;
   }
@@ -31306,7 +31306,7 @@ button.posts-tab--active:not([disabled]):active {
   font-family: var(--font-serif-display), "Shippori Mincho", "Noto Serif JP", serif;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .my-album-hero__title {
     font-size: 34px;
   }
@@ -31320,7 +31320,7 @@ button.posts-tab--active:not([disabled]):active {
   transform: rotate(6deg);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .my-album-hero__sprig {
     width: 32px;
   }
@@ -31337,7 +31337,7 @@ button.posts-tab--active:not([disabled]):active {
   overflow-wrap: anywhere;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .my-album-hero__lead {
     max-width: 21rem;
   }
@@ -31587,7 +31587,7 @@ button.posts-tab--active:not([disabled]):active {
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .my-cards-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -32903,7 +32903,7 @@ button.posts-tab--active:not([disabled]):active {
 }
 
 /* 提案C) モバイルは記録パネルを1〜2行に集約してスクロールを抑える */
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .my-album-total2 {
     margin-top: 0.35rem;
   }
@@ -33287,7 +33287,7 @@ button.posts-tab--active:not([disabled]):active {
   color: #6f92b0;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .mypage-org-card:hover {
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(26, 34, 20, 0.08);
@@ -35025,7 +35025,7 @@ button.posts-tab--active:not([disabled]):active {
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .posts-photo-crop {
     padding: 1rem;
   }
@@ -35050,7 +35050,7 @@ button.posts-tab--active:not([disabled]):active {
   padding: 0 0 calc(5.25rem + env(safe-area-inset-bottom, 0px));
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .mg-album-hub .my-album-shell,
   .mg-album-hub .my-album-shell:has(.my-album-stage) {
     max-width: 720px;
@@ -35072,7 +35072,7 @@ button.posts-tab--active:not([disabled]):active {
   background: #ead9b4;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .mg-album-cover {
     min-height: 168px;
     border-radius: 0 0 4px 4px;
@@ -35851,7 +35851,7 @@ button.posts-tab--active:not([disabled]):active {
   color: #6a6258;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .mg-album-hub.my-album-page {
     background-color: #f6f3ec;
   }
@@ -37007,7 +37007,7 @@ button.mg-album-place {
   opacity: 0.92;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .mg-share-create-btn {
     width: fit-content;
     max-width: 100%;
@@ -37711,7 +37711,7 @@ button.mg-album-place {
   color: #6a8f74;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .mg-share-detail {
     padding-bottom: 4.4rem;
   }
@@ -37926,7 +37926,7 @@ button.mg-album-place {
   font-size: 11px;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .mg-album-cover {
     min-height: 142px;
     height: auto;
@@ -38350,7 +38350,7 @@ button.mg-album-place {
   z-index: 2;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .play-game--look .play-game__card {
     background: transparent;
   }
@@ -38783,7 +38783,7 @@ button.mg-album-place {
 }
 
 /* スマホでは .play-game に余白がないので、帯を左右にはみ出させない。 */
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .game-scene {
     width: 100%;
     margin: 0;
@@ -38891,7 +38891,7 @@ button.mg-album-place {
  * iPhone は16px未満の入力欄を押すと画面を勝手に拡大するため。
  * @layer の外に書いて、Tailwind の text-[13px] などより強くする（PC の見た目は変えない）。
  */
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
   textarea,
   select {
@@ -38900,7 +38900,7 @@ button.mg-album-place {
 }
 
 /* レジ（スマホ・タブレット）：お金に関わる「−／＋」を押し間違えない大きさにし、小さすぎる文字を上げる */
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .org-pos__qty button,
   html[data-org-pos-focus="1"] .org-pos__qty button {
     width: 2.5rem;
@@ -38924,7 +38924,7 @@ button.mg-album-place {
 }
 
 /* 当日の運営（スマホ・タブレット）：来場状況とスタッフのカードに残っていた 8〜10px の文字を読める大きさにする */
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .mg-day-mgmt-m .mg-staff-status--mobile .mg-staff-status__pill { font-size: 11px; }
   .mg-day-mgmt-m .mg-staff-status--mobile .mg-staff-status__hint { font-size: 11px; }
   .mg-day-mgmt-m .mg-staff-status--mobile .mg-staff-status__name { font-size: 13.5px; }
@@ -38947,7 +38947,7 @@ button.mg-album-place {
  * イベント管理（スマホ・タブレット 〜899px）：2026-11-15 作り直し。
  * 一覧を白い大きな枠で囲まず、カードを並べる。カードの操作ボタンは同じ大きさにそろえる。
  */
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .org-events-mgmt--compact .org-events-list-shell {
     overflow: visible;
     border: 0;
@@ -39022,7 +39022,7 @@ button.mg-album-place {
     color: #5f6d64;
   }
 }
-@media (min-width: 600px) and (max-width: 899px) {
+@media (min-width: 600px) and (max-width: 1099px) {
   /* タブレット：カードを2列に並べる */
   .org-events-mgmt--compact .org-events-list {
     display: grid;
@@ -39035,7 +39035,7 @@ button.mg-album-place {
  * イベントの作成・編集（スマホ）：日付・時刻の入力欄。
  * iPhone Safari の type=date/time は、中身のない白い箱になり、横にはみ出すことがある。
  */
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .mg-picker-input {
     -webkit-appearance: none;
     appearance: none;
@@ -39061,7 +39061,7 @@ button.mg-album-place {
     color: #1a1a1a;
   }
 }
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   /* 選んでいる間は、重ねた「日付を選ぶ」を消す */
   .mg-picker-input:focus ~ .mg-picker-placeholder {
     display: none;
@@ -39069,7 +39069,7 @@ button.mg-album-place {
 }
 
 /* 主催者：お店・キッチンカーの作成と管理（スマホ・タブレット）。ほかの主催者画面と同じ深い緑と金色にそろえる */
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .org-store-mgmt__tab.is-active {
     color: #173f2c;
     border-bottom-color: #c9a54e;
@@ -39112,7 +39112,7 @@ button.mg-album-place {
 .org-pos__edit-toggle {
   display: none;
 }
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .org-pos__edit-toggle {
     display: inline-flex;
     align-items: center;
@@ -39209,7 +39209,7 @@ button.mg-album-place {
   align-items: center;
   gap: 0.5rem;
 }
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .org-pos__catalog-title-row {
     width: 100%;
     justify-content: space-between;
@@ -39242,7 +39242,7 @@ button.mg-album-place {
     flex-shrink: 0;
   }
 }
-@media (min-width: 600px) and (max-width: 899px) {
+@media (min-width: 600px) and (max-width: 1099px) {
   html:not([data-org-pos-focus="1"]) .org-pos__grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -39292,7 +39292,7 @@ button.mg-album-place {
 }
 
 /* ===== 投稿の作成（スマホ）：二重の枠をやめて平らに・カテゴリーのはみ出しを直す ===== */
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .posts-create-form > .posts-create__panel {
     border: 0;
     background: transparent;
@@ -39332,7 +39332,7 @@ button.mg-album-place {
 }
 
 /* ===== 投稿の作成（スマホ）：行った日を横に並べる・公開範囲の選んだ方をはっきり ===== */
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .posts-create-duo.posts-create-duo--dates {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -39363,7 +39363,7 @@ button.mg-album-place {
   display: none;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   /* 写真：小さな四角の横並び（木の枠の大きな欄はスマホでは出さない） */
   .posts-create-photo-area,
   .posts-create-photo__actions {
@@ -39543,7 +39543,7 @@ button.mg-album-place {
   }
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   /* 何も選んでいないときは、「＋」を横いっぱいの帯にして押しやすく */
   .posts-create-strip__add:only-child {
     width: 100%;
@@ -40070,7 +40070,7 @@ button.mg-album-place {
 }
 
 /* レジ（PC・iPad 横）：商品は幅に合わせて列を増やす。横が広いときにカードだけ大きくならないように */
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   html:not([data-org-pos-focus="1"]) .org-pos__grid {
     grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
   }
@@ -40094,7 +40094,7 @@ button.mg-album-place {
  * イベント作成（PC・iPad 横）：前は入力を左右の列に分け、列ごとに別々にスクロールしていた。
  * 中央の1列（720px）に縦に並べ、上から順に書けるようにする。スクロールは中身全体で1つ。
  */
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   [data-event-form] .evf-main {
     overflow-y: auto !important;
     padding-inline: 1.5rem;
@@ -40120,7 +40120,7 @@ button.mg-album-place {
  * 作成画面（PC・iPad 横）：区切りごとに白いカードにして、背景（生成り）との差で見やすく。
  * 余白を少し詰めて、スクロールを減らす。
  */
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   [data-event-form] .evf-main {
     background: #f7f6f2 !important;
   }
@@ -40148,7 +40148,7 @@ button.mg-album-place {
   background: #0e2a1d;
 }
 /* PC：上の帯（戻る・店名・プレビュー・公開）はスクロールしてもついてくる */
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-store-mgmt__pc-head {
     position: sticky;
     top: 0.5rem;
@@ -40156,13 +40156,13 @@ button.mg-album-place {
   }
 }
 /* PC：掲載状況は上の帯にまとめたので、写真と情報を横いっぱいに */
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-store-mgmt__top.is-wide {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 /* PC：上の箱の高さを、右の掲載状況に引っぱられないように */
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-store-mgmt__top {
     align-items: start !important;
   }
@@ -40186,7 +40186,7 @@ button.mg-album-place {
   padding-bottom: 0.6rem;
 }
 /* 管理者画面（スマホ）：表の見出しが1文字ずつ折り返さないように。表は横にスクロール */
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .mg-admin main table th,
   .mg-admin main table td {
     white-space: nowrap;
@@ -40264,7 +40264,7 @@ button.mg-album-place {
 /* 何をしてもらう？ */
 .org-mission__kinds-title { margin: 0.8rem 0 0.4rem; font-size: 0.8rem; font-weight: 800; color: #a3812f; }
 .org-mission__kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
-@media (min-width: 900px) { .org-mission__kinds { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .org-mission__kinds { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .org-mission__kinds button { display: flex; width: 100%; align-items: center; gap: 0.45rem; min-height: 44px; border-radius: 0.8rem; border: 1px solid #e3ece5; background: #fff; padding: 0 0.6rem; font-size: 0.82rem; font-weight: 700; color: #163828; text-align: left; }
 .org-mission__kinds button span { display: flex; height: 1.8rem; width: 1.8rem; flex: none; align-items: center; justify-content: center; border-radius: 999px; background: #eef5f0; color: #1f6a42; }
 .org-mission__kinds button:active { background: #f4f8f5; }
@@ -40388,7 +40388,7 @@ html[data-mg-vt="tab"]::view-transition-new(root) {
   display: flex;
   background: #faf7ee;
 }
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .org-store-mgmt__hero-media.is-noimage {
     height: 100%;
     min-height: 160px;
@@ -40574,5 +40574,36 @@ html.mg-app img {
   }
   .org-pos__catalog-actions.is-few {
     width: auto;
+  }
+}
+
+
+/* ===== iPad の縦など（760〜1099px）：スマホ版を大きな画面で気持ちよく見せる（2026-12） ===== */
+@media (min-width: 760px) and (max-width: 1099px) {
+  /* 下のタブは、画面いっぱいの帯ではなく浮いた丸い形にする */
+  [data-mg-chrome="mobile-bottom"] {
+    left: 50%;
+    right: auto;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    width: min(600px, calc(100% - 64px));
+    transform: translateX(-50%);
+    padding-bottom: 0;
+    border: 1px solid rgba(221, 233, 225, 0.9);
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 18px 44px rgba(22, 56, 40, 0.16), 0 2px 6px rgba(22, 56, 40, 0.06);
+    backdrop-filter: blur(14px) saturate(1.2);
+    overflow: hidden;
+  }
+  /* 中身は左右にゆったり余白をとる */
+  .mg-page {
+    padding-left: 28px;
+    padding-right: 28px;
+    padding-bottom: 24px;
+  }
+  /* ゲーム（スタンプラリーの地図など）は端まで使う */
+  .mg-page:has(.play-game-shell) {
+    padding-left: 0;
+    padding-right: 0;
   }
 }

@@ -165,7 +165,7 @@ export function RegionSettingModal({ isOpen, onClose, anchorRef }: Props) {
   const panel = (
     <>
       <div
-        className="fixed inset-0 z-[199] bg-black/25 min-[900px]:left-20"
+        className="fixed inset-0 z-[199] bg-black/25 min-[1100px]:left-20"
         onClick={onClose}
         aria-hidden
       />

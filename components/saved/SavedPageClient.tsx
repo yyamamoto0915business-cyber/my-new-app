@@ -73,7 +73,7 @@ export function SavedPageClient() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-lg px-4 py-4 pb-24 min-[900px]:max-w-2xl">
+      <main className="mx-auto max-w-lg px-4 py-4 pb-24 min-[1100px]:max-w-2xl">
         {tab === "posts" ? <LikedPostsPanel /> : <SavedEventsPanel />}
       </main>
     </div>

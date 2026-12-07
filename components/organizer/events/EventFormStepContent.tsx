@@ -105,8 +105,8 @@ export function EventFormStepContent({
 
   if (currentStep === 1) {
     return (
-      <div className="evf-cols flex min-w-0 flex-col min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:flex-row min-[900px]:overflow-hidden">
-        <div className="evf-col min-w-0 min-[900px]:flex-1 min-[900px]:min-h-0 min-[900px]:overflow-y-auto min-[900px]:border-r min-[900px]:border-[#e8e6e0] min-[900px]:p-4">
+      <div className="evf-cols flex min-w-0 flex-col min-[1100px]:min-h-0 min-[1100px]:flex-1 min-[1100px]:flex-row min-[1100px]:overflow-hidden">
+        <div className="evf-col min-w-0 min-[1100px]:flex-1 min-[1100px]:min-h-0 min-[1100px]:overflow-y-auto min-[1100px]:border-r min-[1100px]:border-[#e8e6e0] min-[1100px]:p-4">
           <div className={eventFormPcSectionHead}>
             <h3 className={`${eventFormPcSectionTitle} flex items-center gap-2`}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#173f2c" strokeWidth="2" strokeLinecap="round" aria-hidden>
@@ -120,7 +120,7 @@ export function EventFormStepContent({
             </p>
           </div>
 
-          <div className="min-[900px]:hidden">
+          <div className="min-[1100px]:hidden">
             <EventFormCard title="基本情報" icon={docIcon}>
               <div className={eventFormFieldM}>
                 <EventFormLabel label="イベント名" required />
@@ -278,7 +278,7 @@ export function EventFormStepContent({
           </div>
         </div>
 
-        <div className="evf-col hidden min-[900px]:block min-[900px]:flex-1 min-[900px]:min-h-0 min-[900px]:overflow-y-auto min-[900px]:p-4">
+        <div className="evf-col hidden min-[1100px]:block min-[1100px]:flex-1 min-[1100px]:min-h-0 min-[1100px]:overflow-y-auto min-[1100px]:p-4">
           <div className={eventFormPcSectionHead}>
             <h3 className={eventFormPcSectionTitle}>画像・タグ</h3>
             <p className={eventFormPcSectionSub}>アイキャッチとカテゴリーを設定します</p>
@@ -425,20 +425,20 @@ export function EventFormStepContent({
     );
 
     const pcInp = isHybrid ? eventFormInpSm : eventFormInp;
-    const pcPad = isHybrid ? "min-[900px]:p-3" : "min-[900px]:p-4";
+    const pcPad = isHybrid ? "min-[1100px]:p-3" : "min-[1100px]:p-4";
     const pcStack = isHybrid
-      ? "hidden min-[900px]:block space-y-1.5"
+      ? "hidden min-[1100px]:block space-y-1.5"
       : eventFormPcFieldStack;
 
     return (
-      <div className="evf-cols flex min-w-0 flex-col min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:flex-row min-[900px]:overflow-hidden">
+      <div className="evf-cols flex min-w-0 flex-col min-[1100px]:min-h-0 min-[1100px]:flex-1 min-[1100px]:flex-row min-[1100px]:overflow-hidden">
         <div
-          className={`evf-col min-w-0 min-[900px]:flex-1 min-[900px]:min-h-0 min-[900px]:overflow-y-auto min-[900px]:border-r min-[900px]:border-[#e8e6e0] ${pcPad}`}
+          className={`evf-col min-w-0 min-[1100px]:flex-1 min-[1100px]:min-h-0 min-[1100px]:overflow-y-auto min-[1100px]:border-r min-[1100px]:border-[#e8e6e0] ${pcPad}`}
         >
           <div
             className={
               isHybrid
-                ? "hidden min-[900px]:block mb-2 border-b border-[#e8e6e0] pb-1.5"
+                ? "hidden min-[1100px]:block mb-2 border-b border-[#e8e6e0] pb-1.5"
                 : eventFormPcSectionHead
             }
           >
@@ -449,7 +449,7 @@ export function EventFormStepContent({
             <p className="text-[12px] text-[#888]">{sectionSub}</p>
           </div>
 
-          <div className="min-[900px]:hidden">
+          <div className="min-[1100px]:hidden">
             <EventFormCard title="開催情報" icon={calendarIcon}>
               <div className={eventFormFieldM}>
                 <EventFormatSelector value={format} onChange={handleFormatChange} />
@@ -642,12 +642,12 @@ export function EventFormStepContent({
         </div>
 
         <div
-          className={`evf-col hidden min-[900px]:block min-[900px]:flex-1 min-[900px]:min-h-0 min-[900px]:overflow-y-auto ${pcPad}`}
+          className={`evf-col hidden min-[1100px]:block min-[1100px]:flex-1 min-[1100px]:min-h-0 min-[1100px]:overflow-y-auto ${pcPad}`}
         >
           <div
             className={
               isHybrid
-                ? "hidden min-[900px]:block mb-2 border-b border-[#e8e6e0] pb-1.5"
+                ? "hidden min-[1100px]:block mb-2 border-b border-[#e8e6e0] pb-1.5"
                 : eventFormPcSectionHead
             }
           >
@@ -779,8 +779,8 @@ export function EventFormStepContent({
     };
 
     return (
-      <div className="evf-cols flex min-w-0 flex-col min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:flex-row min-[900px]:overflow-hidden">
-        <div className="evf-col min-w-0 min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:overflow-y-auto min-[900px]:border-r min-[900px]:border-[#e8e6e0] min-[900px]:px-5 min-[900px]:py-4">
+      <div className="evf-cols flex min-w-0 flex-col min-[1100px]:min-h-0 min-[1100px]:flex-1 min-[1100px]:flex-row min-[1100px]:overflow-hidden">
+        <div className="evf-col min-w-0 min-[1100px]:min-h-0 min-[1100px]:flex-1 min-[1100px]:overflow-y-auto min-[1100px]:border-r min-[1100px]:border-[#e8e6e0] min-[1100px]:px-5 min-[1100px]:py-4">
           <div className={eventFormPcSectionHead}>
             <div className="mb-0.5 flex items-center gap-2 text-[15px] font-[600]">
               {infoIcon}
@@ -793,10 +793,10 @@ export function EventFormStepContent({
 
           <div
             id="event-form-pass-fields"
-            className="min-w-0 space-y-3.5 overflow-hidden rounded-[10px] border border-[#e8e6e0] bg-white p-3 min-[900px]:rounded-none min-[900px]:border-0 min-[900px]:bg-transparent min-[900px]:p-0 min-[900px]:overflow-visible"
+            className="min-w-0 space-y-3.5 overflow-hidden rounded-[10px] border border-[#e8e6e0] bg-white p-3 min-[1100px]:rounded-none min-[1100px]:border-0 min-[1100px]:bg-transparent min-[1100px]:p-0 min-[1100px]:overflow-visible"
           >
             {/* モバイル: カード内見出し */}
-            <div className="min-[900px]:hidden border-b border-[#e8e6e0] pb-2.5">
+            <div className="min-[1100px]:hidden border-b border-[#e8e6e0] pb-2.5">
               <div className="mb-0.5 flex items-center gap-1.5 text-[13px] font-[600]">
                 {infoIcon}
                 詳細情報（任意）
@@ -807,7 +807,7 @@ export function EventFormStepContent({
             </div>
 
             {/* PC：定員と締め切りを横に並べて、縦の長さを減らす */}
-            <div className="space-y-3.5 min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-4 min-[900px]:space-y-0">
+            <div className="space-y-3.5 min-[1100px]:grid min-[1100px]:grid-cols-2 min-[1100px]:gap-4 min-[1100px]:space-y-0">
             <div className="min-w-0 overflow-hidden">
               <EventFormLabel label="定員" opt="任意" />
               <input
@@ -898,7 +898,7 @@ export function EventFormStepContent({
           </div>
 
           {/* モバイル: 公開後設定カード */}
-          <div className="mt-4 min-[900px]:hidden pb-2">
+          <div className="mt-4 min-[1100px]:hidden pb-2">
             <div className="mb-0.5 text-[13px] font-[600] text-[#888]">
               公開後に設定できること
             </div>
@@ -913,7 +913,7 @@ export function EventFormStepContent({
           </div>
         </div>
 
-        <div className="evf-col hidden min-[900px]:flex min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:flex-col min-[900px]:overflow-y-auto min-[900px]:px-5 min-[900px]:py-4">
+        <div className="evf-col hidden min-[1100px]:flex min-[1100px]:min-h-0 min-[1100px]:flex-1 min-[1100px]:flex-col min-[1100px]:overflow-y-auto min-[1100px]:px-5 min-[1100px]:py-4">
           <div className="flex flex-col pb-1">
             <div className="mb-2.5 shrink-0 border-b border-[#e8e6e0] pb-2">
               <div className="mb-0.5 text-[14px] font-[600] text-[#888]">
