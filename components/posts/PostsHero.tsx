@@ -40,7 +40,7 @@ export function PostsHero({ compact }: Props) {
           fill
           priority
           className="object-contain object-center"
-          sizes={compact ? "100vw" : "(min-width: 1100px) 1280px, 100vw"}
+          sizes={compact ? "100vw" : "(min-width: 900px) 1280px, 100vw"}
         />
       </div>
 

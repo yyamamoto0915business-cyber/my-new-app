@@ -12,9 +12,9 @@ type Props = {
  */
 export function PassGuestView({ loginHref }: Props) {
   return (
-    <div className="mx-auto w-full max-w-[480px] px-4 pb-6 pt-0 min-[1100px]:pt-6">
+    <div className="mx-auto w-full max-w-[480px] px-4 pb-6 pt-0 min-[900px]:pt-6">
       <header className="mb-3">
-        <h1 className="text-[18px] font-semibold tracking-tight text-[#1a2818] min-[1100px]:text-[22px]">
+        <h1 className="text-[18px] font-semibold tracking-tight text-[#1a2818] min-[900px]:text-[22px]">
           参加パス
         </h1>
         <p className="mt-0.5 text-[12px] leading-snug text-[#5a665c]">

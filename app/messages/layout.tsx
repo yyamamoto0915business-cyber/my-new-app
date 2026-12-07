@@ -346,13 +346,13 @@ export default function MessagesLayout({ children }: { children: React.ReactNode
   // 主催者の下のナビは利用者のものより低い（約58px）。
   // Tailwind はソースに書かれたクラスしか作らないので、組み立てずにそのまま書く
   const mobileHeightClass = conversationId
-    ? "max-[1099px]:h-[100dvh]"
+    ? "max-[899px]:h-[100dvh]"
     : scope === "organizer"
-      ? "max-[1099px]:h-[calc(100dvh-var(--mg-mobile-top-header-h,46px)-env(safe-area-inset-top,0px)-calc(58px+env(safe-area-inset-bottom,0px)))]"
-      : "max-[1099px]:h-[calc(100dvh-var(--mg-mobile-top-header-h,46px)-env(safe-area-inset-top,0px)-calc(72px+env(safe-area-inset-bottom,0px)))]";
+      ? "max-[899px]:h-[calc(100dvh-var(--mg-mobile-top-header-h,46px)-env(safe-area-inset-top,0px)-calc(58px+env(safe-area-inset-bottom,0px)))]"
+      : "max-[899px]:h-[calc(100dvh-var(--mg-mobile-top-header-h,46px)-env(safe-area-inset-top,0px)-calc(72px+env(safe-area-inset-bottom,0px)))]";
   // PC の主催者の画面は上のナビの下に入るので、その分を引く
   const pcHeightClass =
-    scope === "organizer" ? "min-[1100px]:h-[calc(100dvh-var(--mg-pc-top-nav-h,52px))]" : "min-[1100px]:h-[100dvh]";
+    scope === "organizer" ? "min-[900px]:h-[calc(100dvh-var(--mg-pc-top-nav-h,52px))]" : "min-[900px]:h-[100dvh]";
 
   return (
     <div
@@ -363,8 +363,8 @@ export default function MessagesLayout({ children }: { children: React.ReactNode
         style={{ background: C.surface, borderRight: `1px solid ${C.border}`, flexDirection: "column", overflow: "hidden" }}
         className={
           sidebarHidden
-            ? "hidden min-[1100px]:flex min-[1100px]:w-[340px] min-[1100px]:shrink-0"
-            : "flex flex-col w-full min-[1100px]:w-[340px] min-[1100px]:shrink-0"
+            ? "hidden min-[900px]:flex min-[900px]:w-[340px] min-[900px]:shrink-0"
+            : "flex flex-col w-full min-[900px]:w-[340px] min-[900px]:shrink-0"
         }
       >
         <div className="ms-sidebar-header" style={{ padding: "14px 16px 10px", borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
@@ -372,10 +372,10 @@ export default function MessagesLayout({ children }: { children: React.ReactNode
             // スマホでは金色の英字ラベルだけ残し、見出しと説明は出さない（下のナビに「チャット」とあるため）
             <div className="mb-2.5">
               <OrgEyebrow>MESSAGES</OrgEyebrow>
-              <h1 className="max-[1099px]:hidden mt-1 text-[21px] font-bold leading-tight tracking-[0.04em] text-[#173f2c]" style={{ fontFamily: ORG_SERIF }}>
+              <h1 className="max-[899px]:hidden mt-1 text-[21px] font-bold leading-tight tracking-[0.04em] text-[#173f2c]" style={{ fontFamily: ORG_SERIF }}>
                 チャット
               </h1>
-              <p className="mt-0.5 text-[12px] text-[#6b776f] max-[1099px]:hidden">参加者・ボランティアからの質問や連絡がここに届きます</p>
+              <p className="mt-0.5 text-[12px] text-[#6b776f] max-[899px]:hidden">参加者・ボランティアからの質問や連絡がここに届きます</p>
             </div>
           ) : (
             // 利用者：主催者と同じ金色の英字ラベルと明朝の見出し
@@ -588,7 +588,7 @@ export default function MessagesLayout({ children }: { children: React.ReactNode
 
       <main
         style={{ flexDirection: "column", overflow: "hidden", background: C.bg }}
-        className={mainHidden ? "hidden min-[1100px]:flex min-[1100px]:flex-1 min-[1100px]:flex-col" : "flex flex-1 flex-col"}
+        className={mainHidden ? "hidden min-[900px]:flex min-[900px]:flex-1 min-[900px]:flex-col" : "flex flex-1 flex-col"}
       >
         {children}
       </main>

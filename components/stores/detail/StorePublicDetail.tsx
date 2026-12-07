@@ -225,7 +225,7 @@ export function StorePublicDetail({
               fill
               priority
               className="sd-hero__img"
-              sizes="(max-width: 1099px) 100vw, 55vw"
+              sizes="(max-width: 899px) 100vw, 55vw"
               unoptimized
             />
             {images.length > 1 ? (

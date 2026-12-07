@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 function BrowseFallback() {
   return (
-    <div className="mx-auto hidden max-w-[1280px] gap-4 px-6 py-4 min-[1100px]:flex">
+    <div className="mx-auto hidden max-w-[1280px] gap-4 px-6 py-4 min-[900px]:flex">
       <div className="h-[640px] w-[212px] animate-pulse rounded-[18px] bg-[#e7f0e6]" />
       <div className="min-w-0 flex-1 space-y-4">
         <div className="h-[148px] animate-pulse rounded-[18px] bg-[#e7f0e6]" />

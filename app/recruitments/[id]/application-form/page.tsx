@@ -162,7 +162,7 @@ export default function ApplicationFormPage() {
 
   if (authLoading || loading) {
     return (
-      <div className="mx-auto max-w-lg px-4 py-12 min-[1100px]:max-w-xl">
+      <div className="mx-auto max-w-lg px-4 py-12 min-[900px]:max-w-xl">
         <p className="text-sm text-[#566358]">読み込み中...</p>
       </div>
     );
@@ -182,7 +182,7 @@ export default function ApplicationFormPage() {
 
   if (error && !data) {
     return (
-      <div className="mx-auto max-w-lg px-4 py-12 min-[1100px]:max-w-xl">
+      <div className="mx-auto max-w-lg px-4 py-12 min-[900px]:max-w-xl">
         <p className="text-sm text-red-600">{error}</p>
         <Link
           href={`/recruitments/${recruitmentId}`}
@@ -198,7 +198,7 @@ export default function ApplicationFormPage() {
 
   if (submitted) {
     return (
-      <div className="mx-auto max-w-lg px-4 py-12 min-[1100px]:max-w-xl">
+      <div className="mx-auto max-w-lg px-4 py-12 min-[900px]:max-w-xl">
         <div className="rounded-2xl border border-[#d8e5d4] bg-white p-6 text-center">
           <CheckCircle2 className="mx-auto h-10 w-10 text-[var(--accent)]" strokeWidth={1.5} />
           <h1 className="mt-3 text-lg font-semibold text-[#1a2818]">応募フォームを提出しました</h1>

@@ -482,12 +482,12 @@ export default function ConversationPage() {
 
       {/* スマホでは上の帯（グローバル）を出さないので、時計・ダイナミックアイランドの分をここで空ける */}
       <div
-        className="pt-[6px] max-[1099px]:pt-[calc(6px+env(safe-area-inset-top,0px))]"
+        className="pt-[6px] max-[899px]:pt-[calc(6px+env(safe-area-inset-top,0px))]"
         style={{ display: "flex", alignItems: "center", gap: 10, borderBottom: `1px solid ${C.border}`, flexShrink: 0, background: C.surface, paddingRight: 8, paddingBottom: 8, paddingLeft: 4 }}
       >
         <Link
           href={listHref}
-          className="min-[1100px]:hidden"
+          className="min-[900px]:hidden"
           aria-label="一覧に戻る"
           style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 44, height: 44, color: C.t1, textDecoration: "none", flexShrink: 0 }}
         >

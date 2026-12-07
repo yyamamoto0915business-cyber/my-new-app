@@ -32,7 +32,7 @@ export function EventGamesSection({
         申し込むと、参加パスやこのページからゲームに参加できます。
       </p>
       {eventId ? <EventGameJoinCta eventId={eventId} className="mt-3" /> : null}
-      <ul className="mt-3 grid gap-2 min-[1100px]:grid-cols-2">
+      <ul className="mt-3 grid gap-2 min-[900px]:grid-cols-2">
         {games.map((game) => (
           <li key={game.id}>
             <Link

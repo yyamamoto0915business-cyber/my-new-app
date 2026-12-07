@@ -50,7 +50,7 @@ export default async function OrganizerLayout({
   }
 
   return (
-    <div className="org-workspace-shell flex min-h-0 flex-col bg-[#f9f9f7] [--mg-organizer-subheader-h:44px] min-[1100px]:mt-[var(--mg-pc-top-nav-h)] min-[1100px]:min-h-[calc(100dvh-var(--mg-pc-top-nav-h))]">
+    <div className="org-workspace-shell flex min-h-0 flex-col bg-[#f9f9f7] [--mg-organizer-subheader-h:44px] min-[900px]:mt-[var(--mg-pc-top-nav-h)] min-[900px]:min-h-[calc(100dvh-var(--mg-pc-top-nav-h))]">
       <OrganizerProSyncer plan={organizerNavPlan(organizerRegistered, planTier)} />
       {/*
         モバイルサブヘッダー（上部ヘッダーの下に sticky）。
@@ -58,7 +58,7 @@ export default async function OrganizerLayout({
         登録前の人向けのタブ帯だけ残す（開発者用の盾ボタンは上の1行に置いている）。
       */}
       {navVariant === "lite" ? (
-        <header className="org-workspace-mobile-bar sticky top-[calc(var(--mg-mobile-top-header-h,46px)+env(safe-area-inset-top,0px))] z-30 min-[1100px]:hidden border-b border-[#e8e6e0] bg-white">
+        <header className="org-workspace-mobile-bar sticky top-[calc(var(--mg-mobile-top-header-h,46px)+env(safe-area-inset-top,0px))] z-30 min-[900px]:hidden border-b border-[#e8e6e0] bg-white">
           <div className="flex items-stretch">
             <div className="min-w-0 flex-1">
               {navVariant === "lite" ? <OrganizerMobileNav variant={navVariant} /> : null}
@@ -68,7 +68,7 @@ export default async function OrganizerLayout({
       ) : null}
       <OrganizerBottomNav />
 
-      <div className="flex min-h-0 flex-1 min-[1100px]:overflow-hidden">
+      <div className="flex min-h-0 flex-1 min-[900px]:overflow-hidden">
         {/*
           PC・iPad 横：登録済みの主催者は、左のメニュー（アプリ全体の左端）が主催者用に切りかわるので、
           別の欄は出さない（メニューが二重になり中身が狭くなっていた）。登録前の人だけ、登録・使い方の欄を出す。
@@ -77,9 +77,9 @@ export default async function OrganizerLayout({
           <OrganizerSidebar variant={navVariant} showAdminLink={showAdminLink} />
         ) : null}
 
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col min-[1100px]:overflow-y-auto">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col min-[900px]:overflow-y-auto">
           <OrganizerMainChrome variant={navVariant}>
-            <main className="relative z-[1] flex min-h-0 flex-1 flex-col px-4 py-2 pb-[calc(12px+env(safe-area-inset-bottom,0px))] sm:px-6 sm:py-3 sm:pb-4 min-[1100px]:px-6 min-[1100px]:py-2.5 min-[1100px]:pb-2.5">
+            <main className="relative z-[1] flex min-h-0 flex-1 flex-col px-4 py-2 pb-[calc(12px+env(safe-area-inset-bottom,0px))] sm:px-6 sm:py-3 sm:pb-4 min-[900px]:px-6 min-[900px]:py-2.5 min-[900px]:pb-2.5">
               {/* TEAM：ほかのチームで作業中は「自分のチームに戻る」を上に出す */}
               {organizerRegistered ? <OrganizerTeamReturnBar /> : null}
               {/* TEAM：役割が足りない画面は、中身の代わりに案内を出す */}

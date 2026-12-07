@@ -162,7 +162,7 @@ export function VolunteerDetailPcView({
         : "応募済み";
 
   return (
-    <div className="hidden min-[1100px]:block">
+    <div className="hidden min-[900px]:block">
       <div className="border-b border-[#DDE8DF] bg-white px-7 py-[13px]">
         <nav className="flex items-center gap-1.5 text-[12px] text-[#566358]">
           <Link href="/" className="transition-colors hover:text-[#2D7A4F]">

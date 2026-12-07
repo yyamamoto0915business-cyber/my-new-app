@@ -69,7 +69,7 @@ export function OrganizerBottomNav() {
     <nav
       data-mg-chrome="mobile-bottom"
       aria-label="主催者メニュー"
-      className="fixed bottom-0 left-0 right-0 z-50 border-t border-[#dde9e1] bg-[#f7fbf8]/98 pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-4px_16px_rgba(22,56,40,0.05)] backdrop-blur-sm min-[1100px]:hidden"
+      className="fixed bottom-0 left-0 right-0 z-50 border-t border-[#dde9e1] bg-[#f7fbf8]/98 pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-4px_16px_rgba(22,56,40,0.05)] backdrop-blur-sm min-[900px]:hidden"
     >
       <div className="mx-auto flex w-full items-end justify-around px-1 py-0.5 tablet:max-w-[560px]">
         {items.map(({ id, href, label, Icon }) => {

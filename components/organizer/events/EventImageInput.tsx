@@ -17,7 +17,7 @@ type Props = {
 };
 
 const btnClass =
-  "inline-flex min-h-[34px] w-full items-center justify-center gap-1.5 rounded-[9px] border border-[#d0ccc4] bg-white px-2.5 text-[12px] font-medium text-[#1a1a1a] shadow-sm transition hover:border-[#173f2c] hover:bg-[#f5f4f0] disabled:opacity-50 min-[1100px]:min-h-[40px] min-[1100px]:gap-2 min-[1100px]:rounded-[10px] min-[1100px]:px-3 min-[1100px]:text-[13px]";
+  "inline-flex min-h-[34px] w-full items-center justify-center gap-1.5 rounded-[9px] border border-[#d0ccc4] bg-white px-2.5 text-[12px] font-medium text-[#1a1a1a] shadow-sm transition hover:border-[#173f2c] hover:bg-[#f5f4f0] disabled:opacity-50 min-[900px]:min-h-[40px] min-[900px]:gap-2 min-[900px]:rounded-[10px] min-[900px]:px-3 min-[900px]:text-[13px]";
 
 /** イベントのアイキャッチ画像入力。URL入力に加えて、ファイル/写真からアップロード可能。 */
 export function EventImageInput({
@@ -148,7 +148,7 @@ export function EventImageInput({
         <div className="flex items-center gap-3">
           <div
             className={[
-              "relative w-[7.5rem] shrink-0 overflow-hidden rounded-[8px] bg-white min-[1100px]:w-[8rem]",
+              "relative w-[7.5rem] shrink-0 overflow-hidden rounded-[8px] bg-white min-[900px]:w-[8rem]",
               hasImage
                 ? "border border-[#e0ddd6] shadow-[0_1px_2px_rgba(26,26,26,0.04)]"
                 : "border border-dashed border-[#d8d4cc]",
@@ -215,17 +215,17 @@ export function EventImageInput({
   }
 
   return (
-    <div className="space-y-2 min-[1100px]:space-y-3">
-      <div className="overflow-hidden rounded-[9px] border border-[#e8e6e0] bg-[#fafaf8] min-[1100px]:rounded-[10px]">
+    <div className="space-y-2 min-[900px]:space-y-3">
+      <div className="overflow-hidden rounded-[9px] border border-[#e8e6e0] bg-[#fafaf8] min-[900px]:rounded-[10px]">
         <EventThumbnail
           imageUrl={url.trim() || null}
           alt={alt || "イベント画像"}
           rounded="lg"
           placeholderSize="sm"
-          className="!aspect-video max-h-[5.25rem] min-[1100px]:max-h-none"
+          className="!aspect-video max-h-[5.25rem] min-[900px]:max-h-none"
         />
       </div>
-      <p className="text-[11px] leading-snug text-[#5c5a54] min-[1100px]:text-[12px] min-[1100px]:leading-relaxed">
+      <p className="text-[11px] leading-snug text-[#5c5a54] min-[900px]:text-[12px] min-[900px]:leading-relaxed">
         {hint}
       </p>
       <div className="grid grid-cols-2 gap-2.5">

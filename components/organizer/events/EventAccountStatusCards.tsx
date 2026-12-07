@@ -152,7 +152,7 @@ export function EventAccountStatusCards({ planSummary, billingSummary }: Props) 
 
   return (
     <section
-      className="org-events-account-status grid grid-cols-3 gap-1.5 sm:gap-2 min-[1100px]:gap-3"
+      className="org-events-account-status grid grid-cols-3 gap-1.5 sm:gap-2 min-[900px]:gap-3"
       aria-label="アカウント状況"
     >
       {isPro ? (

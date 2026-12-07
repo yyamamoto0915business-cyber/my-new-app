@@ -452,7 +452,7 @@ export function OrganizerStoreManagement({
 
       {record.status !== "public" && !checklist.every((c) => c.done) ? (
         /* 公開前：公開までにやることを並べる。押すとその入力へ移る（全部できたら上の帯の1行だけ） */
-        <section className="rounded-[18px] border border-[#e6dcc0] bg-[#fffbf0] px-4 py-3.5 shadow-[0_1px_4px_rgba(120,90,30,0.05)] max-[1099px]:hidden" aria-label="公開までにやること">
+        <section className="rounded-[18px] border border-[#e6dcc0] bg-[#fffbf0] px-4 py-3.5 shadow-[0_1px_4px_rgba(120,90,30,0.05)] max-[899px]:hidden" aria-label="公開までにやること">
           <div className="mb-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
             <p className="text-[13.5px] font-bold text-[#173f2c]">公開までにやること</p>
             <span className="text-[12px] tabular-nums text-[#8a6d1f]">
@@ -534,7 +534,7 @@ export function OrganizerStoreManagement({
                   fill
                   priority
                   className="org-store-mgmt__hero-media-img"
-                  sizes="(max-width: 1099px) 100vw, 55vw"
+                  sizes="(max-width: 899px) 100vw, 55vw"
                   unoptimized
                 />
                 {heroImages.length > 1 ? (
@@ -730,7 +730,7 @@ export function OrganizerStoreManagement({
 
         <aside className="org-store-mgmt__aside">
           {/* モバイル: 2ボタン横並び（公開中だけ。公開前は「公開まで」のカードに公開ボタンを置く） */}
-          <div className={cn("org-store-mgmt__mobile-actions", record.status !== "public" && "max-[1099px]:!hidden")}>
+          <div className={cn("org-store-mgmt__mobile-actions", record.status !== "public" && "max-[899px]:!hidden")}>
             {viewStoreControl}
             <button
               type="button"
@@ -749,7 +749,7 @@ export function OrganizerStoreManagement({
           </div>
 
           {/* PC: 店舗ページ＋掲載状況カード（いまは上の帯にまとめたので出さない） */}
-          <div className="org-store-mgmt__pc-aside min-[1100px]:!hidden">
+          <div className="org-store-mgmt__pc-aside min-[900px]:!hidden">
             {viewStoreControl}
             <div className="org-store-mgmt__status-card">
               <h3 className="org-store-mgmt__status-title">掲載状況</h3>
@@ -794,7 +794,7 @@ export function OrganizerStoreManagement({
       {record.status !== "public" ? (
         /* スマホ：公開までのカード。残りの項目だけを横に並べ、押すとその入力へ。下に公開ボタン */
         <section
-          className={cn("relative overflow-hidden rounded-[20px] border border-[#e6dcc0] bg-gradient-to-br from-[#fffdf6] to-[#fbf3df] p-4 shadow-[0_2px_10px_rgba(120,90,30,0.07)] min-[1100px]:hidden")}
+          className={cn("relative overflow-hidden rounded-[20px] border border-[#e6dcc0] bg-gradient-to-br from-[#fffdf6] to-[#fbf3df] p-4 shadow-[0_2px_10px_rgba(120,90,30,0.07)] min-[900px]:hidden")}
           aria-label="公開までにやること"
         >
           {(() => {
@@ -884,14 +884,14 @@ export function OrganizerStoreManagement({
 
       {/* タブ。スマホは帯とタブを1つにして上についてくる。帯はタブの上の空き（top をずらした分）に重ねるので、中身はずれない */}
       <div
-        className="max-[1099px]:sticky max-[1099px]:z-[6] max-[1099px]:transition-[top] max-[1099px]:duration-200"
+        className="max-[899px]:sticky max-[899px]:z-[6] max-[899px]:transition-[top] max-[899px]:duration-200"
         style={{
           top: `calc(var(--mg-mobile-top-header-h, 52px) + env(safe-area-inset-top, 0px) + ${compactTop ? 66 : 0}px)`,
         }}
       >
         <div
           className={cn(
-            "absolute inset-x-0 bottom-full bg-[#f7f7f7] pb-1.5 pt-1 transition-opacity duration-200 min-[1100px]:hidden",
+            "absolute inset-x-0 bottom-full bg-[#f7f7f7] pb-1.5 pt-1 transition-opacity duration-200 min-[900px]:hidden",
             compactTop ? "opacity-100" : "pointer-events-none opacity-0"
           )}
           aria-hidden={!compactTop}
@@ -939,7 +939,7 @@ export function OrganizerStoreManagement({
             </div>
         </div>
       <nav
-        className="org-store-mgmt__tabs max-[1099px]:!static"
+        className="org-store-mgmt__tabs max-[899px]:!static"
         aria-label={`${listingLabel}管理タブ`}
         style={{ ["--store-tab-count" as string]: tabs.length }}
       >
@@ -980,7 +980,7 @@ export function OrganizerStoreManagement({
       ) : null}
 
       {activeTab === "intro" ? (
-        <section className="org-store-mgmt__panel max-[1099px]:!border-0 max-[1099px]:!bg-transparent max-[1099px]:!p-0 max-[1099px]:!shadow-none" aria-labelledby="store-intro-heading">
+        <section className="org-store-mgmt__panel max-[899px]:!border-0 max-[899px]:!bg-transparent max-[899px]:!p-0 max-[899px]:!shadow-none" aria-labelledby="store-intro-heading">
           <h2 id="store-intro-heading" className="sr-only">
             {isKitchen ? "キッチンカー紹介" : "店舗紹介"}
           </h2>

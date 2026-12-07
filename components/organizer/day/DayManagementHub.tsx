@@ -184,15 +184,15 @@ export function DayManagementHub({
       data-day-mgmt=""
       className={
         emptyMode
-          ? "min-h-0 bg-[#F5F8F5] min-[1100px]:bg-transparent"
-          : "min-h-0 h-full bg-[#F5F8F5] min-[1100px]:flex min-[1100px]:min-h-0 min-[1100px]:flex-1 min-[1100px]:flex-col min-[1100px]:overflow-hidden min-[1100px]:bg-transparent"
+          ? "min-h-0 bg-[#F5F8F5] min-[900px]:bg-transparent"
+          : "min-h-0 h-full bg-[#F5F8F5] min-[900px]:flex min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:flex-col min-[900px]:overflow-hidden min-[900px]:bg-transparent"
       }
     >
       <div
         className={
           emptyMode
-            ? "mx-auto hidden w-full max-w-6xl min-[1100px]:block"
-            : "mx-auto hidden h-full min-h-0 w-full max-w-6xl min-[1100px]:flex min-[1100px]:flex-col"
+            ? "mx-auto hidden w-full max-w-6xl min-[900px]:block"
+            : "mx-auto hidden h-full min-h-0 w-full max-w-6xl min-[900px]:flex min-[900px]:flex-col"
         }
       >
         <DayManagementPcView
@@ -207,7 +207,7 @@ export function DayManagementHub({
         />
       </div>
 
-      <div className="mx-auto w-full min-[1100px]:hidden">
+      <div className="mx-auto w-full min-[900px]:hidden">
         <DayManagementMobileView
           event={displayEvent}
           eventId={eventId}

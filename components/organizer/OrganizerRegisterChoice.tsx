@@ -85,8 +85,8 @@ export function OrganizerRegisterChoice() {
   const busy = loading;
 
   return (
-    <div className="relative -mx-4 -my-2 overflow-hidden sm:-mx-6 min-[1100px]:-mx-6 min-[1100px]:-my-2.5">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[260px] min-[1100px]:h-[300px]" aria-hidden>
+    <div className="relative -mx-4 -my-2 overflow-hidden sm:-mx-6 min-[900px]:-mx-6 min-[900px]:-my-2.5">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[260px] min-[900px]:h-[300px]" aria-hidden>
         <Image
           src={BG_SRC}
           alt=""
@@ -94,12 +94,12 @@ export function OrganizerRegisterChoice() {
           priority
           quality={88}
           className="object-cover object-[center_32%]"
-          sizes="(min-width: 1100px) 1200px, 100vw"
+          sizes="(min-width: 900px) 1200px, 100vw"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-white/35 via-[#f6f7f3]/80 to-[#f6f7f3]" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-[880px] px-4 pb-[calc(96px+env(safe-area-inset-bottom,0px))] pt-6 sm:px-6 min-[1100px]:pb-10 min-[1100px]:pt-8">
+      <div className="relative z-10 mx-auto max-w-[880px] px-4 pb-[calc(96px+env(safe-area-inset-bottom,0px))] pt-6 sm:px-6 min-[900px]:pb-10 min-[900px]:pt-8">
         <header className="text-center">
           <span
             className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-[#2e8a5a] shadow-[0_2px_12px_rgba(46,138,90,0.18)] ring-1 ring-[#d7e8dd]"
@@ -107,16 +107,16 @@ export function OrganizerRegisterChoice() {
           >
             <Sprout className="h-5 w-5" strokeWidth={2.1} />
           </span>
-          <h1 className="mt-3 text-[23px] font-bold tracking-tight text-[#1e3828] min-[1100px]:text-[28px]">
+          <h1 className="mt-3 text-[23px] font-bold tracking-tight text-[#1e3828] min-[900px]:text-[28px]">
             主催者としてはじめる
           </h1>
-          <p className="mx-auto mt-2 max-w-[460px] text-[13px] leading-[1.75] text-[#4a6858] min-[1100px]:text-[14px]">
+          <p className="mx-auto mt-2 max-w-[460px] text-[13px] leading-[1.75] text-[#4a6858] min-[900px]:text-[14px]">
             まちのイベントや募集、お店の情報を載せて、申し込みや当日の受付まで管理できます。
             <strong className="font-semibold text-[#2e6b4a]">登録は無料</strong>です。
           </p>
         </header>
 
-        <form onSubmit={handleRegister} className="mx-auto mt-6 max-w-[520px] rounded-[18px] border border-[#e3e8e2] bg-white p-4 shadow-[0_6px_24px_rgba(30,56,40,0.06)] min-[1100px]:p-5">
+        <form onSubmit={handleRegister} className="mx-auto mt-6 max-w-[520px] rounded-[18px] border border-[#e3e8e2] bg-white p-4 shadow-[0_6px_24px_rgba(30,56,40,0.06)] min-[900px]:p-5">
           <label htmlFor="organizer-name" className="block text-[14px] font-bold text-[#1e3828]">
             表示する名前
           </label>
@@ -169,7 +169,7 @@ export function OrganizerRegisterChoice() {
           <h2 id="register-features-heading" className="mb-2.5 text-[13px] font-bold text-[#1e3828]">
             登録するとできること
           </h2>
-          <ul className="grid grid-cols-2 gap-2 min-[1100px]:grid-cols-3 min-[1100px]:gap-3">
+          <ul className="grid grid-cols-2 gap-2 min-[900px]:grid-cols-3 min-[900px]:gap-3">
             {FEATURES.map(({ Icon, title, desc }) => (
               <li
                 key={title}

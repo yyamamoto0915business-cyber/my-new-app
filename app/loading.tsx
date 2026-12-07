@@ -6,7 +6,7 @@ export default function HomeLoading() {
   return (
     <>
       <div
-        className="mx-auto w-full max-w-[680px] space-y-3 px-4 pt-4 pb-24 motion-safe:animate-pulse min-[1100px]:hidden"
+        className="mx-auto w-full max-w-[680px] space-y-3 px-4 pt-4 pb-24 motion-safe:animate-pulse min-[900px]:hidden"
         aria-busy
         aria-label="読み込み中"
       >
@@ -27,7 +27,7 @@ export default function HomeLoading() {
 
 function PcHomeLoading() {
   return (
-    <div className="mx-auto hidden max-w-[1280px] animate-pulse space-y-4 px-8 py-4 min-[1100px]:block">
+    <div className="mx-auto hidden max-w-[1280px] animate-pulse space-y-4 px-8 py-4 min-[900px]:block">
       {/* Hero skeleton */}
       <div className="h-[248px] rounded-[16px] bg-[#e8ede8]" />
       {/* Filters skeleton */}

@@ -43,7 +43,7 @@ export function ParticipationPassView({
   // 申し込んだイベントのパスは、スマホでもすぐ開いて見せる。
   useEffect(() => {
     if (!focusPass) return;
-    if (window.matchMedia("(max-width: 1099px)").matches) setIsPassDetailOpen(true);
+    if (window.matchMedia("(max-width: 899px)").matches) setIsPassDetailOpen(true);
     // 最初の一度だけ。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -79,7 +79,7 @@ export function ParticipationPassView({
 
   const selectPass = (id: string) => {
     setSelectedPassId(id);
-    if (typeof window !== "undefined" && window.matchMedia("(max-width: 1099px)").matches) {
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches) {
       setIsPassDetailOpen(true);
     }
   };
@@ -94,7 +94,7 @@ export function ParticipationPassView({
   };
 
   return (
-    <div className="mx-auto flex h-full w-full max-w-[1200px] flex-col px-4 pb-3 pt-0 min-[1100px]:px-7 min-[1100px]:pb-3 min-[1100px]:pt-1">
+    <div className="mx-auto flex h-full w-full max-w-[1200px] flex-col px-4 pb-3 pt-0 min-[900px]:px-7 min-[900px]:pb-3 min-[900px]:pt-1">
       {previewBanner ? (
         <div className="mb-2 shrink-0 rounded-[10px] border border-[#c8dece] bg-[#eef8e8] px-3 py-2 text-[12px] font-medium text-[#2d5a38]">
           {previewBanner}
@@ -120,7 +120,7 @@ export function ParticipationPassView({
       ) : null}
 
       {/* モバイル用：見出し＋タブ */}
-      <header className="mb-1.5 shrink-0 min-[1100px]:hidden">
+      <header className="mb-1.5 shrink-0 min-[900px]:hidden">
         <h1 className="text-[18px] font-semibold tracking-tight text-[#1a2818]">
           参加パス
         </h1>
@@ -130,18 +130,18 @@ export function ParticipationPassView({
       </header>
 
       {/* 会場での受付（もとのチェックイン画面）。スマホで使うものなので PC では出さない */}
-      <PassCheckinActions className="mb-3 shrink-0 min-[1100px]:hidden" />
+      <PassCheckinActions className="mb-3 shrink-0 min-[900px]:hidden" />
 
       <ParticipationPassTabs
         activeTab={activeTab}
         onTabChange={setActiveTab}
-        className="mb-2.5 min-[1100px]:hidden"
+        className="mb-2.5 min-[900px]:hidden"
       />
 
       {isEmpty ? (
         <>
           {/* PC空状態：見出しを上に、カード同士を同じ高さで並べる */}
-          <div className="hidden min-[1100px]:flex min-[1100px]:min-h-0 min-[1100px]:flex-1 min-[1100px]:flex-col">
+          <div className="hidden min-[900px]:flex min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:flex-col">
             <div className="shrink-0">
               <h1 className="text-[22px] font-semibold tracking-tight text-[#1a2818]">
                 参加パス
@@ -162,14 +162,14 @@ export function ParticipationPassView({
             </div>
           </div>
 
-          <div className="min-[1100px]:hidden">
+          <div className="min-[900px]:hidden">
             <ParticipationPassEmptyState activeTab={activeTab} variant="mobile" />
           </div>
         </>
       ) : (
-        <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 min-[1100px]:grid-cols-[minmax(0,1.45fr)_minmax(300px,1fr)] min-[1100px]:items-start min-[1100px]:gap-7">
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 min-[900px]:grid-cols-[minmax(0,1.45fr)_minmax(300px,1fr)] min-[900px]:items-start min-[900px]:gap-7">
           <section aria-label="参加パス一覧" className="min-w-0 space-y-3">
-            <div className="hidden min-[1100px]:block">
+            <div className="hidden min-[900px]:block">
               <h1 className="text-[22px] font-semibold tracking-tight text-[#1a2818]">
                 参加パス
               </h1>
@@ -240,7 +240,7 @@ export function ParticipationPassView({
 
           <aside
             aria-label="選択中の参加パス"
-            className="hidden min-h-0 min-w-0 min-[1100px]:flex min-[1100px]:flex-col"
+            className="hidden min-h-0 min-w-0 min-[900px]:flex min-[900px]:flex-col"
           >
             <PassDetailPanel
               pass={selectedPass}

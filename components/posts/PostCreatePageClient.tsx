@@ -555,7 +555,7 @@ export function PostCreatePageClient({ postId }: { postId?: string } = {}) {
         />
         )}
         {!showPublishCard ? (
-        <div className="posts-create-sidebar-wrap hidden min-[1100px]:block">
+        <div className="posts-create-sidebar-wrap hidden min-[900px]:block">
           <PostCreateSidebar draft={draft} />
         </div>
         ) : null}

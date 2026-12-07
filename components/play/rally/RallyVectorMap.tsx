@@ -287,7 +287,13 @@ export function RallyVectorMap({
           points.forEach((point) => bounds.extend(point));
           // 下に案内カードが出るときは、そのぶん下を空けて印が隠れないようにする。
           map.fitBounds(bounds, {
-            padding: { top: 90, bottom: nextId ? 280 : 90, left: 50, right: 50 },
+            // 広い画面（760px以上）は上の操作が地図に重なるので、上も空ける。
+            padding: {
+              top: map.getContainer().clientWidth >= 760 ? 160 : 90,
+              bottom: nextId ? 280 : 90,
+              left: 50,
+              right: 50,
+            },
             maxZoom: 17,
             duration: 0,
           });

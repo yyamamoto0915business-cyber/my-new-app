@@ -388,7 +388,7 @@ export default function EventPointsSettingsPage() {
       </div>
 
       {data?.settings.ready ? (
-        <div className="fixed inset-x-0 bottom-[calc(58px+env(safe-area-inset-bottom,0px))] z-40 border-t border-[#e6ebe6] bg-white/95 px-4 py-3 backdrop-blur min-[1100px]:bottom-0">
+        <div className="fixed inset-x-0 bottom-[calc(58px+env(safe-area-inset-bottom,0px))] z-40 border-t border-[#e6ebe6] bg-white/95 px-4 py-3 backdrop-blur min-[900px]:bottom-0">
           <div className="mx-auto flex w-full max-w-xl flex-col gap-1.5">
             {message ? (
               <p className={cn("text-center text-[12.5px] font-bold", message.ok ? "text-[#1f7a4a]" : "text-[#b84060]")} role="status">

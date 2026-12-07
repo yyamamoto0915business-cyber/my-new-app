@@ -245,15 +245,15 @@ export function DayManagementEventSwitcher({
     return (
       <div ref={rootRef} className={`relative ${className}`}>
         {!compact ? (
-          <p className="text-[11px] font-semibold tracking-wide text-[#566358] min-[1100px]:text-[12px]">
+          <p className="text-[11px] font-semibold tracking-wide text-[#566358] min-[900px]:text-[12px]">
             イベントを切り替え
           </p>
         ) : null}
 
         <div
           className={cn(
-            "flex flex-col gap-2 rounded-xl border border-[#DDE8DF] bg-white/95 shadow-sm min-[1100px]:flex-row min-[1100px]:items-center min-[1100px]:gap-2",
-            compact ? "p-2 min-[1100px]:px-3 min-[1100px]:py-2" : "mt-2 p-3 min-[1100px]:gap-3 min-[1100px]:px-4 min-[1100px]:py-3"
+            "flex flex-col gap-2 rounded-xl border border-[#DDE8DF] bg-white/95 shadow-sm min-[900px]:flex-row min-[900px]:items-center min-[900px]:gap-2",
+            compact ? "p-2 min-[900px]:px-3 min-[900px]:py-2" : "mt-2 p-3 min-[900px]:gap-3 min-[900px]:px-4 min-[900px]:py-3"
           )}
         >
           <div className="relative min-w-0 flex-1">
@@ -273,10 +273,10 @@ export function DayManagementEventSwitcher({
                   aria-expanded={selectOpen}
                   aria-haspopup="listbox"
                   disabled={!hasSelectable}
-                  className="flex w-full items-center gap-3 rounded-lg border border-[#DDE8DF] bg-[#F5F8F5] px-3 py-2.5 text-left transition-colors hover:border-[#2D7A4F] hover:bg-[#EAF4ED] disabled:cursor-default disabled:opacity-60 min-[1100px]:bg-white"
+                  className="flex w-full items-center gap-3 rounded-lg border border-[#DDE8DF] bg-[#F5F8F5] px-3 py-2.5 text-left transition-colors hover:border-[#2D7A4F] hover:bg-[#EAF4ED] disabled:cursor-default disabled:opacity-60 min-[900px]:bg-white"
                 >
                   <CalendarDays size={16} className="shrink-0 text-[#2D7A4F]" />
-                  <span className="min-w-0 flex-1 truncate text-[13px] text-[#566358] min-[1100px]:text-[14px]">
+                  <span className="min-w-0 flex-1 truncate text-[13px] text-[#566358] min-[900px]:text-[14px]">
                     {hasSelectable ? "イベントを選択してください" : "開催予定のイベントはありません"}
                   </span>
                   <ChevronDown
@@ -299,7 +299,7 @@ export function DayManagementEventSwitcher({
           </div>
 
           {pastEvents.length > 0 ? (
-            <div className="relative shrink-0 min-[1100px]:ml-auto min-[1100px]:w-[220px]">
+            <div className="relative shrink-0 min-[900px]:ml-auto min-[900px]:w-[220px]">
               <button
                 type="button"
                 onClick={() => {
@@ -308,7 +308,7 @@ export function DayManagementEventSwitcher({
                 }}
                 aria-expanded={pastOpen}
                 aria-haspopup="listbox"
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#DDE8DF] bg-[#F5F8F5] px-3 py-2 text-[12px] font-medium text-[#2D7A4F] transition-colors hover:border-[#2D7A4F] hover:bg-[#EAF4ED] min-[1100px]:bg-white"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#DDE8DF] bg-[#F5F8F5] px-3 py-2 text-[12px] font-medium text-[#2D7A4F] transition-colors hover:border-[#2D7A4F] hover:bg-[#EAF4ED] min-[900px]:bg-white"
               >
                 過去のイベントを見る
                 <ChevronDown
@@ -319,7 +319,7 @@ export function DayManagementEventSwitcher({
               </button>
               {pastOpen ? (
                 <div
-                  className={`${overlayDropdownClass} left-0 right-0 min-[1100px]:left-auto min-[1100px]:w-[min(100vw-2rem,360px)]`}
+                  className={`${overlayDropdownClass} left-0 right-0 min-[900px]:left-auto min-[900px]:w-[min(100vw-2rem,360px)]`}
                   role="listbox"
                   aria-label="過去のイベント"
                 >
@@ -336,7 +336,7 @@ export function DayManagementEventSwitcher({
           <OrganizerCreateSplitButton
             className={cn(
               "shrink-0",
-              compact ? "min-[1100px]:ml-auto min-[1100px]:w-[220px]" : "w-full min-[1100px]:w-auto",
+              compact ? "min-[900px]:ml-auto min-[900px]:w-[220px]" : "w-full min-[900px]:w-auto",
             )}
           />
         </div>
@@ -352,20 +352,20 @@ export function DayManagementEventSwitcher({
   return (
     <div ref={rootRef} className={`relative ${className}`}>
       {!compact ? (
-        <p className="text-[11px] font-semibold tracking-wide text-[#566358] min-[1100px]:text-[12px]">
+        <p className="text-[11px] font-semibold tracking-wide text-[#566358] min-[900px]:text-[12px]">
           イベントを切り替え
         </p>
       ) : null}
 
       <div
         className={cn(
-          "flex flex-col gap-2 rounded-xl border border-[#DDE8DF] bg-white/95 shadow-sm min-[1100px]:flex-row min-[1100px]:items-center min-[1100px]:justify-between",
+          "flex flex-col gap-2 rounded-xl border border-[#DDE8DF] bg-white/95 shadow-sm min-[900px]:flex-row min-[900px]:items-center min-[900px]:justify-between",
           compact
-            ? "p-1.5 min-[1100px]:gap-2 min-[1100px]:px-3 min-[1100px]:py-1.5"
-            : "mt-2 p-3 min-[1100px]:gap-4 min-[1100px]:px-4 min-[1100px]:py-3"
+            ? "p-1.5 min-[900px]:gap-2 min-[900px]:px-3 min-[900px]:py-1.5"
+            : "mt-2 p-3 min-[900px]:gap-4 min-[900px]:px-4 min-[900px]:py-3"
         )}
       >
-        <div className="flex min-w-0 flex-1 items-start gap-2.5 min-[1100px]:items-center min-[1100px]:gap-3">
+        <div className="flex min-w-0 flex-1 items-start gap-2.5 min-[900px]:items-center min-[900px]:gap-3">
           <span
             className={cn(
               "flex shrink-0 items-center justify-center rounded-full bg-[#EAF4ED]",
@@ -375,11 +375,11 @@ export function DayManagementEventSwitcher({
             <CalendarDays size={compact ? 14 : 16} className="text-[#2D7A4F]" />
           </span>
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-1.5 min-[1100px]:gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 min-[900px]:gap-2">
               <p
                 className={cn(
                   "truncate font-semibold text-[#1A2214]",
-                  compact ? "text-[13px] min-[1100px]:text-[14px]" : "text-[14px] min-[1100px]:text-[15px]"
+                  compact ? "text-[13px] min-[900px]:text-[14px]" : "text-[14px] min-[900px]:text-[15px]"
                 )}
               >
                 {currentTitle}
@@ -405,7 +405,7 @@ export function DayManagementEventSwitcher({
               ) : null}
             </div>
             {compact && (currentDate || currentVenue) ? (
-              <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#566358] min-[1100px]:text-[12px]">
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#566358] min-[900px]:text-[12px]">
                 {currentDate ? (
                   <span className="inline-flex min-w-0 items-center gap-1">
                     <Calendar size={11} className="shrink-0 text-[#2D7A4F]" aria-hidden />
@@ -459,7 +459,7 @@ export function DayManagementEventSwitcher({
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 min-[1100px]:ml-auto">
+        <div className="flex shrink-0 items-center gap-2 min-[900px]:ml-auto">
           {currentEventId ? (
             <Link
               href={`/events/${currentEventId}`}
@@ -468,25 +468,25 @@ export function DayManagementEventSwitcher({
               className={cn(
                 "inline-flex items-center justify-center gap-1 rounded-lg border border-[#DDE8DF] bg-white font-medium text-[#2D7A4F] transition-colors hover:border-[#2D7A4F] hover:bg-[#EAF4ED]",
                 compact
-                  ? "px-2.5 py-1.5 text-[11px] min-[1100px]:text-[12px]"
+                  ? "px-2.5 py-1.5 text-[11px] min-[900px]:text-[12px]"
                   : "px-3 py-2 text-[12px]"
               )}
             >
               <ExternalLink size={12} aria-hidden />
-              <span className="min-[1100px]:inline">詳細</span>
+              <span className="min-[900px]:inline">詳細</span>
             </Link>
           ) : null}
 
           {toggleLabel && hasAlternatives ? (
-            <div className="relative min-w-0 flex-1 min-[1100px]:w-[200px] min-[1100px]:flex-none">
+            <div className="relative min-w-0 flex-1 min-[900px]:w-[200px] min-[900px]:flex-none">
               <button
                 type="button"
                 onClick={() => setSelectOpen((v) => !v)}
                 aria-expanded={selectOpen}
                 aria-haspopup="listbox"
                 className={cn(
-                  "inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#DDE8DF] bg-[#F5F8F5] font-medium text-[#2D7A4F] transition-colors hover:border-[#2D7A4F] hover:bg-[#EAF4ED] min-[1100px]:bg-white",
-                  compact ? "px-2.5 py-1.5 text-[11px] min-[1100px]:text-[12px]" : "px-3 py-2 text-[12px]"
+                  "inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#DDE8DF] bg-[#F5F8F5] font-medium text-[#2D7A4F] transition-colors hover:border-[#2D7A4F] hover:bg-[#EAF4ED] min-[900px]:bg-white",
+                  compact ? "px-2.5 py-1.5 text-[11px] min-[900px]:text-[12px]" : "px-3 py-2 text-[12px]"
                 )}
               >
                 {toggleLabel}
@@ -499,7 +499,7 @@ export function DayManagementEventSwitcher({
 
               {selectOpen ? (
                 <div
-                  className={`${overlayDropdownClass} left-0 right-0 min-[1100px]:left-auto min-[1100px]:w-[min(100vw-2rem,360px)]`}
+                  className={`${overlayDropdownClass} left-0 right-0 min-[900px]:left-auto min-[900px]:w-[min(100vw-2rem,360px)]`}
                   role="listbox"
                   aria-label="切り替え先のイベント"
                 >

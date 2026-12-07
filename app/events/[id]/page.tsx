@@ -114,7 +114,7 @@ export default async function EventDetailPage({ params }: Props) {
 
   const participationNotes =
     event.access || event.registrationNote ? (
-      <div className="divide-y divide-[var(--mg-line)] overflow-hidden rounded-lg border border-[var(--mg-line)] bg-zinc-50/40 text-[13px] min-[1100px]:rounded-none min-[1100px]:border-0 min-[1100px]:bg-transparent">
+      <div className="divide-y divide-[var(--mg-line)] overflow-hidden rounded-lg border border-[var(--mg-line)] bg-zinc-50/40 text-[13px] min-[900px]:rounded-none min-[900px]:border-0 min-[900px]:bg-transparent">
         {event.access ? (
           <div className="px-3.5 py-2.5">
             <p className="text-[10px] font-medium text-[var(--mg-muted)]">アクセス・備考</p>
@@ -135,9 +135,9 @@ export default async function EventDetailPage({ params }: Props) {
     ) : null;
 
   const participationTabContent = (
-    <article className="space-y-3 min-[1100px]:space-y-6">
+    <article className="space-y-3 min-[900px]:space-y-6">
       {/* PC: 参加方法タブ */}
-      <div className="hidden min-[1100px]:block space-y-4">
+      <div className="hidden min-[900px]:block space-y-4">
         <EventDetailSectionCard title="参加方法" compact>
           <EventParticipationMethodCards
             location={event.location}
@@ -177,10 +177,10 @@ export default async function EventDetailPage({ params }: Props) {
         )}
       </div>
 
-      <section className="space-y-2.5 min-[1100px]:hidden">
+      <section className="space-y-2.5 min-[900px]:hidden">
         {/* モバイル: 1枚のリストに集約してスクロール量を抑える */}
         <EventParticipationMethodCards
-          className="min-[1100px]:hidden"
+          className="min-[900px]:hidden"
           layout="list"
           location={event.location}
           address={event.address}
@@ -195,11 +195,11 @@ export default async function EventDetailPage({ params }: Props) {
           priceNote={event.priceNote}
         />
 
-        <div className="min-[1100px]:hidden">{participationNotes}</div>
+        <div className="min-[900px]:hidden">{participationNotes}</div>
       </section>
 
       {(event.itemsToBring?.length || event.rainPolicy) && (
-        <section className="space-y-2 min-[1100px]:hidden">
+        <section className="space-y-2 min-[900px]:hidden">
           <h2 className="text-[13px] font-semibold text-[var(--mg-ink)]">持ち物・雨天時</h2>
           <div className="ed-content-card p-3.5">
             {event.itemsToBring && event.itemsToBring.length > 0 && (
@@ -223,7 +223,7 @@ export default async function EventDetailPage({ params }: Props) {
         </section>
       )}
 
-      <div className="min-[1100px]:hidden">
+      <div className="min-[900px]:hidden">
         <EventDetailAccessBlock
           location={event.location}
           address={event.address}
@@ -237,7 +237,7 @@ export default async function EventDetailPage({ params }: Props) {
   );
 
   const overviewContent = (
-    <div className="space-y-3 min-[1100px]:hidden">
+    <div className="space-y-3 min-[900px]:hidden">
       {gamesSection}
       <MobileEventOverviewTab description={event.description} />
     </div>
@@ -263,24 +263,24 @@ export default async function EventDetailPage({ params }: Props) {
   };
 
   return (
-    <div className="min-h-screen-dvh bg-white min-[1100px]:bg-[var(--mg-paper)]">
+    <div className="min-h-screen-dvh bg-white min-[900px]:bg-[var(--mg-paper)]">
       <ListingViewBeacon kind="event" id={event.id} disabled={isOrganizerPreview} />
       {isOrganizerPreview ? (
-        <div className="border-b border-amber-200/80 bg-amber-50 px-4 py-2.5 text-center text-[13px] text-amber-900 min-[1100px]:text-sm">
+        <div className="border-b border-amber-200/80 bg-amber-50 px-4 py-2.5 text-center text-[13px] text-amber-900 min-[900px]:text-sm">
           プレビュー表示です。未公開のため、一般ユーザーには表示されません。
         </div>
       ) : null}
-      <div className="mx-auto w-full max-w-2xl max-[1099px]:max-w-none max-[1099px]:px-0 max-[1099px]:py-0 px-4 py-4 min-[1100px]:max-w-6xl min-[1100px]:px-6 min-[1100px]:py-4">
+      <div className="mx-auto w-full max-w-2xl max-[899px]:max-w-none max-[899px]:px-0 max-[899px]:py-0 px-4 py-4 min-[900px]:max-w-6xl min-[900px]:px-6 min-[900px]:py-4">
         <Breadcrumb
           items={[
             { label: "ホーム", href: "/" },
             { label: "イベント一覧", href: "/events" },
             { label: event.title },
           ]}
-          className="mb-3 hidden min-[1100px]:flex min-[1100px]:flex-nowrap"
+          className="mb-3 hidden min-[900px]:flex min-[900px]:flex-nowrap"
         />
 
-        <main className="min-[1100px]:pb-0">
+        <main className="min-[900px]:pb-0">
           <EventDetailTabs
             eventId={id}
             eventTitle={event.title}
@@ -302,7 +302,7 @@ export default async function EventDetailPage({ params }: Props) {
             participationReception={participationReception}
           />
 
-          <div className="mt-8 px-4 min-[1100px]:hidden min-[1100px]:px-0">
+          <div className="mt-8 px-4 min-[900px]:hidden min-[900px]:px-0">
             {relatedEvents.length > 0 && (
               <CompactEventListSection
                 title="関連イベント"

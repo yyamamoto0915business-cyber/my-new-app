@@ -117,7 +117,7 @@ function FieldRow({
           onChange={(e) => onPlaceholderChange(e.target.value)}
           placeholder="応募する人への案内（例：お店の紹介をひとこと）"
           aria-label={`${field.label}の案内文`}
-          className="mt-1.5 w-full rounded-[10px] border border-[#e6e2d6] bg-[#fbfaf6] px-3 py-2 text-[16px] outline-none focus:border-[#173f2c] focus:bg-white min-[1100px]:text-[13px]"
+          className="mt-1.5 w-full rounded-[10px] border border-[#e6e2d6] bg-[#fbfaf6] px-3 py-2 text-[16px] outline-none focus:border-[#173f2c] focus:bg-white min-[900px]:text-[13px]"
         />
       ) : null}
     </div>
@@ -181,7 +181,7 @@ function QuestionCard({
           onChange={(e) => onChange({ ...q, label: e.target.value })}
           placeholder="質問（例：屋号・お店の名前）"
           aria-label={`質問${index + 1}`}
-          className="min-w-0 flex-1 rounded-[10px] border border-[#e6e2d6] bg-[#fbfaf6] px-3 py-2 text-[16px] font-semibold outline-none focus:border-[#173f2c] focus:bg-white min-[1100px]:text-[13.5px]"
+          className="min-w-0 flex-1 rounded-[10px] border border-[#e6e2d6] bg-[#fbfaf6] px-3 py-2 text-[16px] font-semibold outline-none focus:border-[#173f2c] focus:bg-white min-[900px]:text-[13.5px]"
         />
         <button
           type="button"
@@ -233,7 +233,7 @@ function QuestionCard({
                 }}
                 placeholder={`選択肢${i + 1}`}
                 aria-label={`選択肢${i + 1}`}
-                className="min-w-0 flex-1 rounded-[10px] border border-[#e6e2d6] bg-[#fbfaf6] px-3 py-1.5 text-[16px] outline-none focus:border-[#173f2c] focus:bg-white min-[1100px]:text-[13px]"
+                className="min-w-0 flex-1 rounded-[10px] border border-[#e6e2d6] bg-[#fbfaf6] px-3 py-1.5 text-[16px] outline-none focus:border-[#173f2c] focus:bg-white min-[900px]:text-[13px]"
               />
               <button
                 type="button"

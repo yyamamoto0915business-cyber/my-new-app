@@ -263,13 +263,13 @@ function RedeemSheet({
 
   // 下のメニューや画面の重なりより上に出すため、body の直下に置く
   return createPortal(
-    <div className="fixed inset-0 z-[120] flex items-end justify-center bg-black/40 min-[1100px]:items-center" onClick={onClose}>
+    <div className="fixed inset-0 z-[120] flex items-end justify-center bg-black/40 min-[900px]:items-center" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="redeem-h"
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[85dvh] w-full flex-col rounded-t-[22px] bg-white pb-[env(safe-area-inset-bottom,0px)] shadow-xl min-[1100px]:max-w-[520px] min-[1100px]:rounded-[22px]"
+        className="flex max-h-[85dvh] w-full flex-col rounded-t-[22px] bg-white pb-[env(safe-area-inset-bottom,0px)] shadow-xl min-[900px]:max-w-[520px] min-[900px]:rounded-[22px]"
       >
         <div className="flex items-start gap-2 border-b border-[#eef1ec] px-4 pb-3 pt-4">
           <div className="min-w-0 flex-1">

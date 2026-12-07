@@ -27,7 +27,7 @@ export default async function PassPreviewPage({ searchParams }: Props) {
   const preview = buildPassOnlinePreview(mode);
 
   return (
-    <div className="bg-[var(--mg-paper,#faf9f6)] min-[1100px]:h-[calc(100dvh-var(--mg-pc-top-nav-h,52px))] min-[1100px]:overflow-y-auto">
+    <div className="bg-[var(--mg-paper,#faf9f6)] min-[900px]:h-[calc(100dvh-var(--mg-pc-top-nav-h,52px))] min-[900px]:overflow-y-auto">
       <ParticipationPassView
         passes={[preview.pass]}
         demoAccessByPassId={{ [preview.pass.id]: preview.access }}

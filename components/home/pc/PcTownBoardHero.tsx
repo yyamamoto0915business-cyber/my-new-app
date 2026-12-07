@@ -24,7 +24,7 @@ export function PcTownBoardHero({ searchQuery, onSearchQueryChange }: Props) {
         fill
         priority
         className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.02]"
-        sizes="(min-width: 1100px) 1216px, 100vw"
+        sizes="(min-width: 900px) 1216px, 100vw"
       />
 
       <div className="absolute inset-0 flex items-center justify-center px-6">

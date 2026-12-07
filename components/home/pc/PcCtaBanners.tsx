@@ -16,7 +16,7 @@ export function PcCtaBanners() {
           alt=""
           fill
           className="object-cover object-right"
-          sizes="(min-width: 1100px) 640px, 50vw"
+          sizes="(min-width: 900px) 640px, 50vw"
         />
         <div
           className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#eef6f0]/95 via-[#eef6f0]/55 to-transparent"
@@ -48,7 +48,7 @@ export function PcCtaBanners() {
           alt=""
           fill
           className="object-cover object-right"
-          sizes="(min-width: 1100px) 640px, 50vw"
+          sizes="(min-width: 900px) 640px, 50vw"
         />
         <div
           className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#fef8e8]/95 via-[#fef8e8]/55 to-transparent"

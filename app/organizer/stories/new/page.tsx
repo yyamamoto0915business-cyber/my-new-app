@@ -289,7 +289,7 @@ function NewStoryForm() {
     s < step ? "-100%" : s > step ? "100%" : "0";
 
   return (
-    <div className="-mx-4 -mt-2 min-[1100px]:-mx-8 min-[1100px]:-mt-8 min-[1100px]:-mb-8">
+    <div className="-mx-4 -mt-2 min-[900px]:-mx-8 min-[900px]:-mt-8 min-[900px]:-mb-8">
       {/* shared hidden file input */}
       <input
         ref={coverFileRef}
@@ -300,7 +300,7 @@ function NewStoryForm() {
       />
 
       {/* ══════════════ MOBILE ══════════════ */}
-      <div className="min-[1100px]:hidden flex flex-col bg-[#EDECE7] min-h-screen-dvh">
+      <div className="min-[900px]:hidden flex flex-col bg-[#EDECE7] min-h-screen-dvh">
         {/* Header */}
         <div className="bg-white border-b border-[#DEDAD2] px-3 py-[7px] flex items-center gap-2 flex-shrink-0">
           <button
@@ -613,7 +613,7 @@ function NewStoryForm() {
 
       {/* ══════════════ PC ══════════════ */}
       <div
-        className="hidden min-[1100px]:flex flex-col bg-[#F0EDE6] overflow-hidden"
+        className="hidden min-[900px]:flex flex-col bg-[#F0EDE6] overflow-hidden"
         style={{ height: "calc(100dvh - var(--mg-pc-top-nav-h, 56px))" }}
       >
         {/* Step bar */}

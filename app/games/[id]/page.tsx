@@ -96,17 +96,17 @@ export default async function GameDetailPage({ params }: Props) {
   );
 
   return (
-    <main className="min-h-screen-dvh bg-[#f7f6f2] pb-28 min-[1100px]:pb-12">
-      <div className="mx-auto w-full max-w-[1040px] px-4 pt-3 min-[1100px]:px-6 min-[1100px]:pt-6">
+    <main className="min-h-screen-dvh bg-[#f7f6f2] pb-28 min-[900px]:pb-12">
+      <div className="mx-auto w-full max-w-[1040px] px-4 pt-3 min-[900px]:px-6 min-[900px]:pt-6">
         <Link href="/?kind=game" className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#2d7a4f] hover:underline">
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
           ゲーム一覧へ
         </Link>
 
-        <div className="mt-3 min-[1100px]:grid min-[1100px]:grid-cols-[minmax(0,1fr)_340px] min-[1100px]:items-start min-[1100px]:gap-6">
+        <div className="mt-3 min-[900px]:grid min-[900px]:grid-cols-[minmax(0,1fr)_340px] min-[900px]:items-start min-[900px]:gap-6">
           <div className="space-y-4">
             <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[20px] border border-[#e6e2d6] bg-white shadow-[0_2px_12px_rgba(23,63,44,0.07)]">
-              <Image src={game.imageUrl} alt="" fill priority sizes="(min-width: 1100px) 640px, 100vw" className="object-cover" unoptimized />
+              <Image src={game.imageUrl} alt="" fill priority sizes="(min-width: 900px) 640px, 100vw" className="object-cover" unoptimized />
               <span className="absolute left-3 top-3 rounded-full bg-[#173f2c] px-3 py-1 text-[12px] font-bold text-[#f6ebc8] shadow">
                 {game.typeLabel}
               </span>
@@ -114,20 +114,20 @@ export default async function GameDetailPage({ params }: Props) {
 
             <header>
               <OrgEyebrow>GAME</OrgEyebrow>
-              <h1 className="mt-1 text-[24px] font-semibold leading-snug tracking-[0.03em] text-[#163828] min-[1100px]:text-[28px]" style={{ fontFamily: ORG_SERIF }}>
+              <h1 className="mt-1 text-[24px] font-semibold leading-snug tracking-[0.03em] text-[#163828] min-[900px]:text-[28px]" style={{ fontFamily: ORG_SERIF }}>
                 {game.name}
               </h1>
               {game.catchCopy ? <p className="mt-1.5 text-[14px] leading-relaxed text-[#4a5a50]">{game.catchCopy}</p> : null}
             </header>
 
             {/* スマホ：参加のしかたと「参加する」を上に */}
-            <section className="rounded-[18px] border border-[#e6e2d6] bg-white p-4 min-[1100px]:hidden">
+            <section className="rounded-[18px] border border-[#e6e2d6] bg-white p-4 min-[900px]:hidden">
               <InfoRows rows={rows} />
               <div className="mt-4">{cta}</div>
             </section>
 
             {game.description ? (
-              <section className="rounded-[18px] border border-[#e6e2d6] bg-white p-4 min-[1100px]:p-5">
+              <section className="rounded-[18px] border border-[#e6e2d6] bg-white p-4 min-[900px]:p-5">
                 <h2 className="mb-2 text-[14px] font-bold text-[#173f2c]">ゲームについて</h2>
                 <p className="whitespace-pre-wrap text-[14px] leading-[1.8] text-[#3c4a40]">{game.description}</p>
               </section>
@@ -154,7 +154,7 @@ export default async function GameDetailPage({ params }: Props) {
           </div>
 
           {/* PC：右に参加のしかたと「参加する」（スクロールしても残る） */}
-          <aside className="hidden min-[1100px]:sticky min-[1100px]:top-[calc(var(--mg-pc-top-nav-h,52px)+1.5rem)] min-[1100px]:block">
+          <aside className="hidden min-[900px]:sticky min-[900px]:top-[calc(var(--mg-pc-top-nav-h,52px)+1.5rem)] min-[900px]:block">
             <section className="rounded-[20px] border border-[#e6e2d6] bg-white p-5 shadow-[0_4px_16px_rgba(23,63,44,0.07)]">
               <InfoRows rows={rows} />
               <div className="mt-5">{cta}</div>

@@ -146,7 +146,7 @@ function ProfileContent() {
   const data = summary ?? emptySummary(displayName);
 
   return (
-    <div className="mg-profile-mobile-page mg-mypage-mobile-white max-[1099px]:overflow-x-hidden min-[1100px]:flex min-[1100px]:min-h-0 min-[1100px]:flex-1 min-[1100px]:flex-col min-[1100px]:bg-[#F7F8F5]">
+    <div className="mg-profile-mobile-page mg-mypage-mobile-white max-[899px]:overflow-x-hidden min-[900px]:flex min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:flex-col min-[900px]:bg-[#F7F8F5]">
       {noSupabase && (
         <div className="px-4 pt-4">
           <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-800">
@@ -178,7 +178,7 @@ function ProfileContent() {
       {user && (
         <>
           {/* スマホ・PC 共通：同じ形（PC は中央にまとめる。主催者のマイページと同じ考え方） */}
-          <div className="mx-auto flex w-full max-w-screen-sm flex-col gap-2.5 px-4 pt-1.5 pb-4 min-[1100px]:max-w-[760px] min-[1100px]:gap-3 min-[1100px]:px-6 min-[1100px]:pt-5 min-[1100px]:pb-10 min-[1100px]:max-w-[1080px]">
+          <div className="mx-auto flex w-full max-w-screen-sm flex-col gap-2.5 px-4 pt-1.5 pb-4 min-[900px]:max-w-[760px] min-[900px]:gap-3 min-[900px]:px-6 min-[900px]:pt-5 min-[900px]:pb-10 min-[1100px]:max-w-[1080px]">
             <MypageMobileProfileCard
               displayName={displayName}
               avatarUrl={data.profile.avatarUrl}
@@ -195,8 +195,8 @@ function ProfileContent() {
             />
 
             {/* 広い PC：左に「次の予定・マイアルバム」、右に「設定・サポート」を並べてスクロールを減らす */}
-            <div className="flex flex-col gap-2.5 min-[1100px]:gap-3 min-[1100px]:grid min-[1100px]:grid-cols-[minmax(0,1fr)_320px] min-[1100px]:items-start min-[1100px]:gap-4">
-            <div className="flex min-w-0 flex-col gap-2.5 min-[1100px]:gap-3">
+            <div className="flex flex-col gap-2.5 min-[900px]:gap-3 min-[1100px]:grid min-[1100px]:grid-cols-[minmax(0,1fr)_320px] min-[1100px]:items-start min-[1100px]:gap-4">
+            <div className="flex min-w-0 flex-col gap-2.5 min-[900px]:gap-3">
             {/* 次に行くイベント（参加者がマイページでいちばん知りたいこと） */}
             <MypageNextEvent event={data.nextEvent} />
 
@@ -208,7 +208,7 @@ function ProfileContent() {
 
             <MypageMobileAlbum />
             </div>
-            <div className="flex min-w-0 flex-col gap-2.5 min-[1100px]:gap-3 min-[1100px]:sticky min-[1100px]:top-[calc(var(--mg-pc-top-nav-h,52px)+1rem)]">
+            <div className="flex min-w-0 flex-col gap-2.5 min-[900px]:gap-3 min-[1100px]:sticky min-[1100px]:top-[calc(var(--mg-pc-top-nav-h,52px)+1rem)]">
 
             {/* ポイントはイベントのゲームでたまり、そのイベントで使うものなので、マイページには出さずゲームの画面で見せる */}
 

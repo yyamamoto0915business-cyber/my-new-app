@@ -57,7 +57,7 @@ export default function CheckinScanPage() {
   return (
     // 全画面のカメラ画面（スマホでは上の帯・下のメニューを出さない）。
     // 模様の画像は明るい不透明色なので、背景色に直接重ねず、薄くした層として置く。
-    <div className="relative flex h-dvh flex-col overflow-hidden bg-[#121a24] pb-[env(safe-area-inset-bottom,0px)] min-[1100px]:h-auto min-[1100px]:min-h-[calc(100dvh-var(--mg-pc-top-nav-h,52px))]">
+    <div className="relative flex h-dvh flex-col overflow-hidden bg-[#121a24] pb-[env(safe-area-inset-bottom,0px)] min-[900px]:h-auto min-[900px]:min-h-[calc(100dvh-var(--mg-pc-top-nav-h,52px))]">
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.06]"
         style={{

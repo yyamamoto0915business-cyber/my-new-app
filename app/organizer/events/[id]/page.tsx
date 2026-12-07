@@ -156,7 +156,7 @@ function EditPcStepBar({
   const backLabel = backLabelOverride ?? backLabels[current];
 
   return (
-    <header className="z-10 hidden shrink-0 border-b border-[#d8d4cc] bg-white shadow-[0_1px_0_rgba(15,23,42,0.04)] min-[1100px]:block">
+    <header className="z-10 hidden shrink-0 border-b border-[#d8d4cc] bg-white shadow-[0_1px_0_rgba(15,23,42,0.04)] min-[900px]:block">
       <div className="flex items-center gap-4 px-6 py-1.5">
         <button
           type="button"
@@ -456,7 +456,7 @@ export default function EditEventPage() {
     <div
       ref={formTopRef}
       data-event-form
-      className="relative z-[1] flex min-w-0 flex-col min-[1100px]:-mx-6 min-[1100px]:flex min-[1100px]:h-full min-[1100px]:min-h-0 min-[1100px]:flex-1 min-[1100px]:overflow-hidden min-[1100px]:bg-white"
+      className="relative z-[1] flex min-w-0 flex-col min-[900px]:-mx-6 min-[900px]:flex min-[900px]:h-full min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:overflow-hidden min-[900px]:bg-white"
     >
       <EditPcStepBar
         current={currentStep}
@@ -468,7 +468,7 @@ export default function EditEventPage() {
         backLabelOverride={showPassSettings ? "詳細情報に戻る" : undefined}
       />
 
-      <div className="sticky top-0 z-20 -mx-4 border-b border-[#e8e6e0] bg-white pt-[env(safe-area-inset-top,0px)] sm:-mx-6 min-[1100px]:hidden">
+      <div className="sticky top-0 z-20 -mx-4 border-b border-[#e8e6e0] bg-white pt-[env(safe-area-inset-top,0px)] sm:-mx-6 min-[900px]:hidden">
         <div className="flex items-center gap-2 px-3 py-2">
           <button
             type="button"
@@ -509,7 +509,7 @@ export default function EditEventPage() {
 
       {toast && (
         <div
-          className="mx-4 mt-3 min-[1100px]:mx-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+          className="mx-4 mt-3 min-[900px]:mx-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
           role="status"
         >
           {toast}
@@ -517,7 +517,7 @@ export default function EditEventPage() {
       )}
       {submitSuccess && (
         <div
-          className="mx-4 mt-3 min-[1100px]:mx-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+          className="mx-4 mt-3 min-[900px]:mx-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
           role="status"
         >
           保存しました
@@ -525,15 +525,15 @@ export default function EditEventPage() {
       )}
       {submitError && (
         <div
-          className="mx-4 mt-3 min-[1100px]:mx-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="mx-4 mt-3 min-[900px]:mx-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
           role="alert"
         >
           {submitError}
         </div>
       )}
 
-      <div className="flex min-h-0 flex-1 flex-col min-[1100px]:flex-row min-[1100px]:overflow-hidden min-[1100px]:bg-white min-[1100px]:border-t min-[1100px]:border-[#e8e6e0]">
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col min-[1100px]:overflow-hidden min-[1100px]:bg-white">
+      <div className="flex min-h-0 flex-1 flex-col min-[900px]:flex-row min-[900px]:overflow-hidden min-[900px]:bg-white min-[900px]:border-t min-[900px]:border-[#e8e6e0]">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col min-[900px]:overflow-hidden min-[900px]:bg-white">
           {showPassSettings && currentStep === 3 ? (
             <PassSettingsPcView
               form={form}
@@ -611,16 +611,16 @@ export default function EditEventPage() {
           )}
 
           {currentStep === 4 && (
-            <div className="p-4 min-[1100px]:flex min-[1100px]:min-h-0 min-[1100px]:flex-1 min-[1100px]:flex-row min-[1100px]:overflow-hidden min-[1100px]:p-0">
-              <div className="min-[1100px]:flex-1 min-[1100px]:min-h-0 min-[1100px]:overflow-y-auto min-[1100px]:border-r min-[1100px]:border-[#e8e6e0] min-[1100px]:p-6 pb-4 min-[1100px]:pb-7 max-[1099px]:mb-3 max-[1099px]:rounded-[16px] max-[1099px]:border max-[1099px]:border-[#e6e2d6] max-[1099px]:bg-white max-[1099px]:px-4 max-[1099px]:pt-3 max-[1099px]:pb-2 max-[1099px]:shadow-[0_1px_4px_rgba(23,63,44,0.05)]">
+            <div className="p-4 min-[900px]:flex min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:flex-row min-[900px]:overflow-hidden min-[900px]:p-0">
+              <div className="min-[900px]:flex-1 min-[900px]:min-h-0 min-[900px]:overflow-y-auto min-[900px]:border-r min-[900px]:border-[#e8e6e0] min-[900px]:p-6 pb-4 min-[900px]:pb-7 max-[899px]:mb-3 max-[899px]:rounded-[16px] max-[899px]:border max-[899px]:border-[#e6e2d6] max-[899px]:bg-white max-[899px]:px-4 max-[899px]:pt-3 max-[899px]:pb-2 max-[899px]:shadow-[0_1px_4px_rgba(23,63,44,0.05)]">
                 <div className="mb-[10px] flex items-center justify-between">
-                  <span className="text-[12px] font-[600] tracking-[.05em] text-[#888] max-[1099px]:text-[14px] max-[1099px]:font-bold max-[1099px]:text-[#173f2c]">
+                  <span className="text-[12px] font-[600] tracking-[.05em] text-[#888] max-[899px]:text-[14px] max-[899px]:font-bold max-[899px]:text-[#173f2c]">
                     基本情報
                   </span>
                   <button
                     type="button"
                     onClick={() => goToStep(1)}
-                    className="text-[12px] font-[500] text-[#173f2c] max-[1099px]:min-h-[34px] max-[1099px]:rounded-full max-[1099px]:border max-[1099px]:border-[#e1d6b4] max-[1099px]:px-3.5 max-[1099px]:font-bold"
+                    className="text-[12px] font-[500] text-[#173f2c] max-[899px]:min-h-[34px] max-[899px]:rounded-full max-[899px]:border max-[899px]:border-[#e1d6b4] max-[899px]:px-3.5 max-[899px]:font-bold"
                   >
                     編集
                   </button>
@@ -656,15 +656,15 @@ export default function EditEventPage() {
                 ))}
               </div>
 
-              <div className="min-[1100px]:flex-1 min-[1100px]:min-h-0 min-[1100px]:overflow-y-auto min-[1100px]:border-r min-[1100px]:border-[#e8e6e0] min-[1100px]:p-6 pb-4 min-[1100px]:pb-7 max-[1099px]:mb-3 max-[1099px]:rounded-[16px] max-[1099px]:border max-[1099px]:border-[#e6e2d6] max-[1099px]:bg-white max-[1099px]:px-4 max-[1099px]:pt-3 max-[1099px]:pb-2 max-[1099px]:shadow-[0_1px_4px_rgba(23,63,44,0.05)]">
+              <div className="min-[900px]:flex-1 min-[900px]:min-h-0 min-[900px]:overflow-y-auto min-[900px]:border-r min-[900px]:border-[#e8e6e0] min-[900px]:p-6 pb-4 min-[900px]:pb-7 max-[899px]:mb-3 max-[899px]:rounded-[16px] max-[899px]:border max-[899px]:border-[#e6e2d6] max-[899px]:bg-white max-[899px]:px-4 max-[899px]:pt-3 max-[899px]:pb-2 max-[899px]:shadow-[0_1px_4px_rgba(23,63,44,0.05)]">
                 <div className="mb-[10px] flex items-center justify-between">
-                  <span className="text-[12px] font-[600] tracking-[.05em] text-[#888] max-[1099px]:text-[14px] max-[1099px]:font-bold max-[1099px]:text-[#173f2c]">
+                  <span className="text-[12px] font-[600] tracking-[.05em] text-[#888] max-[899px]:text-[14px] max-[899px]:font-bold max-[899px]:text-[#173f2c]">
                     開催情報
                   </span>
                   <button
                     type="button"
                     onClick={() => goToStep(2)}
-                    className="text-[12px] font-[500] text-[#173f2c] max-[1099px]:min-h-[34px] max-[1099px]:rounded-full max-[1099px]:border max-[1099px]:border-[#e1d6b4] max-[1099px]:px-3.5 max-[1099px]:font-bold"
+                    className="text-[12px] font-[500] text-[#173f2c] max-[899px]:min-h-[34px] max-[899px]:rounded-full max-[899px]:border max-[899px]:border-[#e1d6b4] max-[899px]:px-3.5 max-[899px]:font-bold"
                   >
                     編集
                   </button>
@@ -715,14 +715,14 @@ export default function EditEventPage() {
                     公開済みのイベントは、日程（日付・時刻）を変えられません。変えるときは、複製して新しいイベントとして作ってください。
                   </p>
                 ) : null}
-                <div className="mt-[20px] mb-[10px] flex items-center justify-between max-[1099px]:-mx-4 max-[1099px]:mt-3 max-[1099px]:border-t-[10px] max-[1099px]:border-[#f7f6f2] max-[1099px]:px-4 max-[1099px]:pt-3">
-                  <span className="text-[12px] font-[600] tracking-[.05em] text-[#888] max-[1099px]:text-[14px] max-[1099px]:font-bold max-[1099px]:text-[#173f2c]">
+                <div className="mt-[20px] mb-[10px] flex items-center justify-between max-[899px]:-mx-4 max-[899px]:mt-3 max-[899px]:border-t-[10px] max-[899px]:border-[#f7f6f2] max-[899px]:px-4 max-[899px]:pt-3">
+                  <span className="text-[12px] font-[600] tracking-[.05em] text-[#888] max-[899px]:text-[14px] max-[899px]:font-bold max-[899px]:text-[#173f2c]">
                     詳細情報
                   </span>
                   <button
                     type="button"
                     onClick={() => goToStep(3)}
-                    className="text-[12px] font-[500] text-[#173f2c] max-[1099px]:min-h-[34px] max-[1099px]:rounded-full max-[1099px]:border max-[1099px]:border-[#e1d6b4] max-[1099px]:px-3.5 max-[1099px]:font-bold"
+                    className="text-[12px] font-[500] text-[#173f2c] max-[899px]:min-h-[34px] max-[899px]:rounded-full max-[899px]:border max-[899px]:border-[#e1d6b4] max-[899px]:px-3.5 max-[899px]:font-bold"
                   >
                     編集
                   </button>
@@ -768,8 +768,8 @@ export default function EditEventPage() {
                 ))}
               </div>
 
-              <div className="min-[1100px]:flex-1 min-[1100px]:min-h-0 min-[1100px]:overflow-y-auto min-[1100px]:p-6 pb-20 min-[1100px]:pb-7">
-                <div className="mb-[10px] text-[12px] font-[600] tracking-[.05em] text-[#888] max-[1099px]:hidden">
+              <div className="min-[900px]:flex-1 min-[900px]:min-h-0 min-[900px]:overflow-y-auto min-[900px]:p-6 pb-20 min-[900px]:pb-7">
+                <div className="mb-[10px] text-[12px] font-[600] tracking-[.05em] text-[#888] max-[899px]:hidden">
                   保存の確認
                 </div>
                 {missingRequired && (
@@ -805,7 +805,7 @@ export default function EditEventPage() {
                     type="button"
                     onClick={saveChanges}
                     disabled={submitting || missingRequired}
-                    className="w-full rounded-[9px] bg-[#173f2c] py-[12px] text-[14px] font-[600] text-white transition hover:bg-[#0e2a1d] disabled:opacity-50 max-[1099px]:hidden"
+                    className="w-full rounded-[9px] bg-[#173f2c] py-[12px] text-[14px] font-[600] text-white transition hover:bg-[#0e2a1d] disabled:opacity-50 max-[899px]:hidden"
                   >
                     {submitting ? "保存中…" : "変更を保存"}
                   </button>
@@ -817,13 +817,13 @@ export default function EditEventPage() {
                   </Link>
                   <Link
                     href={`/organizer?event=${encodeURIComponent(id)}`}
-                    className="flex w-full items-center justify-center rounded-[9px] border border-[#2D7A4F] bg-[#EAF4ED] py-[12px] text-[14px] font-[500] text-[#2D7A4F] hover:bg-[#D0ECD7] max-[1099px]:hidden"
+                    className="flex w-full items-center justify-center rounded-[9px] border border-[#2D7A4F] bg-[#EAF4ED] py-[12px] text-[14px] font-[500] text-[#2D7A4F] hover:bg-[#D0ECD7] max-[899px]:hidden"
                   >
                     当日管理へ →
                   </Link>
                   <Link
                     href={`/organizer/events/${encodeURIComponent(id)}/answers`}
-                    className="flex w-full items-center justify-center rounded-[9px] border border-[#e8e6e0] bg-white py-[12px] text-[14px] font-[500] text-[#1a1a1a] hover:bg-[#f5f4f0] max-[1099px]:hidden"
+                    className="flex w-full items-center justify-center rounded-[9px] border border-[#e8e6e0] bg-white py-[12px] text-[14px] font-[500] text-[#1a1a1a] hover:bg-[#f5f4f0] max-[899px]:hidden"
                   >
                     申し込みと答えを見る
                   </Link>
@@ -880,7 +880,7 @@ export default function EditEventPage() {
       </div>
 
       {currentStep < 4 && !showPassSettings && (
-        <div className="sticky bottom-0 z-10 -mx-4 flex shrink-0 items-center justify-between gap-2 border-t border-[#e8e6e0] bg-white px-3 py-2 sm:-mx-6 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] min-[1100px]:hidden">
+        <div className="sticky bottom-0 z-10 -mx-4 flex shrink-0 items-center justify-between gap-2 border-t border-[#e8e6e0] bg-white px-3 py-2 sm:-mx-6 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] min-[900px]:hidden">
           <button
             type="button"
             onClick={goPrev}
@@ -902,7 +902,7 @@ export default function EditEventPage() {
         </div>
       )}
       {currentStep === 4 && (
-        <div className="min-[1100px]:hidden sticky bottom-0 z-10 -mx-4 flex gap-[8px] border-t border-[#e8e6e0] bg-white px-3 py-2 sm:-mx-6 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]">
+        <div className="min-[900px]:hidden sticky bottom-0 z-10 -mx-4 flex gap-[8px] border-t border-[#e8e6e0] bg-white px-3 py-2 sm:-mx-6 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]">
           {missingRequired && missingFields.length > 0 ? (
             // 前は灰色で押せないだけで、何が足りないのか分からなかった
             <button
