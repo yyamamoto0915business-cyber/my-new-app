@@ -12,6 +12,7 @@ import { OrganizerLogoutButton } from "@/components/organizer/OrganizerLogoutBut
 import { cn } from "@/lib/utils";
 import { useOrganizerTeams } from "@/components/organizer/team/OrganizerTeamSwitcher";
 import { useOrganizerRole } from "@/hooks/use-organizer-role";
+import { useTapInApp } from "@/components/organizer/tap-to-pay/useTapInApp";
 import type { DashboardResponse } from "@/app/api/organizer/dashboard/route";
 import { OrgEyebrow, ORG_SERIF } from "@/components/organizer/mobile/organizer-theme";
 
@@ -190,6 +191,7 @@ export function OrganizerSettingsMobileView({
   orgLoading,
   billingLoading,
 }: OrganizerSettingsMobileViewProps) {
+  const tapInApp = useTapInApp();
   const { user } = useSupabaseUser();
   const { organizerId, avatarUrl } = useOrganizerIdentity(user?.id);
   const stats = useOrganizerStats();
@@ -372,12 +374,15 @@ export function OrganizerSettingsMobileView({
                   : { label: receiving ?? "未設定", tone: "warn" }
             }
           />
-          <SettingRow
-            href="/organizer/settings/tap-to-pay"
-            icon={<CreditCard className="h-4 w-4" />}
-            title="iPhone のタッチ決済"
-            sub="有効にする・かざし方を見る"
-          />
+          {/* iPhone のタッチ決済は、部品の入ったアプリでだけ出す（Apple の決まり：正式に始まるまで宣伝しない） */}
+          {tapInApp ? (
+            <SettingRow
+              href="/organizer/settings/tap-to-pay"
+              icon={<CreditCard className="h-4 w-4" />}
+              title="iPhone のタッチ決済"
+              sub="有効にする・かざし方を見る"
+            />
+          ) : null}
           <SettingRow
             href="/organizer/settings/account"
             icon={<UserRound className="h-4 w-4" />}

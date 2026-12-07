@@ -43,12 +43,13 @@ export function TapToPayEnableCard({ compact = false }: { compact?: boolean }) {
     return (
       <Card>
         <p className="text-[13px] leading-relaxed text-[#4a5a4f]">
-          iPhone のタッチ決済は、MachiGlyph の iPhone アプリで使えます（iPhone XS 以降）。アプリでこの画面を開くと、有効にできます。
+          この機能は準備中です。使えるようになったら、アプリでお知らせします。
         </p>
       </Card>
     );
   }
   if (inApp === null || config === null) {
+    if (compact) return null;
     return <Card><div className="h-16 animate-pulse rounded-xl bg-[#eef3ef]" /></Card>;
   }
 
