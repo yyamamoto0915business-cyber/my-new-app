@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { OrganizerWorkspacePageHeader } from "@/components/organizer/OrganizerWorkspacePageHeader";
 import { OrganizerPageShell } from "@/components/organizer/OrganizerPageShell";
+import { TapToPayEnableCard } from "@/components/organizer/tap-to-pay/TapToPayEnableCard";
 import { OrganizerPayoutsHero } from "@/components/organizer/payouts/OrganizerPayoutsHero";
 import { isIosAppShell } from "@/lib/native/app-shell";
 import { canUseNativeConnectOnboarding, openNativeConnectOnboarding } from "@/lib/native/stripe-connect-onboarding";
@@ -280,6 +281,8 @@ export function OrganizerPayoutsPageBody() {
       </div>
 
       <div className="w-full space-y-2.5 min-[900px]:space-y-3">
+        {/* 受け取りの設定が終わったら、iPhone のタッチ決済を有効にする案内（Apple の決まり 3.4。アプリの中だけ出る） */}
+        {isConnected ? <TapToPayEnableCard compact /> : null}
         {loadError ? (
           <StripeConnectErrorAlert
             message={loadError}

@@ -3,12 +3,14 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { QRCodeSVG } from "qrcode.react";
-import { Check, ExternalLink, Nfc, Smartphone } from "lucide-react";
+import { Check, ExternalLink, Nfc, ReceiptText, Smartphone, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const yen = (n: number) => `¥${n.toLocaleString("ja-JP")}`;
 
 export type PosPayDone = {
+  /** 領収書を作るための会計 ID */
+  saleId?: string;
   method: "cash" | "online" | "tap";
   payYen: number;
   changeYen: number | null;
@@ -29,7 +31,11 @@ export function PosPaySheet(
         /** カードタッチ：うまくいかなかったときの説明と、もう一度かざす */
         tapProblem?: string | null;
         tapRunning?: boolean;
+        /** 会計中の段階（準備中・かざす・処理中）と準備の進み具合 */
+        tapStage?: { stage: string | null; progress: number | null } | null;
         onRetry?: () => void;
+        /** 領収書を作るための会計 ID（読み取れなかったときも領収書を渡せるように） */
+        saleId?: string;
         cancelling: boolean;
         cancelLabel: string;
         onCancel: () => void;
@@ -39,6 +45,8 @@ export function PosPaySheet(
 ) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  /** 領収書の QR を出している間は、自動で閉じない */
+  const [receiptOpen, setReceiptOpen] = useState(false);
 
   // 開いている間は後ろの画面をスクロールさせない
   useEffect(() => {
@@ -53,10 +61,10 @@ export function PosPaySheet(
   // おつりを渡す間は長めに出しておく
   const closeAfter = props.mode === "done" && (props.done.changeYen ?? 0) > 0 ? 6000 : 2600;
   useEffect(() => {
-    if (!onClose) return;
+    if (!onClose || receiptOpen) return;
     const t = window.setTimeout(onClose, closeAfter);
     return () => window.clearTimeout(t);
-  }, [onClose, closeAfter]);
+  }, [onClose, closeAfter, receiptOpen]);
 
   if (!mounted) return null;
 
@@ -68,6 +76,7 @@ export function PosPaySheet(
       aria-label={props.mode === "done" ? "お支払い完了" : "お支払いを待っています"}
     >
       {props.mode === "done" ? (
+        <>
         <button
           type="button"
           onClick={props.onClose}
@@ -90,6 +99,12 @@ export function PosPaySheet(
           ) : null}
           <p className="mt-6 text-[12px] text-[#8a968c]">タップすると、すぐレジに戻ります</p>
         </button>
+        {props.done.saleId ? (
+          <div className="shrink-0 px-5 pb-[calc(18px+env(safe-area-inset-bottom,0px))]">
+            <ReceiptButton saleId={props.done.saleId} onOpenChange={setReceiptOpen} />
+          </div>
+        ) : null}
+        </>
       ) : (
         <>
           <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-5 pb-4 pt-[calc(28px+env(safe-area-inset-top,0px))] text-center">
@@ -114,10 +129,29 @@ export function PosPaySheet(
                 <span className="mt-8 flex h-28 w-28 items-center justify-center rounded-full bg-white shadow-[0_10px_30px_rgba(22,56,40,0.08)]">
                   <Nfc className="h-14 w-14 text-[#173f2c]" aria-hidden />
                 </span>
-                <p className="mt-4 text-[16px] font-bold text-[#163828]">この iPhone に、カードかスマホをかざしてもらう</p>
-                <p className="mt-1 text-[13px] leading-relaxed text-[#5f6d64]">
-                  Visa・Mastercard などのタッチ決済。Suica・iD・QUICPay は使えません
-                </p>
+                {props.tapStage?.stage === "preparing" || props.tapStage?.stage === "updating" ? (
+                  <>
+                    <p className="mt-4 text-[16px] font-bold text-[#163828]">iPhone のタッチ決済を準備しています…</p>
+                    <p className="mt-1 text-[13px] leading-relaxed text-[#5f6d64]">もうすぐ使えます。このままお待ちください</p>
+                    {props.tapStage.progress != null ? (
+                      <div className="mt-3 h-2 w-full max-w-[260px] overflow-hidden rounded-full bg-[#e3ece5]">
+                        <div className="h-full rounded-full bg-[#2d7a4f]" style={{ width: `${Math.max(4, Math.round(props.tapStage.progress * 100))}%` }} />
+                      </div>
+                    ) : null}
+                  </>
+                ) : props.tapStage?.stage === "processing" ? (
+                  <>
+                    <p className="mt-4 text-[16px] font-bold text-[#163828]">お支払いを処理しています…</p>
+                    <p className="mt-1 text-[13px] leading-relaxed text-[#5f6d64]">結果が出るまで、そのままお待ちください</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="mt-4 text-[16px] font-bold text-[#163828]">この iPhone に、カードかスマホをかざしてもらう</p>
+                    <p className="mt-1 text-[13px] leading-relaxed text-[#5f6d64]">
+                      Visa・Mastercard などのタッチ決済。Suica・iD・QUICPay は使えません
+                    </p>
+                  </>
+                )}
                 {props.tapProblem ? (
                   <div className="mt-4 w-full max-w-[420px] rounded-[14px] border border-[#f0d6c4] bg-[#fff8f3] px-4 py-3 text-left">
                     <p className="text-[13px] leading-relaxed text-[#8a3f1c]">{props.tapProblem}</p>
@@ -130,6 +164,11 @@ export function PosPaySheet(
                       >
                         もう一度かざしてもらう
                       </button>
+                    ) : null}
+                    {props.saleId ? (
+                      <div className="mt-2">
+                        <ReceiptButton saleId={props.saleId} onOpenChange={setReceiptOpen} />
+                      </div>
                     ) : null}
                   </div>
                 ) : null}
@@ -177,5 +216,74 @@ export function PosPaySheet(
       )}
     </div>,
     document.body
+  );
+}
+
+/** お客様に領収書を渡す：押すと、お客様のスマホで読み取る QR を出す（承認でも、読み取れなかったときでも） */
+function ReceiptButton({ saleId, onOpenChange }: { saleId: string; onOpenChange: (open: boolean) => void }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function open() {
+    setLoading(true);
+    setError(null);
+    onOpenChange(true);
+    try {
+      const res = await fetch(`/api/organizer/pos/sales/${encodeURIComponent(saleId)}/receipt`, { method: "POST" });
+      const json = (await res.json().catch(() => ({}))) as { path?: string; error?: string };
+      if (!res.ok || !json.path) throw new Error(json.error || "領収書を作れませんでした");
+      setUrl(`${window.location.origin}${json.path}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "領収書を作れませんでした");
+      onOpenChange(false);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function close() {
+    setUrl(null);
+    onOpenChange(false);
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => void open()}
+        disabled={loading}
+        className="mx-auto flex h-12 w-full max-w-[420px] items-center justify-center gap-2 rounded-[14px] border border-[#cfe0d4] bg-white text-[15px] font-bold text-[#1f5c3c] disabled:opacity-60"
+      >
+        <ReceiptText className="h-5 w-5" aria-hidden />
+        {loading ? "領収書を用意しています…" : "領収書を渡す"}
+      </button>
+      {error ? <p className="mt-1.5 text-center text-[12.5px] text-[#a3341f]">{error}</p> : null}
+      {url ? (
+        <div className="fixed inset-0 z-[210] flex flex-col items-center justify-center bg-[#f7f6f1] px-6 text-center" role="dialog" aria-modal="true" aria-label="領収書の QR">
+          <button
+            type="button"
+            onClick={close}
+            aria-label="閉じる"
+            className="absolute right-4 top-[calc(14px+env(safe-area-inset-top,0px))] flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#163828] shadow-[0_4px_14px_rgba(22,56,40,0.08)]"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <p className="text-[13px] font-bold tracking-[0.1em] text-[#b0913f]">領収書</p>
+          <div className="mt-4 rounded-[24px] bg-white p-5 shadow-[0_10px_30px_rgba(22,56,40,0.08)]">
+            <QRCodeSVG value={url} size={236} level="M" />
+          </div>
+          <p className="mt-4 text-[16px] font-bold text-[#163828]">お客様のスマホで読み取ってもらう</p>
+          <p className="mt-1 text-[13px] leading-relaxed text-[#5f6d64]">領収書がスマホで開きます。ほかの人には見えないリンクです</p>
+          <button
+            type="button"
+            onClick={close}
+            className="mt-8 h-12 w-full max-w-[320px] rounded-[14px] bg-[#173f2c] text-[15px] font-bold text-white"
+          >
+            渡しました
+          </button>
+        </div>
+      ) : null}
+    </>
   );
 }

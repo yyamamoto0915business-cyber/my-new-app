@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
@@ -40,8 +40,19 @@ import { planPointExchange } from "@/lib/pos/point-exchange";
 import { planPointDiscount, POINT_DISCOUNT_STEP, stepPointDiscount } from "@/lib/pos/point-discount";
 import { PosPointsScanModal, type PosPointsHolderView } from "@/components/organizer/pos/PosPointsScanModal";
 import { PosPaySheet, type PosPayDone } from "@/components/organizer/pos/PosPaySheet";
-import { cancelPosTap, collectPosTap, isPosTapSupported } from "@/lib/native/pos-tap-to-pay";
+import {
+  cancelPosTap,
+  collectPosTap,
+  getTapStage,
+  resetTapStage,
+  subscribeTapStage,
+  hasSeenPosTapHowTo,
+  isPosTapSupported,
+  markPosTapHowToSeen,
+  showPosTapHowTo,
+} from "@/lib/native/pos-tap-to-pay";
 import { MascotLoading } from "@/components/common/MascotLoading";
+import { TapHowToSheet } from "@/components/organizer/tap-to-pay/TapToPayEnableCard";
 
 type DayEvent = {
   id: string;
@@ -145,6 +156,10 @@ export function OrganizerPosPage() {
   /** カードタッチは、この iPhone アプリで使えるときだけ（部品・対応 iPhone・Apple の許可） */
   const [tapSupported, setTapSupported] = useState(false);
   const tapAvailable = posTapConfigured && tapSupported;
+  /** かざし方の説明（Apple の画面を出せない古い iOS のとき、こちらで用意した説明を出す） */
+  const [tapHowToFallback, setTapHowToFallback] = useState(false);
+  /** 会計中の段階（準備中・かざす・処理中）。Apple の決まり 5.7・5.8 */
+  const tapStage = useSyncExternalStore(subscribeTapStage, getTapStage, getTapStage);
   /** カードタッチがうまくいかなかったときの説明（もう一度かざせる） */
   const [tapProblem, setTapProblem] = useState<string | null>(null);
   const [tapRunning, setTapRunning] = useState(false);
@@ -343,6 +358,7 @@ export function OrganizerPosPage() {
         const json = await res.json();
         if (res.ok && json.sale?.status === "paid") {
           setPayDone({
+            saleId,
             method: pendingTap ? "tap" : "online",
             payYen: pending.payYen,
             changeYen: null,
@@ -485,7 +501,7 @@ export function OrganizerPosPage() {
       sale.paymentMethod === "cash"
         ? "現金"
         : sale.paymentMethod === "tap"
-          ? "カードタッチ"
+          ? "iPhone のタッチ決済"
           : "スマホ決済";
     const pointsNote = sale.pointsUsed > 0 ? `\n使った${sale.pointsUsed}ptは、お客様に戻します。` : "";
     const ok = window.confirm(
@@ -558,19 +574,40 @@ export function OrganizerPosPage() {
     }
   }
 
+  /** かざし方の説明を出す（Apple の決まり：はじめてカードタッチを使う前に見せる。あとからも開ける） */
+  async function openTapHowTo() {
+    markPosTapHowToSeen();
+    const shown = await showPosTapHowTo();
+    if (!shown) setTapHowToFallback(true);
+  }
+
+  function chooseTap() {
+    setPaymentMethod("tap");
+    if (!hasSeenPosTapHowTo()) void openTapHowTo();
+  }
+
   /** この iPhone でカードを読む。払えたらすぐ「終わりました」を出す（売上の記録は Stripe の知らせで付く） */
   async function runTap(pending: { saleId: string; payYen: number; points: PendingPoints | null }) {
     setTapProblem(null);
+    resetTapStage();
     setTapRunning(true);
     const result = await collectPosTap(pending.saleId);
     setTapRunning(false);
     if (result.status === "paid") {
-      setPayDone({ method: "tap", payYen: pending.payYen, changeYen: null, pointsUsed: pending.points?.pointsUsed ?? 0 });
+      setPayDone({ saleId: pending.saleId, method: "tap", payYen: pending.payYen, changeYen: null, pointsUsed: pending.points?.pointsUsed ?? 0 });
       setCart([]);
       setCashReceived("");
       setPointsHolder(null);
       setPendingTap(null);
       void loadSales(eventId);
+    } else if (result.code === "tos_not_accepted") {
+      setTapProblem("iPhone のタッチ決済がまだ有効になっていません。オーナーか管理者に「設定 → iPhone のタッチ決済」から有効にしてもらってください。いまはほかの払い方を使ってください。");
+    } else if (result.code === "tos_canceled" || result.code === "tos_icloud") {
+      setTapProblem(
+        result.code === "tos_icloud"
+          ? "Apple の利用規約に同意するには、この iPhone で Apple アカウントにサインインしてください。"
+          : "Apple の利用規約に同意すると、iPhone のタッチ決済が使えます。もう一度押して同意してください。"
+      );
     } else if (result.status === "canceled") {
       setTapProblem("カードの読み取りを止めました。もう一度かざすか、やめてください。");
     } else {
@@ -613,6 +650,7 @@ export function OrganizerPosPage() {
       if (paymentMethod === "cash") {
         const used = Number(json.sale.pointsUsed) || 0;
         setPayDone({
+          saleId: json.sale.id as string,
           method: "cash",
           payYen: Number(json.sale.totalYen) || 0,
           changeYen: json.sale.cashChangeYen == null ? null : Number(json.sale.cashChangeYen),
@@ -840,13 +878,17 @@ export function OrganizerPosPage() {
         </div>
       )}
 
+      {tapHowToFallback ? <TapHowToSheet onClose={() => setTapHowToFallback(false)} /> : null}
+
       {pendingTap ? (
         <PosPaySheet
           mode="tap"
           payYen={pendingTap.payYen}
           tapProblem={tapProblem}
           tapRunning={tapRunning}
+          tapStage={tapRunning ? tapStage : null}
           onRetry={() => void runTap(pendingTap)}
+          saleId={pendingTap.saleId}
           cancelling={cancellingPending}
           cancelLabel={pendingTap.points ? "やめてポイントを戻す" : "やめる"}
           onCancel={() => void cancelPending()}
@@ -939,7 +981,7 @@ export function OrganizerPosPage() {
                           {sale.paymentMethod === "cash"
                             ? "現金"
                             : sale.paymentMethod === "tap"
-                              ? "カードタッチ"
+                              ? "iPhone のタッチ決済"
                               : "スマホ決済"} ·{" "}
                           {formatYen(sale.totalYen)}
                           {sale.pointsUsed > 0
@@ -1319,7 +1361,17 @@ export function OrganizerPosPage() {
 
                 <fieldset className="org-pos__pay">
                   <legend>お支払い方法</legend>
-                  <div className={cn("org-pos__pay-options", tapAvailable && "org-pos__pay-options--3")}>
+                  <div className="org-pos__pay-options">
+                    {/* Apple の決まり：iPhone のタッチ決済は支払い方法の一番上に（アイコンは使わない） */}
+                    {tapAvailable ? (
+                      <button
+                        type="button"
+                        className={cn("org-pos__pay-opt org-pos__pay-opt--tap", paymentMethod === "tap" && "is-active")}
+                        onClick={chooseTap}
+                      >
+                        iPhone のタッチ決済
+                      </button>
+                    ) : null}
                     <button
                       type="button"
                       className={cn("org-pos__pay-opt", paymentMethod === "cash" && "is-active")}
@@ -1338,16 +1390,6 @@ export function OrganizerPosPage() {
                       </span>
                       スマホ払い
                     </button>
-                    {tapAvailable ? (
-                      <button
-                        type="button"
-                        className={cn("org-pos__pay-opt", paymentMethod === "tap" && "is-active")}
-                        onClick={() => setPaymentMethod("tap")}
-                      >
-                        <Nfc className="h-4 w-4" />
-                        カードタッチ
-                      </button>
-                    ) : null}
                   </div>
                 </fieldset>
 
@@ -1401,15 +1443,16 @@ export function OrganizerPosPage() {
 
                 {paymentMethod === "tap" && (
                   <div className="org-pos__tap-help">
-                    <p className="org-pos__tap-help-title">Visaなどを、このiPhoneにかざす決済です</p>
+                    <p className="org-pos__tap-help-title">お客様のカードやスマホを、このiPhoneにかざしてもらう決済です</p>
                     <p>
                       {posTapConfigured
-                        ? "ウェブで会計したあと、主催者用 iPhone アプリを開き、カードをかざします。Suica・iD・QUICPay は対象外です。"
-                        : "カードタッチの店舗設定がまだです。いまはスマホ払いを使ってください。"}
+                        ? "「会計する」を押すと読み取りの画面が出ます。iPhone の上のほうに、カード・Apple Pay などをかざしてもらってください。Suica・iD・QUICPay は使えません。"
+                        : "iPhone のタッチ決済の店舗設定がまだです。いまはスマホ払いを使ってください。"}
                     </p>
-                    <p>
-                      アプリが手元にない場合は、お客さんのスマホ払い（Apple Pay / Google Pay）を使ってください。
-                    </p>
+                    <button type="button" className="org-pos__tap-howto-btn" onClick={() => void openTapHowTo()}>
+                      <Nfc className="h-4 w-4" aria-hidden />
+                      かざし方を見る
+                    </button>
                     {stripeReady ? (
                       <button
                         type="button"
@@ -1446,7 +1489,7 @@ export function OrganizerPosPage() {
                 {pointsUsed > 0 && !pointsBlockNonCash && (
                   <p className="org-pos__points-sum">
                     {payYen > 0
-                      ? `${paymentMethod === "cash" ? "現金" : paymentMethod === "tap" ? "カードタッチ" : "スマホ払い"} ${formatYen(payYen)} ・ `
+                      ? `${paymentMethod === "cash" ? "現金" : paymentMethod === "tap" ? "iPhone のタッチ決済" : "スマホ払い"} ${formatYen(payYen)} ・ `
                       : "お支払いなし ・ "}
                     ポイント {pointsUsed}pt
                     {discountPlan && discountPlan.discountYen > 0 ? `（−${formatYen(discountPlan.discountYen)}）` : ""}
