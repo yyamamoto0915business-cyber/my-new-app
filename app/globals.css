@@ -40707,3 +40707,12 @@ html.mg-app img {
   color: #fff;
   font-weight: 800;
 }
+
+/* レジ：iPhone のタッチ決済は一番上に横いっぱい（Apple の決まり：目立つ・スクロールなしで押せる） */
+.org-pos__pay-opt--tap {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  justify-content: center;
+  font-size: 0.85rem;
+  min-height: 3rem;
+}

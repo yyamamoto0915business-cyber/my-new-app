@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
   const locationId = getStripeTerminalLocationId();
   if (!locationId) {
     return NextResponse.json(
-      { error: "カードタッチの店舗設定がありません" },
+      { error: "iPhone のタッチ決済の店舗設定がありません" },
       { status: 503 }
     );
   }
@@ -68,7 +68,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "会計が見つかりません" }, { status: 404 });
   }
   if (sale.paymentMethod !== "tap") {
-    return NextResponse.json({ error: "この会計はカードタッチではありません" }, { status: 400 });
+    return NextResponse.json({ error: "この会計はiPhone のタッチ決済ではありません" }, { status: 400 });
   }
   if (sale.status === "paid") {
     return NextResponse.json({ sale, alreadyPaid: true });

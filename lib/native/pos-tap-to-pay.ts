@@ -47,7 +47,7 @@ export type PosTapResult = { status: "paid" | "canceled" | "failed"; message?: s
 export async function collectPosTap(saleId: string): Promise<PosTapResult> {
   try {
     const loaded = await loadPlugin();
-    if (!loaded) return { status: "failed", message: "このアプリではカードタッチを使えません" };
+    if (!loaded) return { status: "failed", message: "このアプリではiPhone のタッチ決済を使えません" };
     const res = await fetch(`/api/organizer/pos/terminal/session?saleId=${encodeURIComponent(saleId)}`, {
       cache: "no-store",
     });
@@ -69,7 +69,7 @@ export async function collectPosTap(saleId: string): Promise<PosTapResult> {
     });
     return { status: out.status, message: out.message };
   } catch (e) {
-    return { status: "failed", message: e instanceof Error ? e.message : "カードタッチに失敗しました" };
+    return { status: "failed", message: e instanceof Error ? e.message : "iPhone のタッチ決済に失敗しました" };
   }
 }
 

@@ -167,7 +167,7 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
         group: "当日の運営",
         Icon: CreditCard,
         title: "レジ・当日販売",
-        text: "現金・スマホ払い・iPhoneのカードタッチに対応。",
+        text: "現金・スマホ払い・iPhone のタッチ決済に対応。",
         plan: "STANDARD〜",
       },
       {
@@ -252,7 +252,7 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
         group: "会計・相談",
         Icon: CreditCard,
         title: "レジ",
-        text: "現金・スマホ払い・iPhoneのカードタッチで会計。",
+        text: "現金・スマホ払い・iPhone のタッチ決済で会計。",
         plan: "STANDARD〜",
       },
     ],

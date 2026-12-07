@@ -118,7 +118,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json(
           {
             error:
-              "カードタッチはまだ店舗設定がありません。いまはスマホ払いをご利用ください。",
+              "iPhone のタッチ決済はまだ店舗設定がありません。いまはスマホ払いをご利用ください。",
           },
           { status: 503 }
         );

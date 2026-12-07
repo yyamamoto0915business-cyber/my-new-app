@@ -352,6 +352,7 @@ export function OrganizerPosPage() {
         const json = await res.json();
         if (res.ok && json.sale?.status === "paid") {
           setPayDone({
+            saleId,
             method: pendingTap ? "tap" : "online",
             payYen: pending.payYen,
             changeYen: null,
@@ -494,7 +495,7 @@ export function OrganizerPosPage() {
       sale.paymentMethod === "cash"
         ? "現金"
         : sale.paymentMethod === "tap"
-          ? "カードタッチ"
+          ? "iPhone のタッチ決済"
           : "スマホ決済";
     const pointsNote = sale.pointsUsed > 0 ? `\n使った${sale.pointsUsed}ptは、お客様に戻します。` : "";
     const ok = window.confirm(
@@ -586,7 +587,7 @@ export function OrganizerPosPage() {
     const result = await collectPosTap(pending.saleId);
     setTapRunning(false);
     if (result.status === "paid") {
-      setPayDone({ method: "tap", payYen: pending.payYen, changeYen: null, pointsUsed: pending.points?.pointsUsed ?? 0 });
+      setPayDone({ saleId: pending.saleId, method: "tap", payYen: pending.payYen, changeYen: null, pointsUsed: pending.points?.pointsUsed ?? 0 });
       setCart([]);
       setCashReceived("");
       setPointsHolder(null);
@@ -634,6 +635,7 @@ export function OrganizerPosPage() {
       if (paymentMethod === "cash") {
         const used = Number(json.sale.pointsUsed) || 0;
         setPayDone({
+          saleId: json.sale.id as string,
           method: "cash",
           payYen: Number(json.sale.totalYen) || 0,
           changeYen: json.sale.cashChangeYen == null ? null : Number(json.sale.cashChangeYen),
@@ -866,7 +868,7 @@ export function OrganizerPosPage() {
           <div className="org-pos__howto-card">
             <p className="org-pos__howto-kicker">
               <Nfc className="h-4 w-4" aria-hidden />
-              カードタッチ
+              iPhone のタッチ決済
             </p>
             <h2 id="pos-howto-title">かざし方</h2>
             <ol>
@@ -898,6 +900,7 @@ export function OrganizerPosPage() {
           tapProblem={tapProblem}
           tapRunning={tapRunning}
           onRetry={() => void runTap(pendingTap)}
+          saleId={pendingTap.saleId}
           cancelling={cancellingPending}
           cancelLabel={pendingTap.points ? "やめてポイントを戻す" : "やめる"}
           onCancel={() => void cancelPending()}
@@ -990,7 +993,7 @@ export function OrganizerPosPage() {
                           {sale.paymentMethod === "cash"
                             ? "現金"
                             : sale.paymentMethod === "tap"
-                              ? "カードタッチ"
+                              ? "iPhone のタッチ決済"
                               : "スマホ決済"} ·{" "}
                           {formatYen(sale.totalYen)}
                           {sale.pointsUsed > 0
@@ -1370,7 +1373,17 @@ export function OrganizerPosPage() {
 
                 <fieldset className="org-pos__pay">
                   <legend>お支払い方法</legend>
-                  <div className={cn("org-pos__pay-options", tapAvailable && "org-pos__pay-options--3")}>
+                  <div className="org-pos__pay-options">
+                    {/* Apple の決まり：iPhone のタッチ決済は支払い方法の一番上に（アイコンは使わない） */}
+                    {tapAvailable ? (
+                      <button
+                        type="button"
+                        className={cn("org-pos__pay-opt org-pos__pay-opt--tap", paymentMethod === "tap" && "is-active")}
+                        onClick={chooseTap}
+                      >
+                        iPhone のタッチ決済
+                      </button>
+                    ) : null}
                     <button
                       type="button"
                       className={cn("org-pos__pay-opt", paymentMethod === "cash" && "is-active")}
@@ -1389,16 +1402,6 @@ export function OrganizerPosPage() {
                       </span>
                       スマホ払い
                     </button>
-                    {tapAvailable ? (
-                      <button
-                        type="button"
-                        className={cn("org-pos__pay-opt", paymentMethod === "tap" && "is-active")}
-                        onClick={chooseTap}
-                      >
-                        <Nfc className="h-4 w-4" />
-                        カードタッチ
-                      </button>
-                    ) : null}
                   </div>
                 </fieldset>
 
@@ -1456,7 +1459,7 @@ export function OrganizerPosPage() {
                     <p>
                       {posTapConfigured
                         ? "「会計する」を押すと読み取りの画面が出ます。iPhone の上のほうに、カード・Apple Pay などをかざしてもらってください。Suica・iD・QUICPay は使えません。"
-                        : "カードタッチの店舗設定がまだです。いまはスマホ払いを使ってください。"}
+                        : "iPhone のタッチ決済の店舗設定がまだです。いまはスマホ払いを使ってください。"}
                     </p>
                     <button type="button" className="org-pos__tap-howto-btn" onClick={() => void openTapHowTo()}>
                       <Nfc className="h-4 w-4" aria-hidden />
@@ -1498,7 +1501,7 @@ export function OrganizerPosPage() {
                 {pointsUsed > 0 && !pointsBlockNonCash && (
                   <p className="org-pos__points-sum">
                     {payYen > 0
-                      ? `${paymentMethod === "cash" ? "現金" : paymentMethod === "tap" ? "カードタッチ" : "スマホ払い"} ${formatYen(payYen)} ・ `
+                      ? `${paymentMethod === "cash" ? "現金" : paymentMethod === "tap" ? "iPhone のタッチ決済" : "スマホ払い"} ${formatYen(payYen)} ・ `
                       : "お支払いなし ・ "}
                     ポイント {pointsUsed}pt
                     {discountPlan && discountPlan.discountYen > 0 ? `（−${formatYen(discountPlan.discountYen)}）` : ""}
