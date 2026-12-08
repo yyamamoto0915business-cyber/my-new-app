@@ -53,6 +53,7 @@ import {
 } from "@/lib/native/pos-tap-to-pay";
 import { MascotLoading } from "@/components/common/MascotLoading";
 import { TapHowToSheet } from "@/components/organizer/tap-to-pay/TapToPayEnableCard";
+import { tapFailureMessage } from "@/components/organizer/tap-to-pay/TapAcceptedCards";
 
 type DayEvent = {
   id: string;
@@ -611,7 +612,7 @@ export function OrganizerPosPage() {
     } else if (result.status === "canceled") {
       setTapProblem("カードの読み取りを止めました。もう一度かざすか、やめてください。");
     } else {
-      setTapProblem(result.message ? `うまく読み取れませんでした（${result.message}）` : "うまく読み取れませんでした。");
+      setTapProblem(tapFailureMessage(result.message));
     }
   }
 
@@ -1446,7 +1447,7 @@ export function OrganizerPosPage() {
                     <p className="org-pos__tap-help-title">お客様のカードやスマホを、このiPhoneにかざしてもらう決済です</p>
                     <p>
                       {posTapConfigured
-                        ? "「会計する」を押すと読み取りの画面が出ます。iPhone の上のほうに、カード・Apple Pay などをかざしてもらってください。Suica・iD・QUICPay は使えません。"
+                        ? "「会計する」を押すと読み取りの画面が出ます。iPhone の上のほうに、カード・Apple Pay などをかざしてもらってください。使えるのは Visa・Mastercard・American Express です（JCB・Suica・iD・QUICPay は使えません）。"
                         : "iPhone のタッチ決済の店舗設定がまだです。いまはスマホ払いを使ってください。"}
                     </p>
                     <button type="button" className="org-pos__tap-howto-btn" onClick={() => void openTapHowTo()}>

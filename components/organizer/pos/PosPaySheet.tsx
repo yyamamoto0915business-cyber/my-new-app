@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { QRCodeSVG } from "qrcode.react";
 import { Check, ExternalLink, Nfc, ReceiptText, Smartphone, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { TapAcceptedCards } from "@/components/organizer/tap-to-pay/TapAcceptedCards";
 
 const yen = (n: number) => `¥${n.toLocaleString("ja-JP")}`;
 
@@ -147,9 +148,7 @@ export function PosPaySheet(
                 ) : (
                   <>
                     <p className="mt-4 text-[16px] font-bold text-[#163828]">この iPhone に、カードかスマホをかざしてもらう</p>
-                    <p className="mt-1 text-[13px] leading-relaxed text-[#5f6d64]">
-                      Visa・Mastercard などのタッチ決済。Suica・iD・QUICPay は使えません
-                    </p>
+                    <TapAcceptedCards className="mt-3" />
                   </>
                 )}
                 {props.tapProblem ? (
