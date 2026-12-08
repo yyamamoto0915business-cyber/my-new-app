@@ -89,6 +89,19 @@ export function TapToPayEnableCard({ compact = false }: { compact?: boolean }) {
           <p className="rounded-[12px] bg-[#fff8ec] px-3 py-2.5 text-[13px] leading-relaxed text-[#7a5800]">
             iOS を新しくすると使えます。iPhone の「設定」→「一般」→「ソフトウェアアップデート」から更新してください。
           </p>
+        ) : config.chargesReady && (config.cardPayments === "pending" || config.cardPayments === "inactive") ? (
+          <div className="space-y-2">
+            <p className="text-[13px] leading-relaxed text-[#5f6d64]">
+              {config.cardPayments === "pending"
+                ? "Stripe が、このお店でカード払いを受けられるか確かめています。ふつうは数分で終わります。少ししてから開き直してください。"
+                : "カード払いを受けるのに、Stripe から追加の情報を求められています。売上の受け取りの画面で入力してください。"}
+            </p>
+            {config.cardPayments === "inactive" ? (
+              <Link href="/organizer/settings/payouts" className="flex h-11 items-center justify-center rounded-[12px] border border-[#cfe0d4] bg-white text-[14px] font-bold text-[#1f5c3c]">
+                売上の受け取りを開く
+              </Link>
+            ) : null}
+          </div>
         ) : state.phase === "not_ready" || config.chargesReady === false ? (
           <div className="space-y-2">
             <p className="text-[13px] leading-relaxed text-[#5f6d64]">先に、売上の受け取りの設定を済ませてください。</p>
