@@ -7,6 +7,8 @@ import {
   type OrganizerPlanFeature,
   type OrganizerPlanTier,
 } from "@/lib/billing";
+import { countActivePosProducts } from "@/lib/db/pos";
+import { POS_PRODUCT_LIMIT_MESSAGE, posProductLimitForTier } from "@/lib/pos/plan-limits";
 
 const FEATURE_LABEL: Record<OrganizerPlanFeature, string> = {
   pos: "レジ",
@@ -55,6 +57,23 @@ export async function requireOrganizerFeature(
       code: "PLAN_REQUIRED",
       requiredPlan: required,
     },
+    { status: 403 }
+  );
+}
+
+/**
+ * レジの商品をもう1つ増やせるか。FREE は上限まで。増やせないなら 403（code: PRODUCT_LIMIT）
+ */
+export async function requirePosProductSlot(
+  supabase: SupabaseClient,
+  organizerId: string
+): Promise<NextResponse | null> {
+  const limit = posProductLimitForTier(await getOrganizerPlanTierById(supabase, organizerId));
+  if (limit === null) return null;
+  const count = await countActivePosProducts(supabase, organizerId);
+  if (count < limit) return null;
+  return NextResponse.json(
+    { error: POS_PRODUCT_LIMIT_MESSAGE, code: "PRODUCT_LIMIT", limit, requiredPlan: "standard" },
     { status: 403 }
   );
 }

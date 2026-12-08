@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getOrganizerIdByProfileId } from "@/lib/db/recruitments-mvp";
 import { deletePosProduct, updatePosProduct } from "@/lib/db/pos";
 import type { PosCategoryId } from "@/lib/pos/types";
-import { requireOrganizerFeature } from "@/lib/organizer/require-organizer-feature";
+import { requireOrganizerFeature, requirePosProductSlot } from "@/lib/organizer/require-organizer-feature";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -42,6 +42,18 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+
+  // 消した商品を戻すときも、FREE の商品の上限を守る
+  if (body.isActive === true) {
+    const { data: current } = await supabase
+      .from("pos_products")
+      .select("is_active")
+      .eq("id", id)
+      .eq("organizer_id", organizerId)
+      .maybeSingle();
+    const limitBlocked = current?.is_active === false ? await requirePosProductSlot(supabase, organizerId) : null;
+    if (limitBlocked) return limitBlocked;
   }
 
   if (body.category != null && !CATEGORIES.has(body.category)) {

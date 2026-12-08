@@ -724,3 +724,14 @@ export async function getPosSalesSummary(
     sales,
   };
 }
+
+/** 使っている（消していない）商品の数 */
+export async function countActivePosProducts(supabase: DbClient, organizerId: string): Promise<number> {
+  const { count, error } = await supabase
+    .from("pos_products")
+    .select("id", { count: "exact", head: true })
+    .eq("organizer_id", organizerId)
+    .eq("is_active", true);
+  if (error) throw error;
+  return count ?? 0;
+}

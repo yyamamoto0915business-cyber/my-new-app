@@ -340,7 +340,7 @@ function Plans({ compact = false }: { compact?: boolean }) {
         <summary className="flex min-h-[56px] cursor-pointer list-none items-center gap-2.5 px-4 py-3 [&::-webkit-details-marker]:hidden">
           <span className="flex-1 text-[14.5px] font-semibold leading-snug">
             まずは無料ではじめられます
-            <span className="block text-[12.5px] font-normal text-[#6b665e]">掲載を増やす・レジ・ゲームは有料プランで</span>
+            <span className="block text-[12.5px] font-normal text-[#6b665e]">掲載を増やす・ゲームは有料プランで（レジは無料から）</span>
           </span>
           <span className="shrink-0 text-[13px] font-bold text-[#2f6b4a]">プランを見る</span>
           <ChevronDown className="h-4 w-4 shrink-0 text-[#8a857c] transition-transform group-open:rotate-180" aria-hidden />

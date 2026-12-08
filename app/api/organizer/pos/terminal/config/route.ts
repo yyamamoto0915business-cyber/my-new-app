@@ -40,7 +40,7 @@ export async function GET() {
   } | null;
   const locationId = getStripeTerminalLocationId() ?? null;
   const chargesReady = Boolean(row?.stripe_account_id && row?.stripe_account_charges_enabled);
-  // レジ（タッチ決済もレジの中）は STANDARD プランから。使えないプランには案内も出さない（Apple の決まり 3.3 は「使える人」に知らせる）
+  // レジ（タッチ決済もレジの中）は FREE から使える（2026-12-09）。プランで止める日が来ても使えるよう、posAllowed は残す
   const posAllowed = canUseOrganizerFeature(await getOrganizerPlanTierById(supabase, access.organizerId), "pos");
   let cardPayments: CardPaymentsStatus = "unknown";
   const key = getStripeSecretKey();
