@@ -53,7 +53,7 @@ import {
 } from "@/lib/native/pos-tap-to-pay";
 import { MascotLoading } from "@/components/common/MascotLoading";
 import { TapHowToSheet } from "@/components/organizer/tap-to-pay/TapToPayEnableCard";
-import { tapFailureMessage } from "@/components/organizer/tap-to-pay/TapAcceptedCards";
+import { isUnsupportedCardMessage, tapFailureMessage } from "@/components/organizer/tap-to-pay/TapAcceptedCards";
 
 type DayEvent = {
   id: string;
@@ -121,6 +121,7 @@ export function OrganizerPosPage() {
   const [query, setQuery] = useState("");
   const [cart, setCart] = useState<PosCartLine[]>([]);
   const [paymentMethod, setPaymentMethod] = useState<PosPayChoice>("cash");
+  const paymentMethodState = paymentMethod;
   const [cashReceived, setCashReceived] = useState("");
   const [summary, setSummary] = useState<PosSalesSummary>(emptySummary());
   const [recentSales, setRecentSales] = useState<PosSale[]>([]);
@@ -163,6 +164,9 @@ export function OrganizerPosPage() {
   const tapStage = useSyncExternalStore(subscribeTapStage, getTapStage, getTapStage);
   /** カードタッチがうまくいかなかったときの説明（もう一度かざせる） */
   const [tapProblem, setTapProblem] = useState<string | null>(null);
+  /** 使えない種類のカード（JCB など）を読んだ：スマホ払いへの切りかえを出す */
+  const [tapUnsupported, setTapUnsupported] = useState(false);
+  const [switchingToWallet, setSwitchingToWallet] = useState(false);
   const [tapRunning, setTapRunning] = useState(false);
   const [refundingSaleId, setRefundingSaleId] = useState<string | null>(null);
   /**
@@ -543,19 +547,20 @@ export function OrganizerPosPage() {
   }
 
   /** 支払い待ちを「やめる」。Stripe 側で支払いを止めてから、会計を取り消してポイントを戻す */
-  async function cancelPending() {
+  async function cancelPending(): Promise<"cancelled" | "paid" | "failed"> {
     const pending = pendingOnline ?? pendingTap;
-    if (!pending || cancellingPending) return;
+    if (!pending || cancellingPending) return "failed";
     setCancellingPending(true);
     if (pendingTap) await cancelPosTap();
     setTapProblem(null);
+    setTapUnsupported(false);
     setError(null);
     try {
       const res = await fetch(`/api/organizer/pos/sales/${pending.saleId}/cancel`, { method: "POST" });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(json.error || "やめる処理に失敗しました。もう一度押してください。");
-        return;
+        return "failed";
       }
       if (json.outcome === "paid") {
         setMessage("お支払いはもう終わっていました。");
@@ -568,10 +573,27 @@ export function OrganizerPosPage() {
       setPendingOnline(null);
       setPendingTap(null);
       await loadSales(eventId);
+      return json.outcome === "paid" ? "paid" : "cancelled";
     } catch {
       setError("やめる処理に失敗しました。もう一度押してください。");
+      return "failed";
     } finally {
       setCancellingPending(false);
+    }
+  }
+
+  /** 使えないカード（JCB など）のとき：今のタッチ決済の会計をやめて、同じ品物でスマホ払いの QR を出す */
+  async function switchTapToWallet() {
+    if (switchingToWallet) return;
+    setSwitchingToWallet(true);
+    try {
+      const outcome = await cancelPending();
+      if (outcome !== "cancelled") return;
+      setPaymentMethod("online");
+      setMessage(null);
+      await handleCheckout("online");
+    } finally {
+      setSwitchingToWallet(false);
     }
   }
 
@@ -590,6 +612,7 @@ export function OrganizerPosPage() {
   /** この iPhone でカードを読む。払えたらすぐ「終わりました」を出す（売上の記録は Stripe の知らせで付く） */
   async function runTap(pending: { saleId: string; payYen: number; points: PendingPoints | null }) {
     setTapProblem(null);
+    setTapUnsupported(false);
     resetTapStage();
     setTapRunning(true);
     const result = await collectPosTap(pending.saleId);
@@ -613,10 +636,12 @@ export function OrganizerPosPage() {
       setTapProblem("カードの読み取りを止めました。もう一度かざすか、やめてください。");
     } else {
       setTapProblem(tapFailureMessage(result.message));
+      setTapUnsupported(isUnsupportedCardMessage(result.message));
     }
   }
 
-  async function handleCheckout() {
+  async function handleCheckout(methodOverride?: PosPayChoice) {
+    const paymentMethod = methodOverride ?? paymentMethodState;
     if (cart.length === 0 || checkingOut) return;
     if (pointsBlockNonCash) {
       setError("ポイントだけで払えるので、お支払い方法を現金にしてください（お預かり ¥0）。");
@@ -889,6 +914,8 @@ export function OrganizerPosPage() {
           tapRunning={tapRunning}
           tapStage={tapRunning ? tapStage : null}
           onRetry={() => void runTap(pendingTap)}
+          onSwitchToWallet={tapUnsupported && stripeReady ? () => void switchTapToWallet() : null}
+          switching={switchingToWallet}
           saleId={pendingTap.saleId}
           cancelling={cancellingPending}
           cancelLabel={pendingTap.points ? "やめてポイントを戻す" : "やめる"}

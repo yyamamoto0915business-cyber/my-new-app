@@ -35,6 +35,9 @@ export function PosPaySheet(
         /** 会計中の段階（準備中・かざす・処理中）と準備の進み具合 */
         tapStage?: { stage: string | null; progress: number | null } | null;
         onRetry?: () => void;
+        /** 使えないカード（JCB など）のとき：同じ会計をスマホ払いに切りかえる */
+        onSwitchToWallet?: (() => void) | null;
+        switching?: boolean;
         /** 領収書を作るための会計 ID（読み取れなかったときも領収書を渡せるように） */
         saleId?: string;
         cancelling: boolean;
@@ -154,12 +157,27 @@ export function PosPaySheet(
                 {props.tapProblem ? (
                   <div className="mt-4 w-full max-w-[420px] rounded-[14px] border border-[#f0d6c4] bg-[#fff8f3] px-4 py-3 text-left">
                     <p className="text-[13px] leading-relaxed text-[#8a3f1c]">{props.tapProblem}</p>
+                    {props.onSwitchToWallet ? (
+                      <button
+                        type="button"
+                        onClick={props.onSwitchToWallet}
+                        disabled={props.tapRunning || props.switching || props.cancelling}
+                        className="mt-2.5 flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[#1f7a4a] text-[14.5px] font-bold text-white disabled:opacity-50"
+                      >
+                        <Smartphone className="h-4 w-4" aria-hidden />
+                        {props.switching ? "切りかえています…" : "スマホ払いに切りかえる（JCB も使える）"}
+                      </button>
+                    ) : null}
                     {props.onRetry ? (
                       <button
                         type="button"
                         onClick={props.onRetry}
-                        disabled={props.tapRunning}
-                        className="mt-2.5 h-11 w-full rounded-[12px] bg-[#173f2c] text-[14px] font-bold text-white disabled:opacity-50"
+                        disabled={props.tapRunning || props.switching}
+                        className={
+                          props.onSwitchToWallet
+                            ? "mt-2 h-11 w-full rounded-[12px] border border-[#cfdcd3] bg-white text-[14px] font-bold text-[#173f2c] disabled:opacity-50"
+                            : "mt-2.5 h-11 w-full rounded-[12px] bg-[#173f2c] text-[14px] font-bold text-white disabled:opacity-50"
+                        }
                       >
                         もう一度かざしてもらう
                       </button>

@@ -22,11 +22,17 @@ export function TapAcceptedCards({ className = "" }: { className?: string }) {
   );
 }
 
+/** 使えない種類のカード（JCB など）を読んだときの Stripe の文か */
+export function isUnsupportedCardMessage(message?: string): boolean {
+  const m = (message ?? "").toLowerCase();
+  return m.includes("not supported") || m.includes("card_not_supported");
+}
+
 /** 読み取り・支払いの失敗を、お店の人がお客様に伝えやすい日本語にする（Stripe の英語の文から判定） */
 export function tapFailureMessage(message?: string): string {
   const m = (message ?? "").toLowerCase();
-  if (m.includes("not supported") || m.includes("card_not_supported")) {
-    return `このカードは使えません（JCB などは使えません）。${USABLE.join("・")} のカードか、現金・スマホ払いなどほかの払い方でお願いしてください。`;
+  if (isUnsupportedCardMessage(message)) {
+    return `このカードは使えません。JCB は「スマホ払い」に切りかえると使えます。${USABLE.join("・")} なら、このままかざせます。`;
   }
   if (m.includes("insufficient")) return "カードの残高・利用枠が足りないため、払えませんでした。ほかのカードか、ほかの払い方でお願いしてください。";
   if (m.includes("expired")) return "カードの有効期限が切れているため、払えませんでした。ほかのカードでお願いしてください。";
