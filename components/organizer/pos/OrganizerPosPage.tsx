@@ -845,7 +845,7 @@ export function OrganizerPosPage() {
               ? "いまスマホ決済は使えません。現金なら会計できます。"
               : stripeSubmitted
                 ? "審査中です。終わるまで現金で会計できます。"
-                : "受取設定をすると、スマホのタッチ決済で会計できます"}
+                : "受取設定をすると、カード・スマホ払いで会計できます"}
           </p>
           {stripeConfigured && (
             <div className="org-pos__setup-actions">
@@ -917,30 +917,14 @@ export function OrganizerPosPage() {
       >
         <div className="org-pos__summary-head">
           <h2 id="pos-summary-heading" className="org-pos__summary-title">
-            <span className="org-pos__summary-title--full">本日のサマリー</span>
-            <span className="org-pos__summary-title--short">今日</span>
+            今日の売上
           </h2>
-          <div className="org-pos__metrics">
-            <div className="org-pos__metric">
-              <span className="org-pos__metric-label">売上</span>
-              <span className="org-pos__metric-value">{formatYen(summary.totalYen)}</span>
-            </div>
-            <div className="org-pos__metric">
-              <span className="org-pos__metric-label">現金</span>
-              <span className="org-pos__metric-value">{formatYen(summary.cashYen)}</span>
-            </div>
-            <div className="org-pos__metric">
-              <span className="org-pos__metric-label">スマホ</span>
-              <span className="org-pos__metric-value">{formatYen(summary.onlineYen)}</span>
-            </div>
-            <div className="org-pos__metric">
-              <span className="org-pos__metric-label">件数</span>
-              <span className="org-pos__metric-value">{summary.saleCount}</span>
-            </div>
-          </div>
+          <span className="org-pos__summary-total">{formatYen(summary.totalYen)}</span>
+          <span className="org-pos__summary-count">{summary.saleCount}件</span>
           <button
             type="button"
             className="org-pos__text-btn"
+            aria-expanded={showSummaryDetail}
             onClick={() => setShowSummaryDetail((v) => !v)}
           >
             {showSummaryDetail ? "閉じる" : "詳細"}
@@ -948,14 +932,23 @@ export function OrganizerPosPage() {
         </div>
         {showSummaryDetail && (
           <div className="org-pos__summary-detail">
-            <p className="org-pos__fee">
-              MachiGlyph手数料（オンライン）: {formatYen(summary.platformFeeYen)}
-            </p>
+            <dl className="org-pos__breakdown">
+              <div>
+                <dt>現金</dt>
+                <dd>{formatYen(summary.cashYen)}</dd>
+              </div>
+              <div>
+                <dt>カード・スマホ</dt>
+                <dd>{formatYen(summary.onlineYen)}</dd>
+              </div>
+            </dl>
             {summary.pointsDiscountYen > 0 ? (
               <p className="org-pos__fee">
                 ポイント割引: −{formatYen(summary.pointsDiscountYen)}（商品ごとの金額は割引前）
               </p>
             ) : null}
+
+            <h3 className="org-pos__detail-heading">商品ごと</h3>
             {summary.byProduct.length > 0 ? (
               <ul className="org-pos__by-product">
                 {summary.byProduct.map((row) => (
@@ -970,52 +963,68 @@ export function OrganizerPosPage() {
             ) : (
               <p className="org-pos__muted">まだ売上がありません</p>
             )}
+
             {recentSales.length > 0 && (
-              <ul className="org-pos__history">
-                {recentSales.slice(0, 12).map((sale) => {
-                  const isRefunded = sale.status === "refunded";
-                  const isRefunding = refundingSaleId === sale.id;
-                  return (
-                    <li key={sale.id} className={cn(isRefunded && "is-refunded")}>
-                      <div className="org-pos__history-main">
-                        <span>
-                          {sale.paymentMethod === "cash"
-                            ? "現金"
-                            : sale.paymentMethod === "tap"
-                              ? "iPhone のタッチ決済"
-                              : "スマホ決済"} ·{" "}
-                          {formatYen(sale.totalYen)}
-                          {sale.pointsUsed > 0
-                            ? ` · ${sale.pointsUsed}pt${sale.pointsDiscountYen > 0 ? `（−${formatYen(sale.pointsDiscountYen)}）` : ""}`
-                            : ""}
-                          {isRefunded ? (
-                            <span className="org-pos__history-badge">返金済み</span>
-                          ) : null}
-                        </span>
-                        <span className="org-pos__muted">
-                          {sale.paidAt
-                            ? new Date(sale.paidAt).toLocaleTimeString("ja-JP", {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              })
-                            : ""}
-                        </span>
-                      </div>
-                      {sale.status === "paid" && (sale.paymentMethod === "cash" || canRefundOnline) ? (
-                        <button
-                          type="button"
-                          className="org-pos__refund-btn"
-                          disabled={isRefunding || refundingSaleId != null}
-                          onClick={() => void handleRefund(sale)}
-                        >
-                          {isRefunding ? "返金中…" : "返金"}
-                        </button>
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ul>
+              <>
+                <h3 className="org-pos__detail-heading">今日の会計</h3>
+                <ul className="org-pos__history">
+                  {recentSales.slice(0, 12).map((sale) => {
+                    const isRefunded = sale.status === "refunded";
+                    const isRefunding = refundingSaleId === sale.id;
+                    const itemsText = (sale.items ?? [])
+                      .map((it) => `${it.productName}×${it.quantity}`)
+                      .join("・");
+                    return (
+                      <li key={sale.id} className={cn(isRefunded && "is-refunded")}>
+                        <div className="org-pos__history-body">
+                          <div className="org-pos__history-main">
+                            <span className="org-pos__history-method">
+                              {sale.paymentMethod === "cash"
+                                ? "現金"
+                                : sale.paymentMethod === "tap"
+                                  ? "iPhone のタッチ決済"
+                                  : "スマホ払い"}
+                              {isRefunded ? <span className="org-pos__history-badge">返金済み</span> : null}
+                            </span>
+                            <span className="org-pos__history-amount">{formatYen(sale.totalYen)}</span>
+                          </div>
+                          <div className="org-pos__history-sub">
+                            <span className="org-pos__history-items">
+                              {itemsText}
+                              {sale.pointsUsed > 0
+                                ? `${itemsText ? " · " : ""}${sale.pointsUsed}pt${sale.pointsDiscountYen > 0 ? `（−${formatYen(sale.pointsDiscountYen)}）` : ""}`
+                                : ""}
+                            </span>
+                            <span className="org-pos__muted">
+                              {sale.paidAt
+                                ? new Date(sale.paidAt).toLocaleTimeString("ja-JP", {
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })
+                                : ""}
+                            </span>
+                          </div>
+                        </div>
+                        {sale.status === "paid" && (sale.paymentMethod === "cash" || canRefundOnline) ? (
+                          <button
+                            type="button"
+                            className="org-pos__refund-btn"
+                            disabled={isRefunding || refundingSaleId != null}
+                            onClick={() => void handleRefund(sale)}
+                          >
+                            {isRefunding ? "返金中…" : "返金"}
+                          </button>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
             )}
+
+            <p className="org-pos__fee org-pos__fee--foot">
+              MachiGlyph の手数料（カード・スマホ）: {formatYen(summary.platformFeeYen)}
+            </p>
           </div>
         )}
       </section>
