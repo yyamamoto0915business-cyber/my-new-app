@@ -187,7 +187,8 @@ export type OrganizerPlanFeature = "pos" | "games";
 const PLAN_TIER_RANK: Record<OrganizerPlanTier, number> = { free: 0, standard: 1, game: 2 };
 
 export const ORGANIZER_FEATURE_REQUIRED_TIER: Record<OrganizerPlanFeature, OrganizerPlanTier> = {
-  pos: "standard",
+  // レジ（タッチ決済も）は FREE から使える。会計は止めず、商品の数とこれまでの売上で STANDARD に分ける（2026-12-09）
+  pos: "free",
   games: "game",
 };
 

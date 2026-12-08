@@ -145,7 +145,7 @@ export type TapConfig = {
   organizer: boolean;
   ready?: boolean;
   chargesReady?: boolean;
-  /** レジが使えるプラン（STANDARD 以上）か */
+  /** レジが使えるプランか（2026-12-09 から FREE でも使える） */
   posAllowed?: boolean;
   /** 受取アカウントの「カード払いを受ける」機能 */
   cardPayments?: "active" | "pending" | "inactive" | "unknown";

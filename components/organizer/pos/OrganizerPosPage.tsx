@@ -117,6 +117,9 @@ export function OrganizerPosPage() {
   const [events, setEvents] = useState<DayEvent[]>([]);
   const [eventId, setEventId] = useState<string>("");
   const [products, setProducts] = useState<PosProduct[]>([]);
+  /** FREE の商品の上限（null は無制限） */
+  const [productLimit, setProductLimit] = useState<number | null>(null);
+  const [showProductLimit, setShowProductLimit] = useState(false);
   const [category, setCategory] = useState<string>("all");
   const [query, setQuery] = useState("");
   const [cart, setCart] = useState<PosCartLine[]>([]);
@@ -242,6 +245,7 @@ export function OrganizerPosPage() {
     const json = await res.json();
     if (!res.ok) throw new Error(json.error || "商品の取得に失敗しました");
     setProducts(json.products ?? []);
+    setProductLimit(typeof json.productLimit === "number" ? json.productLimit : null);
   }, []);
 
   const loadStripeStatus = useCallback(async () => {
@@ -701,6 +705,10 @@ export function OrganizerPosPage() {
   }
 
   function openCreateProduct() {
+    if (productLimit !== null && products.length >= productLimit) {
+      setShowProductLimit(true);
+      return;
+    }
     setForm({ ...EMPTY_FORM });
     setProductModal("create");
   }
@@ -777,6 +785,11 @@ export function OrganizerPosPage() {
         });
         const json = await res.json();
         if (!res.ok) {
+          if (json.code === "PRODUCT_LIMIT") {
+            setProductModal("closed");
+            setShowProductLimit(true);
+            return;
+          }
           setError(json.error || "登録に失敗しました");
           return;
         }
@@ -1093,10 +1106,37 @@ export function OrganizerPosPage() {
                 <button type="button" className="org-pos__add-product" onClick={openCreateProduct}>
                   <Plus className="h-4 w-4" />
                   商品を追加
+                  {productLimit !== null ? (
+                    <span className="ml-0.5 text-[11px] font-semibold opacity-70">
+                      {Math.min(products.length, productLimit)}/{productLimit}
+                    </span>
+                  ) : null}
                 </button>
               )}
             </div>
           </div>
+
+          {canEditProducts && productLimit !== null && showProductLimit && (
+            <div className="relative my-2 rounded-[14px] border border-[#e6d29b] bg-[#fbf6e8] px-3.5 py-3 pr-9">
+              <button
+                type="button"
+                aria-label="閉じる"
+                onClick={() => setShowProductLimit(false)}
+                className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full text-[#8a7440]"
+              >
+                ×
+              </button>
+              <p className="text-[13px] leading-relaxed text-[#5c4a1a]">
+                FREE プランで登録できる商品は {productLimit} 個までです。STANDARD プランにすると、商品をいくつでも登録できます。会計はこのまま使えます。
+              </p>
+              <Link
+                href="/organizer/settings/plan"
+                className="mt-2 inline-flex h-9 items-center rounded-full bg-[#1f7a4a] px-4 text-[13px] font-bold text-white"
+              >
+                STANDARD プランを見る
+              </Link>
+            </div>
+          )}
 
           {new Set(products.map((p) => p.category)).size > 1 && (
             <div className="org-pos__cats" role="tablist" aria-label="カテゴリ">

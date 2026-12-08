@@ -18,7 +18,7 @@ import { getOrganizerCatalogPlan, type OrganizerCatalogPlanId } from "@/lib/orga
 const PLAN_RANK: Record<OrganizerCatalogPlanId, number> = { free: 0, standard: 1, game: 2, team: 3 };
 /** プランが上がったとき、新しく使えるようになったもの（ホームに一度だけ出す） */
 const UNLOCKED: Record<Exclude<OrganizerCatalogPlanId, "free">, { text: string; href: string; cta: string }> = {
-  standard: { text: "レジと、掲載の数の制限なしが使えるようになりました", href: "/organizer/pos", cta: "レジを開く" },
+  standard: { text: "掲載とレジの商品の数の制限がなくなりました", href: "/organizer/pos", cta: "レジを開く" },
   game: { text: "ゲーム（スタンプラリー・クイズなど）が作れるようになりました", href: "/organizer/games?pick=1", cta: "ゲームを作る" },
   team: { text: "メンバーを招待して、チームで運営できるようになりました", href: "/organizer/team", cta: "メンバーを招待" },
 };
