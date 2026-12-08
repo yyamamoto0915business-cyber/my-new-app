@@ -161,7 +161,7 @@ export function TapHowToSheet({ onClose }: { onClose: () => void }) {
             <span>読み取れたら音とチェックで知らせます。暗証番号を求められたら、お客様に画面で入れてもらいます。</span>
           </li>
         </ol>
-        <p className="org-pos__howto-note">使えるのは Visa・Mastercard・JCB・American Express などのタッチ決済です。Suica・iD・QUICPay は使えません。</p>
+        <p className="org-pos__howto-note">使えるのは Visa・Mastercard・American Express のタッチ決済です。JCB・Suica などの交通系・iD・QUICPay・PayPay は使えません。</p>
         <button type="button" className="org-pos__howto-close" onClick={onClose}>
           わかりました
         </button>
