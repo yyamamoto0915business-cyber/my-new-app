@@ -9,7 +9,8 @@ const SEEN_KEY = "mg-ttp-awareness-seen";
 /**
  * iPhone のタッチ決済が使えることを、対象の主催者に一度だけ全画面で知らせる（Apple の決まり 3.1〜3.3・6.2）。
  * アプリの中で、この iPhone が対応していて、売上の受け取りが済んでいる人だけ。
- * TODO: 公開前に Apple の Marketing Toolkit の「Hero」バナーの画像に差しかえる（自作の絵は使えない）
+ * 絵は Apple の Marketing Toolkit の In-App Banner「Hero」（iPhone_to_Card・9x16・ja-JP）をそのまま使う（自作の絵は使えない）。
+ * 絵の中の「[Partner Button]」の場所に、こちらのボタンを重ねる（位置は元の絵 2160x3840 の x216-948・y2868-3084 から）。
  */
 export function TapToPayAwareness() {
   const { state, config, inApp } = useTapToPay();
@@ -36,34 +37,48 @@ export function TapToPayAwareness() {
   }
 
   if (!open) return null;
-  const ready = state.phase === "ready";
+  return <TapToPayHero ready={state.phase === "ready"} onClose={close} />;
+}
+
+/** Apple の Hero の絵＋こちらのボタン（見た目だけ） */
+export function TapToPayHero({ ready, onClose }: { ready: boolean; onClose: () => void }) {
+  const close = onClose;
   return (
-    <div className="fixed inset-0 z-[300] flex flex-col bg-[#f7f6f1]" role="dialog" aria-modal="true" aria-labelledby="ttp-aware-title">
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-7 pt-[calc(24px+env(safe-area-inset-top,0px))] text-center">
-        <p className="text-[12px] font-bold tracking-[0.18em] text-[#b0913f]">NEW</p>
-        <h2 id="ttp-aware-title" className="mt-2 text-[26px] font-bold leading-snug text-[#163828]">
-          iPhone のタッチ決済が
-          <br />
-          使えるようになりました
-        </h2>
-        <p className="mt-4 max-w-[340px] text-[14.5px] leading-relaxed text-[#4a5a4f]">
-          専用の機械がなくても、この iPhone だけで、お客様のカードや Apple Pay などのタッチ決済を受け取れます。
-        </p>
+    <div
+      className="fixed inset-0 z-[300] flex flex-col items-center overflow-y-auto bg-white pt-[env(safe-area-inset-top,0px)] pb-[calc(8px+env(safe-area-inset-bottom,0px))]"
+      role="dialog"
+      aria-modal="true"
+      aria-label="iPhone のタッチ決済"
+    >
+      <div className="relative w-full max-w-[min(100%,calc((100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-56px)*9/16))] shrink-0">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/tap-to-pay/hero-card-9x16-ja.jpg"
+          alt="iPhone のタッチ決済。物理的なデビットカードやクレジットカードも。Apple Pay や様々なデジタルウォレットも。iPhone で対応できます。"
+          width={1080}
+          height={1920}
+          className="block h-auto w-full select-none"
+          draggable={false}
+        />
+        <Link
+          href={ready ? "/organizer/pos" : "/organizer/settings/tap-to-pay"}
+          onClick={close}
+          className="absolute left-[9.4%] top-[74.2%] flex h-[6.6%] w-[35.8%] items-center justify-center rounded-full bg-[#1f7a4a] text-[clamp(13px,3.9vw,17px)] font-bold text-white shadow-[0_0_0_4px_#fff]"
+        >
+          {ready ? "レジで使ってみる" : "有効にする"}
+        </Link>
+        <button
+          type="button"
+          onClick={close}
+          aria-label="閉じる"
+          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/[0.06] text-[18px] leading-none text-[#333]"
+        >
+          ×
+        </button>
       </div>
-      <div className="shrink-0 px-6 pb-[calc(20px+env(safe-area-inset-bottom,0px))]">
-        <div className="mx-auto flex max-w-[420px] flex-col gap-2">
-          <Link
-            href={ready ? "/organizer/pos" : "/organizer/settings/tap-to-pay"}
-            onClick={close}
-            className="flex h-12 items-center justify-center rounded-[14px] bg-[#1f7a4a] text-[15px] font-bold text-white"
-          >
-            {ready ? "レジで使ってみる" : "有効にする"}
-          </Link>
-          <button type="button" onClick={close} className="h-11 text-[14px] font-bold text-[#5f6d64]">
-            あとで
-          </button>
-        </div>
-      </div>
+      <button type="button" onClick={close} className="mt-1 h-11 shrink-0 px-6 text-[14px] font-bold text-[#5f6d64]">
+        あとで
+      </button>
     </div>
   );
 }
