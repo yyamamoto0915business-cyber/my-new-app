@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useEffect, useState, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { mapAuthEmailError } from "@/lib/auth-email-errors";
 import { AuthResultScreen, authResultButtonClass } from "@/components/auth/auth-result-screen";
 import { getSignupEmailRedirectTo } from "@/lib/site-url";
+import { isIosAppShell } from "@/lib/native/app-shell";
 
 function CheckEmailContent() {
   const searchParams = useSearchParams();
@@ -15,6 +16,11 @@ function CheckEmailContent() {
   const [resendLoading, setResendLoading] = useState(false);
   const [emailInput, setEmailInput] = useState("");
   const [justSentEmail, setJustSentEmail] = useState<string | null>(null);
+  // サーバーでは分からないので、画面が出てから見る（初めの表示がずれないように）
+  const [inApp, setInApp] = useState(false);
+  useEffect(() => {
+    setInApp(isIosAppShell());
+  }, []);
   const hasEmail = emailFromQuery.trim().length > 0 || !!justSentEmail;
   const emailToUse = hasEmail
     ? (emailFromQuery.trim() || justSentEmail || "").toLowerCase()
@@ -65,7 +71,9 @@ function CheckEmailContent() {
       }
       note={
         hasEmail
-          ? "届かない場合は迷惑メールフォルダもご確認ください。数分待っても届かないときは下のボタンから再送できます。"
+          ? inApp
+            ? "メールのリンクを開くと、ブラウザに「登録が完了しました」が出ます。そこで「MachiGlyph アプリで続ける」を押すと、このアプリにログインした状態で戻れます。届かない場合は迷惑メールフォルダもご確認ください。"
+            : "届かない場合は迷惑メールフォルダもご確認ください。数分待っても届かないときは下のボタンから再送できます。"
           : undefined
       }
       error={error ?? undefined}

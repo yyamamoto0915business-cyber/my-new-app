@@ -43,6 +43,14 @@ export function NativeAppBridge() {
           window.location.assign(back);
           return;
         }
+        // 確認メールをブラウザで開いた人が「アプリで続ける」を押した：アプリの中でログインする
+        if (url.startsWith("jp.machiglyph.app://auth/handoff")) {
+          const tokenHash = paramsFromCallback(url)?.get("token_hash");
+          if (tokenHash) {
+            window.location.assign(`/auth/confirm?token_hash=${encodeURIComponent(tokenHash)}&type=email&from=app`);
+          }
+          return;
+        }
         // チームの招待リンクなど：アプリの中でその画面を開く
         const linkPath = inAppLinkPath(url);
         if (linkPath) {

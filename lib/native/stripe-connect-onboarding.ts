@@ -79,7 +79,7 @@ async function readConnectState(): Promise<ConnectState | null> {
 }
 
 /**
- * 入力の画面を開いている間、受取設定の状態を数秒おきに確かめる。
+ * 入力の画面を開いている間、受取設定の状態を2秒おき（10分すぎたら5秒おき）に確かめる。
  * 入力が終わった（受け取りが始まった・入力済みになった）のに Stripe の画面がくるくるのまま止まることがあるので、そのときは閉じる。
  * 最初の状態が読めたあと、「受け取りが始まった」か「入力済みになった」に変わったら onFinished を1回だけ呼ぶ。
  */
@@ -106,8 +106,10 @@ function watchConnectFinished(onFinished: () => void): () => void {
       }
     }
     // 30分たったらやめる（開いたまま置いておかれたとき）
-    if (Date.now() - startedAt > 30 * 60 * 1000) return;
-    timer = window.setTimeout(() => void tick(), 5000);
+    const elapsed = Date.now() - startedAt;
+    if (elapsed > 30 * 60 * 1000) return;
+    // 最初の10分は2秒おき（入力を終えてから閉じるまでのくるくるを短く：5秒おきだと5〜8秒待たせていた 2026-12-09）
+    timer = window.setTimeout(() => void tick(), elapsed < 10 * 60 * 1000 ? 2000 : 5000);
   };
   void tick();
   return () => {
