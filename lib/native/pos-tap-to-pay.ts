@@ -145,6 +145,8 @@ export type TapConfig = {
   organizer: boolean;
   ready?: boolean;
   chargesReady?: boolean;
+  /** 受取アカウントの「カード払いを受ける」機能 */
+  cardPayments?: "active" | "pending" | "inactive" | "unknown";
   locationId?: string | null;
   connectedAccountId?: string | null;
   merchantDisplayName?: string | null;

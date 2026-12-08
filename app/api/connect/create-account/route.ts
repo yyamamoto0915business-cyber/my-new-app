@@ -62,6 +62,8 @@ export async function POST(request: NextRequest) {
       country: "JP",
       email,
       metadata: { organizer_id: organizerId },
+      // 売上の受け取り（transfers）に加えて、iPhone のタッチ決済でお店として受ける（card_payments）
+      capabilities: { transfers: { requested: true }, card_payments: { requested: true } },
       // 事業の説明・問い合わせ先を先に入れておき、Stripe の画面で書く欄を減らす
       business_profile: connectBusinessProfile({ name: businessName, email }),
     });
