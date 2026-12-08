@@ -145,6 +145,8 @@ export type TapConfig = {
   organizer: boolean;
   ready?: boolean;
   chargesReady?: boolean;
+  /** レジが使えるプラン（STANDARD 以上）か */
+  posAllowed?: boolean;
   /** 受取アカウントの「カード払いを受ける」機能 */
   cardPayments?: "active" | "pending" | "inactive" | "unknown";
   locationId?: string | null;
@@ -157,14 +159,24 @@ export type TapConfig = {
 let configCache: Promise<TapConfig | null> | null = null;
 
 /** 準備に使う情報（主催者でなければ organizer: false） */
+/**
+ * 準備に使う情報。「準備できている（ready）」ときだけ少しの間覚えておき、それ以外は毎回読み直す。
+ * （アプリを開いたのがログイン前だと「主催者ではない」を覚えたままになり、ログイン・受取設定・プランの変更のあとも
+ *  「有効にする」が出なかった：2026-12-09）
+ */
+let configCachedAt = 0;
+const CONFIG_TTL_MS = 2 * 60 * 1000;
 export function getTapConfig(refresh = false): Promise<TapConfig | null> {
-  if (!configCache || refresh) {
-    configCache = fetch("/api/organizer/pos/terminal/config", { cache: "no-store" })
+  if (!configCache || refresh || Date.now() - configCachedAt > CONFIG_TTL_MS) {
+    configCachedAt = Date.now();
+    const pending = fetch("/api/organizer/pos/terminal/config", { cache: "no-store" })
       .then(async (r) => (r.ok ? ((await r.json()) as TapConfig) : null))
       .catch(() => null);
-    void configCache.then((c) => {
-      if (!c) configCache = null;
+    configCache = pending;
+    void pending.then((c) => {
+      if ((!c || !c.ready) && configCache === pending) configCache = null;
     });
+    return pending;
   }
   return configCache;
 }

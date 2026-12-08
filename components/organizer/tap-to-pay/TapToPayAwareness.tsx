@@ -17,7 +17,7 @@ export function TapToPayAwareness() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (!inApp || !config?.organizer || !config.chargesReady) return;
+    if (!inApp || !config?.organizer || config.posAllowed === false || !config.chargesReady) return;
     if (state.phase === "unknown" || state.phase === "unsupported" || state.phase === "os_update") return;
     try {
       if (window.localStorage.getItem(SEEN_KEY) === "1") return;

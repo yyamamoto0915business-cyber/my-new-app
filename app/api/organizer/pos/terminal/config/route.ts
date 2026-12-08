@@ -7,6 +7,8 @@ import Stripe from "stripe";
 import { getStripeTerminalLocationId } from "@/lib/pos/tap-app";
 import { getStripeSecretKey } from "@/lib/stripe";
 import { ensureCardPayments, type CardPaymentsStatus } from "@/lib/pos/card-payments";
+import { canUseOrganizerFeature } from "@/lib/billing";
+import { getOrganizerPlanTierById } from "@/lib/organizer/require-organizer-feature";
 
 /**
  * GET: iPhone のタッチ決済を前もって準備する・有効にするための情報（アプリを開いたとき・設定の画面で使う）。
@@ -38,9 +40,11 @@ export async function GET() {
   } | null;
   const locationId = getStripeTerminalLocationId() ?? null;
   const chargesReady = Boolean(row?.stripe_account_id && row?.stripe_account_charges_enabled);
+  // レジ（タッチ決済もレジの中）は STANDARD プランから。使えないプランには案内も出さない（Apple の決まり 3.3 は「使える人」に知らせる）
+  const posAllowed = canUseOrganizerFeature(await getOrganizerPlanTierById(supabase, access.organizerId), "pos");
   let cardPayments: CardPaymentsStatus = "unknown";
   const key = getStripeSecretKey();
-  if (chargesReady && key && row?.stripe_account_id) {
+  if (posAllowed && chargesReady && key && row?.stripe_account_id) {
     cardPayments = await ensureCardPayments(new Stripe(key), row.stripe_account_id);
   }
   // 確かめられなかったとき（unknown）は止めない。会計のときに Stripe が断れば、その文を出す
@@ -50,7 +54,8 @@ export async function GET() {
 
   return NextResponse.json({
     organizer: true,
-    ready: chargesReady && cardReady && Boolean(locationId),
+    posAllowed,
+    ready: posAllowed && chargesReady && cardReady && Boolean(locationId),
     chargesReady,
     cardPayments,
     locationId: chargesReady ? locationId : null,
