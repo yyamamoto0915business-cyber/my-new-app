@@ -572,29 +572,28 @@ export function OrganizerPlanPageBody() {
 
             {showSharedAgreement ? (
               <div className="org-plan-agree-mobile min-[900px]:hidden">
-                <p>
-                  お申し込み前に、
-                  <Link href="/terms" target="_blank" className="org-plan-tier__legal-link">
-                    利用規約
-                  </Link>
-                  、
-                  <Link href="/commerce" target="_blank" className="org-plan-tier__legal-link">
-                    特定商取引法に基づく表記
-                  </Link>
-                  、
-                  <Link href="/terms#cancellation" target="_blank" className="org-plan-tier__legal-link">
-                    キャンセル条件
-                  </Link>
-                  をご確認ください。
-                </p>
                 <label className="org-plan-agree-mobile__check">
                   <input
                     type="checkbox"
                     checked={billingAgreed}
                     onChange={(e) => setBillingAgreed(e.target.checked)}
                   />
-                  <span>上記に同意して申し込む</span>
+                  <span>同意して申し込む</span>
                 </label>
+                <p>
+                  <Link href="/terms" target="_blank" className="org-plan-tier__legal-link">
+                    利用規約
+                  </Link>
+                  ・
+                  <Link href="/commerce" target="_blank" className="org-plan-tier__legal-link">
+                    特定商取引法
+                  </Link>
+                  ・
+                  <Link href="/terms#cancellation" target="_blank" className="org-plan-tier__legal-link">
+                    キャンセル条件
+                  </Link>
+                  を確認のうえ
+                </p>
               </div>
             ) : null}
 
