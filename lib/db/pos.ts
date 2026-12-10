@@ -12,6 +12,8 @@ import type {
   PosSalesSummary,
 } from "@/lib/pos/types";
 
+import { jstMonthKey, jstMonthRange, jstStartOfTodayIso, shiftMonth } from "@/lib/pos/jst";
+
 type DbClient = SupabaseClient;
 
 type ProductRow = {
@@ -628,10 +630,9 @@ export async function getPosSaleById(
   );
 }
 
+/** 日本時間の今日の始まり（サーバーの時計は日本時間ではないので、朝9時より前の売上が前の日に入っていた 2026-12-10） */
 function startOfTodayIso(): string {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  return d.toISOString();
+  return jstStartOfTodayIso();
 }
 
 export async function getPosSalesSummary(
@@ -678,6 +679,11 @@ export async function getPosSalesSummary(
   }
 
   const sales = salesRaw.map((s) => mapSale(s, itemsBySale.get(s.id)));
+  return { summary: summarizePosSales(sales), sales };
+}
+
+/** 会計の一覧から、合計・支払い方法ごと・商品ごとをまとめる（返金したものは数えない） */
+export function summarizePosSales(sales: PosSale[]): PosSalesSummary {
   const paidSales = sales.filter((s) => s.status === "paid");
 
   let totalYen = 0;
@@ -712,17 +718,94 @@ export async function getPosSalesSummary(
   }
 
   return {
-    summary: {
-      totalYen,
-      cashYen,
-      onlineYen,
-      saleCount: paidSales.length,
-      platformFeeYen,
-      pointsDiscountYen,
-      byProduct: Array.from(productMap.values()).sort((a, b) => b.quantity - a.quantity),
-    },
-    sales,
+    totalYen,
+    cashYen,
+    onlineYen,
+    saleCount: paidSales.length,
+    platformFeeYen,
+    pointsDiscountYen,
+    byProduct: Array.from(productMap.values()).sort((a, b) => b.quantity - a.quantity),
   };
+}
+
+const PAGE = 1000;
+
+/** 期間（from 以上 to 未満）の会計を全部（商品つき）。これまでの売上・CSV 用 */
+export async function listPosSalesInRange(
+  supabase: DbClient,
+  organizerId: string,
+  opts: { fromIso: string; toIso: string; eventId?: string | null }
+): Promise<PosSale[]> {
+  const rows: SaleRow[] = [];
+  for (let page = 0; page < 20; page++) {
+    let q = supabase
+      .from("pos_sales")
+      .select("*")
+      .eq("organizer_id", organizerId)
+      .in("status", ["paid", "refunded"])
+      .gte("paid_at", opts.fromIso)
+      .lt("paid_at", opts.toIso)
+      .order("paid_at", { ascending: false })
+      .range(page * PAGE, page * PAGE + PAGE - 1);
+    if (opts.eventId) q = q.eq("event_id", opts.eventId);
+    const { data, error } = await q;
+    if (error) throw error;
+    const got = (data ?? []) as SaleRow[];
+    rows.push(...got);
+    if (got.length < PAGE) break;
+  }
+
+  const itemRows: SaleItemRow[] = [];
+  const ids = rows.map((r) => r.id);
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data, error } = await supabase.from("pos_sale_items").select("*").in("sale_id", ids.slice(i, i + 200));
+    if (error) throw error;
+    itemRows.push(...((data ?? []) as SaleItemRow[]));
+  }
+  const itemsBySale = new Map<string, PosSaleItem[]>();
+  for (const row of itemRows) {
+    const list = itemsBySale.get(row.sale_id) ?? [];
+    list.push(mapSaleItem(row));
+    itemsBySale.set(row.sale_id, list);
+  }
+  return rows.map((r) => mapSale(r, itemsBySale.get(r.id)));
+}
+
+/** 月ごとの売上の合計（日本時間、返金したものは数えない）。古い月から順に、売上のない月も 0 で入れる */
+export async function getPosMonthlyTotals(
+  supabase: DbClient,
+  organizerId: string,
+  opts: { fromMonth: string; toMonth: string; eventId?: string | null }
+): Promise<Array<{ month: string; totalYen: number; saleCount: number }>> {
+  const { fromIso } = jstMonthRange(opts.fromMonth);
+  const { toIso } = jstMonthRange(opts.toMonth);
+  const totals = new Map<string, { totalYen: number; saleCount: number }>();
+  for (let m = opts.fromMonth; m <= opts.toMonth; m = shiftMonth(m, 1)) totals.set(m, { totalYen: 0, saleCount: 0 });
+  for (let page = 0; page < 50; page++) {
+    let q = supabase
+      .from("pos_sales")
+      .select("paid_at, total_yen")
+      .eq("organizer_id", organizerId)
+      .eq("status", "paid")
+      .gte("paid_at", fromIso)
+      .lt("paid_at", toIso)
+      .order("paid_at", { ascending: true })
+      .range(page * PAGE, page * PAGE + PAGE - 1);
+    if (opts.eventId) q = q.eq("event_id", opts.eventId);
+    const { data, error } = await q;
+    if (error) throw error;
+    const got = (data ?? []) as Array<{ paid_at: string | null; total_yen: number }>;
+    for (const r of got) {
+      if (!r.paid_at) continue;
+      const t = totals.get(jstMonthKey(r.paid_at));
+      if (t) {
+        t.totalYen += r.total_yen;
+        t.saleCount += 1;
+      }
+    }
+    if (got.length < PAGE) break;
+  }
+  return Array.from(totals.entries()).map(([month, t]) => ({ month, ...t }));
 }
 
 /** 使っている（消していない）商品の数 */

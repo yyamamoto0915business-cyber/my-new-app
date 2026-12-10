@@ -182,13 +182,15 @@ export function isTeamPlanWithPlanState(
 }
 
 /** プランで使える範囲を分ける機能 */
-export type OrganizerPlanFeature = "pos" | "games";
+export type OrganizerPlanFeature = "pos" | "pos_history" | "games";
 
 const PLAN_TIER_RANK: Record<OrganizerPlanTier, number> = { free: 0, standard: 1, game: 2 };
 
 export const ORGANIZER_FEATURE_REQUIRED_TIER: Record<OrganizerPlanFeature, OrganizerPlanTier> = {
   // レジ（タッチ決済も）は FREE から使える。会計は止めず、商品の数とこれまでの売上で STANDARD に分ける（2026-12-09）
   pos: "free",
+  // これまでの売上・月ごとの合計・CSV は STANDARD から（2026-12-10）
+  pos_history: "standard",
   games: "game",
 };
 

@@ -16,6 +16,10 @@ const COPY: Record<OrganizerPlanFeature, { block: string; notice: string }> = {
     notice:
       "ゲームの作成・編集はGAMEプランで使えます。作成済みのゲームは、このまま参加者が遊べます。",
   },
+  pos_history: {
+    block: "これまでの売上・月ごとの合計・CSV のダウンロードは、STANDARDプランから使えます。",
+    notice: "これまでの売上・月ごとの合計・CSV のダウンロードは、STANDARDプランから使えます。今日の売上はレジでいつでも見られます。",
+  },
   pos: {
     block: "レジはSTANDARDプランから使えます。",
     notice:
