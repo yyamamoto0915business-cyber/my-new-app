@@ -2,6 +2,7 @@
 
 import { StoreInquiryButton } from "@/components/stores/detail/StoreInquiryButton";
 import { useStoreFavorite } from "@/lib/store-favorites";
+import { StoreFollowButton } from "@/components/stores/detail/StoreFollowButton";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -62,6 +63,8 @@ export type StoreHomepageOrganizer = {
   avatarUrl: string | null;
   shortBio: string | null;
   instagramUrl: string | null;
+  /** フォローの相手（運営のアカウント）。ないときはフォローを出さない */
+  ownerProfileId?: string | null;
 };
 
 type Props = {
@@ -422,12 +425,18 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                     {category}
                   </p>
                 ) : null}
-                <h1
-                  className="mt-1 text-[23px] font-semibold leading-snug text-[#163828] [overflow-wrap:anywhere] [text-wrap:balance] [word-break:keep-all] tablet:text-[30px] min-[900px]:text-[34px]"
-                  style={{ fontFamily: SERIF }}
-                >
-                  {store.name}
-                </h1>
+                <div className="mt-1 flex items-start gap-3">
+                  <h1
+                    className="min-w-0 flex-1 text-[23px] font-semibold leading-snug text-[#163828] [overflow-wrap:anywhere] [text-wrap:balance] [word-break:keep-all] tablet:text-[30px] min-[900px]:text-[34px]"
+                    style={{ fontFamily: SERIF }}
+                  >
+                    {store.name}
+                  </h1>
+                  {/* インスタのお店のアカウントと同じく、名前の横にフォロー（フォローするのは運営のアカウント） */}
+                  {!preview && organizer?.ownerProfileId ? (
+                    <StoreFollowButton targetUserId={organizer.ownerProfileId} className="mt-1 tablet:mt-2" />
+                  ) : null}
+                </div>
                 {store.tagline ? <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#4f6157] tablet:mt-2 tablet:text-[16px]" style={{ fontFamily: SERIF }}>{store.tagline}</p> : null}
               </div>
               <div className="flex flex-col gap-3 min-[900px]:flex-row min-[900px]:items-center min-[900px]:justify-between">

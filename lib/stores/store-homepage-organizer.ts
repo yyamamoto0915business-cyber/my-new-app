@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { getOrganizerById } from "@/lib/db/organizers";
+import { getOrganizerById, getOrganizerOwnerProfileId } from "@/lib/db/organizers";
 import type { StoreHomepageOrganizer } from "@/components/stores/detail/StoreHomepage";
 
 /** お店のページに出す「運営」の情報（名前・アイコン・Instagram）。取れなければ null */
@@ -8,7 +8,10 @@ export async function getStoreHomepageOrganizer(organizerId: string | null | und
   try {
     const supabase = await createClient();
     if (!supabase) return null;
-    const o = await getOrganizerById(supabase, organizerId);
+    const [o, ownerProfileId] = await Promise.all([
+      getOrganizerById(supabase, organizerId),
+      getOrganizerOwnerProfileId(organizerId).catch(() => null),
+    ]);
     if (!o) return null;
     return {
       id: o.id,
@@ -16,6 +19,7 @@ export async function getStoreHomepageOrganizer(organizerId: string | null | und
       avatarUrl: o.avatarUrl,
       shortBio: o.shortBio,
       instagramUrl: o.instagramUrl,
+      ownerProfileId,
     };
   } catch {
     return null;
