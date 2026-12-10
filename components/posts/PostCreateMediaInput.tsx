@@ -154,13 +154,27 @@ export function PostCreateMediaInput({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={coverUrl} alt="" className="h-full w-full object-cover" />
           ) : (
-            <span className="flex h-full w-full flex-col items-center justify-center gap-3 text-[#1f5e3a]">
-              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-[#2f8f57] shadow-[0_3px_12px_rgba(47,143,87,.25)]">
-                <Camera className="h-7 w-7" strokeWidth={1.7} aria-hidden />
+            <span className="relative flex h-full w-full flex-col items-center justify-center gap-4 text-[#1f5e3a]">
+              {/* やわらかい光 */}
+              <span aria-hidden className="pointer-events-none absolute -top-16 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(201,162,75,.22),transparent_70%)]" />
+              {/* 点線のふち */}
+              <span aria-hidden className="pointer-events-none absolute inset-3 rounded-[15px] border-[1.5px] border-dashed border-[#b9d6c3]" />
+              {/* 写真が重なったイメージ */}
+              <span className="relative mb-1 h-[88px] w-[104px]" aria-hidden>
+                <span className="absolute left-0 top-3 h-[68px] w-[56px] -rotate-[9deg] rounded-[11px] border-[3px] border-white bg-[linear-gradient(160deg,#cfe8d8,#a9d3b9)] shadow-[0_4px_12px_rgba(31,94,58,.18)]" />
+                <span className="absolute right-0 top-3 h-[68px] w-[56px] rotate-[9deg] rounded-[11px] border-[3px] border-white bg-[linear-gradient(160deg,#f3e4b8,#e2c374)] shadow-[0_4px_12px_rgba(31,94,58,.18)]" />
+                <span className="absolute left-1/2 top-0 flex h-[76px] w-[62px] -translate-x-1/2 items-center justify-center rounded-[12px] border-[3px] border-white bg-[linear-gradient(160deg,#ffffff,#eaf5ee)] shadow-[0_6px_16px_rgba(31,94,58,.22)]">
+                  <Camera className="h-7 w-7 text-[#2f8f57]" strokeWidth={1.6} />
+                </span>
+                <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-[#2f8f57] text-white shadow-[0_3px_8px_rgba(47,143,87,.4)] ring-2 ring-white">
+                  <Plus className="h-4 w-4" strokeWidth={2.8} />
+                </span>
               </span>
-              <span className="text-[16px] font-bold">写真・動画を選ぶ</span>
-              <span className="text-[12px] text-[#6f8f7c]">
-                写真は{POST_PHOTO_MAX_COUNT}枚まで・動画は{POST_VIDEO_MAX_DURATION_SEC}秒まで
+              <span className="relative text-[17px] font-bold tracking-wide">写真・動画を選ぶ</span>
+              <span className="relative inline-flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-1.5 text-[11.5px] font-medium text-[#5f8470] shadow-[0_1px_4px_rgba(31,94,58,.08)]">
+                <span>写真 {POST_PHOTO_MAX_COUNT}枚まで</span>
+                <span aria-hidden className="h-3 w-px bg-[#c6dccf]" />
+                <span>動画 {POST_VIDEO_MAX_DURATION_SEC}秒まで</span>
               </span>
             </span>
           )}

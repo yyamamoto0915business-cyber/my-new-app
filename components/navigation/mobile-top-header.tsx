@@ -182,9 +182,9 @@ export function MobileTopHeader({ className }: Props) {
               <NotificationBell className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#dde9e1] bg-white text-[#163828] shadow-[0_2px_8px_rgba(22,56,40,0.06)] active:bg-[#f7fbf8] hover:bg-white hover:text-[#163828]" />
             </Suspense>
             {/* ベルの右に設定（どの画面でも同じ場所） */}
-            {!organizerArea && pathname !== "/profile/menu" ? (
+            {pathname !== "/profile/menu" && pathname !== "/organizer/settings/menu" ? (
               <Link
-                href="/profile/menu"
+                href={organizerArea ? "/organizer/settings/menu" : "/profile/menu"}
                 aria-label="設定・サポート"
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#dde9e1] bg-white text-[#163828] shadow-[0_2px_8px_rgba(22,56,40,0.06)] active:bg-[#f7fbf8]"
               >
