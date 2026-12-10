@@ -12,6 +12,7 @@ import { POS_PRODUCT_LIMIT_MESSAGE, posProductLimitForTier } from "@/lib/pos/pla
 
 const FEATURE_LABEL: Record<OrganizerPlanFeature, string> = {
   pos: "レジ",
+  pos_history: "これまでの売上・CSV",
   games: "ゲームの作成・編集",
 };
 

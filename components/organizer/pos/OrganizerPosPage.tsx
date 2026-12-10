@@ -1065,6 +1065,9 @@ export function OrganizerPosPage() {
             <p className="org-pos__fee org-pos__fee--foot">
               MachiGlyph の手数料（カード・スマホ）: {formatYen(summary.platformFeeYen)}
             </p>
+            <Link href="/organizer/pos/history" className="org-pos__history-link">
+              これまでの売上・CSV →
+            </Link>
           </div>
         )}
       </section>
