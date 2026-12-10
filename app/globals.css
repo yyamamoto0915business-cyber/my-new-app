@@ -41430,3 +41430,37 @@ html.mg-app img {
   .mg-wel__feature + .mg-wel__feature { border-top: 0; }
   .mg-wel__feature:nth-child(n + 3) { border-top: 1px solid rgba(201, 165, 78, 0.18); }
 }
+
+/*
+ * 主催者プラン（スマホ）：同意の欄は枠も色も付けず、小さく1つにまとめて、プランの一覧の邪魔にならないようにする。
+ */
+@media (max-width: 899px) {
+  .org-plan-agree-mobile {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    padding: 0 2px;
+  }
+  .org-plan-agree-mobile__check {
+    min-height: 32px;
+    margin-top: 0;
+    font-size: 13px;
+  }
+  .org-plan-agree-mobile__check input {
+    width: 18px;
+    height: 18px;
+  }
+  .org-plan-agree-mobile p {
+    margin: 0;
+    padding-left: 26px;
+    font-size: 11px;
+    line-height: 1.5;
+    color: #7a7466;
+  }
+  .org-plan-agree-mobile .org-plan-tier__legal-link {
+    color: #7a7466;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
