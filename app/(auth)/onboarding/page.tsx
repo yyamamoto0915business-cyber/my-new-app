@@ -24,8 +24,8 @@ const CHOICES: {
   title: string;
   desc: string;
   href: string;
-  /** アイコンの丸の色 */
-  tone: string;
+  /** アイコンの丸の色（globals.css の mg-wel__choice-icon--*） */
+  tone: "sky" | "warm" | "rose" | "leaf";
 }[] = [
   {
     id: "find",
@@ -34,7 +34,7 @@ const CHOICES: {
     title: "イベント・お店をさがす",
     desc: "申し込み・参加パス・お店のクーポン",
     href: "/",
-    tone: "bg-sky-50 text-sky-600 ring-sky-100 dark:bg-sky-950/40 dark:text-sky-300 dark:ring-sky-900",
+    tone: "sky",
   },
   {
     id: "play",
@@ -43,7 +43,7 @@ const CHOICES: {
     title: "ゲームで遊ぶ",
     desc: "近くのスタンプラリーやクイズ。参加コードからも",
     href: "/?kind=game",
-    tone: "bg-amber-50 text-amber-600 ring-amber-100 dark:bg-amber-950/40 dark:text-amber-300 dark:ring-amber-900",
+    tone: "warm",
   },
   {
     id: "post",
@@ -52,7 +52,7 @@ const CHOICES: {
     title: "写真を投稿する",
     desc: "まちの「いいな」を残して、マイアルバムに",
     href: "/posts",
-    tone: "bg-orange-50 text-orange-500 ring-orange-100 dark:bg-orange-950/40 dark:text-orange-300 dark:ring-orange-900",
+    tone: "rose",
   },
   {
     id: "host",
@@ -60,10 +60,27 @@ const CHOICES: {
     Icon: Megaphone,
     title: "主催・掲載する",
     desc: "イベント・お店・募集を掲載して、受付まで",
-    href: "/organizer/new",
-    tone: "bg-emerald-50 text-emerald-600 ring-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-900",
+    // 主催者の名前はニックネームと別に、「主催者としてはじめる」で決めてもらう
+    href: "/organizer/register",
+    tone: "leaf",
   },
 ];
+
+/** 戻り先に合わせたボタンの言葉（分からないときは「さっきの画面に戻る」） */
+function returnLabel(next: string): string {
+  const [path, query = ""] = next.split("?");
+  const seg = path.split("/")[1] ?? "";
+  if (/apply|application|entry/.test(path) || /(^|&)(apply|entry)=/.test(query)) return "申し込みに戻る";
+  if (seg === "events") return "イベントのページに戻る";
+  if (seg === "recruitments") return "募集のページに戻る";
+  if (seg === "stores") return "お店のページに戻る";
+  if (seg === "kitchen-cars") return "キッチンカーのページに戻る";
+  if (seg === "play" || seg === "games") return "ゲームに戻る";
+  if (seg === "pass") return "参加パスに戻る";
+  if (seg === "checkout" || seg === "pay" || seg === "payment") return "お支払いに戻る";
+  if (seg === "posts") return "投稿に戻る";
+  return "さっきの画面に戻る";
+}
 
 function roleToMode(role: Role): ModePreference {
   if (role === "VOLUNTEER") return "VOLUNTEER";
@@ -136,7 +153,7 @@ export default function OnboardingPage() {
     setSubmitting(kind);
     try {
       // 主催は先にレコードを作る（role 保存後に失敗すると onboarding に戻れなくなるため）
-      if (role === "ORGANIZER") {
+      if (role === "ORGANIZER" && destination !== "/organizer/register") {
         const organizationName =
           nickname.trim() ||
           (user.user_metadata?.display_name as string | undefined)?.trim() ||
@@ -242,9 +259,9 @@ export default function OnboardingPage() {
   }
 
   const profileFields = (
-    <div className="space-y-3 rounded-2xl border border-zinc-200/80 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-      <label className="block">
-        <span className="text-[13px] font-semibold text-zinc-700 dark:text-zinc-300">ニックネーム</span>
+    <div className="mg-wel__card">
+      <label className="mg-wel__field block">
+        <span className="mg-wel__label">ニックネーム</span>
         <input
           type="text"
           value={nickname}
@@ -253,51 +270,73 @@ export default function OnboardingPage() {
           placeholder="例：まちのはなこ"
           autoComplete="nickname"
           enterKeyHint="done"
-          className="mt-1.5 h-12 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 text-[16px] text-zinc-900 outline-none focus:border-[var(--accent)] focus:bg-white dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-50"
+          className="mg-wel__input"
         />
       </label>
-      <label className="block">
-        <span className="text-[13px] font-semibold text-zinc-700 dark:text-zinc-300">
-          よく行く地域 <span className="font-normal text-zinc-400">（ホームのおすすめに使います）</span>
+      <label className="mg-wel__field block">
+        <span className="mg-wel__label">
+          よく行く地域<span className="mg-wel__hint">ホームのおすすめに使います</span>
         </span>
-        <select
-          value={prefecture}
-          onChange={(e) => setPrefecture(e.target.value)}
-          className="mt-1.5 h-12 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-[16px] text-zinc-900 outline-none focus:border-[var(--accent)] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-50"
-        >
-          <option value="">あとで選ぶ</option>
-          {PREFECTURES.map((p) => (
-            <option key={p} value={p}>
-              {p}
-            </option>
-          ))}
-        </select>
+        <span className="mg-wel__select-wrap block">
+          <select
+            value={prefecture}
+            onChange={(e) => setPrefecture(e.target.value)}
+            className={`mg-wel__input${prefecture ? "" : " is-empty"}`}
+          >
+            <option value="">あとで選ぶ</option>
+            {PREFECTURES.map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </select>
+        </span>
       </label>
     </div>
+  );
+
+  /** マスコットとふきだし・小見出し・明朝の見出し・説明・金の区切り（はじめの画面と同じ形） */
+  const welcomeHead = (bubble: React.ReactNode, title: string, sub: string) => (
+    <>
+      <div className="mg-wel__mascot-row" aria-hidden>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/organizer/games/hub-mascot-stamp.png" alt="" className="mg-wel__mascot" />
+        <span className="mg-wel__bubble">{bubble}</span>
+      </div>
+      <p className="mg-wel__eyebrow">WELCOME</p>
+      <h1 className="mg-wel__title">{title}</h1>
+      <p className="mg-wel__sub">{sub}</p>
+      <div className="mg-wel__divider" aria-hidden>
+        <span />
+        <span />
+        <span />
+      </div>
+    </>
   );
 
   // 申し込みやクーポンの途中で登録した人：名前と地域だけ聞いて、元の画面へ戻す
   if (hasReturn) {
     return (
-      <div className="flex min-h-screen-dvh items-center justify-center bg-[var(--mg-paper)] px-5 py-10 dark:bg-zinc-950">
-        <div className="w-full max-w-md">
-          <p className="text-[11px] font-semibold tracking-[0.25em] text-[var(--accent)] uppercase">MachiGlyph</p>
-          <h1 className="mt-2 font-serif text-[1.6rem] font-semibold leading-snug text-zinc-900 dark:text-zinc-50">登録ができました</h1>
-          <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">ニックネームを決めて、さっきの画面に戻りましょう。あとからマイページで変えられます。</p>
-          <div className="mt-5">{profileFields}</div>
+      <div className="mg-wel">
+        <div className="mg-wel__inner">
+          {welcomeHead(
+            <>
+              登録できたよ！
+              <br />
+              さっきの続きへ
+            </>,
+            "登録ができました",
+            "ニックネームを決めて、さっきの画面に戻りましょう。どちらも、あとからマイページで変えられます。",
+          )}
+          {profileFields}
           {error ? (
-            <p role="alert" className="mt-3 text-sm text-red-600">
+            <p role="alert" className="mg-wel__error">
               {error}
             </p>
           ) : null}
-          <button
-            type="button"
-            onClick={handleSkip}
-            disabled={busy}
-            className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] text-[15px] font-bold text-white shadow-lg shadow-[var(--accent)]/20 disabled:opacity-60"
-          >
+          <button type="button" onClick={handleSkip} disabled={busy} className="mg-wel__primary">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-            さっきの画面に戻る
+            {returnLabel(next)}
             {busy ? null : <ArrowRight className="h-4 w-4" aria-hidden />}
           </button>
         </div>
@@ -306,48 +345,49 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="min-h-screen-dvh bg-[var(--mg-paper)] dark:bg-zinc-950">
-      <div className="mx-auto w-full max-w-xl px-5 pt-[max(1.75rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] tablet:py-12">
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-[11px] font-semibold tracking-[0.25em] text-[var(--accent)] uppercase">MachiGlyph</p>
-          {/* 急いでいる人のために、上にも「あとで」を置く */}
-          <button
-            type="button"
-            onClick={handleSkip}
-            disabled={busy}
-            className="flex h-8 items-center gap-0.5 rounded-full px-2 text-[12.5px] font-semibold text-zinc-500 hover:text-zinc-800 disabled:opacity-50 dark:text-zinc-400"
-          >
+    <div className="mg-wel">
+      <div className="mg-wel__inner">
+        {/* 急いでいる人のために、上にも「あとで」を置く */}
+        <div className="mg-wel__skip-row">
+          <button type="button" onClick={handleSkip} disabled={busy} className="mg-wel__skip">
             あとで
             <ChevronRight className="h-4 w-4" aria-hidden />
           </button>
         </div>
-        <h1 className="mt-2 font-serif text-[1.6rem] font-semibold leading-snug text-zinc-900 tablet:text-3xl dark:text-zinc-50">ようこそ、MachiGlyph へ</h1>
-        <p className="mt-1.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">名前と地域を教えてください。どちらも、あとからマイページで変えられます。</p>
+        {welcomeHead(
+          <>
+            ようこそ！
+            <br />
+            まちを歩いてみよう
+          </>,
+          "ようこそ、MachiGlyph へ",
+          "名前と地域を教えてください。どちらも、あとからマイページで変えられます。",
+        )}
 
-        <div className="mt-4">{profileFields}</div>
+        {profileFields}
 
-        <h2 className="mt-6 text-[15px] font-bold text-zinc-900 dark:text-zinc-100">何からはじめますか？</h2>
-        <p className="mt-0.5 text-[12.5px] text-zinc-500 dark:text-zinc-400">押すと、すぐにその画面へ移ります。ほかの機能も、いつでも使えます。</p>
-        <ul className="mt-3 space-y-2.5">
+        <h2 className="mg-wel__section">何からはじめますか？</h2>
+        <p className="mg-wel__section-sub">押すと、すぐにその画面へ移ります。ほかの機能も、いつでも使えます。</p>
+        <ul className="mg-wel__choices">
           {CHOICES.map(({ id, role, Icon, title, desc, href, tone }) => (
             <li key={id}>
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => void saveRole(role, href, id)}
-                className="flex w-full items-center gap-3.5 rounded-2xl border border-zinc-200 bg-white p-3.5 text-left transition hover:border-zinc-300 active:scale-[0.99] disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900"
+                className="mg-wel__choice"
               >
-                <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ring-1 ${tone}`}>
+                <span className={`mg-wel__choice-icon mg-wel__choice-icon--${tone}`}>
                   <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] font-bold text-zinc-900 dark:text-zinc-100">{title}</span>
-                  <span className="mt-0.5 block text-[12.5px] leading-snug text-zinc-500 dark:text-zinc-400">{desc}</span>
+                  <span className="mg-wel__choice-title">{title}</span>
+                  <span className="mg-wel__choice-desc">{desc}</span>
                 </span>
                 {submitting === id ? (
-                  <Loader2 className="h-5 w-5 shrink-0 animate-spin text-[var(--accent)]" aria-label="準備中" />
+                  <Loader2 className="h-5 w-5 shrink-0 animate-spin text-[#a8873f]" aria-label="準備中" />
                 ) : (
-                  <ChevronRight className="h-5 w-5 shrink-0 text-zinc-300" aria-hidden />
+                  <ChevronRight className="mg-wel__choice-arrow h-5 w-5 shrink-0" aria-hidden />
                 )}
               </button>
             </li>
@@ -355,17 +395,12 @@ export default function OnboardingPage() {
         </ul>
 
         {error ? (
-          <p role="alert" className="mt-3 text-sm text-red-600">
+          <p role="alert" className="mg-wel__error">
             {error}
           </p>
         ) : null}
 
-        <button
-          type="button"
-          onClick={handleSkip}
-          disabled={busy}
-          className="mt-4 w-full py-2 text-center text-sm text-zinc-500 underline decoration-zinc-300 underline-offset-4 hover:text-zinc-800 disabled:opacity-50 dark:text-zinc-400"
-        >
+        <button type="button" onClick={handleSkip} disabled={busy} className="mg-wel__later">
           {submitting === "skip" ? "移動しています..." : "あとで決めて、まずは見てみる"}
         </button>
       </div>

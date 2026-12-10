@@ -41001,3 +41001,432 @@ html.mg-app img {
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+/* ===== 登録のあとの画面・主催者としてはじめる（はじめの画面と同じ 生成り＋金）2026-12-10 ===== */
+.mg-wel {
+  position: relative;
+  min-height: 100dvh;
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(240, 214, 150, 0.32) 0%, rgba(240, 214, 150, 0) 60%),
+    linear-gradient(180deg, #fdfaf2 0%, #f8f3e7 100%);
+  color: #2b2a24;
+}
+.mg-wel__inner {
+  position: relative;
+  z-index: 1;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 440px;
+  padding: max(2.5rem, calc(env(safe-area-inset-top) + 1.5rem)) 1.25rem max(2rem, env(safe-area-inset-bottom));
+}
+.mg-wel__mascot-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.mg-wel__mascot {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  animation: mgWelBob 3.2s ease-in-out 0.6s infinite;
+  transform-origin: 50% 100%;
+}
+@keyframes mgWelBob {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-3px) rotate(-2deg); }
+}
+.mg-wel__bubble {
+  position: relative;
+  margin-bottom: 1.6rem;
+  border-radius: 14px;
+  border: 1px solid rgba(201, 165, 78, 0.55);
+  background: #fffdf7;
+  padding: 0.4rem 0.7rem;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #5b4a22;
+  box-shadow: 0 2px 8px rgba(120, 90, 30, 0.08);
+}
+.mg-wel__bubble::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  bottom: 9px;
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  background: #fffdf7;
+  border-left: 1px solid rgba(201, 165, 78, 0.55);
+  border-bottom: 1px solid rgba(201, 165, 78, 0.55);
+}
+.mg-wel__eyebrow {
+  margin: 0.9rem 0 0;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  color: #a8873f;
+}
+.mg-wel__title {
+  margin: 0.35rem 0 0;
+  text-align: center;
+  font-family: var(--font-noto-serif-jp, var(--font-heading, serif));
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  color: #1d3a2b;
+}
+.mg-wel__sub {
+  margin: 0.5rem auto 0;
+  max-width: 22rem;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.85;
+  letter-spacing: 0.02em;
+  color: #5a5548;
+}
+.mg-wel__divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 1.1rem 0 1.2rem;
+}
+.mg-wel__divider span:first-child,
+.mg-wel__divider span:last-child {
+  width: 44px;
+  height: 1px;
+}
+.mg-wel__divider span:first-child { background: linear-gradient(to left, #c9a54e, rgba(201, 165, 78, 0)); }
+.mg-wel__divider span:last-child { background: linear-gradient(to right, #c9a54e, rgba(201, 165, 78, 0)); }
+.mg-wel__divider span:nth-child(2) {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  border: 1px solid #c9a54e;
+}
+.mg-wel__card {
+  position: relative;
+  border-radius: 20px;
+  border: 1px solid rgba(201, 165, 78, 0.38);
+  background: rgba(255, 253, 247, 0.92);
+  padding: 1.15rem 1rem 1rem;
+  box-shadow: 0 10px 30px rgba(90, 70, 20, 0.07);
+}
+.mg-wel__field + .mg-wel__field {
+  margin-top: 0.95rem;
+}
+.mg-wel__label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1d3a2b;
+}
+.mg-wel__hint {
+  font-size: 11px;
+  font-weight: 500;
+  color: #9a9283;
+}
+.mg-wel__input {
+  display: block;
+  margin-top: 0.4rem;
+  width: 100%;
+  height: 3rem;
+  border-radius: 14px;
+  border: 1px solid #e6dcc6;
+  background: #fff;
+  padding: 0 0.95rem;
+  font-size: 16px;
+  color: #1d2a22;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.mg-wel__input::placeholder { color: #b9b09d; }
+.mg-wel__input:focus {
+  border-color: #c9a54e;
+  box-shadow: 0 0 0 3px rgba(201, 165, 78, 0.18);
+}
+.mg-wel__select-wrap {
+  position: relative;
+}
+.mg-wel__select-wrap::after {
+  content: "";
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -2px;
+  border-right: 1.5px solid #a8873f;
+  border-bottom: 1.5px solid #a8873f;
+  transform: translateY(-50%) rotate(45deg);
+  pointer-events: none;
+}
+.mg-wel__select-wrap .mg-wel__input {
+  padding-right: 2.4rem;
+}
+.mg-wel__select-wrap .mg-wel__input.is-empty {
+  color: #9a9283;
+}
+.mg-wel__primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  width: 100%;
+  min-height: 3.25rem;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 188, 110, 0.85);
+  background: linear-gradient(180deg, #245a3e 0%, #173f2c 100%);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #f6ebc8;
+  box-shadow: 0 8px 20px rgba(23, 63, 44, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+.mg-wel__primary svg { color: #e6cd8f; }
+.mg-wel__primary:hover:not(:disabled) { filter: brightness(1.06); }
+.mg-wel__primary:active:not(:disabled) { transform: translateY(1px); }
+.mg-wel__primary:disabled { opacity: 0.6; cursor: default; }
+.mg-wel__note {
+  margin: 0.7rem 0 0;
+  text-align: center;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: #8f8776;
+}
+.mg-wel__error {
+  margin: 0.75rem 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #b23b3b;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mg-wel__mascot { animation: none; }
+}
+.mg-wel__skip-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: -1rem -0.25rem 0.25rem 0;
+}
+.mg-wel__skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  min-height: 2rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #8a7038;
+  cursor: pointer;
+}
+.mg-wel__section {
+  margin: 1.6rem 0 0;
+  font-family: var(--font-noto-serif-jp, var(--font-heading, serif));
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #1d3a2b;
+}
+.mg-wel__section-sub {
+  margin: 0.2rem 0 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #8f8776;
+}
+.mg-wel__choices {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+.mg-wel__choice {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  border-radius: 18px;
+  border: 1px solid rgba(201, 165, 78, 0.32);
+  background: rgba(255, 253, 247, 0.92);
+  padding: 0.8rem 0.85rem;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(90, 70, 20, 0.05);
+  transition: border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+.mg-wel__choice:hover:not(:disabled) {
+  border-color: rgba(201, 165, 78, 0.7);
+  box-shadow: 0 6px 18px rgba(90, 70, 20, 0.09);
+}
+.mg-wel__choice:active:not(:disabled) { transform: scale(0.99); }
+.mg-wel__choice:disabled { opacity: 0.6; cursor: default; }
+.mg-wel__choice-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+}
+.mg-wel__choice-icon--sky { background: #eaf2f4; color: #2f6f8a; }
+.mg-wel__choice-icon--warm { background: #fbefdd; color: #b0701c; }
+.mg-wel__choice-icon--rose { background: #f8e9e4; color: #b2573f; }
+.mg-wel__choice-icon--leaf { background: #e6f3ea; color: #2f7d4e; }
+.mg-wel__choice-title {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #1d3a2b;
+}
+.mg-wel__choice-desc {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #7d7666;
+}
+.mg-wel__choice-arrow { color: #c9a54e; }
+.mg-wel__later {
+  display: block;
+  margin: 1.1rem auto 0;
+  padding: 0.5rem;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  color: #8a7038;
+  text-decoration: underline;
+  text-decoration-color: rgba(201, 165, 78, 0.5);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+/* 主催者としてはじめる：主催者の画面の中に置くので高さは中身なり */
+.mg-wel--embed {
+  min-height: 100%;
+}
+.mg-wel--embed .mg-wel__inner {
+  padding-top: 1.75rem;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+.mg-wel__inner--wide {
+  max-width: 760px;
+}
+.mg-wel__narrow {
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 480px;
+}
+.mg-wel__badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin: 0.75rem 0 0;
+  font-size: 12px;
+  color: #6b604a;
+}
+.mg-wel__badge span {
+  border-radius: 999px;
+  border: 1px solid rgba(201, 165, 78, 0.6);
+  background: #fff7e3;
+  padding: 0.15rem 0.6rem;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #8a6a1e;
+}
+.mg-wel__field-hint {
+  margin: 0.2rem 0 0;
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: #8f8776;
+}
+.mg-wel__features {
+  margin: 0.75rem 0 0;
+  padding: 0.25rem 0.9rem;
+  list-style: none;
+  border-radius: 18px;
+  border: 1px solid rgba(201, 165, 78, 0.3);
+  background: rgba(255, 253, 247, 0.85);
+}
+.mg-wel__feature {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem 0;
+}
+.mg-wel__feature + .mg-wel__feature {
+  border-top: 1px solid rgba(201, 165, 78, 0.18);
+}
+.mg-wel__feature-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: #f1efe3;
+  color: #245a3e;
+  box-shadow: inset 0 0 0 1px rgba(201, 165, 78, 0.35);
+}
+.mg-wel__feature-title {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1d3a2b;
+}
+.mg-wel__feature-desc {
+  display: block;
+  margin-top: 0.05rem;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #7d7666;
+}
+.mg-wel__plan-note {
+  margin: 0.7rem 0 0;
+  font-size: 11.5px;
+  line-height: 1.75;
+  color: #8f8776;
+}
+.mg-wel__safety {
+  margin: 1.4rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.mg-wel__safety li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 12px;
+  color: #6b6455;
+}
+.mg-wel__safety svg { color: #a8873f; }
+@media (min-width: 900px) {
+  .mg-wel__title { font-size: 1.75rem; }
+  .mg-wel__features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1.25rem;
+  }
+  .mg-wel__feature + .mg-wel__feature { border-top: 0; }
+  .mg-wel__feature:nth-child(n + 3) { border-top: 1px solid rgba(201, 165, 78, 0.18); }
+}
