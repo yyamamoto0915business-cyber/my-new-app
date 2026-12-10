@@ -169,6 +169,8 @@ export function PcTownBrowseToolbar({
         ))}
       </FilterSelect>
 
+      {/* スマホは検索・開催日・エリアだけ（料金・カテゴリ・並び替え・表示の切りかえはPCだけ） */}
+      <div className="hidden min-[900px]:contents">
       <FilterSelect
         label="料金"
         value={priceFilter}
@@ -218,6 +220,7 @@ export function PcTownBrowseToolbar({
         >
           地図表示
         </ViewButton>
+      </div>
       </div>
     </div>
   );
