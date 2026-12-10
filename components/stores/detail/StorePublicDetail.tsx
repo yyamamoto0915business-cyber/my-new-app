@@ -1,5 +1,6 @@
 "use client";
 
+import { useStoreFavorite } from "@/lib/store-favorites";
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import {
@@ -150,7 +151,7 @@ export function StorePublicDetail({
   schedules = [],
 }: Props) {
   const [tab, setTab] = useState<TabId>("intro");
-  const [fav, setFav] = useState(false);
+  const { fav, toggle: toggleFav } = useStoreFavorite(store.id);
   const [heroIndex, setHeroIndex] = useState(0);
   const isKitchen = store.kind === "kitchen_car";
   const tabs = isKitchen ? KITCHEN_TABS : STORE_TABS;
@@ -257,7 +258,7 @@ export function StorePublicDetail({
                   className={cn("sd-hero__fav sd-hero__fav--on-media", fav && "is-on")}
                   aria-label={fav ? "お気に入り解除" : "お気に入りに追加"}
                   aria-pressed={fav}
-                  onClick={() => setFav((v) => !v)}
+                  onClick={toggleFav}
                 >
                   <Heart
                     className="size-4"
@@ -348,7 +349,7 @@ export function StorePublicDetail({
               className={cn("sd-hero__fav", fav && "is-on")}
               aria-label={fav ? "お気に入り解除" : "お気に入りに追加"}
               aria-pressed={fav}
-              onClick={() => setFav((v) => !v)}
+              onClick={toggleFav}
             >
               <Heart
                 className="size-4"

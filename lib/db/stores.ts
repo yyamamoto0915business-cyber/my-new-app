@@ -85,6 +85,22 @@ export async function listPublicStores(
   return (data ?? []).map((row) => mapRow(row as Record<string, unknown>));
 }
 
+/** お気に入りの一覧用：指定したお店のうち公開中のものだけ */
+export async function listPublicStoresByIds(
+  supabase: SupabaseClient,
+  ids: string[],
+): Promise<StoreRecord[]> {
+  const clean = [...new Set(ids.filter((id) => /^[0-9a-f-]{36}$/i.test(id)))].slice(0, 100);
+  if (clean.length === 0) return [];
+  const { data, error } = await supabase
+    .from("stores")
+    .select("*")
+    .eq("status", "public")
+    .in("id", clean);
+  if (error) throw error;
+  return (data ?? []).map((row) => mapRow(row as Record<string, unknown>));
+}
+
 export async function fetchStoreById(
   supabase: SupabaseClient,
   id: string,

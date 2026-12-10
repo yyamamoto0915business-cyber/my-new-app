@@ -4,7 +4,7 @@ import { SavedPageClient } from "@/components/saved/SavedPageClient";
 
 export const metadata: Metadata = {
   title: "お気に入り | MachiGlyph",
-  description: "いいねした投稿と、保存したまちの情報を確認できます。",
+  description: "いいねした投稿・お気に入りのお店・保存したまちの情報を確認できます。",
 };
 
 export default function SavedPage() {
