@@ -38,12 +38,13 @@ import { MyAlbumMediaGrid } from "./MyAlbumMediaGrid";
 import { MyAlbumMapPane } from "./MyAlbumMapPane";
 import { MySharedAlbumsPane } from "./MySharedAlbumsPane";
 import { PostsViewer } from "@/components/posts/PostsViewer";
+import { SHARED_ALBUMS_ENABLED } from "@/lib/posts/shared-albums-flag";
 
 type HostProfile = AlbumProfile;
 
 function tabFromSearch(value: string | null): AlbumHubTab {
   // マップのタブは外した（前の ?tab=map は投稿の一覧を出す）
-  if (value === "album") return value;
+  if (value === "album" && SHARED_ALBUMS_ENABLED) return value;
   return "posts";
 }
 
@@ -66,7 +67,7 @@ export function MyPostsHubClient({
   const [loading, setLoading] = useState(true);
   const [selectedYear, setSelectedYear] = useState<number | "all">("all");
   const [tab, setTab] = useState<AlbumHubTab>(() => {
-    if (searchParams.get("join") || searchParams.get("album")) return "album";
+    if (SHARED_ALBUMS_ENABLED && (searchParams.get("join") || searchParams.get("album"))) return "album";
     if (!isForeign && searchParams.get("view") === "drafts") return "posts";
     return tabFromSearch(searchParams.get("tab"));
   });
@@ -481,7 +482,8 @@ export function MyPostsHubClient({
           ) : null}
 
           {hideChrome || (isForeign && (locked || showSkeleton)) ? null : (
-            <MyAlbumViewTabs value={tab} onChange={handleTab} />
+            // アルバムを出さないときは切りかえが1つだけになるので、タブの行ごと出さない
+            SHARED_ALBUMS_ENABLED ? <MyAlbumViewTabs value={tab} onChange={handleTab} /> : null
           )}
 
         </div>

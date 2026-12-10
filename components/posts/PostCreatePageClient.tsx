@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { SHARED_ALBUMS_ENABLED } from "@/lib/posts/shared-albums-flag";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Images, Leaf, Loader2 } from "lucide-react";
@@ -76,10 +77,13 @@ export function PostCreatePageClient({ postId }: { postId?: string } = {}) {
   const [draftsReloadToken, setDraftsReloadToken] = useState(0);
   const { drafts } = useMyDrafts(draftsReloadToken);
   const [albums, setAlbums] = useState<{ id: string; title: string }[]>([]);
-  const [albumId, setAlbumId] = useState<string | null>(albumParam);
+  const [albumId, setAlbumId] = useState<string | null>(
+    SHARED_ALBUMS_ENABLED ? albumParam : null,
+  );
 
   useEffect(() => {
-    if (postId) return;
+    // 一緒に作るアルバムを出さない間は、「アルバムに入れる」も出さない
+    if (postId || !SHARED_ALBUMS_ENABLED) return;
     let cancelled = false;
     void fetch("/api/me/albums", { cache: "no-store" })
       .then(async (res) => {
