@@ -406,8 +406,8 @@ export function PostCreatePageClient({ postId }: { postId?: string } = {}) {
       }
       const nextHref =
         !isEditMode && albumId
-          ? `/profile/posts?tab=album&album=${albumId}`
-          : "/profile/posts";
+          ? `/profile?tab=album&album=${albumId}`
+          : "/profile";
       setTimeout(() => router.push(nextHref), 900);
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : "投稿に失敗しました");
@@ -456,9 +456,9 @@ export function PostCreatePageClient({ postId }: { postId?: string } = {}) {
       <header className="posts-create-page__header">
         <div className="posts-create-page__header-main">
           <Link
-            href={isEditMode ? "/profile/posts" : "/posts"}
+            href={isEditMode ? "/profile" : "/posts"}
             className="posts-create-page__back"
-            aria-label={isEditMode ? "マイアルバムに戻る" : "みんなの投稿に戻る"}
+            aria-label={isEditMode ? "マイページに戻る" : "みんなの投稿に戻る"}
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
@@ -488,14 +488,14 @@ export function PostCreatePageClient({ postId }: { postId?: string } = {}) {
           {!isEditMode && !showPublishCard ? (
             <>
               <Link
-                href="/profile/posts"
+                href="/profile"
                 className="posts-create-page__history"
-                aria-label="マイアルバム"
+                aria-label="マイページ"
               >
                 <Images className="h-4 w-4" aria-hidden />
                 <span className="posts-create-page__action-label">
                   <span className="posts-create-page__history-full">マイ</span>
-                  アルバム
+                  ページ
                 </span>
               </Link>
               <PostCreateDraftControl
@@ -545,11 +545,11 @@ export function PostCreatePageClient({ postId }: { postId?: string } = {}) {
           doneTitle={isEditMode ? "変更を保存しました" : "投稿を受け付けました"}
           doneDescription={
             isEditMode
-              ? "マイアルバムへ戻ります…"
+              ? "マイページへ戻ります…"
               : albumId
                 ? "アルバムへ戻ります…"
                 : draft.visibility === "hidden"
-                  ? "マイアルバムへ戻ります…"
+                  ? "マイページへ戻ります…"
                   : "みんなの投稿へ戻ります…"
           }
         />

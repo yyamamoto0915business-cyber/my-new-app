@@ -24,6 +24,7 @@ export function getSiteFooterVisibility(pathname: string): SiteFooterVisibility 
   // マイページは画面内専用フッターがあるため重複を避ける
   if (pathname === "/profile") return "hidden";
   if (pathname.startsWith("/profile/posts")) return "hidden";
+  if (pathname === "/profile/menu") return "hidden";
   if (pathname.startsWith("/profile/follows")) return "hidden";
   if (pathname.startsWith("/profile/privacy")) return "hidden";
   if (pathname === "/saved" || pathname.startsWith("/saved/")) return "hidden";

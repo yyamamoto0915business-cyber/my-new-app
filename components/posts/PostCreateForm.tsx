@@ -50,12 +50,12 @@ const CREATE_CATEGORIES = POST_CATEGORY_TABS.filter((t) => t.key !== "all");
 function visibilityHint(visibility: PostCreateDraft["visibility"], albumTitle?: string) {
   if (visibility === "public") {
     return albumTitle
-      ? `みんなの投稿とマイアルバムに載ります。あわせて「${albumTitle}」にも入ります。`
-      : "みんなの投稿とマイアルバムに載ります。";
+      ? `みんなの投稿とマイページに載ります。あわせて「${albumTitle}」にも入ります。`
+      : "みんなの投稿とマイページに載ります。";
   }
   return albumTitle
-    ? `マイアルバムに載ります。フォローを承認した人と、「${albumTitle}」のメンバーにも見えます。`
-    : "マイアルバムに載ります。フォローを承認した人にも見えます。";
+    ? `マイページに載ります。フォローを承認した人と、「${albumTitle}」のメンバーにも見えます。`
+    : "マイページに載ります。フォローを承認した人にも見えます。";
 }
 
 const CATEGORY_ICONS: Record<

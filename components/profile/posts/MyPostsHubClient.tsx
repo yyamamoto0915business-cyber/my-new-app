@@ -45,7 +45,14 @@ function tabFromSearch(value: string | null): AlbumHubTab {
   return "posts";
 }
 
-export function MyPostsHubClient({ authorId }: { authorId?: string } = {}) {
+export function MyPostsHubClient({
+  authorId,
+  embedded = false,
+}: {
+  authorId?: string;
+  /** マイページの中に入れるとき。プロフィールの見出しはマイページ側にあるので出さない */
+  embedded?: boolean;
+} = {}) {
   const isForeign = Boolean(authorId);
   const router = useRouter();
   const { user, loading: authLoading } = useSupabaseUser();
@@ -73,7 +80,19 @@ export function MyPostsHubClient({ authorId }: { authorId?: string } = {}) {
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "auto" });
+    if (!embedded) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+      return;
+    }
+    // マイページの中：アルバムの招待・下書きなどのリンクから来たときは、投稿の所まで下げて見せる
+    const deep = ["tab", "album", "join", "view"].some((k) => searchParams.get(k));
+    if (!deep) return;
+    const t = window.setTimeout(() => {
+      document.getElementById("mypage-posts")?.scrollIntoView({ behavior: "auto", block: "start" });
+    }, 120);
+    return () => window.clearTimeout(t);
+    // 最初に開いたときだけ
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -103,7 +122,7 @@ export function MyPostsHubClient({ authorId }: { authorId?: string } = {}) {
         .then((payload) => {
           if (cancelled) return;
           if (payload.isSelf || user?.id === authorId) {
-            router.replace("/profile/posts");
+            router.replace("/profile");
             return;
           }
           setLocked(Boolean(payload.locked));
@@ -313,6 +332,8 @@ export function MyPostsHubClient({ authorId }: { authorId?: string } = {}) {
     return gridOrEmpty(visiblePosts);
   };
 
+  if (embedded && settled && !user && !demoMode) return null;
+
   if (!isForeign && settled && !user && !demoMode) {
     return (
       <div className="mg-album-hub my-album-page min-h-screen-dvh">
@@ -326,7 +347,7 @@ export function MyPostsHubClient({ authorId }: { authorId?: string } = {}) {
           />
           <div className="mg-album-empty mg-album-empty--auth">
             <p>ログインすると、自分のアルバムを残せます。</p>
-            <Link href="/auth?next=/profile/posts" className="mg-album-empty__cta">
+            <Link href="/auth?next=/profile" className="mg-album-empty__cta">
               ログインはこちら
             </Link>
           </div>
@@ -340,9 +361,14 @@ export function MyPostsHubClient({ authorId }: { authorId?: string } = {}) {
   const showSkeleton = !demoMode && (loading || authLoading);
 
   return (
-    <div className={cn("mg-album-hub my-album-page min-h-screen-dvh")}>
+    <div
+      className={cn(
+        "mg-album-hub",
+        embedded ? "mg-album-hub--embedded" : "my-album-page min-h-screen-dvh",
+      )}
+    >
       <div className="my-album-shell">
-        {hideChrome ? null : showSkeleton ? (
+        {embedded || hideChrome ? null : showSkeleton ? (
           <MyAlbumProfileSkeleton />
         ) : (
           <MyAlbumProfileHeader

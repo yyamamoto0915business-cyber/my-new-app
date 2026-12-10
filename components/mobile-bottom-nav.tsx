@@ -13,6 +13,7 @@ import { isCheckinScanRoute } from "@/lib/is-checkin-scan-route";
 import { isOrganizerDashboardPath } from "@/lib/top-mode-active";
 import { cn } from "@/lib/utils";
 import { prefetchMypageSummary } from "@/lib/prefetch-mypage-summary";
+import { prefetchMyPosts } from "@/lib/prefetch-my-posts";
 import { setModeCookie } from "@/lib/mode-preference";
 import { Sparkles } from "lucide-react";
 import { ParticipationPassIcon } from "@/components/pass/ParticipationPassIcon";
@@ -83,7 +84,6 @@ export function MobileBottomNav() {
       return pathname === "/";
     }
     if (item.id === "posts") return pathname === "/posts" || pathname.startsWith("/posts/");
-    // マイアルバム（/profile/posts）もマイページの中として光らせる
     if (item.id === "profile") return pathname.startsWith("/profile");
     /** QR読み取り・受付（/checkin/〜）も参加パスの一部として扱う */
     if (item.id === "pass") {
@@ -137,8 +137,8 @@ export function MobileBottomNav() {
             key={item.id}
             href={href}
             prefetch
-            onTouchStart={item.id === "profile" ? () => void prefetchMypageSummary() : undefined}
-            onMouseEnter={item.id === "profile" ? () => void prefetchMypageSummary() : undefined}
+            onTouchStart={item.id === "profile" ? () => { void prefetchMypageSummary(); void prefetchMyPosts(); } : undefined}
+            onMouseEnter={item.id === "profile" ? () => { void prefetchMypageSummary(); void prefetchMyPosts(); } : undefined}
             onClick={
               // 前の上の切りかえタブと同じく、どちらを見ていたかを覚えておく
               item.id === "home"

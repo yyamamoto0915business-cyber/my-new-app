@@ -35058,6 +35058,17 @@ button.posts-tab--active:not([disabled]):active {
   }
 }
 
+/* マイページの中に入れたとき（2026-12-10〜）：ページの背景・下の余白はマイページ側に任せる */
+.mg-album-hub.mg-album-hub--embedded {
+  background: transparent;
+}
+
+.mg-album-hub.mg-album-hub--embedded .my-album-shell {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
 .mg-album-profile {
   background: transparent;
 }
