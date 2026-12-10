@@ -38,6 +38,8 @@ export type CommunityPost = {
   likedByMe?: boolean;
   /** 自分がリポストしているか（わからないときは undefined。ビューアで確かめる） */
   repostedByMe?: boolean;
+  /** 投稿した日時（ISO）。リポストの一覧で日付を出すのに使う */
+  createdAt?: string;
   commentCount: number;
   relatedHref?: string;
   relatedLabel?: string;

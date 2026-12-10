@@ -37,6 +37,7 @@ import { MyAlbumViewTabs } from "./MyAlbumViewTabs";
 import { MyAlbumMediaGrid } from "./MyAlbumMediaGrid";
 import { MyAlbumMapPane } from "./MyAlbumMapPane";
 import { MySharedAlbumsPane } from "./MySharedAlbumsPane";
+import { MypageProfileHeader } from "@/components/profile/MypageProfileHeader";
 import { PostsViewer } from "@/components/posts/PostsViewer";
 import { SHARED_ALBUMS_ENABLED } from "@/lib/posts/shared-albums-flag";
 import type { CommunityPost } from "@/lib/posts/mock-feed";
@@ -349,7 +350,10 @@ export function MyPostsHubClient({
         categoryLabel: p.categoryLabel,
         status: "public",
         dateLabel: p.postedAtLabel,
-        createdAt: "",
+        // 日付が空だと一覧の日付の表示で落ちる（Invalid time value）ので、必ず入れる
+        createdAt: p.createdAt || new Date().toISOString(),
+        visitedFrom: p.visitedFrom ?? null,
+        visitedTo: p.visitedTo ?? null,
         likeCount: p.likeCount,
         commentCount: p.commentCount,
         viewCount: 0,
@@ -519,11 +523,51 @@ export function MyPostsHubClient({
     <div
       className={cn(
         "mg-album-hub",
-        embedded ? "mg-album-hub--embedded" : "my-album-page min-h-screen-dvh",
+        embedded || isForeign
+          ? "mg-album-hub--embedded"
+          : "my-album-page min-h-screen-dvh",
+        isForeign && "min-h-screen-dvh",
       )}
+      // ほかの人のページはマイページと同じ白（.mg-album-hub--embedded の透明より強くするため直接指定）
+      style={isForeign ? { background: "#fff" } : undefined}
     >
+      {/* ほかの人のページも、マイページと同じ形（インスタを参考にした上の部分＋写真の一覧） */}
+      <div
+        className={
+          isForeign
+            ? "mx-auto w-full max-w-screen-sm pb-24 min-[900px]:max-w-[760px] min-[900px]:px-6 min-[900px]:pb-10"
+            : undefined
+        }
+      >
       <div className="my-album-shell">
-        {embedded || hideChrome ? null : showSkeleton ? (
+        {isForeign && !hideChrome ? (
+          <div className="px-4 pt-1.5 pb-1 min-[900px]:px-0 min-[900px]:pt-5">
+            {profile && authorId ? (
+              <MypageProfileHeader
+                displayName={profile.displayName}
+                avatarUrl={profile.avatarUrl}
+                bio={profile.bio}
+                region={profile.region}
+                handle={null}
+                userId={authorId}
+                counts={profile.counts}
+                other={{
+                  blockedByMe,
+                  onFollowChange: (status) => {
+                    if (status === "accepted" || status === "none") {
+                      setReloadKey((n) => n + 1);
+                      setReposts(null);
+                    }
+                  },
+                  onBlockChange: () => setReloadKey((n) => n + 1),
+                }}
+              />
+            ) : (
+              <div className="h-[150px]" aria-hidden />
+            )}
+          </div>
+        ) : null}
+        {embedded || isForeign || hideChrome ? null : showSkeleton ? (
           <MyAlbumProfileSkeleton />
         ) : (
           <MyAlbumProfileHeader
@@ -535,13 +579,6 @@ export function MyPostsHubClient({
             authorId={authorId}
             shareUserId={isForeign ? authorId : user?.id}
             onSelectPosts={() => handleTab("posts")}
-            onFollowChange={(status) => {
-              if (status === "accepted" || status === "none") {
-                setReloadKey((n) => n + 1);
-              }
-            }}
-            blockedByMe={blockedByMe}
-            onBlockChange={() => setReloadKey((n) => n + 1)}
           />
         )}
 
@@ -607,6 +644,7 @@ export function MyPostsHubClient({
             main()
           )}
         </div>
+      </div>
       </div>
       {viewerIndex >= 0 ? (
         <PostsViewer

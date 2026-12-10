@@ -10,7 +10,7 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "ログインが必要です" }, { status: 401 });
   const rows = await listVisibleReposts(user.id, user.id);
   const liked = await listLikedPostIds(user.id, rows.map((r) => r.id));
-  const posts = applyLikedByMe(rows.map(mapDbCommunityPostToView), liked).map((p) => ({
+  const posts = applyLikedByMe(rows.map((row) => ({ ...mapDbCommunityPostToView(row), createdAt: row.created_at })), liked).map((p) => ({
     ...p,
     repostedByMe: true,
   }));

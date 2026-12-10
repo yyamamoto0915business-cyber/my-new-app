@@ -24,7 +24,7 @@ export async function GET(_request: Request, { params }: Params) {
   const liked = viewer
     ? await listLikedPostIds(viewer.id, rows.map((r) => r.id))
     : new Set<string>();
-  const posts = applyLikedByMe(rows.map(mapDbCommunityPostToView), liked);
+  const posts = applyLikedByMe(rows.map((row) => ({ ...mapDbCommunityPostToView(row), createdAt: row.created_at })), liked);
   return NextResponse.json(
     { locked: false, posts },
     { headers: { "Cache-Control": "private, no-store" } },

@@ -7,6 +7,8 @@ import { Heart, MapPin, Pencil, Plus, Settings, Share } from "lucide-react";
 import { ProfileBannerAvatar } from "./profile-banner-avatar";
 import { AccountVisibilityChip } from "./account-visibility-chip";
 import { MyAlbumProfileShareSheet } from "./posts/MyAlbumProfileShareSheet";
+import { AuthorFollowButton } from "@/components/posts/AuthorFollowButton";
+import { ModerationMenu } from "@/components/moderation/ModerationMenu";
 
 const MYPAGE_BG = "/profile/mypage-bg.png";
 
@@ -19,6 +21,12 @@ type Props = {
   /** シェアするページ（自分のアルバムの公開ページ）に使う */
   userId: string;
   counts: { posts: number; followers: number; following: number };
+  /** ほかの人のページのとき。編集・シェアの代わりにフォロー・チャット・「…」を出す */
+  other?: {
+    blockedByMe?: boolean;
+    onFollowChange?: (status: "none" | "pending" | "accepted" | "self" | "rejected") => void;
+    onBlockChange?: (blocked: boolean) => void;
+  };
 };
 
 /**
@@ -26,6 +34,15 @@ type Props = {
  * 左に写真・右に数字、その下に名前と自己紹介、「編集」「シェア」のボタン。
  * 色・角の丸み・まちの水彩は MachiGlyph のまま。
  */
+function StatBody({ value, label }: { value: number; label: string }) {
+  return (
+    <>
+      <span className="text-[15px] font-semibold leading-tight tabular-nums text-[#18181a]">{value}</span>
+      <span className="mt-px text-[12px] leading-tight text-[#6b6a66]">{label}</span>
+    </>
+  );
+}
+
 export function MypageProfileHeader({
   displayName,
   avatarUrl,
@@ -34,13 +51,20 @@ export function MypageProfileHeader({
   handle,
   userId,
   counts,
+  other,
 }: Props) {
+  const isOwn = !other;
   const [shareOpen, setShareOpen] = useState(false);
+  const avatarCircle = (
+    <span className="relative block h-[82px] w-[82px] overflow-hidden rounded-full border-[3px] border-white shadow-[0_2px_12px_rgba(22,56,40,.12)] ring-[1.5px] ring-[#bcd9c5] min-[900px]:h-[96px] min-[900px]:w-[96px]">
+      <ProfileBannerAvatar avatarUrl={avatarUrl} displayName={displayName} />
+    </span>
+  );
 
   const stats = [
     { href: "#mypage-posts", value: counts.posts, label: "投稿" },
-    { href: "/profile/follows?tab=followers", value: counts.followers, label: "フォロワー" },
-    { href: "/profile/follows?tab=following", value: counts.following, label: "フォロー中" },
+    { href: isOwn ? "/profile/follows?tab=followers" : null, value: counts.followers, label: "フォロワー" },
+    { href: isOwn ? "/profile/follows?tab=following" : null, value: counts.following, label: "フォロー中" },
   ];
 
   return (
@@ -67,14 +91,16 @@ export function MypageProfileHeader({
       <div className="relative px-4 pb-2 pt-3 min-[900px]:px-2 min-[900px]:pt-4">
         {/* 1段目：写真＋数字 */}
         <div className="flex items-center gap-4 min-[900px]:gap-8">
-          <Link href="/profile/edit" className="relative shrink-0" aria-label="プロフィール写真を編集">
-            <span className="relative block h-[82px] w-[82px] overflow-hidden rounded-full border-[3px] border-white shadow-[0_2px_12px_rgba(22,56,40,.12)] ring-[1.5px] ring-[#bcd9c5] min-[900px]:h-[96px] min-[900px]:w-[96px]">
-              <ProfileBannerAvatar avatarUrl={avatarUrl} displayName={displayName} />
-            </span>
-            <span className="absolute bottom-0 right-0 flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-white bg-[#163828] text-white">
-              <Plus className="h-3 w-3" strokeWidth={3} aria-hidden />
-            </span>
-          </Link>
+          {isOwn ? (
+            <Link href="/profile/edit" className="relative shrink-0" aria-label="プロフィール写真を編集">
+              {avatarCircle}
+              <span className="absolute bottom-0 right-0 flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-white bg-[#163828] text-white">
+                <Plus className="h-3 w-3" strokeWidth={3} aria-hidden />
+              </span>
+            </Link>
+          ) : (
+            <div className="relative shrink-0">{avatarCircle}</div>
+          )}
 
           <div className="min-w-0 flex-1">
             <div className="flex min-w-0 items-center gap-1.5">
@@ -84,17 +110,20 @@ export function MypageProfileHeader({
               >
                 {displayName}
               </h1>
-              <AccountVisibilityChip className="shrink-0" />
+              {isOwn ? <AccountVisibilityChip className="shrink-0" /> : null}
             </div>
             <ul className="mt-2.5 grid grid-cols-3 gap-1">
               {stats.map((s) => (
                 <li key={s.label}>
-                  <Link href={s.href} className="flex flex-col items-start rounded-md active:opacity-60">
-                    <span className="text-[15px] font-semibold leading-tight tabular-nums text-[#18181a]">
-                      {s.value}
-                    </span>
-                    <span className="mt-px text-[12px] leading-tight text-[#6b6a66]">{s.label}</span>
-                  </Link>
+                  {s.href ? (
+                    <Link href={s.href} className="flex flex-col items-start rounded-md active:opacity-60">
+                      <StatBody value={s.value} label={s.label} />
+                    </Link>
+                  ) : (
+                    <div className="flex flex-col items-start">
+                      <StatBody value={s.value} label={s.label} />
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
@@ -116,7 +145,29 @@ export function MypageProfileHeader({
           </div>
         ) : null}
 
-        {/* 3段目：ボタン */}
+        {/* 3段目：ボタン（ほかの人のページはフォロー・チャット・「…」） */}
+        {other ? (
+          <div className="mg-profile-other-actions mt-3 flex items-center gap-1.5">
+            {other.blockedByMe ? null : (
+              <AuthorFollowButton
+                authorId={userId}
+                stretch
+                hideAlbumLink
+                onStatusChange={other.onFollowChange}
+              />
+            )}
+            <ModerationMenu
+              targetType="user"
+              targetId={userId}
+              authorId={userId}
+              authorName={displayName}
+              initialBlocked={other.blockedByMe}
+              onBlockChange={other.onBlockChange}
+              className="flex h-8 w-9 shrink-0 items-center justify-center rounded-[9px] bg-[#f2f1ed] text-[#5c5a56]"
+              iconClassName="h-4 w-4"
+            />
+          </div>
+        ) : (
         <div className="mt-3 flex items-stretch gap-1.5">
           <Link
             href="/profile/edit"
@@ -151,6 +202,7 @@ export function MypageProfileHeader({
             <Settings className="h-4 w-4" aria-hidden />
           </Link>
         </div>
+        )}
       </div>
 
       <MyAlbumProfileShareSheet
