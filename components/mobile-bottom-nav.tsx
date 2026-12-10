@@ -14,7 +14,7 @@ import { isOrganizerDashboardPath } from "@/lib/top-mode-active";
 import { cn } from "@/lib/utils";
 import { prefetchMypageSummary } from "@/lib/prefetch-mypage-summary";
 import { setModeCookie } from "@/lib/mode-preference";
-import { Users } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { ParticipationPassIcon } from "@/components/pass/ParticipationPassIcon";
 import { PlayResumeBar } from "@/components/play/PlayResume";
 
@@ -47,7 +47,7 @@ function NavIcon({ icon, active }: { icon: string; active: boolean }) {
     );
   }
   if (icon === "posts") {
-    return <Users className="h-5 w-5" stroke={stroke} strokeWidth={2} aria-hidden />;
+    return <Sparkles className="h-5 w-5" stroke={stroke} strokeWidth={2} aria-hidden />;
   }
   if (icon === "profile") {
     return (
