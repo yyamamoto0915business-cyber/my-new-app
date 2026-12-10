@@ -41430,3 +41430,36 @@ html.mg-app img {
   .mg-wel__feature + .mg-wel__feature { border-top: 0; }
   .mg-wel__feature:nth-child(n + 3) { border-top: 1px solid rgba(201, 165, 78, 0.18); }
 }
+
+/*
+ * 主催者プラン（スマホ）：プランのカードを1列にして、名前・値段・機能が切れずに読めるようにする。
+ * 同意の欄は小さくまとめ、上の説明と近づける。
+ */
+@media (max-width: 599px) {
+  .org-plan-tier-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .org-plan-tier__name {
+    font-size: 13px;
+  }
+  .org-plan-tier__price {
+    font-size: 22px;
+  }
+  .org-plan-tier--featured .org-plan-tier__head {
+    padding-right: 64px;
+  }
+  .org-plan-tier__badge {
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+  .org-plan-agree-mobile {
+    padding: 8px 12px;
+  }
+  .org-plan-agree-mobile__check {
+    min-height: 36px;
+    margin-top: 2px;
+    font-size: 13.5px;
+  }
+}
+
