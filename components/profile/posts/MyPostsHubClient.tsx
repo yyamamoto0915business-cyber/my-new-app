@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Camera } from "lucide-react";
@@ -37,6 +37,7 @@ import { MyAlbumViewTabs } from "./MyAlbumViewTabs";
 import { MyAlbumMediaGrid } from "./MyAlbumMediaGrid";
 import { MyAlbumMapPane } from "./MyAlbumMapPane";
 import { MySharedAlbumsPane } from "./MySharedAlbumsPane";
+import { PostsViewer } from "@/components/posts/PostsViewer";
 
 type HostProfile = AlbumProfile;
 
@@ -79,6 +80,8 @@ export function MyPostsHubClient({
   const [blocked, setBlocked] = useState(false);
   const [blockedByMe, setBlockedByMe] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  /** 縦スワイプで続けて見る画面（開いている投稿の id） */
+  const [viewerStartId, setViewerStartId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!embedded) {
@@ -210,7 +213,36 @@ export function MyPostsHubClient({
   }, []);
 
   const demoMode = !isForeign && searchParams.get("demo") === "1";
-  const sourceItems = demoMode ? MY_POSTS_DEMO : items;
+  const sourceItems = useMemo(
+    () =>
+      demoMode
+        ? // 見本（?demo=1）でも縦スワイプの画面を開けるようにする
+          MY_POSTS_DEMO.map((p) =>
+            p.status === "draft" || p.viewer
+              ? p
+              : {
+                  ...p,
+                  viewer: {
+                    id: p.id,
+                    category: p.category,
+                    categoryLabel: p.categoryLabel,
+                    title: p.title,
+                    body: p.body ?? "",
+                    mediaType: p.mediaType,
+                    imageUrl: p.imageUrl,
+                    authorName: "やま",
+                    authorAvatarUrl: null,
+                    areaLabel: p.areaLabel ?? "",
+                    postedAtLabel: p.dateLabel,
+                    likeCount: p.likeCount,
+                    commentCount: p.commentCount,
+                    tags: p.tags ?? [],
+                  },
+                },
+          )
+        : items,
+    [demoMode, items],
+  );
 
   const years = useMemo(() => listAlbumYears(sourceItems), [sourceItems]);
 
@@ -277,6 +309,23 @@ export function MyPostsHubClient({
   const heading =
     isForeign && host ? `${host.displayName}のアルバム` : "マイアルバム";
 
+  // 縦スワイプで見られるのは、今の一覧に出ている公開済みの投稿だけ（下書きは出さない）
+  const viewerPosts = useMemo(
+    () => visiblePosts.flatMap((p) => (p.viewer ? [p.viewer] : [])),
+    [visiblePosts],
+  );
+  const viewerIndex = viewerStartId
+    ? viewerPosts.findIndex((p) => p.id === viewerStartId)
+    : -1;
+  /** 縦スワイプの画面で消した投稿。閉じたときに一覧から外す（開いている間に外すと位置がずれるため） */
+  const removedInViewerRef = useRef<string[]>([]);
+  const closeViewer = useCallback(() => {
+    const removed = removedInViewerRef.current;
+    removedInViewerRef.current = [];
+    if (removed.length > 0) setItems((prev) => prev.filter((p) => !removed.includes(p.id)));
+    setViewerStartId(null);
+  }, []);
+
   const handleTab = useCallback((next: AlbumHubTab) => {
     setTab(next);
     setAlbumDetailOpen(false);
@@ -308,6 +357,7 @@ export function MyPostsHubClient({
         onMutated={isForeign ? undefined : handleMutated}
         showMenu={!isForeign}
         addHref={isForeign || status === "draft" ? undefined : "/posts/new"}
+        onOpen={setViewerStartId}
       />
     );
   };
@@ -454,6 +504,17 @@ export function MyPostsHubClient({
           )}
         </div>
       </div>
+      {viewerIndex >= 0 ? (
+        <PostsViewer
+          posts={viewerPosts}
+          startIndex={viewerIndex}
+          onClose={closeViewer}
+          title="投稿"
+          onModerated={(m) => {
+            if ("postId" in m) removedInViewerRef.current.push(m.postId);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

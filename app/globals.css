@@ -35074,6 +35074,13 @@ button.posts-tab--active:not([disabled]):active {
   padding-top: 2px;
 }
 
+/* アルバム（一緒に作る）の一覧も、マイページの白にそろえる */
+.mg-album-hub.mg-album-hub--embedded:has(.mg-share-list) .mg-album-main,
+.mg-album-hub.mg-album-hub--embedded:has(.mg-share-detail) .mg-album-main,
+.mg-album-hub.mg-album-hub--embedded .mg-share-list {
+  background: transparent;
+}
+
 /* 「写真を追加」は枠なしのうすい緑にして、写真の並びになじませる */
 .mg-album-hub.mg-album-hub--embedded .mg-album-tile--add .mg-album-tile__photo.mg-album-tile__add {
   border: 0;

@@ -37,7 +37,7 @@ export function MyAlbumViewTabs({
             aria-current={on ? "page" : undefined}
             onClick={() => onChange(tab.id)}
             className={cn(
-              "relative flex h-11 items-center justify-center transition-colors",
+              "relative flex h-11 items-center justify-center border-0 bg-transparent outline-none transition-colors focus:outline-none focus-visible:bg-[#f3f7f4]",
               on ? "text-[#163828]" : "text-[#a3aaa5] hover:text-[#5f6d64]",
             )}
           >

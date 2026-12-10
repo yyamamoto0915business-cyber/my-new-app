@@ -336,10 +336,12 @@ type Props = {
   onClose: () => void;
   /** 通報・ブロックしたとき（一覧からも外す用） */
   onModerated?: (m: ViewerModeration) => void;
+  /** 上の見出し（マイページから開いたときは「投稿」） */
+  title?: string;
 };
 
 /** 投稿を全画面で、上下スワイプで次々に見るビューア */
-export function PostsViewer({ posts, startIndex, onClose, onModerated }: Props) {
+export function PostsViewer({ posts, startIndex, onClose, onModerated, title = "みんなの投稿" }: Props) {
   const { user } = useSupabaseUser();
   const viewerId = user?.id ?? null;
   const [hiddenPostIds, setHiddenPostIds] = useState<Set<string>>(() => new Set());
@@ -407,7 +409,7 @@ export function PostsViewer({ posts, startIndex, onClose, onModerated }: Props) 
         >
           <ChevronLeft className="h-6 w-6" aria-hidden />
         </button>
-        <span className={styles.viewerTitle}>みんなの投稿</span>
+        <span className={styles.viewerTitle}>{title}</span>
       </header>
       <div
         ref={scrollerRef}
