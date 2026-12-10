@@ -41,7 +41,7 @@ export function PcPastEventsRow({ events, loading }: Props) {
           </p>
         </div>
         <Link
-          href="/events"
+          href="/machi?kind=event&ended=1"
           className="text-[12px] font-medium text-[#2c7a88] hover:underline"
         >
           すべて見る →

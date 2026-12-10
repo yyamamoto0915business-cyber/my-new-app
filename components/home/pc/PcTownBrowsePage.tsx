@@ -99,7 +99,8 @@ export function PcTownBrowsePage() {
   const [selectedArea, setSelectedArea] = useState("");
   const [timeRange, setTimeRange] = useState<TownTimeRange>("all");
   const [specificDate, setSpecificDate] = useState("");
-  const [includeEnded, setIncludeEnded] = useState(false);
+  // ?ended=1 なら終了したイベントも最初から出す（ホームの「過去のイベント → すべて見る」から）
+  const [includeEnded, setIncludeEnded] = useState(() => searchParams.get("ended") === "1");
   const [sortMode, setSortMode] = useState<TownSortMode>("recommended");
   const [priceFilter, setPriceFilter] = useState<BrowsePriceFilter>("all");
   const [viewMode, setViewMode] = useState<BrowseViewMode>("card");
@@ -287,7 +288,7 @@ export function PcTownBrowsePage() {
             .filter((item) => matchesQuery(item, query))
             .filter((item) => !selectedArea || item.areaLabel.includes(selectedArea));
 
-    const eventItems = eventsToMachiItems(events, false);
+    const eventItems = eventsToMachiItems(events, includeEnded);
     let mixed: MachiFeedItem[];
     if (activeChip === "event") mixed = eventItems;
     else if (activeChip === "kitchen") mixed = storeItems.filter((item) => item.kind === "kitchen_car");

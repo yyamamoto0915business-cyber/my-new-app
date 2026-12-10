@@ -36,7 +36,7 @@ export function MobilePastEventsSection({ events, loading }: Props) {
           </p>
         </div>
         <Link
-          href="/events"
+          href="/machi?kind=event&ended=1"
           className="shrink-0 text-[11px] font-medium text-[#2f6b4f]"
         >
           すべて見る →
