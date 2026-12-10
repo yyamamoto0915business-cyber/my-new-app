@@ -15,6 +15,9 @@ type Props = {
   picksHref: string;
   upcomingHref: string;
   backHref: string;
+  includeEnded?: boolean;
+  onIncludeEndedChange?: (next: boolean) => void;
+  showEndedOption?: boolean;
 };
 
 function Leaf() {
@@ -61,6 +64,9 @@ export function PcTownBrowseFeed({
   picksHref,
   upcomingHref,
   backHref,
+  includeEnded = false,
+  onIncludeEndedChange,
+  showEndedOption = false,
 }: Props) {
   if (loading) {
     return (
@@ -80,7 +86,27 @@ export function PcTownBrowseFeed({
           <span className="text-[12px] text-[#6d7c70]">{results.length}件</span>
         </div>
         {results.length === 0 ? (
-          <EmptyCopy>条件に合う情報は、まだありません。</EmptyCopy>
+          <div className="rounded-[16px] border border-[#e6eee6] bg-white px-6 py-10 text-center">
+            <p className="text-[14px] font-medium text-[#1e3d2c]">いま開催中の情報は、まだありません</p>
+            <p className="mt-1 text-[12.5px] text-[#5d6e62]">条件をゆるめるか、ほかの情報を見てみましょう。</p>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              {showEndedOption && !includeEnded && onIncludeEndedChange ? (
+                <button
+                  type="button"
+                  onClick={() => onIncludeEndedChange(true)}
+                  className="rounded-full border border-[#cfe0cf] bg-white px-4 py-2 text-[13px] font-medium text-[#2f7d4e]"
+                >
+                  終了したイベントも見る
+                </button>
+              ) : null}
+              <Link
+                href="/machi"
+                className="rounded-full bg-[#2f7d4e] px-4 py-2 text-[13px] font-medium text-white"
+              >
+                お店・募集・ゲームも見る
+              </Link>
+            </div>
+          </div>
         ) : (
           <CardGrid items={results} />
         )}

@@ -99,6 +99,7 @@ export function PcTownBrowsePage() {
   const [selectedArea, setSelectedArea] = useState("");
   const [timeRange, setTimeRange] = useState<TownTimeRange>("all");
   const [specificDate, setSpecificDate] = useState("");
+  const [includeEnded, setIncludeEnded] = useState(false);
   const [sortMode, setSortMode] = useState<TownSortMode>("recommended");
   const [priceFilter, setPriceFilter] = useState<BrowsePriceFilter>("all");
   const [viewMode, setViewMode] = useState<BrowseViewMode>("card");
@@ -233,7 +234,9 @@ export function PcTownBrowsePage() {
 
   const pcBrowse = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    let events = allEvents.filter((event) => getEventStatus(event) !== "ended");
+    let events = allEvents.filter(
+      (event) => includeEnded || getEventStatus(event) !== "ended",
+    );
     if (searchQuery) events = searchEvents(events, searchQuery);
     events = events.filter((event) =>
       ymdMatchesBrowseTime(event.date, timeRange, specificDate, dateBounds),
@@ -336,6 +339,7 @@ export function PcTownBrowsePage() {
     effectiveArea,
     categoryPrefs,
     panel,
+    includeEnded,
   ]);
 
   return (
@@ -367,7 +371,9 @@ export function PcTownBrowsePage() {
           />
           </div>
           <div className="min-w-0 flex-1 space-y-3">
-            <PcTownBrowseHero />
+            <div className="hidden min-[900px]:block">
+              <PcTownBrowseHero />
+            </div>
             <PcTownBrowseToolbar
               searchQuery={searchQuery}
               onSearchQueryChange={setSearchQuery}
@@ -409,6 +415,9 @@ export function PcTownBrowsePage() {
                 picksHref={focusHref("picks")}
                 upcomingHref={focusHref("upcoming")}
                 backHref={focusHref(null)}
+                includeEnded={includeEnded}
+                onIncludeEndedChange={setIncludeEnded}
+                showEndedOption={activeChip === "all" || activeChip === "event"}
               />
             )}
           </div>
