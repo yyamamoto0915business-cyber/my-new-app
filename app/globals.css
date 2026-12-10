@@ -24500,12 +24500,13 @@ button.sd-highlight:hover {
   padding: 0.25rem 0.75rem calc(5rem + env(safe-area-inset-bottom, 0px));
 }
 
+/* PC もスマホと同じ部品を真ん中の列に（2026-12-11）。PC だけの掲示板の画面はやめた */
 @media (min-width: 900px) {
-  .posts-board-main--pc {
-    display: flex;
-  }
   .posts-board-main--mobile {
-    display: none;
+    max-width: 935px;
+    margin: 0 auto;
+    padding: 1.5rem 1.5rem 3rem;
+    gap: 1rem;
   }
 }
 

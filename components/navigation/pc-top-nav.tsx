@@ -13,13 +13,12 @@ import {
 } from "@/lib/profile-avatar";
 import { OrganizerAccountMenu } from "@/components/organizer/OrganizerAccountMenu";
 import { useOrganizerNavPlan } from "@/lib/organizer-pro-store";
-import { isEventModePath, isMachiModePath, isOrganizerDashboardPath } from "@/lib/top-mode-active";
-import { ArrowLeftRight, CalendarDays, MapPinned } from "lucide-react";
+import { isOrganizerDashboardPath } from "@/lib/top-mode-active";
+import { ArrowLeftRight } from "lucide-react";
 import { getOrganizerCatalogPlan } from "@/lib/organizer-plans";
 import { ORGANIZER_MOBILE_HOME_HREF } from "@/lib/organizer/organizer-nav";
 import { setModeCookie } from "@/lib/mode-preference";
 import { shouldHidePcGlobalNav } from "@/lib/is-auth-route";
-import { ParticipationPassIcon } from "@/components/pass/ParticipationPassIcon";
 import { ModeSwitchUnreadDot } from "@/components/navigation/ModeSwitchUnreadDot";
 
 function isMissingAvatarColumnsError(message: string): boolean {
@@ -28,25 +27,8 @@ function isMissingAvatarColumnsError(message: string): boolean {
   );
 }
 
-const NAV_LINKS = [
-  { label: "まちの情報", href: "/", icon: "event" as const },
-  { label: "みんなの投稿", href: "/posts", icon: "machi" as const },
-] as const;
-
 /** 利用者モード → 主催者モードの入口（スマホの「主催者モードへ」と同じ行き先） */
 const ORGANIZER_ENTRY_HREF = ORGANIZER_MOBILE_HOME_HREF;
-
-function isNavActive(pathname: string, href: string) {
-  if (href === "/posts") return isMachiModePath(pathname);
-  if (href === "/pass") return pathname.startsWith("/pass");
-  if (href === "/") return isEventModePath(pathname);
-  return pathname.startsWith(href);
-}
-
-function syncModeCookieForNav(href: string) {
-  if (href === "/posts") setModeCookie("VOLUNTEER");
-  else if (href === "/") setModeCookie("EVENT");
-}
 
 const AUTH_RETURN_KEYS = ["next", "returnTo", "redirect", "callbackUrl"] as const;
 
@@ -194,7 +176,7 @@ function PcTopNavInner() {
         MachiGlyph
       </Link>
 
-      {/* 真ん中：利用者モードでは「まちの情報・みんなの投稿」、主催者モードではモード名とプラン */}
+      {/* 真ん中：主催者モードではモード名とプラン。利用者モードの行き先は左のメニュー（スマホの下のメニューと同じ）にまとめた（2026-12-11） */}
       {organizerArea ? (
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center rounded-[20px] bg-[#173f2c] px-[14px] py-[6px] text-[13px] font-semibold text-white">
@@ -210,39 +192,12 @@ function PcTopNavInner() {
             </Link>
           ) : null}
         </div>
-      ) : (
-        <nav className="flex items-center gap-1" aria-label="メインナビゲーション">
-          {NAV_LINKS.map((link) => {
-            const active = isNavActive(pathname, link.href);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                prefetch
-                onClick={() => syncModeCookieForNav(link.href)}
-                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[20px] px-[14px] py-[6px] text-[13px] font-medium transition-colors ${
-                  active
-                    ? "bg-[#1a2b3c] text-white"
-                    : "text-[#3d5c48] hover:bg-[#f4f6f4]"
-                }`}
-              >
-                {link.icon === "event" && (
-                  <CalendarDays className="h-3.5 w-3.5" aria-hidden />
-                )}
-                {link.icon === "machi" && (
-                  <MapPinned className="h-3.5 w-3.5" aria-hidden />
-                )}
-                {link.label}
-              </Link>
-            );
-          })}
-        </nav>
-      )}
+      ) : null}
 
       {/* Spacer */}
       <div className="flex-1" />
 
-      {/* 右側: モードの切りかえ・参加パス・通知・ユーザー（iPad 横など 1199px までは「参加パス」を左のメニューに任せる） */}
+      {/* 右側: モードの切りかえ・通知・ユーザー（参加パスは左のメニュー） */}
       <div className="flex items-center gap-2">
         <Link
           href={organizerArea ? "/" : ORGANIZER_ENTRY_HREF}
@@ -255,13 +210,6 @@ function PcTopNavInner() {
           <Suspense fallback={null}>
             <ModeSwitchUnreadDot />
           </Suspense>
-        </Link>
-        <Link
-          href="/pass"
-          className={`${organizerArea ? "hidden" : "max-[1199px]:hidden inline-flex"} h-9 items-center gap-1.5 rounded-[20px] border border-[#c8dcd0] bg-white px-3.5 text-[13px] font-medium text-[#1e3848] transition hover:bg-[#ecf6ee]`}
-        >
-          <ParticipationPassIcon className="h-[22px] w-[22px]" stroke="currentColor" />
-          参加パス
         </Link>
         <Suspense fallback={null}>
           <NotificationBell showLabel />
