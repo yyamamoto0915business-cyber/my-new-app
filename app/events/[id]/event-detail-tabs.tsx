@@ -1,9 +1,7 @@
 "use client";
 
 import type { Event } from "@/lib/db/types";
-import { MobileEventDetailView } from "@/components/events/detail/MobileEventDetailView";
-import { EventDetailPcView } from "@/components/events/detail/EventDetailPcView";
-import { EventQnASection } from "@/components/event-qna-section";
+import { EventHomepage } from "@/components/events/detail/EventHomepage";
 import { EventOrganizerConsultProvider } from "./event-organizer-consult-provider";
 
 type Props = {
@@ -18,16 +16,14 @@ type Props = {
   organizerBio?: string;
   organizerName: string;
   primaryActionsSlot: React.ReactNode;
-  pcActionsSlot: React.ReactNode;
-  /** PCで、イベントの上に出すゲームの欄。 */
-  pcGamesSlot?: React.ReactNode;
-  overviewChildren: React.ReactNode;
-  participationChildren: React.ReactNode;
+  /** このイベントで遊べるゲームの欄 */
+  gamesSlot?: React.ReactNode;
   supportBannerSlot?: React.ReactNode;
   receptionLabel: string;
   participationReception: string;
 };
 
+/** イベントの公開ページ。相談の窓口（主催者へのメッセージ）を用意して、ホームページ型の本体を出す */
 export function EventDetailTabs({
   eventId,
   eventTitle,
@@ -40,16 +36,11 @@ export function EventDetailTabs({
   organizerBio,
   organizerName,
   primaryActionsSlot,
-  pcActionsSlot,
-  pcGamesSlot,
-  overviewChildren,
-  participationChildren,
+  gamesSlot,
   supportBannerSlot,
   receptionLabel,
   participationReception,
 }: Props) {
-  const qnaPanel = <EventQnASection eventId={eventId} />;
-
   return (
     <EventOrganizerConsultProvider
       eventId={eventId}
@@ -58,34 +49,20 @@ export function EventDetailTabs({
       organizerUserId={organizerProfileId}
       organizerName={organizerName}
     >
-      <MobileEventDetailView
-        key="mobile-event-detail"
+      <EventHomepage
         eventId={eventId}
-        eventTitle={eventTitle}
+        event={event}
         shareUrl={shareUrl}
-        event={event}
-        primaryActionsSlot={primaryActionsSlot}
-        overviewChildren={overviewChildren}
-        participationChildren={participationChildren}
-        qnaChildren={qnaPanel}
-        participationReception={participationReception}
-        receptionLabel={receptionLabel}
-      />
-
-      <EventDetailPcView
-        key="pc-event-detail"
-        eventId={eventId}
-        event={event}
         organizerId={organizerId}
         organizerAvatarUrl={organizerAvatarUrl}
         organizerRegion={organizerRegion}
         organizerBio={organizerBio}
         organizerName={organizerName}
-        shareUrl={shareUrl}
+        primaryActionsSlot={primaryActionsSlot}
+        gamesSlot={gamesSlot}
+        supportSlot={supportBannerSlot}
         receptionLabel={receptionLabel}
         participationReception={participationReception}
-        pcActionsSlot={pcActionsSlot}
-        gamesSlot={pcGamesSlot}
       />
     </EventOrganizerConsultProvider>
   );
