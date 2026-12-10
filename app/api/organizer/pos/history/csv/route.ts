@@ -8,7 +8,8 @@ const METHOD: Record<PosSale["paymentMethod"], string> = { cash: "現金", onlin
 const STATUS: Record<PosSale["status"], string> = { paid: "支払い済み", refunded: "返金済み", pending: "支払い待ち", cancelled: "取り消し" };
 
 function cell(v: string | number): string {
-  const s = String(v);
+  // 文字の先頭が = + - @ だと Excel が式として動かすので、頭に ' をつける
+  const s = typeof v === "string" && /^[=+\-@\t\r]/.test(v) ? `'${v}` : String(v);
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
