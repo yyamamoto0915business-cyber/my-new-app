@@ -44,6 +44,7 @@ type HostProfile = AlbumProfile;
 
 function tabFromSearch(value: string | null): AlbumHubTab {
   // マップのタブは外した（前の ?tab=map は投稿の一覧を出す）
+  if (value === "reels") return value;
   if (value === "album" && SHARED_ALBUMS_ENABLED) return value;
   return "posts";
 }
@@ -311,9 +312,14 @@ export function MyPostsHubClient({
     isForeign && host ? `${host.displayName}のアルバム` : "マイアルバム";
 
   // 縦スワイプで見られるのは、今の一覧に出ている公開済みの投稿だけ（下書きは出さない）
-  const viewerPosts = useMemo(
-    () => visiblePosts.flatMap((p) => (p.viewer ? [p.viewer] : [])),
+  // リール（動画だけ）
+  const reelPosts = useMemo(
+    () => visiblePosts.filter((p) => p.mediaType === "video" && p.status !== "draft"),
     [visiblePosts],
+  );
+  const viewerPosts = useMemo(
+    () => (tab === "reels" ? reelPosts : visiblePosts).flatMap((p) => (p.viewer ? [p.viewer] : [])),
+    [tab, reelPosts, visiblePosts],
   );
   const viewerIndex = viewerStartId
     ? viewerPosts.findIndex((p) => p.id === viewerStartId)
@@ -380,6 +386,30 @@ export function MyPostsHubClient({
     }
     if (tab === "map") {
       return <MyAlbumMapPane posts={visiblePosts} />;
+    }
+    if (tab === "reels") {
+      if (reelPosts.length === 0) {
+        return (
+          <div className="mg-album-empty">
+            <p>{isForeign ? "動画の投稿はまだありません" : "まだ動画はありません"}</p>
+            {isForeign ? null : (
+              <Link href="/posts/new" className="mg-album-empty__cta">
+                <Camera className="h-4 w-4" aria-hidden />
+                動画を投稿する
+              </Link>
+            )}
+          </div>
+        );
+      }
+      return (
+        <MyAlbumMediaGrid
+          posts={reelPosts}
+          onMutated={isForeign ? undefined : handleMutated}
+          showMenu={!isForeign}
+          onOpen={setViewerStartId}
+          tall
+        />
+      );
     }
     return gridOrEmpty(visiblePosts);
   };
@@ -482,8 +512,7 @@ export function MyPostsHubClient({
           ) : null}
 
           {hideChrome || (isForeign && (locked || showSkeleton)) ? null : (
-            // アルバムを出さないときは切りかえが1つだけになるので、タブの行ごと出さない
-            SHARED_ALBUMS_ENABLED ? <MyAlbumViewTabs value={tab} onChange={handleTab} /> : null
+            <MyAlbumViewTabs value={tab} onChange={handleTab} showAlbum={SHARED_ALBUMS_ENABLED} />
           )}
 
         </div>

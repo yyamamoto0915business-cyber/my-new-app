@@ -1,31 +1,36 @@
 "use client";
 
-import { BookImage, Grid3x3 } from "lucide-react";
+import { BookImage, Grid3x3, SquarePlay } from "lucide-react";
 import type { AlbumHubTab } from "@/lib/posts/my-album-view";
 import { cn } from "@/lib/utils";
 
 /**
- * 投稿／アルバムの切りかえ（2026-12-10〜）。インスタを参考に、アイコンだけ・下線で今の所を示す。
- * マップはあまり使われないので外した（アルバムの中の「地図」は残っている）。
+ * 投稿の切りかえ（2026-12-10〜）。インスタを参考に、アイコンだけ・下線で今の所を示す。
+ * 投稿・リール（動画だけ）。一緒に作るアルバムは SHARED_ALBUMS_ENABLED のときだけ。マップは外した。
  */
-const TABS: { id: AlbumHubTab; label: string; icon: typeof Grid3x3 }[] = [
+const ALL_TABS: { id: AlbumHubTab; label: string; icon: typeof Grid3x3 }[] = [
   { id: "posts", label: "投稿", icon: Grid3x3 },
+  { id: "reels", label: "リール", icon: SquarePlay },
   { id: "album", label: "アルバム", icon: BookImage },
 ];
 
 export function MyAlbumViewTabs({
   value,
   onChange,
+  showAlbum = false,
 }: {
   value: AlbumHubTab;
   onChange: (next: AlbumHubTab) => void;
+  showAlbum?: boolean;
 }) {
+  const tabs = ALL_TABS.filter((t) => t.id !== "album" || showAlbum);
   return (
     <nav
-      className="grid grid-cols-2 border-b border-[#e9ece8] bg-transparent"
-      aria-label="投稿とアルバムの切りかえ"
+      className="grid border-b border-[#e9ece8] bg-transparent"
+      style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
+      aria-label="投稿の切りかえ"
     >
-      {TABS.map((tab) => {
+      {tabs.map((tab) => {
         const Icon = tab.icon;
         const on = value === tab.id;
         return (
@@ -37,7 +42,7 @@ export function MyAlbumViewTabs({
             aria-current={on ? "page" : undefined}
             onClick={() => onChange(tab.id)}
             className={cn(
-              "relative flex h-11 items-center justify-center border-0 bg-transparent outline-none transition-colors focus:outline-none focus-visible:bg-[#f3f7f4]",
+              "relative flex h-11 items-center justify-center border-0 bg-transparent outline-none transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2f7d4e]/30",
               on ? "text-[#163828]" : "text-[#a3aaa5] hover:text-[#5f6d64]",
             )}
           >

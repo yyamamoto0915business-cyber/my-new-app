@@ -144,7 +144,7 @@ function ProfileContent() {
             ) : null}
 
             {/* 自分の投稿（前のマイアルバムの画面をそのままここに入れた。インスタのプロフィールと同じ形） */}
-            <div id="mypage-posts" className="mt-1.5 border-t border-[#eceee9] pt-[2px] max-[899px]:-mx-4 scroll-mt-[calc(var(--mg-mobile-top-header-h,52px)+env(safe-area-inset-top,0px)+8px)] min-[900px]:scroll-mt-[calc(var(--mg-pc-top-nav-h,52px)+12px)]">
+            <div id="mypage-posts" className="mt-1 max-[899px]:-mx-4 scroll-mt-[calc(var(--mg-mobile-top-header-h,52px)+env(safe-area-inset-top,0px)+8px)] min-[900px]:scroll-mt-[calc(var(--mg-pc-top-nav-h,52px)+12px)]">
               <Suspense fallback={null}>
                 <MyPostsHubClient embedded />
               </Suspense>
