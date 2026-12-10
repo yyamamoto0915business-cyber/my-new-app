@@ -5,7 +5,8 @@
 /** 認証必須のパスかどうか */
 function isAuthRequiredPath(path: string): boolean {
   if (path === "/profile" || path.startsWith("/profile/")) return true;
-  if (path.startsWith("/organizer")) return true;
+  // 主催者の画面（/organizer/…）だけ。公開の主催者ページ（/organizers/…）は誰でも見られる
+  if (path === "/organizer" || path.startsWith("/organizer/")) return true;
   if (path.startsWith("/event-requests")) return true;
   if (path.startsWith("/dm")) return true;
   if (path === "/points" || path.startsWith("/points/")) return true;
