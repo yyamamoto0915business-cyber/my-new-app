@@ -38,6 +38,7 @@ import { MyAlbumMediaGrid } from "./MyAlbumMediaGrid";
 import { MyAlbumMapPane } from "./MyAlbumMapPane";
 import { MySharedAlbumsPane } from "./MySharedAlbumsPane";
 import { MypageProfileHeader } from "@/components/profile/MypageProfileHeader";
+import { ProfileStoreLinks, ProfileStorePhotos, useProfileStores } from "@/components/profile/ProfileStores";
 import { PostsViewer } from "@/components/posts/PostsViewer";
 import { SHARED_ALBUMS_ENABLED } from "@/lib/posts/shared-albums-flag";
 import type { CommunityPost } from "@/lib/posts/mock-feed";
@@ -395,6 +396,9 @@ export function MyPostsHubClient({
     setAlbumDetailOpen(false);
   }, []);
 
+  // その人が出しているお店（主催者のアカウントのとき）。プロフィールに出し、投稿がまだなければ写真で埋める
+  const stores = useProfileStores(demoMode ? null : isForeign ? authorId : user?.id);
+
   const emptyMessage = isForeign
     ? "公開中の記録はまだありません"
     : status === "draft"
@@ -402,6 +406,23 @@ export function MyPostsHubClient({
       : "まだ投稿がありません";
 
   const gridOrEmpty = (posts: MyPostItem[]) => {
+    const hasStorePhotos = stores.some((st) => st.coverImageUrl || st.galleryImages.length > 0);
+    if (posts.length === 0 && status !== "draft" && hasStorePhotos) {
+      return (
+        <>
+          <ProfileStorePhotos stores={stores} />
+          {isForeign ? null : (
+            <div className="mg-album-empty mt-3">
+              <p>まだ投稿がありません</p>
+              <Link href="/posts/new" className="mg-album-empty__cta">
+                <Camera className="h-4 w-4" aria-hidden />
+                写真を追加する
+              </Link>
+            </div>
+          )}
+        </>
+      );
+    }
     if (posts.length === 0) {
       return (
         <div className="mg-album-empty">
@@ -620,6 +641,8 @@ export function MyPostsHubClient({
               />
             </div>
           ) : null}
+
+          {hideChrome || (isForeign && (locked || showSkeleton)) ? null : <ProfileStoreLinks stores={stores} />}
 
           {hideChrome || (isForeign && (locked || showSkeleton)) ? null : (
             <MyAlbumViewTabs value={tab} onChange={handleTab} showAlbum={SHARED_ALBUMS_ENABLED} />
