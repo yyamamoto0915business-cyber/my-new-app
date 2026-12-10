@@ -1,5 +1,6 @@
 "use client";
 
+import { StoreInquiryButton } from "@/components/stores/detail/StoreInquiryButton";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -474,27 +475,41 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                     Instagram
                   </a>
                 ) : null}
-                <button
-                  type="button"
-                  onClick={() => setFav((v) => !v)}
-                  aria-pressed={fav}
-                  aria-label={fav ? "お気に入り解除" : "お気に入りに追加"}
-                  className={cn("flex size-11 shrink-0 items-center justify-center rounded-[14px] border bg-white transition active:scale-[0.95]", fav ? "border-[#f0c4cf] text-[#d0567a]" : "border-[#dbe5dd] text-[#173f2c]")}
-                >
-                  <Heart className="size-[18px]" fill={fav ? "currentColor" : "none"} aria-hidden />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void share()}
-                  aria-label="このページを共有"
-                  className="flex size-11 shrink-0 items-center justify-center rounded-[14px] border border-[#dbe5dd] bg-white text-[#173f2c] transition active:scale-[0.95]"
-                >
-                  {copied ? <Check className="size-[18px] text-[#2f9a5a]" aria-hidden /> : <Share2 className="size-[18px]" aria-hidden />}
-                </button>
+                {/* ♡・共有・チャットは、ひとつにまとめた小さな帯（文字のボタンとの大きさのバランスをとる） */}
+                <div className="flex h-11 shrink-0 items-stretch overflow-hidden rounded-[14px] border border-[#dbe5dd] bg-white">
+                  {!preview && store.organizerId ? (
+                    <StoreInquiryButton
+                      organizerId={store.organizerId}
+                      storeName={store.name}
+                      isKitchen={store.kind === "kitchen_car"}
+                      iconOnly
+                      label={store.kind === "kitchen_car" ? "キッチンカーに問い合わせる" : "お店に問い合わせる"}
+                      className="flex w-10 items-center justify-center text-[#173f2c] transition active:bg-[#f3f9f5]"
+                    />
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => setFav((v) => !v)}
+                    aria-pressed={fav}
+                    aria-label={fav ? "お気に入り解除" : "お気に入りに追加"}
+                    className={cn("flex w-10 items-center justify-center transition active:bg-[#f3f9f5]", store.organizerId && !preview && "border-l border-[#e8eee9]", fav ? "text-[#d0567a]" : "text-[#173f2c]")}
+                  >
+                    <Heart className="size-[18px]" fill={fav ? "currentColor" : "none"} aria-hidden />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void share()}
+                    aria-label="このページを共有"
+                    className="flex w-10 items-center justify-center border-l border-[#e8eee9] text-[#173f2c] transition active:bg-[#f3f9f5]"
+                  >
+                    {copied ? <Check className="size-[18px] text-[#2f9a5a]" aria-hidden /> : <Share2 className="size-[18px]" aria-hidden />}
+                  </button>
+                </div>
               </div>
               </div>
             </div>
             {copied ? <p className="mt-1.5 text-right text-[12px] font-bold text-[#2f9a5a]">ページのURLをコピーしました</p> : null}
+
 
             {/* ── ひと目で分かる情報 ───────────── */}
             {facts.length > 0 ? (

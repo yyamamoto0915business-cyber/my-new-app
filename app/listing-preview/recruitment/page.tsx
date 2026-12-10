@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import type { VolunteerRoleWithEvent } from "@/lib/volunteer-utils";
 import { VendorRecruitHomepage } from "@/components/volunteer/detail/VendorRecruitHomepage";
-import { VolunteerDetailMobileView } from "@/components/volunteer/detail/VolunteerDetailMobileView";
 import { RECRUITMENT_PREVIEW_MESSAGE as PREVIEW_MESSAGE } from "@/lib/recruitment-preview";
 
 /**
@@ -41,30 +40,15 @@ export default function RecruitmentPreviewFrame() {
         }
       }}
     >
-      {role.vendor ? (
-        <VendorRecruitHomepage
-          role={{ ...role, vendor: role.vendor }}
-          locationValue={role.location}
-          applying={false}
-          applyError={null}
-          applySuccessMessage={null}
-          applicationStatus={null}
-          onApply={() => {}}
-        />
-      ) : (
-        <div className="min-h-screen-dvh bg-[#F5F8F5]">
-          <VolunteerDetailMobileView
-            role={role}
-            roleId={role.id}
-            locationValue={role.location}
-            applying={false}
-            applyError={null}
-            applySuccessMessage={null}
-            applicationStatus={null}
-            onApply={() => {}}
-          />
-        </div>
-      )}
+      <VendorRecruitHomepage
+        role={role}
+        locationValue={role.location}
+        applying={false}
+        applyError={null}
+        applySuccessMessage={null}
+        applicationStatus={null}
+        onApply={() => {}}
+      />
     </div>
   );
 }

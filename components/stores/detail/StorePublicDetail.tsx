@@ -1,5 +1,6 @@
 "use client";
 
+import { StoreInquiryButton } from "@/components/stores/detail/StoreInquiryButton";
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import {
@@ -14,7 +15,6 @@ import {
   MapPin,
   MapPinned,
   Megaphone,
-  MessageCircle,
   Phone,
   ShoppingBag,
   Store,
@@ -491,15 +491,7 @@ export function StorePublicDetail({
                   公式サイト
                 </a>
               ) : null}
-              <button
-                type="button"
-                className="sd-action sd-action--muted"
-                disabled
-                title="準備中"
-              >
-                <MessageCircle className="size-4" strokeWidth={2.2} aria-hidden />
-                問い合わせ
-              </button>
+              <StoreInquiryButton organizerId={store.organizerId} storeName={store.name} isKitchen={isKitchen} />
             </div>
 
             {!isKitchen && (store.seatsInfo || store.paymentMethods) ? (

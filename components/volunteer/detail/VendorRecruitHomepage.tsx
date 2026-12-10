@@ -4,12 +4,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
+  AlertTriangle,
   CalendarDays,
   Check,
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
   Clock,
+  HandHeart,
   Images,
   LayoutGrid,
   MapPin,
@@ -23,26 +25,26 @@ import {
   Store,
   Truck,
   UtensilsCrossed,
+  Users,
   Wallet,
   X,
   CreditCard,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { buildGoogleMapsUrl } from "@/lib/maps-url";
-import type { VolunteerRoleWithEvent } from "@/lib/volunteer-utils";
+import { getCategoryLabel, getDisplayBenefits, type VolunteerRoleWithEvent } from "@/lib/volunteer-utils";
 import { useConsultOrganizer } from "./use-consult-organizer";
 
 /**
- * 出店者募集（マルシェ・キッチンカーなど）の公開ページ。
+ * 出店者募集（マルシェ・キッチンカーなど）とボランティア募集の公開ページ。
  * お店・キッチンカーのページ（StoreHomepage）と同じ「1枚のホームページ」の作りにそろえる。
  * 上から：大きなカバー → 写真に重ねた募集のカード（ひと目で分かる4つ）→ 見出しの帯（ついてくる）
  * → 募集について・募集する出店・用意するもの・申し込みの流れ・注意事項・会場 → 最後のひと押し。
  */
 
-type Vendor = NonNullable<VolunteerRoleWithEvent["vendor"]>;
-
 type Props = {
-  role: VolunteerRoleWithEvent & { vendor: Vendor };
+  /** 出店者募集（vendor あり）もボランティア募集（vendor なし）も、このページで出す */
+  role: VolunteerRoleWithEvent;
   locationValue: string;
   applying: boolean;
   applyError: string | null;
@@ -100,10 +102,14 @@ export function VendorRecruitHomepage({
   applicationStatus,
   onApply,
 }: Props) {
-  const v = role.vendor;
+  const v = role.vendor ?? null;
+  const isVendor = v !== null;
+  const isEmergency = role.emergency?.isEmergency === true;
   /** 公開前の募集を主催者本人が見ている */
   const ownerPreview = role.ownerPreview ?? null;
-  const closed = v.deadlinePassed || Boolean(ownerPreview);
+  const closed = (v?.deadlinePassed ?? false) || Boolean(ownerPreview);
+  const deadlineText: string | null = v ? v.deadlineText : (role.emergency?.activeTo ?? null);
+  const slots = v?.slots ?? [];
   const [copied, setCopied] = useState(false);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [active, setActive] = useState<SectionId>("about");
@@ -125,10 +131,30 @@ export function VendorRecruitHomepage({
   }, [role.thumbnailUrl, role.galleryImages]);
   const cover = photos[0] ?? null;
 
-  const provided = splitItems(v.provided);
-  const bring = splitItems(v.bring);
-  const notes = (v.notes ?? "").split(/\n/).map((x) => x.trim()).filter(Boolean);
-  const slotsTotal = v.slots.reduce((a, s) => a + (Number(s.count) || 0), 0);
+  // ボランティア募集の「提供サポート」「参加条件」は、出店者募集の「会場で用意」「出店者が用意」の位置に出す
+  const volunteerBenefits = useMemo(() => (v ? [] : getDisplayBenefits(role).chips.map((c) => c.label)), [role, v]);
+  const volunteerConditions = useMemo(
+    () =>
+      v
+        ? []
+        : [
+            role.beginnerFriendly ? "初参加OK" : null,
+            role.oneDayOk ? "短時間OK" : null,
+            "動きやすい服装",
+            "18歳以上推奨",
+          ].filter((x): x is string => Boolean(x)),
+    [role, v],
+  );
+  const provided = v ? splitItems(v.provided) : volunteerBenefits;
+  const bring = v ? splitItems(v.bring) : volunteerConditions;
+  const notes = v
+    ? (v.notes ?? "").split(/\n/).map((x) => x.trim()).filter(Boolean)
+    : isEmergency
+      ? ["被災地の状況により、活動内容や時間が変更になる場合があります。安全確保を最優先に活動を行います。"]
+      : [];
+  const slotsTotal = slots.reduce((a, s) => a + (Number(s.count) || 0), 0);
+  const providedTitle = isVendor ? "会場で用意" : "提供サポート";
+  const bringTitle = isVendor ? "出店者が用意" : "参加条件";
   const hasPlace = locationValue && locationValue !== "場所は募集内容をご確認ください";
   const mapQuery =
     role.meetingLat != null && role.meetingLng != null
@@ -143,27 +169,27 @@ export function VendorRecruitHomepage({
   );
   const statusLabel =
     applicationStatus === "accepted" || applicationStatus === "confirmed"
-      ? "出店が決まりました"
+      ? isVendor ? "出店が決まりました" : "承認されました"
       : applicationStatus === "pending"
-        ? "申し込み済み（主催者が確認中）"
-        : "申し込み済み";
+        ? isVendor ? "申し込み済み（主催者が確認中）" : "応募済み（主催者が確認中）"
+        : isVendor ? "申し込み済み" : "応募済み";
   const applyLabel = applying
     ? "送信中…"
     : ownerPreview
       ? "公開すると申し込めます"
       : closed
         ? "しめきりました"
-        : "出店を申し込む";
+        : isVendor ? "出店を申し込む" : "この募集に応募する";
 
   const sections = useMemo(() => {
     const list: { id: SectionId; label: string }[] = [{ id: "about", label: "募集について" }];
-    if (v.slots.length > 0) list.push({ id: "slots", label: "募集する出店" });
-    if (provided.length > 0 || bring.length > 0) list.push({ id: "prepare", label: "用意するもの" });
-    list.push({ id: "flow", label: "申し込みの流れ" });
+    if (slots.length > 0) list.push({ id: "slots", label: "募集する出店" });
+    if (provided.length > 0 || bring.length > 0) list.push({ id: "prepare", label: isVendor ? "用意するもの" : "条件とサポート" });
+    list.push({ id: "flow", label: isVendor ? "申し込みの流れ" : "応募の流れ" });
     if (notes.length > 0) list.push({ id: "notes", label: "注意事項" });
     list.push({ id: "access", label: "会場" });
     return list;
-  }, [v.slots.length, provided.length, bring.length, notes.length]);
+  }, [slots.length, provided.length, bring.length, notes.length, isVendor]);
 
   // 見出しの帯：いま見ている場所を光らせる
   useEffect(() => {
@@ -241,23 +267,37 @@ export function VendorRecruitHomepage({
   }
 
   // ひと目で分かる情報
-  const feeMain = v.feeText ? v.feeText.replace(/（.*$/, "") : null;
-  const feeSub = v.feeText?.match(/（(.*)）$/)?.[1] ?? null;
-  const facts: { label: string; value: string; sub?: string | null; icon: React.ReactNode }[] = [
-    { label: "出店日時", value: role.dateTime, icon: <CalendarDays className="size-3.5" aria-hidden /> },
-    { label: "場所", value: locationValue, icon: <MapPin className="size-3.5" aria-hidden /> },
-    {
-      label: "区画",
-      value: slotsTotal > 0 ? `${slotsTotal}区画` : role.capacity ? `${role.capacity}店` : "—",
-      icon: <LayoutGrid className="size-3.5" aria-hidden />,
-    },
-    { label: "出店料", value: feeMain ?? "お問い合わせ", sub: feeSub, icon: <Wallet className="size-3.5" aria-hidden /> },
-  ];
+  const feeMain = v?.feeText ? v.feeText.replace(/（.*$/, "") : null;
+  const feeSub = v?.feeText?.match(/（(.*)）$/)?.[1] ?? null;
+  const dateLabel = isVendor ? "出店日時" : "日時";
+  const facts: { label: string; value: string; sub?: string | null; icon: React.ReactNode }[] = isVendor
+    ? [
+        { label: dateLabel, value: role.dateTime, icon: <CalendarDays className="size-3.5" aria-hidden /> },
+        { label: "場所", value: locationValue, icon: <MapPin className="size-3.5" aria-hidden /> },
+        {
+          label: "区画",
+          value: slotsTotal > 0 ? `${slotsTotal}区画` : role.capacity ? `${role.capacity}店` : "—",
+          icon: <LayoutGrid className="size-3.5" aria-hidden />,
+        },
+        { label: "出店料", value: feeMain ?? "お問い合わせ", sub: feeSub, icon: <Wallet className="size-3.5" aria-hidden /> },
+      ]
+    : [
+        { label: dateLabel, value: role.dateTime, icon: <CalendarDays className="size-3.5" aria-hidden /> },
+        { label: "場所", value: locationValue, icon: <MapPin className="size-3.5" aria-hidden /> },
+        { label: "募集人数", value: role.capacity ? `${role.capacity}名` : "—", icon: <Users className="size-3.5" aria-hidden /> },
+        { label: "参加費", value: "無料", icon: <Wallet className="size-3.5" aria-hidden /> },
+      ];
 
   // おすすめポイント（入力から自動で4つまで）
   const points: string[] = (() => {
     const out: string[] = [];
-    const all = `${role.description} ${v.notes ?? ""}`;
+    const all = `${role.description} ${v?.notes ?? ""}`;
+    if (!v) {
+      if (role.beginnerFriendly || /初めて|はじめて|初心者/.test(all)) out.push("はじめてでも歓迎");
+      if (role.oneDayOk) out.push("短時間・1日だけOK");
+      for (const label of volunteerBenefits) out.push(label);
+      return out.slice(0, 4);
+    }
     const visitors = all.match(/約?\s?[\d,]+\s?人/);
     if (visitors) out.push(`来場 ${visitors[0].replace(/\s/g, "")}`);
     if (/初めて|はじめて|初出店|初心者/.test(all)) out.push("はじめての出店も歓迎");
@@ -292,7 +332,7 @@ export function VendorRecruitHomepage({
           extra,
         )}
       >
-        <Store className="size-4" aria-hidden />
+        {isVendor ? <Store className="size-4" aria-hidden /> : <HandHeart className="size-4" aria-hidden />}
         {applyLabel}
       </button>
     );
@@ -320,7 +360,7 @@ export function VendorRecruitHomepage({
               <Image src={cover} alt="" fill priority sizes="(max-width: 1120px) 100vw, 1120px" className="object-cover" unoptimized />
             </button>
           ) : (
-            <MarketCover />
+            <MarketCover vendor={isVendor} />
           )}
           {photos.length > 1 ? (
             <button
@@ -341,7 +381,7 @@ export function VendorRecruitHomepage({
               <div className="min-w-0">
                 <p className="flex items-center gap-2 text-[11px] font-bold tracking-[0.24em] text-[#b0913f]">
                   <span className="h-px w-7 bg-gradient-to-r from-[#d9bc6e] to-transparent" aria-hidden />
-                  出店者募集
+                  {isVendor ? "出店者募集" : isEmergency ? "緊急ボランティア募集" : "ボランティア募集"}
                 </p>
                 <h1
                   className="mt-1 text-[23px] font-semibold leading-snug text-[#163828] [overflow-wrap:anywhere] [text-wrap:balance] [word-break:keep-all] tablet:text-[30px] min-[900px]:text-[34px]"
@@ -372,10 +412,20 @@ export function VendorRecruitHomepage({
                       募集中
                     </span>
                   )}
-                  {v.deadlineText ? (
+                  {isEmergency ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#fde8e8] px-2.5 py-1 text-[12px] font-bold text-[#c62828]">
+                      <AlertTriangle className="size-3.5" aria-hidden />
+                      緊急
+                    </span>
+                  ) : !isVendor ? (
+                    <span className="rounded-full bg-[#eef5f0] px-2.5 py-1 text-[12px] font-semibold text-[#1f6a42]">
+                      {getCategoryLabel(role.roleType)}
+                    </span>
+                  ) : null}
+                  {deadlineText ? (
                     <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#2f4a3b]">
                       <Clock className="size-3.5 shrink-0 text-[#b0913f]" aria-hidden />
-                      しめきり {v.deadlineText.replace(/ まで$/, "")}
+                      しめきり {deadlineText.replace(/ まで$/, "")}
                     </span>
                   ) : null}
                 </div>
@@ -509,11 +559,11 @@ export function VendorRecruitHomepage({
           </section>
 
           {/* 募集する出店 */}
-          {v.slots.length > 0 ? (
+          {slots.length > 0 ? (
             <section id="vr-slots" aria-labelledby="vr-slots-h" className="scroll-mt-[120px]">
               <SectionHead en="BOOTHS" title="募集する出店" id="vr-slots-h" />
               <ul className="divide-y divide-[#efe9d8] overflow-hidden rounded-[18px] border border-[#e6e1d2] bg-white tablet:hidden">
-                {v.slots.map((s) => {
+                {slots.map((s) => {
                   const Icon = slotIcon(s.name);
                   return (
                     <li key={s.name} className="flex items-center gap-3 px-4 py-2.5">
@@ -530,7 +580,7 @@ export function VendorRecruitHomepage({
                 })}
               </ul>
               <ul className="hidden grid-cols-3 gap-3 tablet:grid">
-                {v.slots.map((s) => {
+                {slots.map((s) => {
                   const Icon = slotIcon(s.name);
                   return (
                     <li
@@ -549,21 +599,21 @@ export function VendorRecruitHomepage({
                   );
                 })}
               </ul>
-              {v.feeText ? (
+              {v?.feeText ? (
                 <div className="mt-3 hidden items-center gap-3 rounded-[16px] border border-[#ecdcae] tablet:flex bg-gradient-to-br from-[#fffdf6] to-[#fbf3df] px-4 py-3">
                   <Wallet className="size-5 shrink-0 text-[#b0913f]" aria-hidden />
                   <p className="min-w-0 text-[13.5px] text-[#4f6157]">
                     <span className="mr-2 text-[11px] font-bold tracking-[0.12em] text-[#9a8550]">出店料</span>
-                    <span className="font-bold text-[#163828]">{v.feeText}</span>
+                    <span className="font-bold text-[#163828]">{v?.feeText}</span>
                   </p>
                 </div>
               ) : null}
-              {v.feeOnline ? (
+              {v?.feeOnline ? (
                 <p className="mt-2 flex items-start gap-1.5 text-[12.5px] leading-relaxed text-[#4f6157]">
                   <CreditCard className="mt-0.5 size-4 shrink-0 text-[#b0913f]" aria-hidden />
                   <span>
                     出店料は、出店が決まってからアプリでカード払いできます。
-                    {v.refundText ? <span className="text-[#7b877f]">（{v.refundText}）</span> : null}
+                    {v?.refundText ? <span className="text-[#7b877f]">（{v.refundText}）</span> : null}
                   </span>
                 </p>
               ) : null}
@@ -573,26 +623,26 @@ export function VendorRecruitHomepage({
           {/* 用意するもの */}
           {provided.length > 0 || bring.length > 0 ? (
             <section id="vr-prepare" aria-labelledby="vr-prepare-h" className="scroll-mt-[120px]">
-              <SectionHead en="PREPARE" title="用意するもの" id="vr-prepare-h" />
+              <SectionHead en="PREPARE" title={isVendor ? "用意するもの" : "条件とサポート"} id="vr-prepare-h" />
               <div className="space-y-3 rounded-[18px] border border-[#e6e1d2] bg-white px-4 py-3.5 tablet:hidden">
-                {provided.length > 0 ? <ChipGroup title="会場で用意" tone="gold" items={provided} /> : null}
-                {bring.length > 0 ? <ChipGroup title="出店者が用意" tone="green" items={bring} /> : null}
+                {provided.length > 0 ? <ChipGroup title={providedTitle} tone="gold" items={provided} /> : null}
+                {bring.length > 0 ? <ChipGroup title={bringTitle} tone="green" items={bring} /> : null}
               </div>
               <div className="hidden gap-3 tablet:grid tablet:grid-cols-2">
                 {provided.length > 0 ? (
-                  <ChecklistCard title="会場で用意するもの" tone="gold" items={provided} />
+                  <ChecklistCard title={isVendor ? "会場で用意するもの" : "提供サポート"} tone="gold" items={provided} />
                 ) : null}
-                {bring.length > 0 ? <ChecklistCard title="出店者が用意するもの" tone="green" items={bring} /> : null}
+                {bring.length > 0 ? <ChecklistCard title={isVendor ? "出店者が用意するもの" : "参加条件"} tone="green" items={bring} /> : null}
               </div>
             </section>
           ) : null}
 
           {/* 申し込みの流れ */}
           <section id="vr-flow" aria-labelledby="vr-flow-h" className="scroll-mt-[120px]">
-            <SectionHead en="FLOW" title="申し込みの流れ" id="vr-flow-h" />
+            <SectionHead en="FLOW" title={isVendor ? "申し込みの流れ" : "応募の流れ"} id="vr-flow-h" />
             <ol className="relative grid grid-cols-4 rounded-[18px] border border-[#e6e1d2] bg-white px-2 pb-3 pt-3.5 tablet:hidden">
               <span className="absolute left-[12.5%] right-[12.5%] top-[30px] h-px bg-[#d9cfae]" aria-hidden />
-              {["申し込む", "主催者が確認", "出店が決まる", "当日"].map((t, i) => (
+              {(isVendor ? ["申し込む", "主催者が確認", "出店が決まる", "当日"] : ["応募する", "主催者が確認", "参加が決まる", "当日"]).map((t, i) => (
                 <li key={t} className="relative flex flex-col items-center text-center">
                   <span className="flex size-8 items-center justify-center rounded-full bg-[#173f2c] text-[13px] font-bold text-[#e9d495] ring-4 ring-white" style={{ fontFamily: SERIF }}>
                     {i + 1}
@@ -602,16 +652,24 @@ export function VendorRecruitHomepage({
               ))}
             </ol>
             <p className="mt-2 text-[12.5px] leading-relaxed text-[#6b776f] tablet:hidden">
-              {v.deadlineText ? `しめきり（${v.deadlineText.replace(/ まで$/, "")}）のあとに主催者が決めて、` : "主催者が内容を見て決め、"}
+              {deadlineText ? `しめきり（${deadlineText.replace(/ まで$/, "")}）のあとに主催者が決めて、` : "主催者が内容を見て決め、"}
               アプリの通知とメッセージでお知らせします。
             </p>
             <ol className="hidden gap-3 tablet:grid tablet:grid-cols-4">
-              {[
-                { t: "申し込む", d: "このページから。屋号や売るものを入力します" },
-                { t: "主催者が確認", d: v.deadlineText ? `しめきり（${v.deadlineText.replace(/ まで$/, "")}）のあとに決まります` : "内容を見て出店をお願いする人を決めます" },
-                { t: "出店が決まる", d: "アプリの通知とメッセージでお知らせします" },
-                { t: "当日", d: "会場で受付をして、出店をはじめます" },
-              ].map((s, i) => (
+              {(isVendor
+                ? [
+                    { t: "申し込む", d: "このページから。屋号や売るものを入力します" },
+                    { t: "主催者が確認", d: deadlineText ? `しめきり（${deadlineText.replace(/ まで$/, "")}）のあとに決まります` : "内容を見て出店をお願いする人を決めます" },
+                    { t: "出店が決まる", d: "アプリの通知とメッセージでお知らせします" },
+                    { t: "当日", d: "会場で受付をして、出店をはじめます" },
+                  ]
+                : [
+                    { t: "応募する", d: "このページのボタンから、かんたんに応募できます" },
+                    { t: "主催者が確認", d: deadlineText ? `しめきり（${deadlineText.replace(/ まで$/, "")}）までに確認します` : "内容を見て、参加をお願いする人を決めます" },
+                    { t: "参加が決まる", d: "アプリの通知とメッセージでお知らせします" },
+                    { t: "当日", d: "集合場所に集まって、活動をはじめます" },
+                  ]
+              ).map((s, i) => (
                 <li key={s.t} className="relative flex gap-3 rounded-[18px] border border-[#e6e1d2] bg-white px-4 py-3.5 tablet:flex-col tablet:gap-2">
                   <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#173f2c] text-[13px] font-bold text-[#e9d495]" style={{ fontFamily: SERIF }}>
                     {i + 1}
@@ -654,7 +712,7 @@ export function VendorRecruitHomepage({
                 </p>
               )}
               <dl className="divide-y divide-[#eef1ec] px-5 py-2 text-[14px] tablet:px-6">
-                <InfoRow className="hidden tablet:flex" icon={<CalendarDays className="size-4" aria-hidden />} label="出店日時">{role.dateTime}</InfoRow>
+                <InfoRow className="hidden tablet:flex" icon={<CalendarDays className="size-4" aria-hidden />} label={dateLabel}>{role.dateTime}</InfoRow>
                 <InfoRow icon={<MapPin className="size-4" aria-hidden />} label="場所">
                   {locationValue}
                   {mapsUrl ? (
@@ -664,8 +722,8 @@ export function VendorRecruitHomepage({
                     </a>
                   ) : null}
                 </InfoRow>
-                {v.feeText ? <InfoRow className="hidden tablet:flex" icon={<Wallet className="size-4" aria-hidden />} label="出店料">{v.feeText}</InfoRow> : null}
-                {v.deadlineText ? <InfoRow className="hidden tablet:flex" icon={<Clock className="size-4" aria-hidden />} label="しめきり">{v.deadlineText}</InfoRow> : null}
+                {v?.feeText ? <InfoRow className="hidden tablet:flex" icon={<Wallet className="size-4" aria-hidden />} label="出店料">{v.feeText}</InfoRow> : null}
+                {deadlineText ? <InfoRow className="hidden tablet:flex" icon={<Clock className="size-4" aria-hidden />} label="しめきり">{deadlineText}</InfoRow> : null}
                 {role.event?.title ? (
                   <InfoRow icon={<Package className="size-4" aria-hidden />} label="イベント">
                     <Link href={`/events/${role.event.id}`} className="font-semibold text-[#1f5e3a] underline-offset-2 hover:underline">
@@ -716,7 +774,7 @@ export function VendorRecruitHomepage({
             <p className="mt-1.5 text-[20px] font-semibold leading-snug text-white [text-wrap:balance] [word-break:keep-all] tablet:text-[28px]" style={{ fontFamily: SERIF }}>
               {closed && !ownerPreview ? "この募集はしめきりました" : "いっしょに、まちを盛りあげませんか"}
             </p>
-            {v.deadlineText && !closed ? <p className="mt-2 text-[13px] text-white/80">しめきり：{v.deadlineText}</p> : null}
+            {deadlineText && !closed ? <p className="mt-2 text-[13px] text-white/80">しめきり：{deadlineText}</p> : null}
             <div className="mx-auto mt-4 flex max-w-[420px] gap-2 tablet:mt-6 tablet:gap-2.5">
               {hasApplied ? (
                 <p className="flex h-12 items-center justify-center gap-1.5 rounded-[14px] bg-white/15 text-[14px] font-bold text-white tablet:flex-1">
@@ -730,7 +788,7 @@ export function VendorRecruitHomepage({
                   disabled={applying || closed}
                   className="flex h-12 flex-[1.4] items-center justify-center gap-1.5 rounded-[14px] bg-[#f6ebc8] text-[14px] font-bold text-[#173f2c] shadow-[0_6px_18px_rgba(0,0,0,0.2)] disabled:opacity-60 tablet:flex-1"
                 >
-                  <Store className="size-4" aria-hidden />
+                  {isVendor ? <Store className="size-4" aria-hidden /> : <HandHeart className="size-4" aria-hidden />}
                   {applyLabel}
                 </button>
               )}
@@ -760,12 +818,12 @@ export function VendorRecruitHomepage({
       >
         <div className="flex items-center gap-2 rounded-[18px] border border-[#e6e1d2] bg-white/95 p-1.5 shadow-[0_8px_24px_rgba(22,56,40,0.16)] backdrop-blur-md">
           <span className="min-w-0 flex-1 truncate pl-2 text-[12px] font-bold text-[#2f4a3b]">
-            {v.deadlineText ? `しめきり ${v.deadlineText.replace(/ まで$/, "")}` : role.title}
+            {deadlineText ? `しめきり ${deadlineText.replace(/ まで$/, "")}` : role.title}
           </span>
           {hasApplied ? (
             <span className="flex h-10 items-center gap-1 rounded-[13px] bg-[#eaf4ed] px-3 text-[12.5px] font-bold text-[#1f6a42]">
               <Check className="size-4" aria-hidden />
-              申し込み済み
+              {isVendor ? "申し込み済み" : "応募済み"}
             </span>
           ) : (
             <button
@@ -790,7 +848,7 @@ export function VendorRecruitHomepage({
 }
 
 /** 写真がないときのカバー：深い緑に、屋台の屋根（ガーランド）と金の文字 */
-function MarketCover() {
+function MarketCover({ vendor }: { vendor: boolean }) {
   return (
     <div className="absolute inset-0 overflow-hidden bg-[radial-gradient(circle_at_25%_15%,rgba(246,235,200,0.22)_0,transparent_45%),linear-gradient(135deg,#245a3e,#0e2a1d)]">
       <svg className="absolute inset-x-0 top-0 h-[42%] w-full" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden>
@@ -803,8 +861,8 @@ function MarketCover() {
         })}
       </svg>
       <div className="absolute inset-x-0 bottom-[22%] flex flex-col items-center text-center">
-        <Store className="size-11 text-[#d9bc6e]/80" aria-hidden />
-        <p className="mt-2 text-[11px] font-bold tracking-[0.42em] text-[#e9d495]/80">MARCHÉ · VENDORS WANTED</p>
+        {vendor ? <Store className="size-11 text-[#d9bc6e]/80" aria-hidden /> : <HandHeart className="size-11 text-[#d9bc6e]/80" aria-hidden />}
+        <p className="mt-2 text-[11px] font-bold tracking-[0.42em] text-[#e9d495]/80">{vendor ? "MARCHÉ · VENDORS WANTED" : "VOLUNTEERS WANTED"}</p>
       </div>
     </div>
   );
