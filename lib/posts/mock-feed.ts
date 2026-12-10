@@ -24,6 +24,8 @@ export type CommunityPost = {
   /** 写真投稿の複数枚（1枚目は imageUrl と同じ） */
   galleryImages?: string[];
   authorId?: string | null;
+  /** 団体（主催者）として出した投稿の主催者 id。空なら個人の投稿 */
+  organizerId?: string | null;
   authorName: string;
   authorAvatarUrl: string | null;
   areaLabel: string;

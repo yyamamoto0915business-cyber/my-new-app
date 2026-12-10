@@ -62,13 +62,66 @@ export async function fetchAvatarUrlsByUserIds(
   return map;
 }
 
+/** 団体として出した投稿の顔（主催者の名前とプロフィール画像） */
+async function fetchOrganizerFacesByIds(
+  ids: Array<string | null | undefined>,
+): Promise<Map<string, AuthorFace>> {
+  const unique = [
+    ...new Set(ids.filter((id): id is string => Boolean(id && isUuid(id)))),
+  ];
+  const map = new Map<string, AuthorFace>();
+  if (unique.length === 0) return map;
+
+  const supabase = createAdminClient() ?? (await createClient());
+  if (!supabase) return map;
+
+  const [{ data: orgs, error }, { data: profiles }] = await Promise.all([
+    supabase.from("organizers").select("id, organization_name").in("id", unique),
+    supabase.from("organizer_profiles").select("organizer_id, avatar_url").in("organizer_id", unique),
+  ]);
+  if (error) {
+    console.error("fetchOrganizerFacesByIds:", error.message);
+    return map;
+  }
+  const avatarByOrg = new Map<string, string | null>();
+  for (const row of profiles ?? []) {
+    avatarByOrg.set(
+      row.organizer_id as string,
+      ((row.avatar_url as string | null) ?? "").trim() || null,
+    );
+  }
+  for (const row of orgs ?? []) {
+    map.set(row.id as string, {
+      avatarUrl: avatarByOrg.get(row.id as string) ?? null,
+      displayName: ((row.organization_name as string | null) ?? "").trim() || null,
+    });
+  }
+  return map;
+}
+
 export async function withAuthorAvatars<
-  T extends { author_id: string | null; author_display_name?: string },
+  T extends {
+    author_id: string | null;
+    author_display_name?: string;
+    organizer_id?: string | null;
+  },
 >(rows: T[]): Promise<Array<T & { author_avatar_url: string | null }>> {
-  const faces = await fetchAuthorFacesByUserIds(
-    rows.map((row) => row.author_id),
-  );
+  const [faces, orgFaces] = await Promise.all([
+    fetchAuthorFacesByUserIds(rows.map((row) => row.author_id)),
+    fetchOrganizerFacesByIds(rows.map((row) => row.organizer_id)),
+  ]);
   return rows.map((row) => {
+    // 団体として出した投稿は、書いた人ではなく主催者の名前・画像で見せる
+    const orgFace = row.organizer_id ? orgFaces.get(row.organizer_id) : undefined;
+    if (orgFace) {
+      return {
+        ...row,
+        author_avatar_url: orgFace.avatarUrl,
+        ...("author_display_name" in row && orgFace.displayName
+          ? { author_display_name: orgFace.displayName }
+          : {}),
+      };
+    }
     const face = row.author_id ? faces.get(row.author_id) : undefined;
     const displayName = face?.displayName;
     return {
@@ -82,7 +135,7 @@ export async function withAuthorAvatars<
 }
 
 export async function withAuthorAvatar<
-  T extends { author_id: string | null },
+  T extends { author_id: string | null; organizer_id?: string | null },
 >(row: T): Promise<T & { author_avatar_url: string | null }> {
   const [hydrated] = await withAuthorAvatars([row]);
   return hydrated;

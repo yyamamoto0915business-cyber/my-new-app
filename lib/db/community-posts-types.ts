@@ -26,7 +26,9 @@ export type DbCommunityPost = {
   visited_from: string | null;
   /** 行った日（終了）。日帰り・未指定は null */
   visited_to: string | null;
-  /** profiles から付与。DB カラムではない */
+  /** 団体として出した投稿の主催者（00147）。空なら個人の投稿 */
+  organizer_id?: string | null;
+  /** profiles（団体の投稿は主催者）から付与。DB カラムではない */
   author_avatar_url?: string | null;
 };
 
@@ -50,4 +52,6 @@ export type CreateCommunityPostInput = {
   relatedSiteName?: string;
   visitedFrom?: string | null;
   visitedTo?: string | null;
+  /** 団体として出すとき、その主催者の id（00147）。権限の確認は呼ぶ側（API）で済ませておく */
+  organizerId?: string | null;
 };

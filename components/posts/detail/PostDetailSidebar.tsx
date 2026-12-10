@@ -112,7 +112,12 @@ function RelatedPlaceCard({ post }: { post: CommunityPost }) {
 
 export function PostDetailSidebar({ post, variant = "desktop" }: Props) {
   const isMobile = variant !== "desktop";
-  const albumHref = post.authorId ? `/users/${post.authorId}/album` : null;
+  // 団体として出した投稿は、書いた人ではなく主催者の公開ページへ
+  const albumHref = post.organizerId
+    ? `/organizers/${post.organizerId}`
+    : post.authorId
+      ? `/users/${post.authorId}/album`
+      : null;
   const relatedCard = <RelatedPlaceCard post={post} />;
 
   if (isMobile) {
@@ -152,7 +157,7 @@ export function PostDetailSidebar({ post, variant = "desktop" }: Props) {
             ) : (
               <p className="posts-author-card__name">{post.authorName}</p>
             )}
-            <AuthorFollowButton authorId={post.authorId} />
+            <AuthorFollowButton authorId={post.organizerId ? null : post.authorId} />
           </div>
         </div>
       </section>

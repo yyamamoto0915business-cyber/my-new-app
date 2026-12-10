@@ -268,7 +268,8 @@
 .slideMedia video {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  /* リール動画（縦長）も、切らずに全体を見せる（余った所は黒） */
+  object-fit: contain;
 }
 
 .slideGallery {

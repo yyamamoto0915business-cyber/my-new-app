@@ -82,6 +82,7 @@ export function mapDbCommunityPostToView(row: DbCommunityPost): CommunityPost {
     galleryImages: allImages.length > 1 ? allImages : undefined,
     durationSec: row.duration_sec,
     authorId: row.author_id,
+    organizerId: row.organizer_id ?? null,
     authorName: row.author_display_name,
     authorAvatarUrl: row.author_avatar_url ?? null,
     areaLabel: row.area_label,

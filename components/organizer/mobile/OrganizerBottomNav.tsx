@@ -49,6 +49,8 @@ export function OrganizerBottomNav() {
     // ボランティア募集の作成・編集も、下の「戻る・下書き・次へ」の帯だけにする
     pathname === "/organizer/recruitments/new" ||
     pathname === "/organizer/stores/new" ||
+    // みんなの投稿を団体として作る：下の「次へ・投稿する」の帯だけにする
+    pathname === "/organizer/posts/new" ||
     pathname === "/organizer/kitchen-cars/new" ||
     // お店・キッチンカーの管理（編集）も、下の「保存する」の帯を使うので隠す
     /^\/organizer\/(stores|kitchen-cars)\/[^/]+\/?$/.test(pathname);

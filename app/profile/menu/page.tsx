@@ -9,22 +9,42 @@ import {
   HelpCircle,
   Lock,
   LogOut,
+  ShieldCheck,
   UserRound,
+  type LucideIcon,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { resetMypageSummaryPrefetch } from "@/lib/prefetch-mypage-summary";
-import { MypageMobileFooterLinks } from "@/components/profile/mypage-mobile-footer-links";
 
-const MG_GREEN = "#2F8F57";
-const MG_GREEN_SOFT = "#EAF6EF";
-const CARD_SHADOW = "0 2px 12px rgba(0,0,0,.06), 0 1px 3px rgba(0,0,0,.04)";
+const CARD_SHADOW = "0 4px 20px rgba(47,107,79,.07), 0 1px 3px rgba(0,0,0,.04)";
 
-const ROWS = [
-  { href: "/profile/edit", icon: UserRound, title: "プロフィール設定" },
-  { href: "/profile/volunteer", icon: HandHeart, title: "ボランティア応募履歴" },
-  { href: "/profile/privacy", icon: Lock, title: "公開 / 非公開" },
-  { href: "/profile/account", icon: UserRound, title: "アカウント・削除" },
-  { href: "/contact", icon: HelpCircle, title: "ヘルプ・お問い合わせ" },
+type Row = { href: string; icon: LucideIcon; title: string; sub: string };
+type Group = { label: string; rows: Row[] };
+
+const GROUPS: Group[] = [
+  {
+    label: "アカウント",
+    rows: [
+      { href: "/profile/edit", icon: UserRound, title: "プロフィール設定", sub: "名前・アイコン・自己紹介" },
+      { href: "/profile/privacy", icon: Lock, title: "公開 / 非公開", sub: "見せる範囲を選ぶ" },
+      { href: "/profile/account", icon: ShieldCheck, title: "アカウント・削除", sub: "メール・パスワード・退会" },
+    ],
+  },
+  {
+    label: "活動",
+    rows: [{ href: "/profile/volunteer", icon: HandHeart, title: "ボランティア応募履歴", sub: "応募したイベントを見る" }],
+  },
+  {
+    label: "サポート",
+    rows: [{ href: "/contact", icon: HelpCircle, title: "ヘルプ・お問い合わせ", sub: "困ったときはこちら" }],
+  },
+];
+
+const FOOTER_LINKS = [
+  { href: "/terms", label: "利用規約" },
+  { href: "/privacy", label: "プライバシーポリシー" },
+  { href: "/commerce", label: "特定商取引法に基づく表記" },
+  { href: "/contact", label: "お問い合わせ" },
 ] as const;
 
 /**
@@ -42,50 +62,65 @@ export default function ProfileMenuPage() {
   };
 
   return (
-    <div className="mg-mypage-mobile-white mx-auto flex w-full max-w-screen-sm flex-col gap-3 px-4 pt-2 pb-6 min-[900px]:max-w-[560px] min-[900px]:pt-6">
-      <div className="flex items-center gap-1">
+    <div className="mg-mypage-mobile-white mx-auto flex w-full max-w-screen-sm flex-col gap-5 px-4 pt-2 pb-8 min-[900px]:max-w-[560px] min-[900px]:pt-6">
+      <div>
         <Link
           href="/profile"
-          className="-ml-2 flex h-9 items-center gap-0.5 rounded-full px-2 text-[13px] font-semibold text-[#2f6b4f] active:bg-[#eef6f2]"
+          className="-ml-2 inline-flex h-9 items-center gap-0.5 rounded-full px-2 text-[13px] font-semibold text-[#2f6b4f] active:bg-[#eef6f2]"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden />
           マイページ
         </Link>
+        <h1 className="mt-1 px-1 text-[22px] font-bold tracking-tight text-[#18181a]">設定・サポート</h1>
+        <p className="mt-0.5 px-1 text-[12px] text-[#8a877e]">アカウントや公開範囲をととのえます</p>
       </div>
-      <h1 className="px-1 text-[17px] font-bold text-[#18181a]">設定・サポート</h1>
 
-      <section
-        className="overflow-hidden rounded-[14px] border border-[#e8e6e0] bg-white"
-        style={{ boxShadow: CARD_SHADOW }}
-      >
-        {ROWS.map(({ href, icon: Icon, title }) => (
-          <Link
-            key={href}
-            href={href}
-            className="flex min-h-[52px] items-center gap-3 border-b border-[#eceae3] px-4 py-2.5 transition-colors last:border-b-0 hover:bg-[#fafaf8]"
+      {GROUPS.map((group) => (
+        <section key={group.label}>
+          <h2 className="mb-1.5 px-2 text-[11px] font-bold tracking-[0.12em] text-[#8a9a90]">{group.label}</h2>
+          <div
+            className="overflow-hidden rounded-[18px] border border-[#e6ece8] bg-white"
+            style={{ boxShadow: CARD_SHADOW }}
           >
-            <div
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-              style={{ backgroundColor: MG_GREEN_SOFT, color: MG_GREEN }}
-            >
-              <Icon className="h-4 w-4" />
-            </div>
-            <div className="min-w-0 flex-1 text-[14px] font-medium text-[#18181a]">{title}</div>
-            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#c5c2ba]" aria-hidden />
+            {group.rows.map(({ href, icon: Icon, title, sub }) => (
+              <Link
+                key={href}
+                href={href}
+                className="flex min-h-[60px] items-center gap-3.5 border-b border-[#eef1ee] px-4 py-3 transition-colors last:border-b-0 active:bg-[#f3f8f5] min-[900px]:hover:bg-[#f7faf8]"
+              >
+                <div
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] text-white"
+                  style={{ background: "linear-gradient(135deg, #5DBB86 0%, #2F8F57 100%)", boxShadow: "0 2px 6px rgba(47,143,87,.28)" }}
+                >
+                  <Icon className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[14.5px] font-semibold text-[#18181a]">{title}</div>
+                  <div className="mt-0.5 truncate text-[11.5px] text-[#8a877e]">{sub}</div>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-[#c5ccc7]" aria-hidden />
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      <button
+        type="button"
+        onClick={handleLogout}
+        className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#f1d4d4] bg-white text-[14px] font-semibold text-[#C53030] transition-colors active:bg-[#fff5f5]"
+      >
+        <LogOut className="h-4 w-4" aria-hidden />
+        ログアウト
+      </button>
+
+      <nav aria-label="フッターナビゲーション" className="flex flex-wrap justify-center gap-x-4 gap-y-1.5 px-2 pt-1">
+        {FOOTER_LINKS.map((l) => (
+          <Link key={l.href + l.label} href={l.href} className="text-[11.5px] text-[#8a9a90] underline-offset-2 hover:underline">
+            {l.label}
           </Link>
         ))}
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="flex w-full cursor-pointer items-center justify-center gap-1.5 border-t border-[#eceae3] px-4 py-3 text-[13px] font-semibold"
-          style={{ color: "#C53030", backgroundColor: "#FFF5F5" }}
-        >
-          <LogOut className="h-3.5 w-3.5" aria-hidden />
-          ログアウト
-        </button>
-      </section>
-
-      <MypageMobileFooterLinks />
+      </nav>
     </div>
   );
 }

@@ -34,7 +34,7 @@ type Props = {
 };
 
 /** 写真枠の縦横比の範囲（インスタと同じ：縦長 4:5 〜 横長 1.91:1） */
-const MIN_RATIO = 4 / 5;
+const MIN_RATIO = 9 / 16;
 const MAX_RATIO = 1.91;
 /** 本文がこれより長いときは「続きを読む」で開く */
 const BODY_PREVIEW_CHARS = 90;
@@ -151,7 +151,12 @@ export function MobilePostDetailView({ post, viewer }: Props) {
     Boolean(post.likedByMe),
     post.likeCount,
   );
-  const albumHref = post.authorId ? `/users/${post.authorId}/album` : null;
+  // 団体として出した投稿は、書いた人ではなく主催者の公開ページへ
+  const albumHref = post.organizerId
+    ? `/organizers/${post.organizerId}`
+    : post.authorId
+      ? `/users/${post.authorId}/album`
+      : null;
   const longBody = post.body.length > BODY_PREVIEW_CHARS;
 
   const handleBack = useCallback(() => {
@@ -234,7 +239,7 @@ export function MobilePostDetailView({ post, viewer }: Props) {
               </Link>
             ) : null}
           </div>
-          <AuthorFollowButton authorId={post.authorId} compact ghost />
+          <AuthorFollowButton authorId={post.organizerId ? null : post.authorId} compact ghost />
           <ModerationMenu
             targetType="post"
             targetId={post.id}

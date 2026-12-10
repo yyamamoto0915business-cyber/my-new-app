@@ -32,6 +32,7 @@ export function PostsFeedCard({ post, index = 0 }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [saved, setSaved] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [videoRatio, setVideoRatio] = useState(4 / 3);
   const [photoIndex, setPhotoIndex] = useState(0);
   const [imgSrc, setImgSrc] = useState(post.imageUrl);
   const badgeColor = POST_CATEGORY_COLORS[post.category];
@@ -46,6 +47,8 @@ export function PostsFeedCard({ post, index = 0 }: Props) {
     const el = videoRef.current;
     if (!el) return;
     if (el.paused) {
+      // 再生ボタンを押したときは音も出す（押した操作の中なので、iPhone でも鳴る）
+      el.muted = false;
       await el.play();
       setPlaying(true);
     } else {
@@ -82,6 +85,12 @@ export function PostsFeedCard({ post, index = 0 }: Props) {
               preload="metadata"
               loop
               muted
+              style={{ aspectRatio: String(videoRatio) }}
+              onLoadedMetadata={(e) => {
+                // 縦長のリール動画は、4:3 に切らず、できるだけ縦長のまま見せる（3:4 まで）
+                const { videoWidth: w, videoHeight: h } = e.currentTarget;
+                if (w && h) setVideoRatio(Math.min(4 / 3, Math.max(3 / 4, w / h)));
+              }}
               onPlay={() => setPlaying(true)}
               onPause={() => setPlaying(false)}
               onEnded={() => setPlaying(false)}
@@ -173,8 +182,13 @@ export function PostsFeedCard({ post, index = 0 }: Props) {
             <AuthorAvatar name={post.authorName} src={post.authorAvatarUrl} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[11px] font-medium text-[#2a2218]">
-              {post.authorName}
+            <p className="flex items-center gap-1 text-[11px] font-medium text-[#2a2218]">
+              <span className="truncate">{post.authorName}</span>
+              {post.organizerId ? (
+                <span className="shrink-0 rounded-full bg-[#f6e3ab] px-1.5 text-[9px] font-bold leading-[14px] text-[#8a6a1c]">
+                  主催者
+                </span>
+              ) : null}
             </p>
             <p className="text-[10px] text-[#9a9088]">{post.postedAtLabel}</p>
             {post.visitedLabel ? (

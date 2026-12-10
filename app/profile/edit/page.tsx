@@ -5,15 +5,13 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useSupabaseUser } from "@/hooks/use-supabase-user";
+import { PREFECTURES, REGIONS } from "@/lib/prefectures";
 
 type ProfileTab = "participant" | "organizer";
 
 /** スマホ用の入力欄。16px 未満だと iPhone がタップ時に拡大してしまう */
 const M_INP =
   "w-full px-[14px] py-[12px] rounded-[12px] border border-[#DEDAD2] bg-[#F5F4EF] text-[16px] text-[#18181a] outline-none placeholder:text-[#b5b2ac] disabled:text-[#8c8a84] disabled:cursor-not-allowed focus:border-[#1f5e3a] focus:bg-white transition-[border-color,background]";
-
-const M_CHIP =
-  "inline-flex items-center justify-center gap-[5px] rounded-full border border-[#DEDAD2] bg-white px-4 py-[9px] text-[13px] font-[500] text-[#18181a] active:bg-[#F5F4EF]";
 
 const INP_PC =
   "w-full rounded-[8px] border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-[12px] text-[#18181a] outline-none placeholder:text-[#A0AEC0] disabled:cursor-not-allowed disabled:bg-[#F7FAFC] disabled:text-[#8c8a84] focus:border-[#2B3A6B] focus:shadow-[0_0_0_2px_rgba(43,58,107,.08)] transition-[border-color,box-shadow]";
@@ -130,6 +128,136 @@ function MToggle({ checked, onChange, label }: { checked: boolean; onChange: (v:
 }
 function MField({ children }: { children: React.ReactNode }) {
   return <div className="mb-[12px] last:mb-0">{children}</div>;
+}
+
+/** Instagram 風：左に項目名・右に入力欄が並ぶフラットな行 */
+function IgRow({ label, children, top }: { label: string; children: React.ReactNode; top?: boolean }) {
+  return (
+    <div className="flex items-start pl-4">
+      <div className={["w-[104px] shrink-0 text-[15px] text-[#18181a]", top ? "pt-[14px]" : "pt-[14px]"].join(" ")}>{label}</div>
+      <div className="min-w-0 flex-1 border-b border-[#ECEAE4] pr-4">{children}</div>
+    </div>
+  );
+}
+const IG_INP =
+  "block w-full bg-transparent py-[14px] text-[16px] leading-[1.4] text-[#18181a] outline-none placeholder:text-[#b5b2ac]";
+/** 都道府県の選択肢。前に自由入力で入れた値（例：東京都渋谷区）も、消えないよう残す */
+function RegionOptions({ value }: { value: string }) {
+  const extra = value && !(PREFECTURES as readonly string[]).includes(value) ? value : null;
+  return (
+    <>
+      <option value="">選択してください</option>
+      {extra ? <option value={extra}>{extra}</option> : null}
+      {PREFECTURES.map((pref) => (
+        <option key={pref} value={pref}>{pref}</option>
+      ))}
+    </>
+  );
+}
+
+/** スマホ用の都道府県えらび：下から出るシートに、地域ごとの大きなボタンを並べて1タップで選ぶ */
+function RegionSheetField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const extra = value && !(PREFECTURES as readonly string[]).includes(value) ? value : null;
+
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, [open]);
+
+  const pick = (v: string) => { onChange(v); setOpen(false); };
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={[IG_INP, "flex cursor-pointer items-center justify-between text-left", value ? "" : "!text-[#b5b2ac]"].join(" ")}
+        aria-haspopup="dialog"
+        aria-label="地域（都道府県）を選ぶ"
+      >
+        <span className="truncate">{value || "選択してください"}</span>
+        <svg className="shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b5b2ac" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </button>
+
+      {open ? (
+        <div className="fixed inset-0 z-[200] flex flex-col justify-end" role="dialog" aria-modal="true" aria-label="地域を選ぶ">
+          <button type="button" className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} aria-label="閉じる" />
+          <div className="relative mx-auto flex max-h-[82dvh] w-full max-w-[600px] flex-col rounded-t-[20px] bg-white shadow-[0_-8px_30px_rgba(0,0,0,.18)]">
+            <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-[#DEDAD2]" aria-hidden />
+            <div className="flex shrink-0 items-center justify-between px-4 pb-2 pt-2">
+              <div className="text-[16px] font-[700] text-[#18181a]">地域を選ぶ</div>
+              <button type="button" onClick={() => setOpen(false)} className="px-2 py-1 text-[14px] font-[600] text-[#8c8a84]">
+                閉じる
+              </button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(20px,env(safe-area-inset-bottom,0px))]">
+              {extra ? (
+                <div className="mb-3">
+                  <div className="mb-1.5 text-[12px] font-[700] text-[#8a9a90]">いまの入力</div>
+                  <button
+                    type="button"
+                    onClick={() => pick(extra)}
+                    className="min-h-[46px] w-full rounded-[12px] border border-[#2F8F57] bg-[#EAF6EF] px-3 text-left text-[14px] font-[600] text-[#1f5e3a]"
+                  >
+                    {extra}
+                  </button>
+                </div>
+              ) : null}
+              {REGIONS.map((r) => (
+                <div key={r.id} className="mb-3">
+                  <div className="mb-1.5 text-[12px] font-[700] text-[#8a9a90]">{r.label}</div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {r.prefectures.map((pref) => {
+                      const on = pref === value;
+                      return (
+                        <button
+                          key={pref}
+                          type="button"
+                          onClick={() => pick(pref)}
+                          aria-pressed={on}
+                          className={[
+                            "min-h-[46px] rounded-[12px] border px-1 text-[14px] transition-colors",
+                            on
+                              ? "border-[#2F8F57] bg-[#2F8F57] font-[700] text-white"
+                              : "border-[#DEDAD2] bg-[#FAFAF8] font-[500] text-[#18181a] active:bg-[#EAF6EF]",
+                          ].join(" ")}
+                        >
+                          {pref}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+              {value ? (
+                <button
+                  type="button"
+                  onClick={() => pick("")}
+                  className="mt-1 w-full rounded-[12px] border border-[#DEDAD2] py-3 text-[14px] font-[600] text-[#8c8a84] active:bg-[#F5F4EF]"
+                >
+                  未設定にする
+                </button>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+function IgSection({ title, note }: { title: string; note?: string }) {
+  return (
+    <div className="border-t-[8px] border-[#F5F4EF] px-4 pb-1 pt-4">
+      <div className="text-[15px] font-bold text-[#18181a]">{title}</div>
+      {note ? <p className="mt-1 text-[12px] leading-[1.6] text-[#8c8a84]">{note}</p> : null}
+    </div>
+  );
 }
 
 function AvatarImg({ url, size, rounded = "full", initials = "?" }: {
@@ -703,8 +831,6 @@ function ProfileEditPageInner() {
     </div>
   );
 
-  const mobileSaveDisabled = tab === "participant" ? pSaving : oSaving;
-
   return (
     <div className="mg-profile-mobile-page flex min-h-0 w-full flex-1 flex-col bg-[#EDECE7] max-[899px]:h-dvh max-[899px]:max-h-dvh max-[899px]:overflow-hidden min-[900px]:mx-0 min-[900px]:mt-0 min-[900px]:h-full min-[900px]:max-h-[calc(100dvh-var(--mg-pc-top-nav-h,52px))] min-[900px]:w-full min-[900px]:overflow-hidden">
       {/* Hidden file inputs */}
@@ -717,26 +843,37 @@ function ProfileEditPageInner() {
       {/* ══ MOBILE — 1ページで全部編集でき、下の「保存する」1つで保存する ══ */}
       {/* タブレット縦（640〜899px）では横に伸ばさず、真ん中に 600px の幅でまとめる */}
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden min-[640px]:mx-auto min-[640px]:w-full min-[640px]:max-w-[600px] min-[640px]:border-x min-[640px]:border-[#DEDAD2] min-[640px]:bg-white min-[900px]:hidden">
-        {/* Header（グローバル MobileTopHeader 非表示のため safe-area をここで確保） */}
-        <div className="flex shrink-0 items-center gap-2 border-b border-[#DEDAD2] bg-white px-3 pb-2 pt-[max(8px,env(safe-area-inset-top,0px))]">
+        {/* Header（グローバル MobileTopHeader 非表示のため safe-area をここで確保）。Instagram と同じく、真ん中にタイトル・右上に「完了」 */}
+        <div className="grid shrink-0 grid-cols-[72px_1fr_72px] items-center border-b border-[#ECEAE4] bg-white px-3 pb-2 pt-[max(8px,env(safe-area-inset-top,0px))]">
           <button
             type="button"
             onClick={goBackOrSkip}
-            className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-[#DEDAD2] bg-[#F5F4EF]"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-[0_1px_6px_rgba(0,0,0,.12)] active:bg-[#F5F4EF]"
             aria-label={fromSignup ? "あとで整える" : "戻る"}
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#555" strokeWidth="2.5" strokeLinecap="round">
-              <line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" />
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#18181a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="15 18 9 12 15 6" />
             </svg>
           </button>
-          <div className="min-w-0 flex-1 truncate text-[15px] font-[600]">
+          <div className="truncate text-center text-[16px] font-[700] text-[#18181a]">
             {fromSignup ? "プロフィールを登録" : "プロフィールを編集"}
           </div>
-          {fromSignup ? (
-            <button type="button" onClick={goBackOrSkip} className="flex-shrink-0 px-2 py-2 text-[12px] font-[500] text-[#8c8a84]">
-              あとで
-            </button>
-          ) : null}
+          <div className="flex justify-end">
+            {tab === "participant" ? (
+              <button
+                type="button"
+                onClick={saveParticipant}
+                disabled={pSaving}
+                className="px-2 py-2 text-[15px] font-[700] text-[#2F8F57] disabled:opacity-50"
+              >
+                {pSaving ? "保存中…" : pSuccess ? "保存しました" : "完了"}
+              </button>
+            ) : fromSignup ? (
+              <button type="button" onClick={goBackOrSkip} className="px-2 py-2 text-[12px] font-[500] text-[#8c8a84]">
+                あとで
+              </button>
+            ) : null}
+          </div>
         </div>
 
         {fromSignup ? (
@@ -745,70 +882,65 @@ function ProfileEditPageInner() {
           </p>
         ) : null}
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4 pt-3">
+        <div className={["min-h-0 flex-1 overflow-y-auto overscroll-contain", tab === "participant" ? "bg-white" : "px-3 pb-4 pt-3"].join(" ")}>
           {tab === "participant" ? (
             <>
-              {/* アイコンと名前：写真は左、変えるボタンは右（縦を詰める） */}
-              <MCard>
-                <div className="flex items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={() => pFileRef.current?.click()}
-                    className="relative shrink-0 rounded-full border-[3px] border-white shadow-[0_2px_10px_rgba(0,0,0,.12)]"
-                    aria-label="アイコンの写真を変える"
-                  >
-                    <AvatarImg url={pAvatarUrl} size={76} initials={initials} />
-                    <span className="absolute -bottom-0.5 -right-0.5 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-[#1f5e3a] text-white">
-                      <CamIco />
-                    </span>
-                  </button>
-                  <div className="flex min-w-0 flex-1 flex-col gap-2">
-                    <button type="button" onClick={() => pFileRef.current?.click()} className={M_CHIP + " justify-center"}>
-                      <UploadIco /> 写真を選ぶ
-                    </button>
-                    <button type="button" onClick={() => pCamRef.current?.click()} className={M_CHIP + " justify-center"}>
-                      <CamIco /> 撮影する
-                    </button>
+              {pError ? (
+                <p className="px-4 pb-1 pt-3 text-center text-[12px] text-red-600" role="alert">{pError}</p>
+              ) : null}
+
+              {/* アイコン：真ん中に大きく、下に青（緑）のリンク */}
+              <div className="flex flex-col items-center px-4 pb-5 pt-5">
+                <button
+                  type="button"
+                  onClick={() => pFileRef.current?.click()}
+                  className="rounded-full"
+                  aria-label="アイコンの写真を変える"
+                >
+                  <AvatarImg url={pAvatarUrl} size={92} initials={initials} />
+                </button>
+                <div className="mt-3 flex items-center gap-2 text-[14px] font-[600] text-[#2F8F57]">
+                  <button type="button" onClick={() => pFileRef.current?.click()}>写真を編集</button>
+                  <span className="text-[#c5c2ba]" aria-hidden>・</span>
+                  <button type="button" onClick={() => pCamRef.current?.click()}>撮影する</button>
+                </div>
+              </div>
+
+              <div className="border-t border-[#ECEAE4]">
+                <IgRow label="名前">
+                  <input type="text" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="例: 山田 太郎" className={IG_INP} autoComplete="nickname" enterKeyHint="next" />
+                </IgRow>
+                <IgRow label="自己紹介">
+                  <textarea value={bio} onChange={(e) => setBio(e.target.value)} placeholder="好きなこと、よく行く場所など" rows={4} maxLength={300} className={IG_INP + " resize-none leading-[1.6]"} />
+                  <div className="-mt-1 pb-2 text-right text-[11px] text-[#b5b2ac]">{bio.length} / 300</div>
+                </IgRow>
+                <IgRow label="地域">
+                  <RegionSheetField value={region} onChange={setRegion} />
+                </IgRow>
+              </div>
+              <p className="px-4 pb-4 pt-2 text-[12px] leading-[1.6] text-[#8c8a84]">
+                名前は、投稿やイベントの申し込みで表示されます。地域はマイページのプロフィールに表示されます。
+              </p>
+
+              <IgSection
+                title="連絡先"
+                note="プロフィールには表示されません。電話番号は、ボランティアの応募のときに自動で入ります。"
+              />
+              <div>
+                <IgRow label="メール">
+                  <div className="py-[14px] text-[16px] leading-[1.4] text-[#8c8a84]">
+                    <span className="break-all">{email || "—"}</span>
+                    <span className="mt-0.5 block text-[11px] text-[#b5b2ac]">ここでは変えられません</span>
                   </div>
-                </div>
-                <div className="mt-4">
-                  <MField>
-                    <Fl>表示名</Fl>
-                    <input type="text" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="例: 山田 太郎" className={M_INP} autoComplete="nickname" enterKeyHint="next" />
-                    <Fh>投稿やイベントの申し込みで表示される名前です</Fh>
-                  </MField>
-                  <MField>
-                    <Fl opt>自己紹介</Fl>
-                    <textarea value={bio} onChange={(e) => setBio(e.target.value)} placeholder="好きなこと、よく行く場所など" rows={3} maxLength={300} className={M_INP + " min-h-[96px] resize-none leading-[1.7]"} />
-                    <Fh>{bio.length} / 300</Fh>
-                  </MField>
-                  <MField>
-                    <Fl opt>地域</Fl>
-                    <input type="text" value={region} onChange={(e) => setRegion(e.target.value)} placeholder="例: 東京都渋谷区" className={M_INP} autoComplete="address-level1" />
-                    <Fh>マイアルバムのプロフィールに表示されます</Fh>
-                  </MField>
-                </div>
-              </MCard>
-
-              {/* 連絡先 */}
-              <MCard>
-                <MCardTitle>連絡先</MCardTitle>
-                <MCardSub>どちらも任意です。プロフィールには表示されません。電話番号は、ボランティアの応募のときに自動で入ります</MCardSub>
-                <p className="mb-3 mt-2 flex flex-wrap items-baseline gap-x-2 rounded-[10px] bg-[#F5F4EF] px-3 py-2.5 text-[13px] text-[#52504c]">
-                  <span className="font-[600] text-[#18181a]">メール</span>
-                  <span className="min-w-0 break-all">{email || "—"}</span>
-                  <span className="text-[11px] text-[#8c8a84]">（ここでは変えられません）</span>
-                </p>
-                <MField>
-                  <Fl opt>電話番号</Fl>
-                  <input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="例: 090-1234-5678" className={M_INP} autoComplete="tel" />
-                </MField>
-                <MField>
-                  <Fl opt>住所</Fl>
-                  <input type="text" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="例: 〇〇町1-2-3" className={M_INP} autoComplete="street-address" />
-                </MField>
-              </MCard>
-
+                </IgRow>
+                <IgRow label="電話番号">
+                  <input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="例: 090-1234-5678" className={IG_INP} autoComplete="tel" />
+                </IgRow>
+                <IgRow label="住所">
+                  <input type="text" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="例: 〇〇町1-2-3" className={IG_INP} autoComplete="street-address" />
+                </IgRow>
+              </div>
+              <div className="h-6" />
             </>
           ) : !isOrganizer ? (
             <MCard>
@@ -940,29 +1072,22 @@ function ProfileEditPageInner() {
         </div>
 
         {/* 保存ボタン（いつでも押せる） */}
-        {tab === "participant" || isOrganizer ? (
+        {tab === "organizer" && isOrganizer ? (
           <div className="shrink-0 border-t border-[#DEDAD2] bg-white px-3 pb-[max(12px,env(safe-area-inset-bottom,0px))] pt-2.5">
-            {(tab === "participant" ? pError : oError) ? (
-              <p className="mb-2 text-center text-[12px] text-red-600" role="alert">
-                {tab === "participant" ? pError : oError}
-              </p>
+            {oError ? (
+              <p className="mb-2 text-center text-[12px] text-red-600" role="alert">{oError}</p>
             ) : null}
             <button
               type="button"
-              onClick={tab === "participant" ? saveParticipant : saveOrganizer}
-              disabled={mobileSaveDisabled}
+              onClick={saveOrganizer}
+              disabled={oSaving}
               className={[
-                "flex w-full items-center justify-center gap-[6px] rounded-[12px] py-[14px] text-[15px] font-[700] text-white transition-colors disabled:opacity-60",
-                tab === "participant" ? "bg-[#1f5e3a]" : "bg-[#c8a84b]",
-                (tab === "participant" ? pSuccess : oSuccess) ? "!bg-[#4fa82a]" : "",
+                "flex w-full items-center justify-center gap-[6px] rounded-[12px] bg-[#c8a84b] py-[14px] text-[15px] font-[700] text-white transition-colors disabled:opacity-60",
+                oSuccess ? "!bg-[#4fa82a]" : "",
               ].join(" ")}
             >
               <CheckIco size={15} />
-              {mobileSaveDisabled
-                ? "保存しています…"
-                : (tab === "participant" ? pSuccess : oSuccess)
-                  ? "保存しました"
-                  : "保存する"}
+              {oSaving ? "保存しています…" : oSuccess ? "保存しました" : "保存する"}
             </button>
           </div>
         ) : null}
@@ -1063,7 +1188,9 @@ function ProfileEditPageInner() {
                       <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="090-1234-5678" className={INP_PC} />
                     </PcField>
                     <PcField label="地域" opt>
-                      <input type="text" value={region} onChange={(e) => setRegion(e.target.value)} placeholder="東京都渋谷区" className={INP_PC} />
+                      <select value={region} onChange={(e) => setRegion(e.target.value)} className={INP_PC} aria-label="地域（都道府県）">
+                        <RegionOptions value={region} />
+                      </select>
                     </PcField>
                   </div>
                   <PcField label="住所" opt>
