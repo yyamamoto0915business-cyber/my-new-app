@@ -216,7 +216,7 @@ export function OrganizerPosHistoryPage() {
                 <dd>{formatYen(summary.onlineYen)}</dd>
               </div>
               <div>
-                <dt>MachiGlyph の手数料</dt>
+                <dt>手数料（決済手数料を含む）</dt>
                 <dd>{formatYen(summary.platformFeeYen)}</dd>
               </div>
               <div>

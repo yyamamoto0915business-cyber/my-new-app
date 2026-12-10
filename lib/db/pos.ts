@@ -367,6 +367,8 @@ export async function createPendingOnlineSale(
     saleId?: string;
     /** イベントポイントを使う分（支払いが終わるまでは「預かり」。やめたら戻す） */
     points?: SalePointsInput;
+    /** 手数料の率（千分率。プランで変わる。lib/pos/fee.ts の posFeePermilleForTier） */
+    feePermille: number;
   }
 ): Promise<{ sale: PosSale; platformFeeYen: number; listYen: number }> {
   const products = await listPosProducts(supabase, organizerId, {
@@ -382,7 +384,7 @@ export async function createPendingOnlineSale(
   }
 
   // 手数料は、実際に払われる金額（ポイントを引いたあと）にかける
-  const platformFeeYen = calcPosPlatformFeeYen(totalYen);
+  const platformFeeYen = calcPosPlatformFeeYen(totalYen, opts.feePermille);
   const organizerNetYen = calcPosOrganizerNetYen(totalYen, platformFeeYen);
 
   const { data: sale, error: saleErr } = await supabase

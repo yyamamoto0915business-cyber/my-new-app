@@ -19,7 +19,8 @@ import {
   POS_WALLET_PAYMENT_TYPE,
   posWalletPageEnabled,
 } from "@/lib/pos/tap-app";
-import { requireOrganizerFeature } from "@/lib/organizer/require-organizer-feature";
+import { getOrganizerPlanTierById, requireOrganizerFeature } from "@/lib/organizer/require-organizer-feature";
+import { posFeePermilleForTier } from "@/lib/pos/fee";
 import { planPointExchange } from "@/lib/pos/point-exchange";
 import { planPointDiscount } from "@/lib/pos/point-discount";
 import {
@@ -287,6 +288,8 @@ export async function POST(request: NextRequest) {
       eventId,
       lines,
       paymentMethod: paymentMethod === "tap" ? "tap" : "online",
+      // 手数料はプランで変わる（FREE 4.6%・有料 3.6%）
+      feePermille: posFeePermilleForTier(await getOrganizerPlanTierById(supabase, organizerId)),
       ...(points
         ? {
             saleId: points.saleId,

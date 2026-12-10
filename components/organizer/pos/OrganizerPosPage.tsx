@@ -1063,7 +1063,7 @@ export function OrganizerPosPage() {
             )}
 
             <p className="org-pos__fee org-pos__fee--foot">
-              MachiGlyph の手数料（カード・スマホ）: {formatYen(summary.platformFeeYen)}
+              手数料（カード・スマホ／Stripe の決済手数料を含む）: {formatYen(summary.platformFeeYen)}
             </p>
             <Link href="/organizer/pos/history" className="org-pos__history-link">
               これまでの売上・CSV →
@@ -1517,7 +1517,7 @@ export function OrganizerPosPage() {
 
                 {paymentMethod === "online" && stripeReady && (
                   <p className="org-pos__online-hint">
-                    お客様のスマホでQRを読み、Apple Pay または Google Pay で支払ってもらいます。カード番号の手入力は不要です。手数料1%のあと、売上はだいたい週1回、登録口座へ振り込まれます。
+                    お客様のスマホでQRを読み、Apple Pay または Google Pay で支払ってもらいます。カード番号の手入力は不要です。手数料（Stripe の決済手数料 3.6%、FREE プランはさらに 1%）を引いて、売上はだいたい週1回、登録口座へ振り込まれます。
                   </p>
                 )}
 

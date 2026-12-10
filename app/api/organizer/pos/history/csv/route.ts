@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
       for (const e of (data ?? []) as Array<{ id: string; title: string | null }>) titles.set(e.id, e.title ?? "");
     }
 
-    const header = ["日時", "会計番号", "支払い方法", "状態", "イベント", "商品", "単価", "数量", "小計", "会計の合計", "ポイント割引", "MachiGlyph の手数料", "受け取る金額"];
+    const header = ["日時", "会計番号", "支払い方法", "状態", "イベント", "商品", "単価", "数量", "小計", "会計の合計", "ポイント割引", "手数料（決済手数料を含む）", "受け取る金額"];
     const lines = [header.map(cell).join(",")];
     for (const s of sales) {
       const items = s.items && s.items.length > 0 ? s.items : [null];
