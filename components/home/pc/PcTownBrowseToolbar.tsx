@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, LayoutGrid, Map as MapIcon, Search } from "lucide-react";
+import { ChevronDown, LayoutGrid, Map as MapIcon, MapPin, Search } from "lucide-react";
 import { PREFECTURES } from "@/lib/prefectures";
 import { cn } from "@/lib/utils";
 import type { TownSortMode, TownTimeRange } from "@/components/home/pc/PcTownFilterBar";
@@ -43,24 +43,42 @@ function FilterSelect({
   onChange,
   children,
   active,
+  icon,
+  className,
+  selectClassName,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   children: React.ReactNode;
   active: boolean;
+  /** 左に出す小さなアイコン（エリアのピンなど） */
+  icon?: React.ReactNode;
+  className?: string;
+  selectClassName?: string;
 }) {
   return (
-    <label className="relative block">
+    <label className={cn("relative block", className)}>
+      {icon ? (
+        <span
+          className={cn(
+            "pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2",
+            active ? "text-[#1f6b3a]" : "text-[#7d8d80]",
+          )}
+        >
+          {icon}
+        </span>
+      ) : null}
       <span className="sr-only">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className={cn(
-          "h-9 cursor-pointer appearance-none rounded-full border bg-white pl-3 pr-7 text-[12px] font-medium outline-none",
+          "h-9 cursor-pointer appearance-none truncate rounded-full border bg-white pl-3 pr-7 text-[12px] font-medium outline-none",
           active
-            ? "border-[#b7d7be] text-[#1f6b3a]"
+            ? "border-[#b7d7be] bg-[#f1f8f2] text-[#1f6b3a]"
             : "border-[#d7e0d6] text-[#3d4a40] hover:border-[#b7cbb8]",
+          selectClassName,
         )}
       >
         {children}
@@ -122,7 +140,7 @@ export function PcTownBrowseToolbar({
   return (
     <div className="flex flex-wrap items-center gap-2">
       <form
-        className="flex h-9 min-w-[220px] flex-1 items-center gap-2 rounded-full border border-[#d7e0d6] bg-white pl-3 pr-1"
+        className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full border border-[#d7e0d6] bg-white pl-3 pr-1 min-[900px]:h-9 min-[900px]:min-w-[220px]"
         onSubmit={(e) => e.preventDefault()}
       >
         <Search className="h-3.5 w-3.5 shrink-0 text-[#7d8d80]" aria-hidden />
@@ -131,16 +149,18 @@ export function PcTownBrowseToolbar({
           value={searchQuery}
           onChange={(e) => onSearchQueryChange(e.target.value)}
           placeholder="イベントやお店を検索"
-          className="min-w-0 flex-1 bg-transparent text-[12.5px] text-[#1e3d2c] outline-none placeholder:text-[#9aa89c]"
+          className="min-w-0 flex-1 bg-transparent text-[16px] text-[#1e3d2c] outline-none placeholder:text-[#9aa89c] min-[900px]:text-[12.5px]"
         />
         <button
           type="submit"
-          className="h-7 shrink-0 rounded-full bg-[#2f7d4e] px-3 text-[12px] font-medium text-white hover:bg-[#276844]"
+          className="h-8 shrink-0 rounded-full bg-[#2f7d4e] px-3 text-[12px] font-medium text-white hover:bg-[#276844] min-[900px]:h-7"
         >
           検索
         </button>
       </form>
 
+      {/* 開催日はPCだけ（スマホは検索の横にエリア） */}
+      <div className="hidden min-[900px]:block">
       <FilterSelect
         label="開催日"
         value={timeRange}
@@ -154,12 +174,16 @@ export function PcTownBrowseToolbar({
         <option value="month">今月</option>
         {timeRange === "date" ? <option value="date">日付を指定</option> : null}
       </FilterSelect>
+      </div>
 
       <FilterSelect
         label="エリア"
         value={selectedArea}
         onChange={onAreaChange}
         active={selectedArea !== ""}
+        icon={<MapPin className="h-4 w-4 min-[900px]:h-3.5 min-[900px]:w-3.5" aria-hidden />}
+        className="shrink-0"
+        selectClassName="h-10 max-w-[9.5rem] pl-8 text-[15px] min-[900px]:h-9 min-[900px]:max-w-none min-[900px]:pl-7 min-[900px]:text-[12px]"
       >
         <option value="">エリア</option>
         {PREFECTURES.map((prefecture) => (
