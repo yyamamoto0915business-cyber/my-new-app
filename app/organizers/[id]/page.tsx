@@ -9,15 +9,30 @@ import { fetchPublishedEventsByOrganizer } from "@/lib/db/events";
 import type { Event } from "@/lib/db/types";
 import { EventThumbnail } from "@/components/event-thumbnail";
 import { OrganizerAboutTeaser } from "@/components/organizers/OrganizerAboutTeaser";
-import { OrganizerProfilePcHero } from "@/components/organizers/OrganizerProfilePcHero";
-import { OrganizerProfilePcSidebar } from "@/components/organizers/OrganizerProfilePcSidebar";
-import { OrganizerProfilePcEventCard } from "@/components/organizers/OrganizerProfilePcEventCard";
 import { OrganizerRemoteImage } from "@/components/organizers/OrganizerRemoteImage";
 import { formatEventDate } from "@/lib/format-date";
 import { getJstTodayYmd } from "@/lib/jst-date";
 import { CATEGORY_LABELS } from "@/lib/categories";
 import { getPrimaryCategory } from "@/lib/inferCategory";
 import { OrganizerFollowButton } from "./OrganizerFollowButton";
+import { OrganizerProfileTabs } from "./OrganizerProfileTabs";
+import { Camera, Clapperboard, Layers } from "lucide-react";
+import { listOrganizerCommunityPosts } from "@/lib/db/community-posts";
+import { countAcceptedFollowers } from "@/lib/db/user-follows";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+/** フォロワーの数（数だけなのでログインしていない人にも出す。誰がフォローしているかは出さない） */
+async function countPublicFollowers(profileId: string): Promise<number> {
+  const admin = createAdminClient();
+  if (!admin) return countAcceptedFollowers(profileId);
+  const { count, error } = await admin
+    .from("user_follows")
+    .select("*", { count: "exact", head: true })
+    .eq("followee_id", profileId)
+    .eq("status", "accepted");
+  if (error) return countAcceptedFollowers(profileId);
+  return count ?? 0;
+}
 import { ModerationMenu } from "@/components/moderation/ModerationMenu";
 import { getCachedAuthUser } from "@/lib/supabase/get-cached-auth-user";
 import { buildOrganizerProfileDisplay } from "@/lib/organizer/organizer-display";
@@ -63,10 +78,23 @@ export default async function OrganizerPublicPage({ params }: Props) {
 
   if (!organizer) notFound();
 
-  const participantCounts = await fetchParticipantCounts(
-    supabase,
-    events.map((event) => event.id)
-  );
+  const [participantCounts, postRows, followers] = await Promise.all([
+    fetchParticipantCounts(
+      supabase,
+      events.map((event) => event.id)
+    ),
+    listOrganizerCommunityPosts(id, { limit: 90 }),
+    ownerProfileId ? countPublicFollowers(ownerProfileId) : Promise.resolve(0),
+  ]);
+  const posts = postRows.map((r) => {
+    const isVideo = r.media_type === "video";
+    return {
+      id: r.id,
+      imageUrl: (isVideo ? r.poster_url ?? r.media_url : r.media_url) ?? "",
+      isVideo,
+      photoCount: isVideo ? 0 : 1 + (r.gallery_images ?? []).filter((u) => u && u !== r.media_url).length,
+    };
+  });
 
   const today = getJstTodayYmd();
   const upcomingEvents = events
@@ -81,69 +109,87 @@ export default async function OrganizerPublicPage({ params }: Props) {
     ...pastEvents.map((event) => ({ event, isPast: true as const })),
   ];
   const initial = organizer.organizationName.slice(0, 1);
-  const totalEventCount = events.length;
-  const totalParticipants = Object.values(participantCounts).reduce((sum, count) => sum + count, 0);
   const profileDisplay = buildOrganizerProfileDisplay(organizer, events, organizer.createdAt);
 
-  return (
-    <div className="min-h-screen-dvh pb-2 lg:pb-12" style={{ background: "#f5f6f1" }}>
-      {/* Breadcrumb — PC only */}
-      <div className="hidden lg:block max-w-[1100px] mx-auto px-6 pt-5 pb-3">
-        <nav className="flex items-center gap-2 text-[13px]" style={{ color: "#98a898" }}>
-          <Link href="/" className="hover:text-[#3a8040] transition-colors">ホーム</Link>
-          <span className="text-[11px]">›</span>
-          <Link href="/organizers" className="hover:text-[#3a8040] transition-colors">主催者一覧</Link>
-          <span className="text-[11px]">›</span>
-          <span style={{ color: "#3a4a38", fontWeight: 500 }}>
-            {organizer.organizationName.length > 20
-              ? `${organizer.organizationName.slice(0, 20)}…`
-              : organizer.organizationName}
-          </span>
-        </nav>
+  const serif = "var(--font-serif-display), 'Shippori Mincho', 'Noto Serif JP', serif";
+  const stat = (value: number, label: string) => (
+    <div className="flex flex-col items-start">
+      <span className="text-[16px] font-semibold leading-tight tabular-nums text-[#18181a]">{value}</span>
+      <span className="mt-px text-[12px] leading-tight text-[#6b6a66]">{label}</span>
+    </div>
+  );
+
+  const postsGrid =
+    posts.length > 0 ? (
+      <div className="grid grid-cols-3 gap-px min-[900px]:gap-1">
+        {posts.map((p) => (
+          <Link key={p.id} href={`/posts/${p.id}`} className="relative block aspect-square overflow-hidden bg-[#eef1ee] active:opacity-80 min-[900px]:rounded-[4px]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {p.imageUrl ? <img src={p.imageUrl} alt="" loading="lazy" className="h-full w-full object-cover" /> : null}
+            {p.isVideo ? (
+              <span className="absolute right-1.5 top-1.5 text-white drop-shadow" aria-label="動画">
+                <Clapperboard className="h-4 w-4" />
+              </span>
+            ) : p.photoCount > 1 ? (
+              <span className="absolute right-1.5 top-1.5 text-white drop-shadow" aria-label="複数枚">
+                <Layers className="h-4 w-4" />
+              </span>
+            ) : null}
+          </Link>
+        ))}
       </div>
+    ) : (
+      <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
+        <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#173f2c] text-[#173f2c]">
+          <Camera className="h-6 w-6" strokeWidth={1.6} aria-hidden />
+        </span>
+        <p className="text-[15px] font-bold text-[#173f2c]">まだ投稿がありません</p>
+      </div>
+    );
 
-      {/* Page layout */}
-      <div className="lg:max-w-[1100px] lg:mx-auto lg:px-6 pb-2 lg:pb-12 lg:pt-1">
+  const listings =
+    allDisplayEvents.length === 0 ? (
+      <div className="px-6 py-12 text-center text-[13px] text-[#6b776f]">掲載中のイベントはまだありません</div>
+    ) : (
+      <div className="flex flex-col gap-3 px-4 py-4 min-[900px]:px-1">
+        {allDisplayEvents.map(({ event, isPast }) => (
+          <EventCard key={event.id} event={event} isPast={isPast} participantCount={participantCounts[event.id]} />
+        ))}
+      </div>
+    );
 
-        {/* ─── MOBILE ─── */}
-        <div className="flex flex-col gap-2.5 lg:hidden">
-              {/* カバー：写真がないときは深緑の帯（前は薄い緑の無地で間延びしていた） */}
-              <div className="relative h-[112px] w-full overflow-hidden bg-gradient-to-br from-[#2f6b4a] to-[#173f2c]">
-                {organizer.coverImageUrl?.trim() ? (
-                  <OrganizerRemoteImage
-                    src={organizer.coverImageUrl}
-                    fill
-                    className="object-cover"
-                    sizes="100vw"
-                    priority
-                    fallback={<div className="absolute inset-0 bg-gradient-to-br from-[#2f6b4a] to-[#173f2c]" />}
-                  />
+  return (
+    <div className="min-h-screen-dvh bg-white pb-24 min-[900px]:pb-12">
+      {/* 主催者マイページと同じインスタの形（2026-12-11）。PC も同じ部品を真ん中の列に */}
+      <div className="mx-auto flex w-full max-w-xl flex-col gap-3 px-4 pt-1 min-[900px]:max-w-[760px] min-[900px]:px-6 min-[900px]:pt-5">
+        <section className="relative -mx-4 overflow-hidden min-[900px]:mx-0 min-[900px]:rounded-[18px]">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-[112px]" aria-hidden>
+            <Image src="/profile/mypage-bg.png" alt="" fill priority className="object-cover object-[72%_center] opacity-60" sizes="(max-width: 899px) 100vw, 760px" />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(90deg, #fff 0%, rgba(255,255,255,.9) 38%, rgba(255,255,255,.4) 70%, rgba(255,255,255,.15) 100%), linear-gradient(180deg, transparent 40%, #fff 100%)",
+              }}
+            />
+          </div>
+
+          <div className="relative px-4 pb-2 pt-3 min-[900px]:px-2 min-[900px]:pt-4">
+            <div className="flex items-center gap-4 min-[900px]:gap-8">
+              <span className="relative flex h-[82px] w-[82px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-[#eef5f0] text-[28px] font-bold text-[#1f6a42] shadow-[0_2px_12px_rgba(22,56,40,.12)] ring-[1.5px] ring-[#bcd9c5] min-[900px]:h-[96px] min-[900px]:w-[96px]">
+                {organizer.avatarUrl?.trim() ? (
+                  <OrganizerRemoteImage src={organizer.avatarUrl} fill className="object-cover" sizes="96px" fallback={<span>{initial}</span>} />
                 ) : (
-                  <div
-                    className="absolute inset-0 opacity-[0.12]"
-                    style={{ backgroundImage: "radial-gradient(#f6ebc8 1px, transparent 1px)", backgroundSize: "14px 14px" }}
-                    aria-hidden
-                  />
+                  <span>{initial}</span>
                 )}
-              </div>
+              </span>
 
-              <div className="relative z-10 mx-3 -mt-12 rounded-[20px] border border-[#e6e2d6] bg-white px-4 pb-4 pt-0 shadow-[0_4px_16px_rgba(23,63,44,0.08)]">
-                <div className="flex items-end justify-between">
-                  <div
-                    className="relative -mt-8 flex h-[68px] w-[68px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-[#eef5f0] text-[26px] font-bold text-[#1f6a42] shadow-[0_2px_8px_rgba(23,63,44,0.15)] ring-2 ring-[#d9bc6e]"
-                  >
-                    {organizer.avatarUrl?.trim() ? (
-                      <OrganizerRemoteImage
-                        src={organizer.avatarUrl}
-                        fill
-                        className="object-cover"
-                        sizes="68px"
-                        fallback={<span>{initial}</span>}
-                      />
-                    ) : (
-                      <span>{initial}</span>
-                    )}
-                  </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <h1 className="min-w-0 truncate text-[16px] font-semibold leading-tight tracking-[0.01em] text-[#18181a] min-[900px]:text-[18px]" style={{ fontFamily: serif }}>
+                    {organizer.organizationName}
+                  </h1>
+                  <span className="shrink-0 rounded-full bg-[#f6ebc8] px-1.5 py-px text-[9.5px] font-bold tracking-wider text-[#8a6d1f]">主催者</span>
                   {ownerProfileId ? (
                     <ModerationMenu
                       targetType="user"
@@ -151,205 +197,52 @@ export default async function OrganizerPublicPage({ params }: Props) {
                       authorId={ownerProfileId}
                       authorName={organizer.organizationName}
                       viewerId={viewerId}
-                      className="mt-2 shrink-0 text-[#6a7a68]"
+                      className="ml-auto shrink-0 text-[#6a7a68]"
                       iconClassName="h-5 w-5"
                     />
                   ) : null}
                 </div>
+                <div className="mt-2.5 grid grid-cols-3 gap-1">
+                  {stat(posts.length, "投稿")}
+                  {stat(followers, "フォロワー")}
+                  {stat(upcomingEvents.length, "掲載中")}
+                </div>
+              </div>
+            </div>
 
-                <p className="mt-2.5 text-[10.5px] font-bold tracking-[0.18em] text-[#a3812f]">ORGANIZER</p>
-                <h1
-                  className="mt-0.5 text-[21px] font-semibold leading-snug tracking-[0.02em] text-[#163828]"
-                  style={{ fontFamily: "var(--font-serif-display), 'Shippori Mincho', 'Noto Serif JP', serif" }}
-                >
-                  {organizer.organizationName}
-                </h1>
-
-                {/* 活動地域・開催数は、名前の下に小さな札で（前は「活動…」と切れていた） */}
-                {profileDisplay.activityArea || totalEventCount > 0 ? (
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {profileDisplay.activityArea ? (
-                      <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-[#eef5f0] px-2.5 py-1 text-[12px] font-semibold text-[#1f6a42]">
-                        <LocationIcon size={12} color="#1f6a42" />
-                        <span className="truncate">{profileDisplay.activityArea}</span>
-                      </span>
-                    ) : null}
-                    {totalEventCount > 0 ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[#e6dcc0] bg-[#fffbf0] px-2.5 py-1 text-[12px] font-semibold text-[#8a6d1f]">
-                        <CalendarIcon size={12} color="#a3812f" />
-                        開催 {totalEventCount}件
-                      </span>
-                    ) : null}
-                  </div>
-                ) : null}
-
+            {profileDisplay.heroBio || profileDisplay.activityArea ? (
+              <div className="mt-2.5 space-y-0.5">
                 {profileDisplay.heroBio ? (
-                  <p className="mt-2.5 line-clamp-3 text-[13.5px] leading-[1.75] text-[#3c4a40]">{profileDisplay.heroBio}</p>
+                  <p className="line-clamp-3 whitespace-pre-line text-[13px] leading-relaxed text-[#2c2b28]">{profileDisplay.heroBio}</p>
                 ) : null}
-
-                {/* フォローと相談は横に並べる（縦に2つ並べていて場所をとっていた） */}
-                <div className="mt-3.5 grid grid-cols-2 gap-2">
-                  <OrganizerFollowButton fullWidth mobileStyle targetUserId={ownerProfileId} viewerId={viewerId} />
-                  <Link
-                    href="/messages"
-                    className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl border-[1.5px] border-[#c9d8cd] bg-white text-[13px] font-bold text-[#173f2c] transition-all"
-                  >
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                      <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
-                    </svg>
-                    相談する
-                  </Link>
-                </div>
+                {profileDisplay.activityArea ? (
+                  <p className="flex items-center gap-1 text-[12px] text-[#8c8a84]">
+                    <LocationIcon size={12} color="#8c8a84" />
+                    <span className="truncate">{profileDisplay.activityArea}</span>
+                  </p>
+                ) : null}
               </div>
+            ) : null}
 
-            <SectionCard
-              title="主催イベント"
-              icon={<CalendarIcon color="#3a8040" size={16} />}
-            >
-              {allDisplayEvents.length === 0 ? (
-                <EmptyState message="主催イベントはまだありません">
-                  <Link href="/events" className="flex items-center gap-0.5 text-[12px] lg:text-[13px]" style={{ color: "#3a8040" }}>
-                    イベントを探してみる
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                      <polyline points="9 18 15 12 9 6" />
-                    </svg>
-                  </Link>
-                </EmptyState>
-              ) : (
-                <div className="flex flex-col gap-2.5 lg:gap-3">
-                  {allDisplayEvents.map(({ event, isPast }) => (
-                    <EventCard
-                      key={event.id}
-                      event={event}
-                      isPast={isPast}
-                      participantCount={participantCounts[event.id]}
-                    />
-                  ))}
-                </div>
-              )}
-            </SectionCard>
-
-            {profileDisplay.aboutBio && (
-              <div className="mx-3 rounded-[18px] border border-[#e6e2d6] bg-white p-3 shadow-[0_1px_4px_rgba(23,63,44,0.05)]">
-                <OrganizerAboutTeaser bio={profileDisplay.aboutBio} />
-              </div>
-            )}
-
-            {organizer.galleryImages.length > 0 && (
-              <SectionCard
-                title="最近の投稿"
-                icon={<GridIcon color="#3a8040" size={16} />}
-                seeAll={organizer.galleryImages.length > 6 ? { href: "#", label: "すべて見る" } : undefined}
+            <div className="mt-3 grid grid-cols-2 gap-1.5">
+              <OrganizerFollowButton fullWidth mobileStyle targetUserId={ownerProfileId} viewerId={viewerId} />
+              <Link
+                href="/messages"
+                className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl border-[1.5px] border-[#c9d8cd] bg-white text-[13px] font-bold text-[#173f2c]"
               >
-                <div className="grid grid-cols-3 gap-2">
-                  {organizer.galleryImages.slice(0, 6).map((url, idx) => (
-                    <div key={`${url}-${idx}`} className="relative aspect-[4/3] rounded-[8px] overflow-hidden" style={{ background: "#e8f5e4" }}>
-                      <Image
-                        src={url}
-                        alt=""
-                        fill
-                        className="object-cover transition-opacity hover:opacity-90 cursor-pointer"
-                        sizes="(max-width: 768px) 33vw, 180px"
-                      />
-                    </div>
-                  ))}
-                </div>
-              </SectionCard>
-            )}
-        </div>
-
-        {/* ─── PC ─── */}
-        <div className="hidden lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-4 lg:gap-y-3">
-          <OrganizerProfilePcHero
-            organizationName={organizer.organizationName}
-            avatarUrl={organizer.avatarUrl}
-            initial={initial}
-            bio={profileDisplay.heroBio}
-            totalEventCount={totalEventCount}
-            totalParticipants={totalParticipants}
-            ownerProfileId={ownerProfileId}
-            viewerId={viewerId}
-          />
-
-          <OrganizerProfilePcSidebar
-            className="row-span-2 self-start lg:sticky lg:top-[72px]"
-            activityArea={profileDisplay.activityArea}
-            categories={profileDisplay.categories}
-            activityStartedAt={profileDisplay.activityStartedAt}
-            instagramUrl={organizer.instagramUrl}
-            xUrl={organizer.xUrl}
-            facebookUrl={organizer.facebookUrl}
-            websiteUrl={organizer.websiteUrl}
-            publicEmail={organizer.publicEmail}
-            publicPhone={organizer.publicPhone}
-          />
-
-          <div className="flex flex-col gap-3">
-            <SectionCard
-              title="主催イベント"
-              icon={<CalendarIcon color="#3a8040" size={16} />}
-              pcOnly
-            >
-              {allDisplayEvents.length === 0 ? (
-                <EmptyState message="主催イベントはまだありません">
-                  <Link href="/events" className="flex items-center gap-0.5 text-[13px]" style={{ color: "#3a8040" }}>
-                    イベントを探してみる
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                      <polyline points="9 18 15 12 9 6" />
-                    </svg>
-                  </Link>
-                </EmptyState>
-              ) : (
-                <div className="flex flex-col gap-2">
-                  {allDisplayEvents.map(({ event, isPast }) => (
-                    <OrganizerProfilePcEventCard
-                      key={event.id}
-                      event={event}
-                      isPast={isPast}
-                      participantCount={participantCounts[event.id]}
-                    />
-                  ))}
-                </div>
-              )}
-            </SectionCard>
-
-            {profileDisplay.aboutBio && (
-              <div
-                className="rounded-[16px] p-4"
-                style={{ background: "#fff", boxShadow: "0 1px 4px rgba(0,0,0,0.05)" }}
-              >
-                <div className="mb-2 flex items-center gap-2">
-                  <PersonIcon color="#3a8040" size={16} />
-                  <span className="text-[14px] font-bold" style={{ color: "#1a2818" }}>主催者について</span>
-                </div>
-                <OrganizerAboutTeaser bio={profileDisplay.aboutBio} variant="section" />
-              </div>
-            )}
-
-            {organizer.galleryImages.length > 0 && (
-              <SectionCard
-                title="最近の投稿"
-                icon={<GridIcon color="#3a8040" size={16} />}
-                seeAll={organizer.galleryImages.length > 6 ? { href: "#", label: "すべて見る" } : undefined}
-                pcOnly
-              >
-                <div className="grid grid-cols-3 gap-2">
-                  {organizer.galleryImages.slice(0, 6).map((url, idx) => (
-                    <div key={`${url}-${idx}`} className="relative aspect-[4/3] overflow-hidden rounded-[8px]" style={{ background: "#e8f5e4" }}>
-                      <Image
-                        src={url}
-                        alt=""
-                        fill
-                        className="cursor-pointer object-cover transition-opacity hover:opacity-90"
-                        sizes="180px"
-                      />
-                    </div>
-                  ))}
-                </div>
-              </SectionCard>
-            )}
+                相談する
+              </Link>
+            </div>
           </div>
-        </div>
+        </section>
+
+        {profileDisplay.aboutBio ? (
+          <div className="rounded-[14px] border border-[#eceae3] bg-white px-3 py-2.5">
+            <OrganizerAboutTeaser bio={profileDisplay.aboutBio} />
+          </div>
+        ) : null}
+
+        <OrganizerProfileTabs posts={postsGrid} listings={listings} initial={posts.length === 0 && allDisplayEvents.length > 0 ? "listings" : "posts"} />
       </div>
     </div>
   );
@@ -357,65 +250,6 @@ export default async function OrganizerPublicPage({ params }: Props) {
 
 /* ─── Reusable sub-components ─── */
 
-
-function SectionCard({
-  title,
-  icon,
-  children,
-  seeAll,
-  pcOnly = false,
-}: {
-  title: string;
-  icon: React.ReactNode;
-  children: React.ReactNode;
-  seeAll?: { href: string; label: string };
-  pcOnly?: boolean;
-}) {
-  return (
-    <div
-      className={`rounded-[18px] border border-[#e6e2d6] p-4 ${pcOnly ? "mx-0 lg:p-4 lg:rounded-[16px]" : "mx-3 lg:mx-0 lg:p-4 lg:rounded-[16px]"}`}
-      style={{ background: "#fff", boxShadow: "0 1px 4px rgba(23,63,44,0.05)" }}
-    >
-      <div className="mb-2.5 flex items-center justify-between lg:mb-2.5">
-        <div className="flex items-center gap-1.5 lg:gap-2">
-          {icon}
-          <span
-            className="text-[14px] font-bold"
-            style={{ color: "#173f2c" }}
-          >
-            {title}
-          </span>
-        </div>
-        {seeAll && (
-          <Link
-            href={seeAll.href}
-            className="flex items-center gap-0.5 text-[12px] lg:gap-1 lg:text-[13px]"
-            style={{ color: "#3a8040" }}
-          >
-            {seeAll.label}
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </Link>
-        )}
-      </div>
-      {children}
-    </div>
-  );
-}
-
-function EmptyState({ message, children }: { message: string; children?: React.ReactNode }) {
-  return (
-    <div
-      className="flex flex-col items-center gap-1 rounded-[12px] border border-dashed px-3 py-3 lg:gap-2 lg:rounded-[14px] lg:px-4 lg:py-7"
-      style={{ background: "#f7f6f2", borderColor: "#e6e2d6" }}
-    >
-      <CalendarIcon size={18} color="#98a898" strokeWidth={1.5} />
-      <span className="text-center text-[12px] lg:text-[13px]" style={{ color: "#98a898" }}>{message}</span>
-      {children}
-    </div>
-  );
-}
 
 function formatEventScheduleLine(event: Event): string {
   const datePart = formatEventDate(event.date);
@@ -527,15 +361,6 @@ function CalendarIcon({ size = 13, color = "#3a8040", strokeWidth = 1.8 }: { siz
   );
 }
 
-function GridIcon({ size = 13, color = "#3a8040" }: { size?: number; color?: string }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="3" width="18" height="18" rx="2" />
-      <path d="M3 9h18M9 21V9" />
-    </svg>
-  );
-}
-
 function UsersIcon({ size = 13, color = "#3a8040" }: { size?: number; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -547,11 +372,3 @@ function UsersIcon({ size = 13, color = "#3a8040" }: { size?: number; color?: st
   );
 }
 
-function PersonIcon({ size = 18, color = "#3a8040" }: { size?: number; color?: string }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round">
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-    </svg>
-  );
-}

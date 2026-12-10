@@ -604,8 +604,8 @@ export function MyPostsHubClient({
 
         <div className="mg-album-controls">
           {showPostTools && (!isForeign || (!locked && !showSkeleton)) ? (
-            // スマホ・タブレット縦では、写真の一覧をすぐ見せるため絞り込み・並び順は出さない（PC だけ）。
-            <div className="mg-album-toolbar max-[899px]:!hidden">
+            // 写真の一覧をすぐ見せるため、絞り込み・並び順は出さない（PC もスマホと同じに。2026-12-11）。
+            <div className="mg-album-toolbar !hidden">
               <MyAlbumFilterBar
                 category={category}
                 onCategory={setCategory}

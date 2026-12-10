@@ -41600,3 +41600,26 @@ html.mg-app img {
   }
 }
 
+
+/* ===== マイページ（自分・ほかの人）の写真の一覧：PC もスマホと同じインスタの形（2026-12-11） ===== */
+@media (min-width: 900px) {
+  .mg-album-hub--embedded .mg-album-main {
+    padding: 0.25rem 0 1rem;
+  }
+  .mg-album-hub--embedded .mg-album-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 0;
+  }
+  .mg-album-hub--embedded .mg-album-tile {
+    display: block;
+  }
+  .mg-album-hub--embedded .mg-album-tile__photo {
+    aspect-ratio: 1 / 1;
+    border-radius: 4px;
+  }
+  .mg-album-hub--embedded .mg-album-tile__meta,
+  .mg-album-hub--embedded .mg-album-tile__menu {
+    display: none;
+  }
+}
