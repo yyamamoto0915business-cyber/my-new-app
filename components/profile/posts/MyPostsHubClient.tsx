@@ -39,12 +39,13 @@ import { MyAlbumMapPane } from "./MyAlbumMapPane";
 import { MySharedAlbumsPane } from "./MySharedAlbumsPane";
 import { PostsViewer } from "@/components/posts/PostsViewer";
 import { SHARED_ALBUMS_ENABLED } from "@/lib/posts/shared-albums-flag";
+import type { CommunityPost } from "@/lib/posts/mock-feed";
 
 type HostProfile = AlbumProfile;
 
 function tabFromSearch(value: string | null): AlbumHubTab {
   // マップのタブは外した（前の ?tab=map は投稿の一覧を出す）
-  if (value === "reels") return value;
+  if (value === "reels" || value === "reposts") return value;
   if (value === "album" && SHARED_ALBUMS_ENABLED) return value;
   return "posts";
 }
@@ -82,6 +83,8 @@ export function MyPostsHubClient({
   const [blocked, setBlocked] = useState(false);
   const [blockedByMe, setBlockedByMe] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  /** リポストした投稿（タブを開いたときに読む） */
+  const [reposts, setReposts] = useState<CommunityPost[] | null>(null);
   /** 縦スワイプで続けて見る画面（開いている投稿の id） */
   const [viewerStartId, setViewerStartId] = useState<string | null>(null);
 
@@ -317,9 +320,50 @@ export function MyPostsHubClient({
     () => visiblePosts.filter((p) => p.mediaType === "video" && p.status !== "draft"),
     [visiblePosts],
   );
+  useEffect(() => {
+    if (tab !== "reposts" || reposts !== null || demoMode) return;
+    if (!isForeign && !user) return;
+    let cancelled = false;
+    fetch(isForeign ? `/api/users/${authorId}/reposts` : "/api/me/reposts", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { posts: [] }))
+      .then((d: { posts?: CommunityPost[] }) => {
+        if (!cancelled) setReposts(d.posts ?? []);
+      })
+      .catch(() => {
+        if (!cancelled) setReposts([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [tab, reposts, demoMode, isForeign, user, authorId]);
+
+  // 一覧のタイルに出す形にそろえる（押すと縦スワイプの画面）
+  const repostItems = useMemo<MyPostItem[]>(
+    () =>
+      (demoMode ? [] : (reposts ?? [])).map((p) => ({
+        id: p.id,
+        title: p.title,
+        imageUrl: p.imageUrl,
+        mediaType: p.mediaType ?? "image",
+        category: p.category,
+        categoryLabel: p.categoryLabel,
+        status: "public",
+        dateLabel: p.postedAtLabel,
+        createdAt: "",
+        likeCount: p.likeCount,
+        commentCount: p.commentCount,
+        viewCount: 0,
+        viewer: p,
+      })),
+    [reposts, demoMode],
+  );
+
   const viewerPosts = useMemo(
-    () => (tab === "reels" ? reelPosts : visiblePosts).flatMap((p) => (p.viewer ? [p.viewer] : [])),
-    [tab, reelPosts, visiblePosts],
+    () =>
+      (tab === "reels" ? reelPosts : tab === "reposts" ? repostItems : visiblePosts).flatMap((p) =>
+        p.viewer ? [p.viewer] : [],
+      ),
+    [tab, reelPosts, repostItems, visiblePosts],
   );
   const viewerIndex = viewerStartId
     ? viewerPosts.findIndex((p) => p.id === viewerStartId)
@@ -330,8 +374,17 @@ export function MyPostsHubClient({
     const removed = removedInViewerRef.current;
     removedInViewerRef.current = [];
     if (removed.length > 0) setItems((prev) => prev.filter((p) => !removed.includes(p.id)));
+    // リポストを取り消したものが一覧に残らないよう、裏で読み直す（今の一覧は出したまま）
+    if (tab === "reposts" && !isForeign) {
+      fetch("/api/me/reposts", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { posts?: CommunityPost[] } | null) => {
+          if (d?.posts) setReposts(d.posts);
+        })
+        .catch(() => {});
+    }
     setViewerStartId(null);
-  }, []);
+  }, [tab, isForeign]);
 
   const handleTab = useCallback((next: AlbumHubTab) => {
     setTab(next);
@@ -386,6 +439,26 @@ export function MyPostsHubClient({
     }
     if (tab === "map") {
       return <MyAlbumMapPane posts={visiblePosts} />;
+    }
+    if (tab === "reposts") {
+      if (reposts === null && !demoMode) {
+        return <div className="py-10 text-center text-[13px] text-[#8a8882]">読み込み中…</div>;
+      }
+      if (repostItems.length === 0) {
+        return (
+          <div className="mg-album-empty">
+            <p>{isForeign ? "リポストはまだありません" : "まだリポストはありません"}</p>
+            {isForeign ? null : (
+              <p className="mt-1 text-[12px] text-[#8a8882]">
+                みんなの投稿で ⇄ を押すと、ここに並びます
+              </p>
+            )}
+          </div>
+        );
+      }
+      return (
+        <MyAlbumMediaGrid posts={repostItems} showMenu={false} onOpen={setViewerStartId} />
+      );
     }
     if (tab === "reels") {
       if (reelPosts.length === 0) {
@@ -540,7 +613,7 @@ export function MyPostsHubClient({
           posts={viewerPosts}
           startIndex={viewerIndex}
           onClose={closeViewer}
-          title="投稿"
+          title={tab === "reposts" ? "リポスト" : tab === "reels" ? "リール" : "投稿"}
           onModerated={(m) => {
             if ("postId" in m) removedInViewerRef.current.push(m.postId);
           }}

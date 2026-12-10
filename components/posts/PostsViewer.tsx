@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronLeft, Heart, MapPin, MessageCircle, Send } from "lucide-react";
+import { ChevronLeft, Heart, MapPin, MessageCircle, Repeat2, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   POST_CARD_FALLBACK_IMAGE,
@@ -75,6 +75,49 @@ function ViewerSlide({
   /** 1 枚目（または動画）の縦横比に枠を合わせる。読み込み前は正方形 */
   const [ratio, setRatio] = useState(1);
   const [commentCount, setCommentCount] = useState(post.commentCount);
+  // リポスト（他の人の投稿だけ）。まだわからないときは、開いたときに確かめる
+  const canRepost = Boolean(post.authorId && post.authorId !== viewerId);
+  const [reposted, setReposted] = useState<boolean | null>(post.repostedByMe ?? null);
+  const [repostBusy, setRepostBusy] = useState(false);
+  useEffect(() => {
+    if (!active || !viewerId || !canRepost || reposted !== null) return;
+    let cancelled = false;
+    fetch(`/api/posts/${post.id}/repost`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { reposted: false }))
+      .then((d: { reposted?: boolean }) => {
+        if (!cancelled) setReposted(Boolean(d.reposted));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [active, viewerId, canRepost, reposted, post.id]);
+
+  async function toggleRepost() {
+    if (!viewerId) {
+      onToast("ログインするとリポストできます");
+      return;
+    }
+    if (repostBusy) return;
+    const next = !reposted;
+    setRepostBusy(true);
+    setReposted(next);
+    try {
+      const res = await fetch(`/api/posts/${post.id}/repost`, { method: next ? "POST" : "DELETE" });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setReposted(!next);
+        onToast(data.error ?? "うまくいきませんでした");
+        return;
+      }
+      onToast(next ? "マイページにリポストしました" : "リポストを取り消しました");
+    } catch {
+      setReposted(!next);
+      onToast("うまくいきませんでした");
+    } finally {
+      setRepostBusy(false);
+    }
+  }
 
   const isVideo = Boolean(post.videoUrl);
   const photos =
@@ -292,6 +335,23 @@ function ViewerSlide({
               <MessageCircle className={styles.actionIcon} aria-hidden />
               <span>{commentCount}</span>
             </button>
+            {canRepost ? (
+              <button
+                type="button"
+                className={styles.action}
+                onClick={() => void toggleRepost()}
+                disabled={repostBusy}
+                aria-label={reposted ? "リポストを取り消す" : "リポスト"}
+                aria-pressed={Boolean(reposted)}
+              >
+                <Repeat2
+                  className={styles.actionIcon}
+                  style={reposted ? { color: "#5fd08f" } : undefined}
+                  strokeWidth={reposted ? 2.6 : 2}
+                  aria-hidden
+                />
+              </button>
+            ) : null}
             <button
               type="button"
               className={styles.action}

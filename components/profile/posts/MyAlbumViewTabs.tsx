@@ -1,16 +1,17 @@
 "use client";
 
-import { BookImage, Grid3x3, SquarePlay } from "lucide-react";
+import { BookImage, Grid3x3, Repeat2, SquarePlay } from "lucide-react";
 import type { AlbumHubTab } from "@/lib/posts/my-album-view";
 import { cn } from "@/lib/utils";
 
 /**
  * 投稿の切りかえ（2026-12-10〜）。インスタを参考に、アイコンだけ・下線で今の所を示す。
- * 投稿・リール（動画だけ）。一緒に作るアルバムは SHARED_ALBUMS_ENABLED のときだけ。マップは外した。
+ * 投稿・リール（動画だけ）・リポスト。一緒に作るアルバムは SHARED_ALBUMS_ENABLED のときだけ。マップは外した。
  */
 const ALL_TABS: { id: AlbumHubTab; label: string; icon: typeof Grid3x3 }[] = [
   { id: "posts", label: "投稿", icon: Grid3x3 },
   { id: "reels", label: "リール", icon: SquarePlay },
+  { id: "reposts", label: "リポスト", icon: Repeat2 },
   { id: "album", label: "アルバム", icon: BookImage },
 ];
 

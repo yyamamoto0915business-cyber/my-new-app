@@ -36,6 +36,8 @@ export type CommunityPost = {
   visitedTo?: string | null;
   likeCount: number;
   likedByMe?: boolean;
+  /** 自分がリポストしているか（わからないときは undefined。ビューアで確かめる） */
+  repostedByMe?: boolean;
   commentCount: number;
   relatedHref?: string;
   relatedLabel?: string;

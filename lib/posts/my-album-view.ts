@@ -9,7 +9,7 @@ import { parsePostBodyExtras } from "@/lib/posts/post-create-draft";
 import type { PostCategory } from "@/lib/posts/mock-feed";
 import { demoDetailFor } from "@/lib/posts/my-posts-demo";
 
-export type AlbumHubTab = "posts" | "reels" | "album" | "map";
+export type AlbumHubTab = "posts" | "reels" | "reposts" | "album" | "map";
 export type AlbumSeasonFilter = "all" | SeasonKey;
 export type AlbumCategoryFilter = "all" | PostCategory;
 export type AlbumSortKey = "new" | "old" | "likes";
