@@ -387,7 +387,7 @@ export function MySharedAlbumsPane({
 
   const copyLink = async () => {
     if (!detail) return;
-    const url = `${window.location.origin}/profile/posts?tab=album&join=${encodeURIComponent(detail.inviteToken)}`;
+    const url = `${window.location.origin}/profile?tab=album&join=${encodeURIComponent(detail.inviteToken)}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);

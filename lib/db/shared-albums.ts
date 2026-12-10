@@ -557,7 +557,7 @@ export async function inviteToSharedAlbum(
     const inviter = profiles.get(ownerId)?.displayName ?? "友だち";
     await createNotification(client, inviteeId, "system_message", `${inviter}がアルバムに誘いました`, {
       body: album.title,
-      link: `/profile/posts?tab=album&album=${album.id}`,
+      link: `/profile?tab=album&album=${album.id}`,
     });
   }
 

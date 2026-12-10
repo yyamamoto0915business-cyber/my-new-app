@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getApiUser } from "@/lib/api-auth";
+import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { getOrganizerAccess, roleAtLeast } from "@/lib/organizer/team";
 import { filterPostsVisibleDespitePrivateAccounts } from "@/lib/db/account-privacy";
 import { filterModerated } from "@/lib/db/moderation";
 import {
@@ -41,6 +44,39 @@ function normalizeGalleryUrls(value: unknown, coverUrl: string): string[] {
     if (out.length >= POST_PHOTO_MAX_COUNT - 1) break;
   }
   return out;
+}
+
+/**
+ * 団体（主催者）として投稿するときの確認。
+ * その人が、その団体の編集者以上（オーナー・管理者を含む）であることをサーバーで確かめる。
+ * 通らなければ理由つきで返す（個人の投稿として勝手に出すことはしない）。
+ */
+async function resolvePostingOrganizer(
+  userId: string,
+  organizerId: string,
+): Promise<
+  | { ok: true; organizerId: string; name: string }
+  | { ok: false; status: number; error: string }
+> {
+  const supabase = await createClient();
+  if (!supabase) {
+    return { ok: false, status: 503, error: "主催者の情報を確認できません" };
+  }
+  const access = await getOrganizerAccess(supabase, userId);
+  if (!access || access.organizerId !== organizerId) {
+    return { ok: false, status: 403, error: "この主催者として投稿する権限がありません" };
+  }
+  if (!roleAtLeast(access.role, "editor")) {
+    return { ok: false, status: 403, error: "団体としての投稿は、編集者以上だけができます" };
+  }
+  const reader = createAdminClient() ?? supabase;
+  const { data } = await reader
+    .from("organizers")
+    .select("organization_name")
+    .eq("id", organizerId)
+    .maybeSingle();
+  const name = ((data?.organization_name as string | undefined) ?? "").trim();
+  return { ok: true, organizerId, name: name || "主催者" };
 }
 
 export async function GET(request: NextRequest) {
@@ -113,13 +149,28 @@ export async function POST(request: NextRequest) {
   const areaLabel = String(data.area ?? "").slice(0, 120);
   const mediaUrl = String(data.mediaUrl ?? "").trim();
   const statusRaw = String(data.status ?? "public");
+  // 団体の投稿に「フォロワーだけ」はない（団体はフォローを承認する仕組みがないため、公開か下書き）
+  const hasOrganizer =
+    typeof data.organizerId === "string" && data.organizerId.trim() !== "";
   const status =
     statusRaw === "draft"
       ? "draft"
-      : statusRaw === "hidden"
+      : statusRaw === "hidden" && !hasOrganizer
         ? "hidden"
         : "public";
   const isDraft = status === "draft";
+
+  // 団体として投稿するとき（主催者モードから）。権限をサーバーで確かめる
+  const organizerIdRaw =
+    typeof data.organizerId === "string" ? data.organizerId.trim() : "";
+  let organizer: { organizerId: string; name: string } | null = null;
+  if (organizerIdRaw) {
+    const resolved = await resolvePostingOrganizer(user.id, organizerIdRaw);
+    if (!resolved.ok) {
+      return NextResponse.json({ error: resolved.error }, { status: resolved.status });
+    }
+    organizer = { organizerId: resolved.organizerId, name: resolved.name };
+  }
 
   if (!CATEGORIES.has(category as PostCategory)) {
     return NextResponse.json({ error: "カテゴリが不正です" }, { status: 400 });
@@ -143,7 +194,8 @@ export async function POST(request: NextRequest) {
     try {
       const row = await createCommunityPost({
         authorId: user.id,
-        authorDisplayName: user.name ?? "ユーザー",
+        authorDisplayName: organizer?.name ?? user.name ?? "ユーザー",
+        organizerId: organizer?.organizerId ?? null,
         category: category as PostCategory,
         title: (title || "無題の下書き").slice(0, 100),
         body: bodyText,
@@ -180,7 +232,8 @@ export async function POST(request: NextRequest) {
   try {
     const row = await createCommunityPost({
       authorId: user.id,
-      authorDisplayName: user.name ?? "ユーザー",
+      authorDisplayName: organizer?.name ?? user.name ?? "ユーザー",
+      organizerId: organizer?.organizerId ?? null,
       category: category as PostCategory,
       title,
       body: bodyText,

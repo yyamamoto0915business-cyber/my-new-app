@@ -14,6 +14,7 @@ import {
   CalendarDays,
   House,
   Plus,
+  Sparkles,
   MessageCircle,
   UserRound,
 } from "lucide-react";
@@ -26,13 +27,12 @@ import {
 import { ORGANIZER_MESSAGES_HREF } from "@/lib/messages-scope";
 import { shouldHidePcGlobalNav } from "@/lib/is-auth-route";
 import { ParticipationPassIcon } from "@/components/pass/ParticipationPassIcon";
-import { MyAlbumIcon } from "@/components/profile/MyAlbumIcon";
 import { prefetchMyPosts } from "@/lib/prefetch-my-posts";
 
 const DESKTOP_NAV_ITEMS = [
   { href: "/", label: "ホーム", icon: "home" },
   { href: "/pass", label: "参加パス", icon: "pass" },
-  { href: "/profile/posts", label: "マイアルバム", icon: "album" },
+  { href: "/posts", label: "みんなの投稿", icon: "posts" },
   { href: "/messages", label: "メッセージ", icon: "messages" },
   { href: "/profile", label: "マイページ", icon: "profile" },
 ] as const;
@@ -78,8 +78,8 @@ function NavIcon({ icon, active }: { icon: string; active: boolean }) {
     // 画像アイコンはSVGより余白感が出やすいので一回り大きく
     return <ParticipationPassIcon className="h-8 w-8" stroke={stroke} />;
   }
-  if (icon === "album") {
-    return <MyAlbumIcon className="h-6 w-6" stroke={stroke} />;
+  if (icon === "posts") {
+    return <Sparkles className="h-6 w-6" stroke={stroke} strokeWidth={1.9} aria-hidden />;
   }
   if (icon === "messages") {
     return (
@@ -126,7 +126,7 @@ function NavLink({
   showActiveIndicator?: boolean;
 }) {
   const href = item.href === "/profile" ? "/profile" : item.href;
-  const prefetchAlbum = item.href === "/profile/posts";
+  const prefetchAlbum = item.href === "/profile";
   return (
     <Link
       href={href}
@@ -182,10 +182,7 @@ export function BottomNav() {
     if (organizerArea) return isOrganizerItemActive(pathname, href, gamePick);
     if (href === "/") return pathname === "/";
     if (href === "/organizer/listings") return pathname.startsWith("/organizer");
-    if (href === "/profile/posts") return pathname.startsWith("/profile/posts");
-    if (href === "/profile") {
-      return pathname.startsWith("/profile") && !pathname.startsWith("/profile/posts");
-    }
+    if (href === "/posts") return pathname === "/posts" || pathname.startsWith("/posts/");
     return pathname.startsWith(href);
   };
 

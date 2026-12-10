@@ -24,6 +24,8 @@ export type CommunityPost = {
   /** 写真投稿の複数枚（1枚目は imageUrl と同じ） */
   galleryImages?: string[];
   authorId?: string | null;
+  /** 団体（主催者）として出した投稿の主催者 id。空なら個人の投稿 */
+  organizerId?: string | null;
   authorName: string;
   authorAvatarUrl: string | null;
   areaLabel: string;
@@ -36,6 +38,10 @@ export type CommunityPost = {
   visitedTo?: string | null;
   likeCount: number;
   likedByMe?: boolean;
+  /** 自分がリポストしているか（わからないときは undefined。ビューアで確かめる） */
+  repostedByMe?: boolean;
+  /** 投稿した日時（ISO）。リポストの一覧で日付を出すのに使う */
+  createdAt?: string;
   commentCount: number;
   relatedHref?: string;
   relatedLabel?: string;

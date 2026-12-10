@@ -14,13 +14,15 @@ import { isOrganizerDashboardPath } from "@/lib/top-mode-active";
 import { cn } from "@/lib/utils";
 import { prefetchMypageSummary } from "@/lib/prefetch-mypage-summary";
 import { prefetchMyPosts } from "@/lib/prefetch-my-posts";
-import { MyAlbumIcon } from "@/components/profile/MyAlbumIcon";
+import { setModeCookie } from "@/lib/mode-preference";
+import { Sparkles } from "lucide-react";
 import { ParticipationPassIcon } from "@/components/pass/ParticipationPassIcon";
 import { PlayResumeBar } from "@/components/play/PlayResume";
 
 const MOBILE_ITEMS = [
   { id: "home" as const, href: "/", label: "ホーム", icon: "home" },
-  { id: "album" as const, href: "/profile/posts", label: "マイアルバム", icon: "album" },
+  // みんなの投稿は下の2番目（インスタのリールと同じ位置）。上の切りかえタブはやめた
+  { id: "posts" as const, href: "/posts", label: "みんなの投稿", icon: "posts" },
   { id: "pass" as const, href: "/pass", label: "参加パス", icon: "pass" },
   { id: "messages" as const, href: "/messages", label: "チャット", icon: "messages" },
   { id: "profile" as const, href: "/profile", label: "マイページ", icon: "profile" },
@@ -45,8 +47,8 @@ function NavIcon({ icon, active }: { icon: string; active: boolean }) {
       </svg>
     );
   }
-  if (icon === "album") {
-    return <MyAlbumIcon className="h-5 w-5" stroke={stroke} />;
+  if (icon === "posts") {
+    return <Sparkles className="h-5 w-5" stroke={stroke} strokeWidth={2} aria-hidden />;
   }
   if (icon === "profile") {
     return (
@@ -58,7 +60,7 @@ function NavIcon({ icon, active }: { icon: string; active: boolean }) {
   return null;
 }
 
-/** モバイル用5項目ナビ（ホーム/マイアルバム/参加パス/チャット/マイページ）。役割切替は上部セグメントで行う。 */
+/** モバイル用5項目ナビ（ホーム/みんなの投稿/参加パス/チャット/マイページ）。マイアルバムはマイページの中から開く。 */
 export function MobileBottomNav() {
   /** 初回から DOM に Link を出す（SSR 含む）→ ビューポート内プリフェッチが効き、モバイルのタップが速くなりやすい */
   const pathname = usePathname() ?? "";
@@ -81,13 +83,8 @@ export function MobileBottomNav() {
     if (item.id === "home") {
       return pathname === "/";
     }
-    if (item.id === "album") return pathname?.startsWith("/profile/posts") ?? false;
-    if (item.id === "profile") {
-      return (
-        (pathname?.startsWith("/profile") ?? false) &&
-        !pathname?.startsWith("/profile/posts")
-      );
-    }
+    if (item.id === "posts") return pathname === "/posts" || pathname.startsWith("/posts/");
+    if (item.id === "profile") return pathname.startsWith("/profile");
     /** QR読み取り・受付（/checkin/〜）も参加パスの一部として扱う */
     if (item.id === "pass") {
       return pathname.startsWith("/pass") || pathname.startsWith("/checkin");
@@ -140,18 +137,14 @@ export function MobileBottomNav() {
             key={item.id}
             href={href}
             prefetch
-            onTouchStart={
-              item.id === "profile"
-                ? () => void prefetchMypageSummary()
-                : item.id === "album"
-                  ? () => void prefetchMyPosts()
-                  : undefined
-            }
-            onMouseEnter={
-              item.id === "profile"
-                ? () => void prefetchMypageSummary()
-                : item.id === "album"
-                  ? () => void prefetchMyPosts()
+            onTouchStart={item.id === "profile" ? () => { void prefetchMypageSummary(); void prefetchMyPosts(); } : undefined}
+            onMouseEnter={item.id === "profile" ? () => { void prefetchMypageSummary(); void prefetchMyPosts(); } : undefined}
+            onClick={
+              // 前の上の切りかえタブと同じく、どちらを見ていたかを覚えておく
+              item.id === "home"
+                ? () => setModeCookie("EVENT")
+                : item.id === "posts"
+                  ? () => setModeCookie("VOLUNTEER")
                   : undefined
             }
             aria-current={active ? "page" : undefined}

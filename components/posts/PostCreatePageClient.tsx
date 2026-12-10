@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { SHARED_ALBUMS_ENABLED } from "@/lib/posts/shared-albums-flag";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Images, Leaf, Loader2 } from "lucide-react";
@@ -51,7 +52,17 @@ async function uploadPostFile(
 
 type PostStatus = "draft" | "public" | "hidden";
 
-export function PostCreatePageClient({ postId }: { postId?: string } = {}) {
+/** 団体（主催者）として投稿するときの、投稿者の情報 */
+export type PostingOrganizer = {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
+};
+
+export function PostCreatePageClient({
+  postId,
+  organizer,
+}: { postId?: string; organizer?: PostingOrganizer } = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const draftIdParam = searchParams.get("draft");
@@ -76,10 +87,13 @@ export function PostCreatePageClient({ postId }: { postId?: string } = {}) {
   const [draftsReloadToken, setDraftsReloadToken] = useState(0);
   const { drafts } = useMyDrafts(draftsReloadToken);
   const [albums, setAlbums] = useState<{ id: string; title: string }[]>([]);
-  const [albumId, setAlbumId] = useState<string | null>(albumParam);
+  const [albumId, setAlbumId] = useState<string | null>(
+    SHARED_ALBUMS_ENABLED ? albumParam : null,
+  );
 
   useEffect(() => {
-    if (postId) return;
+    // 一緒に作るアルバムを出さない間は、「アルバムに入れる」も出さない
+    if (postId || !SHARED_ALBUMS_ENABLED) return;
     let cancelled = false;
     void fetch("/api/me/albums", { cache: "no-store" })
       .then(async (res) => {
@@ -330,7 +344,8 @@ export function PostCreatePageClient({ postId }: { postId?: string } = {}) {
     if (!mediaUrl) return null;
 
     // 編集時も公開／非公開はフォームの選択を使う。下書き保存だけ draft にする
-    const nextStatus = status === "draft" ? "draft" : draft.visibility;
+    // 団体の投稿に「フォロワーだけ」はない（いつも公開）
+    const nextStatus = status === "draft" ? "draft" : organizer ? "public" : draft.visibility;
 
     const payload: Record<string, unknown> = {
       status: nextStatus,
@@ -344,6 +359,8 @@ export function PostCreatePageClient({ postId }: { postId?: string } = {}) {
       visitedFrom: draft.visitedFrom.trim() || null,
       visitedTo: draft.visitedTo.trim() || null,
     };
+    // 団体として出す（サーバーで、その団体の編集者以上かを確かめる）
+    if (organizer) payload.organizerId = organizer.id;
     if (mediaType === "image") payload.galleryImages = galleryImages;
     if (mediaType === "video") payload.durationSec = durationSec;
 
@@ -404,10 +421,11 @@ export function PostCreatePageClient({ postId }: { postId?: string } = {}) {
         setPublishedPostId(createdPostId);
         return;
       }
-      const nextHref =
-        !isEditMode && albumId
-          ? `/profile/posts?tab=album&album=${albumId}`
-          : "/profile/posts";
+      const nextHref = organizer
+        ? "/organizer/settings"
+        : !isEditMode && albumId
+          ? `/profile?tab=album&album=${albumId}`
+          : "/profile";
       setTimeout(() => router.push(nextHref), 900);
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : "投稿に失敗しました");
@@ -456,9 +474,9 @@ export function PostCreatePageClient({ postId }: { postId?: string } = {}) {
       <header className="posts-create-page__header">
         <div className="posts-create-page__header-main">
           <Link
-            href={isEditMode ? "/profile/posts" : "/posts"}
+            href={organizer ? "/organizer/new" : isEditMode ? "/profile" : "/posts"}
             className="posts-create-page__back"
-            aria-label={isEditMode ? "マイアルバムに戻る" : "みんなの投稿に戻る"}
+            aria-label={organizer ? "新しく掲載に戻る" : isEditMode ? "マイページに戻る" : "みんなの投稿に戻る"}
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
@@ -471,7 +489,9 @@ export function PostCreatePageClient({ postId }: { postId?: string } = {}) {
                 ? "投稿を編集"
                 : draftId
                   ? "下書きを編集"
-                  : "投稿を作成"}
+                  : organizer
+                    ? "団体として投稿"
+                    : "投稿を作成"}
             </h1>
             <p className="posts-create-page__subtitle">
               {showPublishCard
@@ -480,22 +500,24 @@ export function PostCreatePageClient({ postId }: { postId?: string } = {}) {
                 ? "内容を編集して、変更を保存できます"
                 : draftId
                   ? "続きから編集して、投稿または下書き保存できます"
-                  : `写真または${POST_VIDEO_MAX_DURATION_SEC}秒動画で、まちの魅力を共有しましょう`}
+                  : organizer
+                    ? `${organizer.name}として、まちの様子やお知らせを共有しましょう`
+                    : `写真または${POST_VIDEO_MAX_DURATION_SEC}秒動画で、まちの魅力を共有しましょう`}
             </p>
           </div>
         </div>
         <div className="posts-create-page__header-actions">
-          {!isEditMode && !showPublishCard ? (
+          {!isEditMode && !showPublishCard && !organizer ? (
             <>
               <Link
-                href="/profile/posts"
+                href="/profile"
                 className="posts-create-page__history"
-                aria-label="マイアルバム"
+                aria-label="マイページ"
               >
                 <Images className="h-4 w-4" aria-hidden />
                 <span className="posts-create-page__action-label">
                   <span className="posts-create-page__history-full">マイ</span>
-                  アルバム
+                  ページ
                 </span>
               </Link>
               <PostCreateDraftControl
@@ -540,16 +562,17 @@ export function PostCreatePageClient({ postId }: { postId?: string } = {}) {
           submitError={submitError}
           albums={isEditMode ? [] : albums}
           albumId={isEditMode ? null : albumId}
-          submitLabel={isEditMode ? "変更を保存" : "投稿する"}
+          submitLabel={isEditMode ? "変更を保存" : organizer ? "団体として投稿する" : "投稿する"}
+          organizer={organizer}
           submittingLabel={isEditMode ? "保存中…" : "圧縮・アップロード中…"}
           doneTitle={isEditMode ? "変更を保存しました" : "投稿を受け付けました"}
           doneDescription={
             isEditMode
-              ? "マイアルバムへ戻ります…"
+              ? "マイページへ戻ります…"
               : albumId
                 ? "アルバムへ戻ります…"
                 : draft.visibility === "hidden"
-                  ? "マイアルバムへ戻ります…"
+                  ? "マイページへ戻ります…"
                   : "みんなの投稿へ戻ります…"
           }
         />

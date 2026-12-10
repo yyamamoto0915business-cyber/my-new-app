@@ -5,15 +5,9 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useSupabaseUser } from "@/hooks/use-supabase-user";
+import { PREFECTURES, REGIONS } from "@/lib/prefectures";
 
 type ProfileTab = "participant" | "organizer";
-
-/** スマホ用の入力欄。16px 未満だと iPhone がタップ時に拡大してしまう */
-const M_INP =
-  "w-full px-[14px] py-[12px] rounded-[12px] border border-[#DEDAD2] bg-[#F5F4EF] text-[16px] text-[#18181a] outline-none placeholder:text-[#b5b2ac] disabled:text-[#8c8a84] disabled:cursor-not-allowed focus:border-[#1f5e3a] focus:bg-white transition-[border-color,background]";
-
-const M_CHIP =
-  "inline-flex items-center justify-center gap-[5px] rounded-full border border-[#DEDAD2] bg-white px-4 py-[9px] text-[13px] font-[500] text-[#18181a] active:bg-[#F5F4EF]";
 
 const INP_PC =
   "w-full rounded-[8px] border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-[12px] text-[#18181a] outline-none placeholder:text-[#A0AEC0] disabled:cursor-not-allowed disabled:bg-[#F7FAFC] disabled:text-[#8c8a84] focus:border-[#2B3A6B] focus:shadow-[0_0_0_2px_rgba(43,58,107,.08)] transition-[border-color,box-shadow]";
@@ -83,17 +77,6 @@ function Opt({ children }: { children: React.ReactNode }) {
     </span>
   );
 }
-function Fl({ opt, children }: { opt?: boolean; children: React.ReactNode }) {
-  return (
-    <div className="text-[12px] font-[500] mb-[5px] flex items-center gap-[5px]">
-      {children}
-      {opt && <Opt>任意</Opt>}
-    </div>
-  );
-}
-function Fh({ children }: { children: React.ReactNode }) {
-  return <div className="text-[10px] text-[#8c8a84] mt-[3px] leading-[1.5]">{children}</div>;
-}
 function MCard({ children }: { children: React.ReactNode }) {
   return (
     <div className="bg-white rounded-[12px] border border-[#DEDAD2] p-[14px] mb-[10px] shadow-[0_1px_3px_rgba(0,0,0,.05),0_2px_8px_rgba(0,0,0,.06)]">
@@ -128,8 +111,135 @@ function MToggle({ checked, onChange, label }: { checked: boolean; onChange: (v:
     </button>
   );
 }
-function MField({ children }: { children: React.ReactNode }) {
-  return <div className="mb-[12px] last:mb-0">{children}</div>;
+
+/** Instagram 風：左に項目名・右に入力欄が並ぶフラットな行 */
+function IgRow({ label, children, top }: { label: string; children: React.ReactNode; top?: boolean }) {
+  return (
+    <div className="flex items-start pl-4">
+      <div className={["w-[104px] shrink-0 text-[15px] text-[#18181a]", top ? "pt-[14px]" : "pt-[14px]"].join(" ")}>{label}</div>
+      <div className="min-w-0 flex-1 border-b border-[#ECEAE4] pr-4">{children}</div>
+    </div>
+  );
+}
+const IG_INP =
+  "block w-full bg-transparent py-[14px] text-[16px] leading-[1.4] text-[#18181a] outline-none placeholder:text-[#b5b2ac]";
+/** 都道府県の選択肢。前に自由入力で入れた値（例：東京都渋谷区）も、消えないよう残す */
+function RegionOptions({ value }: { value: string }) {
+  const extra = value && !(PREFECTURES as readonly string[]).includes(value) ? value : null;
+  return (
+    <>
+      <option value="">選択してください</option>
+      {extra ? <option value={extra}>{extra}</option> : null}
+      {PREFECTURES.map((pref) => (
+        <option key={pref} value={pref}>{pref}</option>
+      ))}
+    </>
+  );
+}
+
+/** スマホ用の都道府県えらび：下から出るシートに、地域ごとの大きなボタンを並べて1タップで選ぶ */
+function RegionSheetField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const extra = value && !(PREFECTURES as readonly string[]).includes(value) ? value : null;
+
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, [open]);
+
+  const pick = (v: string) => { onChange(v); setOpen(false); };
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={[IG_INP, "flex cursor-pointer items-center justify-between text-left", value ? "" : "!text-[#b5b2ac]"].join(" ")}
+        aria-haspopup="dialog"
+        aria-label="地域（都道府県）を選ぶ"
+      >
+        <span className="truncate">{value || "選択してください"}</span>
+        <svg className="shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b5b2ac" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </button>
+
+      {open ? (
+        <div className="fixed inset-0 z-[200] flex flex-col justify-end" role="dialog" aria-modal="true" aria-label="地域を選ぶ">
+          <button type="button" className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} aria-label="閉じる" />
+          <div className="relative mx-auto flex max-h-[82dvh] w-full max-w-[600px] flex-col rounded-t-[20px] bg-white shadow-[0_-8px_30px_rgba(0,0,0,.18)]">
+            <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-[#DEDAD2]" aria-hidden />
+            <div className="flex shrink-0 items-center justify-between px-4 pb-2 pt-2">
+              <div className="text-[16px] font-[700] text-[#18181a]">地域を選ぶ</div>
+              <button type="button" onClick={() => setOpen(false)} className="px-2 py-1 text-[14px] font-[600] text-[#8c8a84]">
+                閉じる
+              </button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(20px,env(safe-area-inset-bottom,0px))]">
+              {extra ? (
+                <div className="mb-3">
+                  <div className="mb-1.5 text-[12px] font-[700] text-[#8a9a90]">いまの入力</div>
+                  <button
+                    type="button"
+                    onClick={() => pick(extra)}
+                    className="min-h-[46px] w-full rounded-[12px] border border-[#2F8F57] bg-[#EAF6EF] px-3 text-left text-[14px] font-[600] text-[#1f5e3a]"
+                  >
+                    {extra}
+                  </button>
+                </div>
+              ) : null}
+              {REGIONS.map((r) => (
+                <div key={r.id} className="mb-3">
+                  <div className="mb-1.5 text-[12px] font-[700] text-[#8a9a90]">{r.label}</div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {r.prefectures.map((pref) => {
+                      const on = pref === value;
+                      return (
+                        <button
+                          key={pref}
+                          type="button"
+                          onClick={() => pick(pref)}
+                          aria-pressed={on}
+                          className={[
+                            "min-h-[46px] rounded-[12px] border px-1 text-[14px] transition-colors",
+                            on
+                              ? "border-[#2F8F57] bg-[#2F8F57] font-[700] text-white"
+                              : "border-[#DEDAD2] bg-[#FAFAF8] font-[500] text-[#18181a] active:bg-[#EAF6EF]",
+                          ].join(" ")}
+                        >
+                          {pref}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+              {value ? (
+                <button
+                  type="button"
+                  onClick={() => pick("")}
+                  className="mt-1 w-full rounded-[12px] border border-[#DEDAD2] py-3 text-[14px] font-[600] text-[#8c8a84] active:bg-[#F5F4EF]"
+                >
+                  未設定にする
+                </button>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+function IgSection({ title, note }: { title: string; note?: string }) {
+  return (
+    <div className="border-t-[8px] border-[#F5F4EF] px-4 pb-1 pt-4">
+      <div className="text-[15px] font-bold text-[#18181a]">{title}</div>
+      {note ? <p className="mt-1 text-[12px] leading-[1.6] text-[#8c8a84]">{note}</p> : null}
+    </div>
+  );
 }
 
 function AvatarImg({ url, size, rounded = "full", initials = "?" }: {
@@ -152,21 +262,6 @@ function AvatarImg({ url, size, rounded = "full", initials = "?" }: {
   );
 }
 
-function CoverPreview({ url, height }: { url: string; height: number }) {
-  const [err, setErr] = useState(false);
-  if (url && !err) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img src={url} alt="" onError={() => setErr(true)}
-        style={{ width: "100%", height, borderRadius: 8, objectFit: "cover", display: "block", border: "1px solid #DEDAD2" }} />
-    );
-  }
-  return (
-    <div style={{ width: "100%", height, borderRadius: 8, background: "#3a6a50", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid #DEDAD2" }}>
-      <ImgIco stroke="rgba(255,255,255,.5)" />
-    </div>
-  );
-}
 
 function PcSectionTitle({ icBg, icon, opt, children }: { icBg: string; icon: React.ReactNode; opt?: string; children: React.ReactNode }) {
   return (
@@ -703,8 +798,6 @@ function ProfileEditPageInner() {
     </div>
   );
 
-  const mobileSaveDisabled = tab === "participant" ? pSaving : oSaving;
-
   return (
     <div className="mg-profile-mobile-page flex min-h-0 w-full flex-1 flex-col bg-[#EDECE7] max-[899px]:h-dvh max-[899px]:max-h-dvh max-[899px]:overflow-hidden min-[900px]:mx-0 min-[900px]:mt-0 min-[900px]:h-full min-[900px]:max-h-[calc(100dvh-var(--mg-pc-top-nav-h,52px))] min-[900px]:w-full min-[900px]:overflow-hidden">
       {/* Hidden file inputs */}
@@ -717,26 +810,46 @@ function ProfileEditPageInner() {
       {/* ══ MOBILE — 1ページで全部編集でき、下の「保存する」1つで保存する ══ */}
       {/* タブレット縦（640〜899px）では横に伸ばさず、真ん中に 600px の幅でまとめる */}
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden min-[640px]:mx-auto min-[640px]:w-full min-[640px]:max-w-[600px] min-[640px]:border-x min-[640px]:border-[#DEDAD2] min-[640px]:bg-white min-[900px]:hidden">
-        {/* Header（グローバル MobileTopHeader 非表示のため safe-area をここで確保） */}
-        <div className="flex shrink-0 items-center gap-2 border-b border-[#DEDAD2] bg-white px-3 pb-2 pt-[max(8px,env(safe-area-inset-top,0px))]">
+        {/* Header（グローバル MobileTopHeader 非表示のため safe-area をここで確保）。Instagram と同じく、真ん中にタイトル・右上に「完了」 */}
+        <div className="grid shrink-0 grid-cols-[72px_1fr_72px] items-center border-b border-[#ECEAE4] bg-white px-3 pb-2 pt-[max(8px,env(safe-area-inset-top,0px))]">
           <button
             type="button"
             onClick={goBackOrSkip}
-            className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-[#DEDAD2] bg-[#F5F4EF]"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-[0_1px_6px_rgba(0,0,0,.12)] active:bg-[#F5F4EF]"
             aria-label={fromSignup ? "あとで整える" : "戻る"}
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#555" strokeWidth="2.5" strokeLinecap="round">
-              <line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" />
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#18181a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="15 18 9 12 15 6" />
             </svg>
           </button>
-          <div className="min-w-0 flex-1 truncate text-[15px] font-[600]">
+          <div className="truncate text-center text-[16px] font-[700] text-[#18181a]">
             {fromSignup ? "プロフィールを登録" : "プロフィールを編集"}
           </div>
-          {fromSignup ? (
-            <button type="button" onClick={goBackOrSkip} className="flex-shrink-0 px-2 py-2 text-[12px] font-[500] text-[#8c8a84]">
-              あとで
-            </button>
-          ) : null}
+          <div className="flex justify-end">
+            {tab === "participant" ? (
+              <button
+                type="button"
+                onClick={saveParticipant}
+                disabled={pSaving}
+                className="px-2 py-2 text-[15px] font-[700] text-[#2F8F57] disabled:opacity-50"
+              >
+                {pSaving ? "保存中…" : pSuccess ? "保存しました" : "完了"}
+              </button>
+            ) : fromSignup ? (
+              <button type="button" onClick={goBackOrSkip} className="px-2 py-2 text-[12px] font-[500] text-[#8c8a84]">
+                あとで
+              </button>
+            ) : isOrganizer ? (
+              <button
+                type="button"
+                onClick={saveOrganizer}
+                disabled={oSaving}
+                className="px-2 py-2 text-[15px] font-[700] text-[#2F8F57] disabled:opacity-50"
+              >
+                {oSaving ? "保存中…" : oSuccess ? "保存しました" : "完了"}
+              </button>
+            ) : null}
+          </div>
         </div>
 
         {fromSignup ? (
@@ -745,70 +858,65 @@ function ProfileEditPageInner() {
           </p>
         ) : null}
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4 pt-3">
+        <div className={["min-h-0 flex-1 overflow-y-auto overscroll-contain", "bg-white"].join(" ")}>
           {tab === "participant" ? (
             <>
-              {/* アイコンと名前：写真は左、変えるボタンは右（縦を詰める） */}
-              <MCard>
-                <div className="flex items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={() => pFileRef.current?.click()}
-                    className="relative shrink-0 rounded-full border-[3px] border-white shadow-[0_2px_10px_rgba(0,0,0,.12)]"
-                    aria-label="アイコンの写真を変える"
-                  >
-                    <AvatarImg url={pAvatarUrl} size={76} initials={initials} />
-                    <span className="absolute -bottom-0.5 -right-0.5 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-[#1f5e3a] text-white">
-                      <CamIco />
-                    </span>
-                  </button>
-                  <div className="flex min-w-0 flex-1 flex-col gap-2">
-                    <button type="button" onClick={() => pFileRef.current?.click()} className={M_CHIP + " justify-center"}>
-                      <UploadIco /> 写真を選ぶ
-                    </button>
-                    <button type="button" onClick={() => pCamRef.current?.click()} className={M_CHIP + " justify-center"}>
-                      <CamIco /> 撮影する
-                    </button>
+              {pError ? (
+                <p className="px-4 pb-1 pt-3 text-center text-[12px] text-red-600" role="alert">{pError}</p>
+              ) : null}
+
+              {/* アイコン：真ん中に大きく、下に青（緑）のリンク */}
+              <div className="flex flex-col items-center px-4 pb-5 pt-5">
+                <button
+                  type="button"
+                  onClick={() => pFileRef.current?.click()}
+                  className="rounded-full"
+                  aria-label="アイコンの写真を変える"
+                >
+                  <AvatarImg url={pAvatarUrl} size={92} initials={initials} />
+                </button>
+                <div className="mt-3 flex items-center gap-2 text-[14px] font-[600] text-[#2F8F57]">
+                  <button type="button" onClick={() => pFileRef.current?.click()}>写真を編集</button>
+                  <span className="text-[#c5c2ba]" aria-hidden>・</span>
+                  <button type="button" onClick={() => pCamRef.current?.click()}>撮影する</button>
+                </div>
+              </div>
+
+              <div className="border-t border-[#ECEAE4]">
+                <IgRow label="名前">
+                  <input type="text" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="例: 山田 太郎" className={IG_INP} autoComplete="nickname" enterKeyHint="next" />
+                </IgRow>
+                <IgRow label="自己紹介">
+                  <textarea value={bio} onChange={(e) => setBio(e.target.value)} placeholder="好きなこと、よく行く場所など" rows={4} maxLength={300} className={IG_INP + " resize-none leading-[1.6]"} />
+                  <div className="-mt-1 pb-2 text-right text-[11px] text-[#b5b2ac]">{bio.length} / 300</div>
+                </IgRow>
+                <IgRow label="地域">
+                  <RegionSheetField value={region} onChange={setRegion} />
+                </IgRow>
+              </div>
+              <p className="px-4 pb-4 pt-2 text-[12px] leading-[1.6] text-[#8c8a84]">
+                名前は、投稿やイベントの申し込みで表示されます。地域はマイページのプロフィールに表示されます。
+              </p>
+
+              <IgSection
+                title="連絡先"
+                note="プロフィールには表示されません。電話番号は、ボランティアの応募のときに自動で入ります。"
+              />
+              <div>
+                <IgRow label="メール">
+                  <div className="py-[14px] text-[16px] leading-[1.4] text-[#8c8a84]">
+                    <span className="break-all">{email || "—"}</span>
+                    <span className="mt-0.5 block text-[11px] text-[#b5b2ac]">ここでは変えられません</span>
                   </div>
-                </div>
-                <div className="mt-4">
-                  <MField>
-                    <Fl>表示名</Fl>
-                    <input type="text" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="例: 山田 太郎" className={M_INP} autoComplete="nickname" enterKeyHint="next" />
-                    <Fh>投稿やイベントの申し込みで表示される名前です</Fh>
-                  </MField>
-                  <MField>
-                    <Fl opt>自己紹介</Fl>
-                    <textarea value={bio} onChange={(e) => setBio(e.target.value)} placeholder="好きなこと、よく行く場所など" rows={3} maxLength={300} className={M_INP + " min-h-[96px] resize-none leading-[1.7]"} />
-                    <Fh>{bio.length} / 300</Fh>
-                  </MField>
-                  <MField>
-                    <Fl opt>地域</Fl>
-                    <input type="text" value={region} onChange={(e) => setRegion(e.target.value)} placeholder="例: 東京都渋谷区" className={M_INP} autoComplete="address-level1" />
-                    <Fh>マイアルバムのプロフィールに表示されます</Fh>
-                  </MField>
-                </div>
-              </MCard>
-
-              {/* 連絡先 */}
-              <MCard>
-                <MCardTitle>連絡先</MCardTitle>
-                <MCardSub>どちらも任意です。プロフィールには表示されません。電話番号は、ボランティアの応募のときに自動で入ります</MCardSub>
-                <p className="mb-3 mt-2 flex flex-wrap items-baseline gap-x-2 rounded-[10px] bg-[#F5F4EF] px-3 py-2.5 text-[13px] text-[#52504c]">
-                  <span className="font-[600] text-[#18181a]">メール</span>
-                  <span className="min-w-0 break-all">{email || "—"}</span>
-                  <span className="text-[11px] text-[#8c8a84]">（ここでは変えられません）</span>
-                </p>
-                <MField>
-                  <Fl opt>電話番号</Fl>
-                  <input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="例: 090-1234-5678" className={M_INP} autoComplete="tel" />
-                </MField>
-                <MField>
-                  <Fl opt>住所</Fl>
-                  <input type="text" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="例: 〇〇町1-2-3" className={M_INP} autoComplete="street-address" />
-                </MField>
-              </MCard>
-
+                </IgRow>
+                <IgRow label="電話番号">
+                  <input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="例: 090-1234-5678" className={IG_INP} autoComplete="tel" />
+                </IgRow>
+                <IgRow label="住所">
+                  <input type="text" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="例: 〇〇町1-2-3" className={IG_INP} autoComplete="street-address" />
+                </IgRow>
+              </div>
+              <div className="h-6" />
             </>
           ) : !isOrganizer ? (
             <MCard>
@@ -823,149 +931,102 @@ function ProfileEditPageInner() {
             </MCard>
           ) : (
             <>
-              {/* カバーとプロフィール画像（公開ページの見え方に近い形） */}
-              <div className="mb-[10px] overflow-hidden rounded-[12px] border border-[#DEDAD2] bg-white shadow-[0_1px_3px_rgba(0,0,0,.05),0_2px_8px_rgba(0,0,0,.06)]">
-                <button type="button" onClick={() => orgCoverRef.current?.click()} className="relative block w-full" aria-label="カバー画像を変える">
-                  <CoverPreview url={coverImageUrl} height={128} />
-                  <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/55 px-3 py-1.5 text-[12px] font-[600] text-white">
-                    <CamIco /> カバーを変える
-                  </span>
+              {oError ? (
+                <p className="px-4 pb-1 pt-3 text-center text-[12px] text-red-600" role="alert">{oError}</p>
+              ) : null}
+
+              {/* アイコン：真ん中に大きく、下に緑のリンク（カバーはなし） */}
+              <div className="flex flex-col items-center px-4 pb-5 pt-5">
+                <button type="button" onClick={() => orgAvatarRef.current?.click()} className="rounded-full" aria-label="アイコンの写真を変える">
+                  <AvatarImg url={orgAvatarUrl} size={92} initials={initials} />
                 </button>
-                <div className="flex items-end gap-3 px-4 pb-4">
-                  <button
-                    type="button"
-                    onClick={() => orgAvatarRef.current?.click()}
-                    className="relative -mt-8 flex-shrink-0 rounded-[14px] border-[3px] border-white bg-white shadow-[0_2px_8px_rgba(0,0,0,.15)]"
-                    aria-label="プロフィール画像を変える"
-                  >
-                    <AvatarImg url={orgAvatarUrl} size={72} rounded="10" initials={initials} />
-                    <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-[#c8a84b] text-white">
-                      <CamIco />
-                    </span>
-                  </button>
-                  <p className="pb-1 text-[11px] leading-[1.5] text-[#8c8a84]">写真をタップすると変えられます</p>
+                <div className="mt-3 text-[14px] font-[600] text-[#2F8F57]">
+                  <button type="button" onClick={() => orgAvatarRef.current?.click()}>写真を編集</button>
                 </div>
               </div>
 
-              <MCard>
-                <MCardTitle color="#86620a">紹介</MCardTitle>
-                <MCardSub>どんな活動をしているかが伝わるように書きましょう</MCardSub>
-                <MField>
-                  <Fl>{orgNameLabel}</Fl>
-                  <input type="text" value={organizationName} onChange={(e) => setOrganizationName(e.target.value)} placeholder={orgNamePlaceholder} className={M_INP} autoComplete="organization" />
-                </MField>
-                <MField>
-                  <Fl opt>活動エリア</Fl>
-                  <input type="text" value={activityArea} onChange={(e) => setActivityArea(e.target.value)} placeholder="例：神奈川県藤沢市 / オンライン" className={M_INP} />
-                </MField>
-                <MField>
-                  <Fl opt>ひとこと紹介</Fl>
-                  <input type="text" value={shortBio} onChange={(e) => setShortBio(e.target.value)} maxLength={80} placeholder="例：地域の魅力を伝える体験づくりをしています" className={M_INP} />
-                  <Fh>{shortBio.length} / 80（「注目の主催者」に表示されます）</Fh>
-                </MField>
-                <MField>
-                  <Fl opt>くわしい紹介</Fl>
-                  <textarea value={orgBio} onChange={(e) => setOrgBio(e.target.value)} rows={4} placeholder="活動への想い、参加者へのメッセージなど" className={M_INP + " min-h-[120px] resize-none leading-[1.7]"} />
-                </MField>
-              </MCard>
+              <div className="border-t border-[#ECEAE4]">
+                <IgRow label={orgNameLabel}>
+                  <input type="text" value={organizationName} onChange={(e) => setOrganizationName(e.target.value)} placeholder={orgNamePlaceholder} className={IG_INP} autoComplete="organization" enterKeyHint="next" />
+                </IgRow>
+                <IgRow label="ひとこと">
+                  <input type="text" value={shortBio} onChange={(e) => setShortBio(e.target.value)} maxLength={80} placeholder="例：地域の魅力を伝える体験づくり" className={IG_INP} />
+                  <div className="-mt-1 pb-2 text-right text-[11px] text-[#b5b2ac]">{shortBio.length} / 80</div>
+                </IgRow>
+                <IgRow label="自己紹介">
+                  <textarea value={orgBio} onChange={(e) => setOrgBio(e.target.value)} rows={4} placeholder="活動への想い、参加者へのメッセージなど" className={IG_INP + " resize-none leading-[1.6]"} />
+                </IgRow>
+                <IgRow label="活動エリア">
+                  <input type="text" value={activityArea} onChange={(e) => setActivityArea(e.target.value)} placeholder="例：神奈川県藤沢市 / オンライン" className={IG_INP} />
+                </IgRow>
+              </div>
+              <p className="px-4 pb-4 pt-2 text-[12px] leading-[1.6] text-[#8c8a84]">
+                名前・ひとこと・自己紹介は、マイページと公開ページ、投稿の名前に表示されます。
+              </p>
 
-              <MCard>
-                <MCardTitle color="#86620a">活動の写真</MCardTitle>
-                <MCardSub>主催者ページに並びます（6枚まで）</MCardSub>
-                <div className="grid grid-cols-3 gap-2">
-                  {galleryImages.map((url, idx) => (
-                    <div key={url + idx} className="relative aspect-square overflow-hidden rounded-[10px] border border-[#DEDAD2]">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={url} alt="" className="h-full w-full object-cover" />
-                      <button
-                        type="button"
-                        onClick={() => setGalleryImages((p) => p.filter((_, i) => i !== idx))}
-                        className="absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-[14px] text-white"
-                        aria-label="この写真を外す"
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ))}
-                  {galleryImages.length < 6 ? (
+              <IgSection title="活動の写真" note="公開ページに並びます（6枚まで）" />
+              <div className="grid grid-cols-3 gap-2 px-4 pb-4 pt-2">
+                {galleryImages.map((url, idx) => (
+                  <div key={url + idx} className="relative aspect-square overflow-hidden rounded-[10px] border border-[#DEDAD2]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={url} alt="" className="h-full w-full object-cover" />
                     <button
                       type="button"
-                      onClick={() => orgGalleryRef.current?.click()}
-                      className="flex aspect-square flex-col items-center justify-center gap-1 rounded-[10px] border-[1.5px] border-dashed border-[#d9c690] bg-[#FBF7EC] text-[12px] font-[600] text-[#86620a]"
+                      onClick={() => setGalleryImages((p) => p.filter((_, i) => i !== idx))}
+                      className="absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-[14px] text-white"
+                      aria-label="この写真を外す"
                     >
-                      <span className="text-[22px] leading-none">＋</span>
-                      追加
+                      ×
                     </button>
-                  ) : null}
-                </div>
-              </MCard>
+                  </div>
+                ))}
+                {galleryImages.length < 6 ? (
+                  <button
+                    type="button"
+                    onClick={() => orgGalleryRef.current?.click()}
+                    className="flex aspect-square flex-col items-center justify-center gap-1 rounded-[10px] border-[1.5px] border-dashed border-[#bcd9c5] bg-[#f3f9f5] text-[12px] font-[600] text-[#2F8F57]"
+                  >
+                    <span className="text-[22px] leading-none">＋</span>
+                    追加
+                  </button>
+                ) : null}
+              </div>
 
-              <MCard>
-                <MCardTitle color="#86620a">SNS・ホームページ</MCardTitle>
-                <MCardSub>すべて任意です</MCardSub>
+              <IgSection title="SNS・ホームページ" note="すべて任意です" />
+              <div>
                 {[
                   { label: "ホームページ", v: websiteUrl, set: setWebsiteUrl, ph: "https://" },
                   { label: "Instagram", v: instagramUrl, set: setInstagramUrl, ph: "https://instagram.com/…" },
-                  { label: "X（旧Twitter）", v: xUrl, set: setXUrl, ph: "https://x.com/…" },
+                  { label: "X", v: xUrl, set: setXUrl, ph: "https://x.com/…" },
                   { label: "Facebook", v: facebookUrl, set: setFacebookUrl, ph: "https://facebook.com/…" },
                 ].map(({ label, v, set, ph }) => (
-                  <MField key={label}>
-                    <Fl>{label}</Fl>
-                    <input type="url" inputMode="url" autoCapitalize="none" value={v} onChange={(e) => set(e.target.value)} placeholder={ph} className={M_INP} />
-                  </MField>
+                  <IgRow key={label} label={label}>
+                    <input type="url" inputMode="url" autoCapitalize="none" value={v} onChange={(e) => set(e.target.value)} placeholder={ph} className={IG_INP} />
+                  </IgRow>
                 ))}
-              </MCard>
+              </div>
 
-              <MCard>
-                <MCardTitle color="#86620a">公開する連絡先</MCardTitle>
-                <MCardSub>「公開する」をオンにしたものだけ主催者ページに表示されます</MCardSub>
-                <MField>
-                  <div className="mb-[6px] flex items-center justify-between">
-                    <Fl opt>メール</Fl>
+              <IgSection title="公開する連絡先" note="「公開する」をオンにしたものだけ、公開ページに表示されます。" />
+              <div>
+                <IgRow label="メール">
+                  <input type="email" inputMode="email" autoCapitalize="none" value={publicEmail} onChange={(e) => setPublicEmail(e.target.value)} placeholder="contact@example.com" className={IG_INP} />
+                  <div className="flex items-center justify-between pb-3">
+                    <span className="text-[12px] text-[#8c8a84]">公開する</span>
                     <MToggle checked={showEmail} onChange={setShowEmail} label="メールを公開する" />
                   </div>
-                  <input type="email" inputMode="email" autoCapitalize="none" value={publicEmail} onChange={(e) => setPublicEmail(e.target.value)} placeholder="contact@example.com" className={M_INP} />
-                </MField>
-                <MField>
-                  <div className="mb-[6px] flex items-center justify-between">
-                    <Fl opt>電話番号</Fl>
+                </IgRow>
+                <IgRow label="電話番号">
+                  <input type="tel" inputMode="tel" value={publicPhone} onChange={(e) => setPublicPhone(e.target.value)} placeholder="090-1234-5678" className={IG_INP} />
+                  <div className="flex items-center justify-between pb-3">
+                    <span className="text-[12px] text-[#8c8a84]">公開する（おすすめしません）</span>
                     <MToggle checked={showPhone} onChange={setShowPhone} label="電話番号を公開する" />
                   </div>
-                  <input type="tel" inputMode="tel" value={publicPhone} onChange={(e) => setPublicPhone(e.target.value)} placeholder="090-1234-5678" className={M_INP} />
-                  <Fh>電話番号は公開しないのがおすすめです</Fh>
-                </MField>
-              </MCard>
+                </IgRow>
+              </div>
+              <div className="h-8" />
             </>
           )}
         </div>
-
-        {/* 保存ボタン（いつでも押せる） */}
-        {tab === "participant" || isOrganizer ? (
-          <div className="shrink-0 border-t border-[#DEDAD2] bg-white px-3 pb-[max(12px,env(safe-area-inset-bottom,0px))] pt-2.5">
-            {(tab === "participant" ? pError : oError) ? (
-              <p className="mb-2 text-center text-[12px] text-red-600" role="alert">
-                {tab === "participant" ? pError : oError}
-              </p>
-            ) : null}
-            <button
-              type="button"
-              onClick={tab === "participant" ? saveParticipant : saveOrganizer}
-              disabled={mobileSaveDisabled}
-              className={[
-                "flex w-full items-center justify-center gap-[6px] rounded-[12px] py-[14px] text-[15px] font-[700] text-white transition-colors disabled:opacity-60",
-                tab === "participant" ? "bg-[#1f5e3a]" : "bg-[#c8a84b]",
-                (tab === "participant" ? pSuccess : oSuccess) ? "!bg-[#4fa82a]" : "",
-              ].join(" ")}
-            >
-              <CheckIco size={15} />
-              {mobileSaveDisabled
-                ? "保存しています…"
-                : (tab === "participant" ? pSuccess : oSuccess)
-                  ? "保存しました"
-                  : "保存する"}
-            </button>
-          </div>
-        ) : null}
       </div>
 
       {/* ══ PC ══ */}
@@ -1063,7 +1124,9 @@ function ProfileEditPageInner() {
                       <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="090-1234-5678" className={INP_PC} />
                     </PcField>
                     <PcField label="地域" opt>
-                      <input type="text" value={region} onChange={(e) => setRegion(e.target.value)} placeholder="東京都渋谷区" className={INP_PC} />
+                      <select value={region} onChange={(e) => setRegion(e.target.value)} className={INP_PC} aria-label="地域（都道府県）">
+                        <RegionOptions value={region} />
+                      </select>
                     </PcField>
                   </div>
                   <PcField label="住所" opt>
@@ -1251,29 +1314,6 @@ function ProfileEditPageInner() {
                   <p className="text-[10px] leading-snug" style={{ color: PC.muted }}>
                     画像はアップロード後すぐにプレビューできます（未設定でもOK）
                   </p>
-                  <div className="rounded-[10px] border p-3" style={{ borderColor: PC.border, backgroundColor: PC.inset }}>
-                    <div className="mb-2 text-[12px] font-semibold" style={{ color: PC.ink }}>
-                      カバー画像 <span className="font-normal" style={{ color: PC.muted }}>任意</span>
-                    </div>
-                    <div className="mb-2">
-                      <CoverPreview url={coverImageUrl} height={56} />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => orgCoverRef.current?.click()}
-                      className="mb-2 flex items-center gap-1 rounded-[7px] border border-[#DEDAD2] bg-white px-2.5 py-1.5 text-[11px] transition-colors hover:bg-[#eae8e2]"
-                    >
-                      <UploadIco />
-                      ファイルを選択
-                    </button>
-                    <input
-                      type="url"
-                      value={coverImageUrl}
-                      onChange={(e) => setCoverImageUrl(e.target.value)}
-                      placeholder="または URL を入力"
-                      className={INP_PC}
-                    />
-                  </div>
                   <div className="rounded-[10px] border p-3" style={{ borderColor: PC.border, backgroundColor: PC.inset }}>
                     <div className="mb-2 text-[12px] font-semibold" style={{ color: PC.ink }}>
                       プロフィール画像 <span className="font-normal" style={{ color: PC.muted }}>任意</span>

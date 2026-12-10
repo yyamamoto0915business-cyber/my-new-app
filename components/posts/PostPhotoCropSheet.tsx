@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { X, ZoomIn, ZoomOut } from "lucide-react";
 import {
   clampPhotoCropTransform,
   cropPostPhoto,
@@ -210,22 +210,31 @@ export function PostPhotoCropSheet({
     >
       <div className="posts-photo-crop__panel">
         <div className="posts-photo-crop__head">
-          <div>
-            <p id="posts-photo-crop-title" className="posts-photo-crop__title">
-              見せたい部分を合わせる
-            </p>
-            <p className="posts-photo-crop__hint">
-              一覧・詳細と同じ比率です。
-              {total > 1 ? `${index + 1} / ${total}枚` : "ドラッグで位置を動かせます"}
-            </p>
-          </div>
           <button
             type="button"
             className="posts-photo-crop__close"
             onClick={onCancel}
             aria-label="切り抜きをやめる"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
+          </button>
+          <div className="posts-photo-crop__headtext">
+            <p id="posts-photo-crop-title" className="posts-photo-crop__title">
+              見せたい部分を合わせる
+            </p>
+            {total > 1 ? (
+              <p className="posts-photo-crop__hint">
+                {index + 1} / {total}枚
+              </p>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            className="posts-photo-crop__primary"
+            onClick={() => void handleConfirm()}
+            disabled={!bitmap || busy}
+          >
+            {busy ? "整えています…" : total > 1 && index < total - 1 ? "次へ" : "完了"}
           </button>
         </div>
 
@@ -258,10 +267,13 @@ export function PostPhotoCropSheet({
           </div>
         </div>
 
+        <p className="posts-photo-crop__tip">指でドラッグして位置を動かす・2本の指で拡大</p>
+
         <label className="posts-photo-crop__zoom">
-          <span>拡大</span>
+          <ZoomOut className="h-4 w-4 shrink-0" aria-hidden />
           <input
             type="range"
+            aria-label="拡大"
             min={POST_PHOTO_CROP_MIN_ZOOM}
             max={POST_PHOTO_CROP_MAX_ZOOM}
             step={0.01}
@@ -270,23 +282,10 @@ export function PostPhotoCropSheet({
               applyTransform({ ...transformRef.current, zoom: Number(e.target.value) })
             }
           />
+          <ZoomIn className="h-4 w-4 shrink-0" aria-hidden />
         </label>
 
         {error ? <p className="posts-photo-crop__error">{error}</p> : null}
-
-        <div className="posts-photo-crop__actions">
-          <button type="button" className="posts-photo-crop__ghost" onClick={onCancel}>
-            やめる
-          </button>
-          <button
-            type="button"
-            className="posts-photo-crop__primary"
-            onClick={() => void handleConfirm()}
-            disabled={!bitmap || busy}
-          >
-            {busy ? "整えています…" : total > 1 && index < total - 1 ? "次へ" : "完了"}
-          </button>
-        </div>
       </div>
     </div>
   );

@@ -33,6 +33,8 @@ export function AuthorFollowButton({
   compact = false,
   initialStatus,
   onStatusChange,
+  stretch = false,
+  hideAlbumLink = false,
 }: {
   authorId: string | null | undefined;
   className?: string;
@@ -41,6 +43,10 @@ export function AuthorFollowButton({
   compact?: boolean;
   initialStatus?: FollowUiStatus;
   onStatusChange?: (status: FollowUiStatus) => void;
+  /** プロフィールの上のボタン列：横いっぱいに広げ、フォローとチャットを同じ大きさの四角いボタンにする */
+  stretch?: boolean;
+  /** そのアルバムのページにいるときは「アルバムを見る」を出さない */
+  hideAlbumLink?: boolean;
 }) {
   const router = useRouter();
   const [status, setStatus] = useState<FollowUiStatus | "loading">(
@@ -176,8 +182,8 @@ export function AuthorFollowButton({
   const showChat = status === "accepted" && UUID_RE.test(authorId);
 
   return (
-    <span className="inline-flex items-center gap-1.5">
-      {compact ? null : <AuthorAlbumLink authorId={authorId} />}
+    <span className={stretch ? "flex min-w-0 flex-1 items-center gap-1.5" : "inline-flex items-center gap-1.5"}>
+      {compact || hideAlbumLink ? null : <AuthorAlbumLink authorId={authorId} />}
       {!compact && showChat ? (
         <button
           type="button"
@@ -187,10 +193,15 @@ export function AuthorFollowButton({
             e.stopPropagation();
             void openChat();
           }}
-          className="posts-follow-chat-btn"
+          className={
+            stretch
+              ? "order-2 flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[9px] bg-[#eef4f0] text-[12.5px] font-semibold text-[#163828] active:bg-[#e2ece5]"
+              : "posts-follow-chat-btn"
+          }
           aria-label="チャットを送る"
         >
           <Send className="h-4 w-4" strokeWidth={2} aria-hidden />
+          {stretch ? "チャット" : null}
         </button>
       ) : null}
       <button
@@ -201,13 +212,23 @@ export function AuthorFollowButton({
           e.stopPropagation();
           void handleClick();
         }}
-        className={cn(
-          "posts-follow-btn",
-          ghost && "posts-follow-btn--ghost",
-          (status === "accepted" || status === "pending") &&
-            "posts-follow-btn--following",
-          className,
-        )}
+        className={
+          stretch
+            ? cn(
+                "order-1 flex h-8 min-w-0 flex-1 items-center justify-center whitespace-nowrap rounded-[9px] text-[12.5px] font-semibold",
+                status === "accepted" || status === "pending"
+                  ? "bg-[#eef4f0] text-[#163828] active:bg-[#e2ece5]"
+                  : "bg-[#2f7d4e] text-white active:bg-[#276a42]",
+                className,
+              )
+            : cn(
+                "posts-follow-btn",
+                ghost && "posts-follow-btn--ghost",
+                (status === "accepted" || status === "pending") &&
+                  "posts-follow-btn--following",
+                className,
+              )
+        }
       >
         {label}
       </button>

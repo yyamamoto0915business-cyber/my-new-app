@@ -135,9 +135,46 @@ export async function listMyCommunityPosts(
     return memory.slice(0, limit);
   }
 
-  const dbRows = ((data ?? []) as DbCommunityPost[]).map(withRelatedLinkDefaults);
+  // 団体として出した投稿は、個人のマイページ・アルバムには混ぜない（主催者のマイページに出す）
+  const dbRows = ((data ?? []) as DbCommunityPost[])
+    .filter((row) => !row.organizer_id)
+    .map(withRelatedLinkDefaults);
   const merged = mergePosts(dbRows, memory);
   return merged.slice(0, limit);
+}
+
+/**
+ * 団体（主催者）の投稿一覧。
+ * 主催者のマイページでは下書き・フォロワー限定も含めて見せる（includeAll）。公開ページでは公開のものだけ。
+ */
+export async function listOrganizerCommunityPosts(
+  organizerId: string,
+  options?: { limit?: number; includeAll?: boolean },
+): Promise<DbCommunityPost[]> {
+  const limit = options?.limit ?? 60;
+  if (!isUuid(organizerId)) return [];
+  const supabase = createAdminClient() ?? (await createClient());
+  if (!supabase) return [];
+
+  let query = supabase
+    .from("community_posts")
+    .select("*")
+    .eq("organizer_id", organizerId)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (!options?.includeAll) query = query.eq("status", "public");
+
+  const { data, error } = await query;
+  if (error) {
+    // 00147 の前は列がない。そのときは団体の投稿はまだない
+    if (!/organizer_id/i.test(error.message)) {
+      console.error("listOrganizerCommunityPosts:", error.message);
+    }
+    return [];
+  }
+  return withAuthorAvatars(
+    ((data ?? []) as DbCommunityPost[]).map(withRelatedLinkDefaults),
+  );
 }
 
 /**
@@ -183,7 +220,9 @@ export async function listRecentPostsByAuthors(
     return withAuthorAvatars(visible(mergePosts([], memory)));
   }
 
-  const dbRows = ((data ?? []) as DbCommunityPost[]).map(withRelatedLinkDefaults);
+  const dbRows = ((data ?? []) as DbCommunityPost[])
+    .filter((row) => !row.organizer_id)
+    .map(withRelatedLinkDefaults);
   return withAuthorAvatars(visible(mergePosts(dbRows, memory)));
 }
 
@@ -353,6 +392,8 @@ export async function createCommunityPost(
     related_site_name: related.related_site_name,
     visited_from: input.visitedFrom ?? null,
     visited_to: input.visitedTo ?? null,
+    // 団体として出すときだけ入れる（00147 の前でも、個人の投稿は今までどおり保存できる）
+    ...(input.organizerId ? { organizer_id: input.organizerId } : {}),
   };
 
   const supabase = await createClient();
@@ -389,6 +430,9 @@ export async function createCommunityPost(
   }
 
   console.error("createCommunityPost:", error?.message ?? "unknown insert error");
+  if (input.organizerId && /organizer_id/i.test(error?.message ?? "")) {
+    throw new Error("主催者としての投稿は、まだ使えません");
+  }
   throw new Error("投稿の保存に失敗しました");
 }
 

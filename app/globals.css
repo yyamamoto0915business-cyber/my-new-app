@@ -27537,7 +27537,7 @@ button.posts-tab--active:not([disabled]):active {
 
   /* 本文は最初から約7行ぶん見せ、伸びる上限も広げる */
   .posts-create-row__input--area {
-    min-height: 12rem;
+    min-height: 5.25rem;
     max-height: 62vh;
     line-height: 1.75;
     padding: 0.85rem 0.9rem;
@@ -35031,6 +35031,100 @@ button.posts-tab--active:not([disabled]):active {
   }
 }
 
+/* 写真の切り抜き（2026-12-10 インスタ風：黒い全画面・上に ×／タイトル／完了・下に拡大つまみ）
+   上の古い .posts-photo-crop 系の指定を、あとから上書きする */
+.posts-photo-crop {
+  display: block;
+  padding: 0;
+  background: #000;
+}
+.posts-photo-crop__panel {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #000;
+  color: #fff;
+  padding: 0 0 calc(0.75rem + env(safe-area-inset-bottom, 0px));
+}
+.posts-photo-crop__head {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr 4.5rem;
+  align-items: center;
+  margin: 0;
+  padding: max(0.5rem, env(safe-area-inset-top, 0px)) 0.5rem 0.5rem;
+}
+.posts-photo-crop__headtext {
+  text-align: center;
+  min-width: 0;
+}
+.posts-photo-crop__title {
+  font-size: 15px;
+  color: #fff;
+}
+.posts-photo-crop__hint {
+  margin: 0.1rem 0 0;
+  font-size: 11.5px;
+  color: #b9b9b9;
+}
+.posts-photo-crop__close {
+  height: 2.5rem;
+  width: 2.5rem;
+  background: transparent;
+  color: #fff;
+}
+.posts-photo-crop__primary {
+  justify-self: end;
+  background: transparent;
+  color: #6fd09a;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 0.5rem 0.6rem;
+  white-space: nowrap;
+}
+.posts-photo-crop__stage {
+  flex: 1 1 auto;
+  padding: 0 0.5rem;
+}
+.posts-photo-crop__viewport {
+  border-radius: 4px;
+  background: #111;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+.posts-photo-crop__tip {
+  margin: 0.7rem 1rem 0;
+  text-align: center;
+  font-size: 12px;
+  color: #a8a8a8;
+}
+.posts-photo-crop__zoom {
+  margin: 0.7rem 1.25rem 0;
+  color: #d6d6d6;
+}
+.posts-photo-crop__zoom input {
+  accent-color: #6fd09a;
+  height: 2rem;
+}
+.posts-photo-crop__error {
+  margin: 0.5rem 1rem 0;
+  color: #ff8a80;
+}
+@media (min-width: 640px) {
+  .posts-photo-crop__panel {
+    margin: 0 auto;
+    max-width: 560px;
+    border-radius: 0;
+  }
+}
+@media (min-width: 900px) {
+  .posts-photo-crop {
+    padding: 0;
+  }
+}
+
 /* =========================================================
    マイアルバム ハブ（プロフィール＋グリッド）
    ========================================================= */
@@ -35056,6 +35150,36 @@ button.posts-tab--active:not([disabled]):active {
     max-width: 720px;
     padding-bottom: 2.5rem;
   }
+}
+
+/* マイページの中に入れたとき（2026-12-10〜）：ページの背景・下の余白はマイページ側に任せる */
+.mg-album-hub.mg-album-hub--embedded {
+  background: transparent;
+}
+
+.mg-album-hub.mg-album-hub--embedded .my-album-shell {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mg-album-hub--embedded .mg-album-main {
+  background: transparent;
+  padding-top: 2px;
+}
+
+/* アルバム（一緒に作る）の一覧も、マイページの白にそろえる */
+.mg-album-hub.mg-album-hub--embedded:has(.mg-share-list) .mg-album-main,
+.mg-album-hub.mg-album-hub--embedded:has(.mg-share-detail) .mg-album-main,
+.mg-album-hub.mg-album-hub--embedded .mg-share-list {
+  background: transparent;
+}
+
+/* 「写真を追加」は枠なしのうすい緑にして、写真の並びになじませる */
+.mg-album-hub.mg-album-hub--embedded .mg-album-tile--add .mg-album-tile__photo.mg-album-tile__add {
+  border: 0;
+  box-shadow: none;
+  background: linear-gradient(160deg, #f5faf6 0%, #e9f2ec 100%);
 }
 
 .mg-album-profile {
@@ -39384,28 +39508,48 @@ button.mg-album-place {
   .posts-create-strip__item {
     position: relative;
     flex: none;
-    width: 5.6rem;
-    height: 5.6rem;
-    border-radius: 14px;
+    width: 6.2rem;
+    height: 6.2rem;
+    border-radius: 18px;
     overflow: hidden;
   }
+  /* 「＋」タイルは、アプリの緑に合わせた淡いタイル＋白い丸いアイコン */
   .posts-create-strip__add {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.15rem;
-    border: 1.5px dashed #c9b998;
-    background: #fbf7ec;
-    color: #173f2c;
+    gap: 0.3rem;
+    border: 1px solid #cfe5d6;
+    background: linear-gradient(150deg, #f4faf6 0%, #e3f1e8 100%);
+    color: #1f5e3a;
     font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
+    box-shadow: 0 2px 10px rgba(47, 143, 87, 0.1);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .posts-create-strip__add:active {
+    transform: scale(0.97);
+  }
+  .posts-create-strip__plus {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 999px;
+    background: #fff;
+    color: #2f8f57;
+    box-shadow: 0 2px 8px rgba(47, 143, 87, 0.22);
   }
   .posts-create-strip__add small {
     font-size: 10px;
     font-weight: 600;
-    color: #8a7a68;
+    color: #6f8f7c;
+  }
+  .posts-create-strip__item {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
   }
   .posts-create-strip__item img,
   .posts-create-strip__item video {
@@ -39440,9 +39584,9 @@ button.mg-album-place {
   }
   .posts-create-strip__hint {
     display: block;
-    margin: 0.35rem 0 0;
-    font-size: 11px;
-    color: #8a7a68;
+    margin: 0.45rem 0 0;
+    font-size: 11.5px;
+    color: #8a9a90;
   }
 
   /* カテゴリー：見出しとアイコンをやめ、選んだものは深緑に */
@@ -39488,14 +39632,14 @@ button.mg-album-place {
     gap: 0.5rem;
   }
   .posts-create-actions__vis-hint {
-    display: block;
+    display: none !important;
     flex-basis: 100%;
     margin: 0;
     font-size: 11px;
     color: #6a5a48;
   }
   .posts-create-actions__vis {
-    display: inline-flex;
+    display: none !important;
     flex: none;
     padding: 0.2rem;
     border-radius: 999px;
@@ -39544,22 +39688,13 @@ button.mg-album-place {
 }
 
 @media (max-width: 899px) {
-  /* 何も選んでいないときは、「＋」を横いっぱいの帯にして押しやすく */
-  .posts-create-strip__add:only-child {
-    width: 100%;
-    height: 4.6rem;
-    flex-direction: row;
-    gap: 0.45rem;
-    font-size: 13.5px;
-  }
-  .posts-create-strip__add:only-child small {
-    margin-left: 0.2rem;
-  }
+  /* 何も選んでいないときも、選んだあとと同じ小さな四角の「＋」（帯にしない） */
   .posts-create-block--cat {
     margin-bottom: 0.85rem !important;
   }
+  /* 本文は最初は3行ぶん。書くと伸びる（場所・日付などの行を、はじめから見える位置に） */
   .posts-create-row__input--area {
-    min-height: 7.5rem;
+    min-height: 5.25rem;
   }
 }
 

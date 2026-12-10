@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ChevronRight, Infinity as InfinityIcon, Timer } from "lucide-react";
+import { ArrowRight, ChevronRight, Images, Infinity as InfinityIcon, Timer } from "lucide-react";
 import { LISTING_KIND_META, type ListingKind } from "@/components/organizer/mobile/listing-kinds";
 import { OrganizerRegistrationGate } from "@/components/organizer/OrganizerRegistrationGate";
 import { ORG_SERIF, OrgEyebrow } from "@/components/organizer/mobile/organizer-theme";
@@ -137,7 +137,27 @@ export default function OrganizerNewListingPage() {
           })}
         </ul>
 
-        {/* 作りかけは掲載管理から続ける */}
+        {/* みんなの投稿：団体として、写真・動画でまちの様子をシェアする（掲載とは別の入口） */}
+        <Link
+          href="/organizer/posts/new"
+          className="mt-2.5 flex items-center gap-3 rounded-[18px] border border-[#e6e2d6] bg-white p-3.5 shadow-[0_2px_8px_rgba(22,56,40,0.05)] transition active:scale-[0.98] active:bg-[#fbfaf6]"
+        >
+          <span
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#eaf6ef] text-[#2f8f57]"
+            aria-hidden
+          >
+            <Images className="h-[22px] w-[22px]" strokeWidth={1.9} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-bold leading-snug text-[#173f2c]">みんなの投稿</span>
+            <span className="mt-0.5 block text-[11.5px] leading-snug text-[#6b776f]">
+              団体として、写真・動画でまちの様子をシェア
+            </span>
+          </span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-[#b4bbb6]" aria-hidden />
+        </Link>
+
+                {/* 作りかけは掲載管理から続ける */}
         <Link
           href="/organizer/listings"
           className="mt-4 flex items-center justify-center gap-1 rounded-[14px] py-3 text-[13px] font-semibold text-[#3f6250] active:bg-[#eef3ef]"

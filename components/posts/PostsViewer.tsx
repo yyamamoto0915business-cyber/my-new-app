@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronLeft, Heart, MapPin, MessageCircle, Send } from "lucide-react";
+import { ChevronLeft, Heart, MapPin, MessageCircle, Repeat2, Send, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   POST_CARD_FALLBACK_IMAGE,
@@ -18,9 +18,12 @@ import { shortAreaLabel } from "@/lib/posts/area-label";
 import styles from "./PostsExplore.module.css";
 
 const DOUBLE_TAP_MS = 280;
-/** 写真枠の縦横比の範囲（インスタと同じ：縦長 4:5 〜 横長 1.91:1） */
-const MIN_RATIO = 4 / 5;
+/** 写真枠の縦横比の範囲（縦長はリール動画の 9:16 まで、横長は 1.91:1。写真は 4:5 より縦長でも切らずに見せる） */
+const MIN_RATIO = 9 / 16;
 const MAX_RATIO = 1.91;
+
+/** 音を出す／出さない（一度オンにしたら、次の動画でも続ける。自動再生は音なしで始まる決まりのため、最初はオフ） */
+let viewerSoundPreference = false;
 
 function clampRatio(w: number, h: number): number | null {
   if (!w || !h) return null;
@@ -72,9 +75,53 @@ function ViewerSlide({
   const [photoIndex, setPhotoIndex] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [soundOn, setSoundOn] = useState(viewerSoundPreference);
   /** 1 枚目（または動画）の縦横比に枠を合わせる。読み込み前は正方形 */
   const [ratio, setRatio] = useState(1);
   const [commentCount, setCommentCount] = useState(post.commentCount);
+  // リポスト（他の人の投稿だけ）。まだわからないときは、開いたときに確かめる
+  const canRepost = Boolean(post.authorId && post.authorId !== viewerId);
+  const [reposted, setReposted] = useState<boolean | null>(post.repostedByMe ?? null);
+  const [repostBusy, setRepostBusy] = useState(false);
+  useEffect(() => {
+    if (!active || !viewerId || !canRepost || reposted !== null) return;
+    let cancelled = false;
+    fetch(`/api/posts/${post.id}/repost`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { reposted: false }))
+      .then((d: { reposted?: boolean }) => {
+        if (!cancelled) setReposted(Boolean(d.reposted));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [active, viewerId, canRepost, reposted, post.id]);
+
+  async function toggleRepost() {
+    if (!viewerId) {
+      onToast("ログインするとリポストできます");
+      return;
+    }
+    if (repostBusy) return;
+    const next = !reposted;
+    setRepostBusy(true);
+    setReposted(next);
+    try {
+      const res = await fetch(`/api/posts/${post.id}/repost`, { method: next ? "POST" : "DELETE" });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setReposted(!next);
+        onToast(data.error ?? "うまくいきませんでした");
+        return;
+      }
+      onToast(next ? "マイページにリポストしました" : "リポストを取り消しました");
+    } catch {
+      setReposted(!next);
+      onToast("うまくいきませんでした");
+    } finally {
+      setRepostBusy(false);
+    }
+  }
 
   const isVideo = Boolean(post.videoUrl);
   const photos =
@@ -94,6 +141,12 @@ function ViewerSlide({
       el.pause();
     }
   }, [active]);
+
+  // 音の切りかえ（ボタンを押したときに反映）
+  useEffect(() => {
+    const el = videoRef.current;
+    if (el) el.muted = !soundOn;
+  }, [soundOn, isVideo]);
 
   useEffect(
     () => () => {
@@ -140,7 +193,11 @@ function ViewerSlide({
     }
   }
 
-  const authorHref = post.authorId ? `/users/${post.authorId}/album` : null;
+  const authorHref = post.organizerId
+    ? `/organizers/${post.organizerId}`
+    : post.authorId
+      ? `/users/${post.authorId}/album`
+      : null;
   const author = (
     <>
       <span className={styles.viewerAvatar}>
@@ -189,7 +246,11 @@ function ViewerSlide({
 
         <div
           className={styles.slideMedia}
-          style={{ aspectRatio: String(ratio) }}
+          style={{
+            aspectRatio: String(ratio),
+            maxWidth: `calc(64vh * ${ratio})`,
+            marginInline: "auto",
+          }}
           onClick={handleMediaTap}
         >
           {isVideo && post.videoUrl ? (
@@ -200,7 +261,7 @@ function ViewerSlide({
                 post.imageUrl && post.imageUrl !== post.videoUrl ? post.imageUrl : undefined
               }
               playsInline
-              muted
+              muted={!soundOn}
               loop
               preload={active ? "auto" : "metadata"}
               onLoadedMetadata={(e) => {
@@ -245,6 +306,25 @@ function ViewerSlide({
             <span className={styles.slidePaused} aria-hidden>
               ▶
             </span>
+          ) : null}
+          {isVideo ? (
+            <button
+              type="button"
+              aria-label={soundOn ? "音を消す" : "音を出す"}
+              aria-pressed={soundOn}
+              onClick={(e) => {
+                e.stopPropagation();
+                const next = !soundOn;
+                // 音の切りかえは、タップした瞬間に動画へ反映する（iPhone は押した操作の中でないと音を出せない）
+                const el = videoRef.current;
+                if (el) el.muted = !next;
+                viewerSoundPreference = next;
+                setSoundOn(next);
+              }}
+              className="absolute bottom-2.5 right-2.5 z-[3] flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm active:bg-black/70"
+            >
+              {soundOn ? <Volume2 className="h-[18px] w-[18px]" aria-hidden /> : <VolumeX className="h-[18px] w-[18px]" aria-hidden />}
+            </button>
           ) : null}
           {burst > 0 ? (
             <Heart
@@ -292,6 +372,23 @@ function ViewerSlide({
               <MessageCircle className={styles.actionIcon} aria-hidden />
               <span>{commentCount}</span>
             </button>
+            {canRepost ? (
+              <button
+                type="button"
+                className={styles.action}
+                onClick={() => void toggleRepost()}
+                disabled={repostBusy}
+                aria-label={reposted ? "リポストを取り消す" : "リポスト"}
+                aria-pressed={Boolean(reposted)}
+              >
+                <Repeat2
+                  className={styles.actionIcon}
+                  style={reposted ? { color: "#5fd08f" } : undefined}
+                  strokeWidth={reposted ? 2.6 : 2}
+                  aria-hidden
+                />
+              </button>
+            ) : null}
             <button
               type="button"
               className={styles.action}
@@ -336,10 +433,12 @@ type Props = {
   onClose: () => void;
   /** 通報・ブロックしたとき（一覧からも外す用） */
   onModerated?: (m: ViewerModeration) => void;
+  /** 上の見出し（マイページから開いたときは「投稿」） */
+  title?: string;
 };
 
 /** 投稿を全画面で、上下スワイプで次々に見るビューア */
-export function PostsViewer({ posts, startIndex, onClose, onModerated }: Props) {
+export function PostsViewer({ posts, startIndex, onClose, onModerated, title = "みんなの投稿" }: Props) {
   const { user } = useSupabaseUser();
   const viewerId = user?.id ?? null;
   const [hiddenPostIds, setHiddenPostIds] = useState<Set<string>>(() => new Set());
@@ -407,7 +506,7 @@ export function PostsViewer({ posts, startIndex, onClose, onModerated }: Props) 
         >
           <ChevronLeft className="h-6 w-6" aria-hidden />
         </button>
-        <span className={styles.viewerTitle}>みんなの投稿</span>
+        <span className={styles.viewerTitle}>{title}</span>
       </header>
       <div
         ref={scrollerRef}

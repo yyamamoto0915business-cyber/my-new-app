@@ -67,7 +67,7 @@ export function PostCreateDraftsButton({ drafts, activeDraftId }: Props) {
             ))}
           </ul>
           <Link
-            href="/profile/posts?view=drafts"
+            href="/profile?view=drafts"
             className="posts-create-drafts__all"
             onClick={() => setOpen(false)}
           >

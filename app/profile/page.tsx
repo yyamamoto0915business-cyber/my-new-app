@@ -2,34 +2,21 @@
 
 import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
-import {
-  ChevronDown,
-  ChevronRight,
-  HandHeart,
-  HelpCircle,
-  Lock,
-  LogOut,
-  UserRound,
-} from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useSupabaseUser } from "@/hooks/use-supabase-user";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { SupabaseSetupGuide } from "@/components/supabase-setup-guide";
 import { ProfilePageSkeleton } from "@/components/profile/ProfilePageSkeleton";
-import { MypageMobileProfileCard } from "@/components/profile/mypage-mobile-profile-card";
+import { MypageProfileHeader } from "@/components/profile/MypageProfileHeader";
+import { handleFromEmail } from "@/lib/posts/my-album-view";
 import { MypageMobileOrganize } from "@/components/profile/mypage-mobile-organize";
-import { MypageMobileAlbum } from "@/components/profile/mypage-mobile-album";
+import { MyPostsHubClient } from "@/components/profile/posts/MyPostsHubClient";
 import { MypageNextEvent } from "@/components/profile/mypage-next-event";
-import { MypageMobileFooterLinks } from "@/components/profile/mypage-mobile-footer-links";
 import {
   prefetchMypageSummary,
-  resetMypageSummaryPrefetch,
   type MypageSummaryResponse,
 } from "@/lib/prefetch-mypage-summary";
 
-const MG_GREEN = "#2F8F57";
-const MG_GREEN_SOFT = "#EAF6EF";
-const CARD_SHADOW = "0 2px 12px rgba(0,0,0,.06), 0 1px 3px rgba(0,0,0,.04)";
 
 function fallbackDisplayName(user: {
   user_metadata?: Record<string, unknown>;
@@ -67,52 +54,12 @@ function emptySummary(displayName: string): MypageSummaryResponse {
 }
 
 
-function MobileRow({
-  href,
-  icon,
-  title,
-  sub,
-  badge,
-}: {
-  href: string;
-  icon: React.ReactNode;
-  title: string;
-  sub?: string;
-  badge?: number;
-}) {
-  return (
-    <Link
-      href={href}
-      className="flex min-h-[48px] items-center gap-3 border-b border-[#eceae3] px-4 py-2.5 transition-colors last:border-b-0 hover:bg-[#fafaf8]"
-    >
-      <div
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-        style={{ backgroundColor: MG_GREEN_SOFT, color: MG_GREEN }}
-      >
-        {icon}
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="text-[13px] font-medium text-[#18181a]">{title}</div>
-        {sub && <div className="mt-0.5 truncate text-[11px] text-[#8c8a84]">{sub}</div>}
-      </div>
-      {badge !== undefined && badge > 0 && (
-        <span
-          className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums"
-          style={{ backgroundColor: MG_GREEN_SOFT, color: MG_GREEN }}
-        >
-          {badge}
-        </span>
-      )}
-      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#c5c2ba]" aria-hidden />
-    </Link>
-  );
-}
-
 function ProfileContent() {
   const { user, loading: authLoading } = useSupabaseUser();
-  const router = useRouter();
+  const searchParams = useSearchParams();
+  // アルバムの招待リンク（?join=）などから来た人は、ログインのあとも同じ所へ戻す
+  const loginNext = searchParams.toString() ? `/profile?${searchParams.toString()}` : "/profile";
   const [summary, setSummary] = useState<MypageSummaryResponse | null>(null);
-  const [settingsOpen, setSettingsOpen] = useState(true);
   const [noSupabase] = useState(() => createClient() === null);
 
   useEffect(() => {
@@ -131,12 +78,6 @@ function ProfileContent() {
     };
   }, [user?.id]);
 
-  const handleLogout = async () => {
-    resetMypageSummaryPrefetch();
-    const supabase = createClient();
-    if (supabase) await supabase.auth.signOut();
-    router.push("/");
-  };
 
   if (authLoading) return <ProfilePageSkeleton />;
 
@@ -146,7 +87,7 @@ function ProfileContent() {
   const data = summary ?? emptySummary(displayName);
 
   return (
-    <div className="mg-profile-mobile-page mg-mypage-mobile-white max-[899px]:overflow-x-hidden min-[900px]:flex min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:flex-col min-[900px]:bg-[#F7F8F5]">
+    <div className="mg-profile-mobile-page mg-mypage-mobile-white max-[899px]:overflow-x-hidden min-[900px]:flex min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:flex-col min-[900px]:bg-white">
       {noSupabase && (
         <div className="px-4 pt-4">
           <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-800">
@@ -166,7 +107,7 @@ function ProfileContent() {
           >
             <p className="text-[#52504c]">ログインするとプロフィールや参加予定を確認できます。</p>
             <Link
-              href="/auth?next=/profile"
+              href={`/auth?next=${encodeURIComponent(loginNext)}`}
               className="mt-4 inline-block rounded-xl bg-[#2F8F57] px-5 py-2.5 text-sm font-medium text-white hover:opacity-90 transition-opacity"
             >
               ログインはこちら
@@ -178,25 +119,21 @@ function ProfileContent() {
       {user && (
         <>
           {/* スマホ・PC 共通：同じ形（PC は中央にまとめる。主催者のマイページと同じ考え方） */}
-          <div className="mx-auto flex w-full max-w-screen-sm flex-col gap-2.5 px-4 pt-1.5 pb-4 min-[900px]:max-w-[760px] min-[900px]:gap-3 min-[900px]:px-6 min-[900px]:pt-5 min-[900px]:pb-10 min-[1100px]:max-w-[1080px]">
-            <MypageMobileProfileCard
+          <div className="mx-auto flex w-full max-w-screen-sm flex-col gap-2.5 px-4 pt-1.5 pb-4 min-[900px]:max-w-[760px] min-[900px]:gap-3 min-[900px]:px-6 min-[900px]:pt-5 min-[900px]:pb-10">
+            <MypageProfileHeader
               displayName={displayName}
               avatarUrl={data.profile.avatarUrl}
               bio={data.profile.bio}
               region={data.profile.region}
-              isOrganizerRegistered={data.profile.isOrganizerRegistered}
-              onLogout={handleLogout}
-              showLogout={false}
-              social={{
-                album: data.stats.posts,
+              handle={handleFromEmail(user.email)}
+              userId={user.id}
+              counts={{
+                posts: data.stats.posts,
                 followers: data.stats.followers,
                 following: data.stats.following,
               }}
             />
 
-            {/* 広い PC：左に「次の予定・マイアルバム」、右に「設定・サポート」を並べてスクロールを減らす */}
-            <div className="flex flex-col gap-2.5 min-[900px]:gap-3 min-[1100px]:grid min-[1100px]:grid-cols-[minmax(0,1fr)_320px] min-[1100px]:items-start min-[1100px]:gap-4">
-            <div className="flex min-w-0 flex-col gap-2.5 min-[900px]:gap-3">
             {/* 次に行くイベント（参加者がマイページでいちばん知りたいこと） */}
             <MypageNextEvent event={data.nextEvent} />
 
@@ -206,72 +143,11 @@ function ProfileContent() {
               <MypageMobileOrganize isOrganizerRegistered={false} />
             ) : null}
 
-            <MypageMobileAlbum />
-            </div>
-            <div className="flex min-w-0 flex-col gap-2.5 min-[900px]:gap-3 min-[1100px]:sticky min-[1100px]:top-[calc(var(--mg-pc-top-nav-h,52px)+1rem)]">
-
-            {/* ポイントはイベントのゲームでたまり、そのイベントで使うものなので、マイページには出さずゲームの画面で見せる */}
-
-            <section
-              className="overflow-hidden rounded-[14px] border border-[#e8e6e0] bg-white"
-              style={{ boxShadow: CARD_SHADOW }}
-            >
-              <button
-                type="button"
-                onClick={() => setSettingsOpen((v) => !v)}
-                className="flex w-full items-center justify-between px-4 py-3 text-left"
-                aria-expanded={settingsOpen}
-              >
-                <span className="text-[13px] font-semibold text-[#18181a]">設定・サポート</span>
-                <ChevronDown
-                  className={`h-4 w-4 text-[#c5c2ba] transition-transform ${
-                    settingsOpen ? "rotate-180" : ""
-                  }`}
-                  aria-hidden
-                />
-              </button>
-              {settingsOpen && (
-                <>
-                  <MobileRow
-                    href="/profile/edit"
-                    icon={<UserRound className="h-4 w-4" />}
-                    title="プロフィール設定"
-                  />
-                  <MobileRow
-                    href="/profile/volunteer"
-                    icon={<HandHeart className="h-4 w-4" />}
-                    title="ボランティア応募履歴"
-                  />
-                  <MobileRow
-                    href="/profile/privacy"
-                    icon={<Lock className="h-4 w-4" />}
-                    title="公開 / 非公開"
-                  />
-                  <MobileRow
-                    href="/profile/account"
-                    icon={<UserRound className="h-4 w-4" />}
-                    title="アカウント・削除"
-                  />
-                  <MobileRow
-                    href="/contact"
-                    icon={<HelpCircle className="h-4 w-4" />}
-                    title="ヘルプ・お問い合わせ"
-                  />
-                </>
-              )}
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="flex w-full cursor-pointer items-center justify-center gap-1.5 border-t border-[#eceae3] px-4 py-3 text-[13px] font-semibold"
-                style={{ color: "#C53030", backgroundColor: "#FFF5F5" }}
-              >
-                <LogOut className="h-3.5 w-3.5" aria-hidden />
-                ログアウト
-              </button>
-            </section>
-
-            <MypageMobileFooterLinks />
-            </div>
+            {/* 自分の投稿（前のマイアルバムの画面をそのままここに入れた。インスタのプロフィールと同じ形） */}
+            <div id="mypage-posts" className="mt-1 max-[899px]:-mx-4 scroll-mt-[calc(var(--mg-mobile-top-header-h,52px)+env(safe-area-inset-top,0px)+8px)] min-[900px]:scroll-mt-[calc(var(--mg-pc-top-nav-h,52px)+12px)]">
+              <Suspense fallback={null}>
+                <MyPostsHubClient embedded />
+              </Suspense>
             </div>
           </div>
 

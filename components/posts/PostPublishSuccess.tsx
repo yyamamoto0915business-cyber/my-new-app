@@ -22,8 +22,8 @@ export function PostPublishSuccess({ postId, isPreview = false }: Props) {
       }
       primaryHref={hasPublicPage ? `/posts/${postId}` : "/posts"}
       primaryLabel={hasPublicPage ? "投稿を表示" : "みんなの投稿を見る"}
-      secondaryHref="/profile/posts"
-      secondaryLabel="マイアルバムへ"
+      secondaryHref="/profile"
+      secondaryLabel="マイページへ"
       isPreview={isPreview}
     />
   );

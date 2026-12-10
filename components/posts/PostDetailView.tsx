@@ -66,7 +66,12 @@ function DesktopPostDetailView({ post, viewer }: Props) {
   const router = useRouter();
   const [saved, setSaved] = useState(false);
   const badgeColor = POST_CATEGORY_COLORS[post.category];
-  const albumHref = post.authorId ? `/users/${post.authorId}/album` : null;
+  // 団体として出した投稿は、書いた人ではなく主催者の公開ページへ
+  const albumHref = post.organizerId
+    ? `/organizers/${post.organizerId}`
+    : post.authorId
+      ? `/users/${post.authorId}/album`
+      : null;
 
   async function handleShare() {
     if (typeof navigator !== "undefined" && navigator.share) {
@@ -161,7 +166,7 @@ function DesktopPostDetailView({ post, viewer }: Props) {
                       {post.postedAtLabel}
                     </p>
                   </div>
-                  <AuthorFollowButton authorId={post.authorId} />
+                  <AuthorFollowButton authorId={post.organizerId ? null : post.authorId} />
                   <ModerationMenu
                     targetType="post"
                     targetId={post.id}

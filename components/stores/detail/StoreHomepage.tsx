@@ -1,6 +1,7 @@
 "use client";
 
 import { StoreInquiryButton } from "@/components/stores/detail/StoreInquiryButton";
+import { useStoreFavorite } from "@/lib/store-favorites";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -137,7 +138,7 @@ function SectionHead({ en, title, id }: { en: string; title: string; id: string 
 
 export function StoreHomepage({ store, news, menu, events = [], schedules = [], organizer = null, coupons = [], preview = false }: Props) {
   const isKitchen = store.kind === "kitchen_car";
-  const [fav, setFav] = useState(false);
+  const { fav, toggle: toggleFav } = useStoreFavorite(store.id);
   const [copied, setCopied] = useState(false);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [now, setNow] = useState<Date | null>(null);
@@ -489,7 +490,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                   ) : null}
                   <button
                     type="button"
-                    onClick={() => setFav((v) => !v)}
+                    onClick={toggleFav}
                     aria-pressed={fav}
                     aria-label={fav ? "お気に入り解除" : "お気に入りに追加"}
                     className={cn("flex w-10 items-center justify-center transition active:bg-[#f3f9f5]", store.organizerId && !preview && "border-l border-[#e8eee9]", fav ? "text-[#d0567a]" : "text-[#173f2c]")}

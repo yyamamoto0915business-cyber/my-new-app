@@ -5,7 +5,8 @@ import {
   formatPostedAtLabel,
   mapDbCommunityPostToView,
 } from "@/lib/posts/map-community-post";
-import type { PostCategory } from "@/lib/posts/mock-feed";
+import type { CommunityPost, PostCategory } from "@/lib/posts/mock-feed";
+import { listLikedPostIds } from "@/lib/db/community-post-likes";
 import { ymdFromDb } from "@/lib/posts/visited-range";
 
 export type MyPostItem = {
@@ -27,6 +28,8 @@ export type MyPostItem = {
   body?: string;
   areaLabel?: string;
   tags?: string[];
+  /** 縦スワイプで続けて見る画面（みんなの投稿と同じ部品）に渡す形。下書きは入らない */
+  viewer?: CommunityPost;
 };
 
 /** GET: ログインユーザー自身の投稿一覧（公開＋下書き）を返す */
@@ -37,6 +40,11 @@ export async function GET() {
   }
 
   const rows = await listMyCommunityPosts(user.id, { limit: 60 });
+
+  const likedIds = await listLikedPostIds(
+    user.id,
+    rows.filter((r) => r.status !== "draft").map((r) => r.id),
+  ).catch(() => new Set<string>());
 
   const items: MyPostItem[] = rows.map((row) => {
     const view = mapDbCommunityPostToView(row);
@@ -59,6 +67,7 @@ export async function GET() {
       tags: view.tags,
       // TODO: view_count 列を追加したら row の値を返す
       viewCount: 0,
+      viewer: row.status === "draft" ? undefined : { ...view, likedByMe: likedIds.has(row.id) },
     };
   });
 

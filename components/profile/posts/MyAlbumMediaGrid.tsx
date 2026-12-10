@@ -15,6 +15,8 @@ export function MyAlbumMediaGrid({
   showMenu = true,
   addedBy,
   addHref,
+  onOpen,
+  tall = false,
 }: {
   posts: MyPostItem[];
   onMutated?: (id: string, change: PostMutation) => void;
@@ -22,6 +24,10 @@ export function MyAlbumMediaGrid({
   addedBy?: Record<string, { displayName: string; avatarUrl: string | null }>;
   /** 指定すると、グリッドの先頭に「写真を追加」のタイルを出す */
   addHref?: string;
+  /** 指定すると、写真を押したとき別の画面に移らず、縦スワイプで続けて見る画面を開く（インスタと同じ） */
+  onOpen?: (postId: string) => void;
+  /** リール用：縦長のタイル（インスタのリールの並びと同じ） */
+  tall?: boolean;
 }) {
   return (
     <div className="mg-album-grid">
@@ -41,7 +47,8 @@ export function MyAlbumMediaGrid({
         const isDraft = post.status === "draft";
         const href = `/posts/${post.id}`;
         const photo = (
-          <div className="mg-album-tile__photo">
+          // リールは縦長（インスタと同じ 9:16）
+          <div className="mg-album-tile__photo" style={tall ? { aspectRatio: "9 / 16" } : undefined}>
             {post.imageUrl ? (
               <Image
                 src={post.imageUrl}
@@ -81,6 +88,15 @@ export function MyAlbumMediaGrid({
           <article key={post.id} className="mg-album-tile" data-status={post.status}>
             {isDraft ? (
               photo
+            ) : onOpen && post.viewer ? (
+              <button
+                type="button"
+                className="mg-album-tile__hit w-full text-left"
+                aria-label={post.title}
+                onClick={() => onOpen(post.id)}
+              >
+                {photo}
+              </button>
             ) : (
               <Link href={href} className="mg-album-tile__hit" aria-label={post.title}>
                 {photo}

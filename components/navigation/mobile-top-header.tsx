@@ -9,7 +9,7 @@ import { setModeCookie } from "@/lib/mode-preference";
 import { NotificationBell } from "@/components/notification-bell";
 import { cn } from "@/lib/utils";
 import { isOrganizerDashboardPath } from "@/lib/top-mode-active";
-import { ArrowLeftRight } from "lucide-react";
+import { ArrowLeftRight, Settings } from "lucide-react";
 import { ORGANIZER_MOBILE_HOME_HREF } from "@/lib/organizer/organizer-nav";
 import { isEventDetailRoute } from "@/lib/is-event-detail-route";
 import { isMessagesConversationRoute } from "@/lib/is-messages-conversation-route";
@@ -34,10 +34,10 @@ export const MOBILE_TOP_HEADER_HEIGHT_ORGANIZER_PX = 52;
 
 /**
  * 「まちの情報｜みんなの投稿」の2択を出す画面。
- * 行き来する場所（ホームとみんなの投稿）だけに出し、マイアルバム・参加パス・チャット・マイページなどでは出さない。
+ * 2026-12-10 から、みんなの投稿は下のメニューの2番目に移したので、どの画面でも出さない（上は1行だけ）。
  */
-export function showsTopModeTabs(pathname: string | null | undefined): boolean {
-  return pathname === "/" || pathname === "/posts";
+export function showsTopModeTabs(_pathname: string | null | undefined): boolean {
+  return false;
 }
 
 const MOBILE_TOP_HEADER_CSS_VAR = "--mg-mobile-top-header-h";
@@ -181,6 +181,16 @@ export function MobileTopHeader({ className }: Props) {
             <Suspense fallback={null}>
               <NotificationBell className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#dde9e1] bg-white text-[#163828] shadow-[0_2px_8px_rgba(22,56,40,0.06)] active:bg-[#f7fbf8] hover:bg-white hover:text-[#163828]" />
             </Suspense>
+            {/* ベルの右に設定（どの画面でも同じ場所） */}
+            {pathname !== "/profile/menu" && pathname !== "/organizer/settings/menu" ? (
+              <Link
+                href={organizerArea ? "/organizer/settings/menu" : "/profile/menu"}
+                aria-label="設定・サポート"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#dde9e1] bg-white text-[#163828] shadow-[0_2px_8px_rgba(22,56,40,0.06)] active:bg-[#f7fbf8]"
+              >
+                <Settings className="h-[18px] w-[18px]" aria-hidden />
+              </Link>
+            ) : null}
             {/* 開発者だけに出る管理画面ボタン（ほかの人には何も出ない） */}
             {organizerArea ? <OrganizerAccountMenu compact /> : null}
           </div>
