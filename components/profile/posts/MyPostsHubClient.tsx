@@ -41,7 +41,8 @@ import { MySharedAlbumsPane } from "./MySharedAlbumsPane";
 type HostProfile = AlbumProfile;
 
 function tabFromSearch(value: string | null): AlbumHubTab {
-  if (value === "album" || value === "map") return value;
+  // マップのタブは外した（前の ?tab=map は投稿の一覧を出す）
+  if (value === "album") return value;
   return "posts";
 }
 

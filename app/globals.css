@@ -35069,6 +35069,18 @@ button.posts-tab--active:not([disabled]):active {
   padding: 0;
 }
 
+.mg-album-hub--embedded .mg-album-main {
+  background: transparent;
+  padding-top: 2px;
+}
+
+/* 「写真を追加」は枠なしのうすい緑にして、写真の並びになじませる */
+.mg-album-hub.mg-album-hub--embedded .mg-album-tile--add .mg-album-tile__photo.mg-album-tile__add {
+  border: 0;
+  box-shadow: none;
+  background: linear-gradient(160deg, #f5faf6 0%, #e9f2ec 100%);
+}
+
 .mg-album-profile {
   background: transparent;
 }

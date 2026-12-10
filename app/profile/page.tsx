@@ -87,7 +87,7 @@ function ProfileContent() {
   const data = summary ?? emptySummary(displayName);
 
   return (
-    <div className="mg-profile-mobile-page mg-mypage-mobile-white max-[899px]:overflow-x-hidden min-[900px]:flex min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:flex-col min-[900px]:bg-[#F7F8F5]">
+    <div className="mg-profile-mobile-page mg-mypage-mobile-white max-[899px]:overflow-x-hidden min-[900px]:flex min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:flex-col min-[900px]:bg-white">
       {noSupabase && (
         <div className="px-4 pt-4">
           <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-800">
@@ -144,7 +144,7 @@ function ProfileContent() {
             ) : null}
 
             {/* 自分の投稿（前のマイアルバムの画面をそのままここに入れた。インスタのプロフィールと同じ形） */}
-            <div id="mypage-posts" className="scroll-mt-[calc(var(--mg-mobile-top-header-h,52px)+env(safe-area-inset-top,0px)+8px)] min-[900px]:scroll-mt-[calc(var(--mg-pc-top-nav-h,52px)+12px)]">
+            <div id="mypage-posts" className="max-[899px]:-mx-4 scroll-mt-[calc(var(--mg-mobile-top-header-h,52px)+env(safe-area-inset-top,0px)+8px)] min-[900px]:scroll-mt-[calc(var(--mg-pc-top-nav-h,52px)+12px)]">
               <Suspense fallback={null}>
                 <MyPostsHubClient embedded />
               </Suspense>

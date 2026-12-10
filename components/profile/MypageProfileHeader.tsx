@@ -44,7 +44,7 @@ export function MypageProfileHeader({
   ];
 
   return (
-    <section className="relative overflow-hidden rounded-[16px] border border-[#e8e6e0] bg-white shadow-[0_2px_12px_rgba(0,0,0,.05)]">
+    <section className="relative -mx-4 overflow-hidden min-[900px]:mx-0 min-[900px]:rounded-[18px]">
       {/* まちの水彩をうすく右上に（MachiGlyph らしさ） */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[112px]" aria-hidden>
         <Image
@@ -52,48 +52,48 @@ export function MypageProfileHeader({
           alt=""
           fill
           priority
-          className="object-cover object-[72%_center] opacity-70"
+          className="object-cover object-[72%_center] opacity-60"
           sizes="(max-width: 899px) 100vw, 760px"
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(90deg, #fff 0%, rgba(255,255,255,.92) 34%, rgba(255,255,255,.45) 62%, rgba(255,255,255,.1) 100%), linear-gradient(180deg, transparent 55%, #fff 100%)",
+              "linear-gradient(90deg, #fff 0%, rgba(255,255,255,.9) 38%, rgba(255,255,255,.4) 70%, rgba(255,255,255,.15) 100%), linear-gradient(180deg, transparent 40%, #fff 100%)",
           }}
         />
       </div>
 
-      <div className="relative px-4 pb-3.5 pt-4 min-[900px]:px-6 min-[900px]:pt-5">
+      <div className="relative px-4 pb-2 pt-3 min-[900px]:px-2 min-[900px]:pt-4">
         {/* 1段目：写真＋数字 */}
         <div className="flex items-center gap-4 min-[900px]:gap-8">
           <Link href="/profile/edit" className="relative shrink-0" aria-label="プロフィール写真を編集">
-            <span className="relative block h-[76px] w-[76px] overflow-hidden rounded-full border-[2.5px] border-white shadow-[0_2px_10px_rgba(22,56,40,.14)] ring-2 ring-[#cfe5d6] min-[900px]:h-[92px] min-[900px]:w-[92px]">
+            <span className="relative block h-[82px] w-[82px] overflow-hidden rounded-full border-[3px] border-white shadow-[0_2px_12px_rgba(22,56,40,.12)] ring-[1.5px] ring-[#bcd9c5] min-[900px]:h-[96px] min-[900px]:w-[96px]">
               <ProfileBannerAvatar avatarUrl={avatarUrl} displayName={displayName} />
             </span>
-            <span className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#2f7d4e] text-white">
-              <Plus className="h-3.5 w-3.5" strokeWidth={2.8} aria-hidden />
+            <span className="absolute bottom-0 right-0 flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-white bg-[#163828] text-white">
+              <Plus className="h-3 w-3" strokeWidth={3} aria-hidden />
             </span>
           </Link>
 
           <div className="min-w-0 flex-1">
             <div className="flex min-w-0 items-center gap-1.5">
               <h1
-                className="min-w-0 truncate text-[18px] font-bold leading-tight text-[#18181a]"
+                className="min-w-0 truncate text-[16px] font-semibold leading-tight tracking-[0.01em] text-[#18181a]"
                 style={{ fontFamily: "'Noto Serif JP', serif" }}
               >
                 {displayName}
               </h1>
               <AccountVisibilityChip className="shrink-0" />
             </div>
-            <ul className="mt-2 grid grid-cols-3">
+            <ul className="mt-2.5 grid grid-cols-3 gap-1">
               {stats.map((s) => (
                 <li key={s.label}>
-                  <Link href={s.href} className="flex flex-col items-start rounded-lg py-0.5 active:bg-[#f2f7f3]">
-                    <span className="text-[18px] font-bold leading-tight tabular-nums text-[#18181a]">
+                  <Link href={s.href} className="flex flex-col items-start rounded-md active:opacity-60">
+                    <span className="text-[15px] font-semibold leading-tight tabular-nums text-[#18181a]">
                       {s.value}
                     </span>
-                    <span className="text-[11.5px] text-[#5c5a56]">{s.label}</span>
+                    <span className="mt-px text-[12px] leading-tight text-[#6b6a66]">{s.label}</span>
                   </Link>
                 </li>
               ))}
@@ -103,7 +103,7 @@ export function MypageProfileHeader({
 
         {/* 2段目：自己紹介・地域 */}
         {bio || region ? (
-          <div className="mt-3 space-y-1">
+          <div className="mt-2.5 space-y-0.5">
             {bio ? (
               <p className="line-clamp-3 whitespace-pre-line text-[13px] leading-relaxed text-[#2c2b28]">{bio}</p>
             ) : null}
@@ -117,10 +117,10 @@ export function MypageProfileHeader({
         ) : null}
 
         {/* 3段目：ボタン */}
-        <div className="mt-3 flex items-stretch gap-2">
+        <div className="mt-3 flex items-stretch gap-1.5">
           <Link
             href="/profile/edit"
-            className="flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] bg-[#eef5f0] text-[12.5px] font-semibold text-[#1f5e3a] active:bg-[#e2efe6]"
+            className="flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[9px] bg-[#eef4f0] text-[12.5px] font-semibold text-[#163828] active:bg-[#e2ece5]"
           >
             <Pencil className="h-3.5 w-3.5" aria-hidden />
             プロフィール編集
@@ -128,7 +128,7 @@ export function MypageProfileHeader({
           <button
             type="button"
             onClick={() => setShareOpen(true)}
-            className="flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] bg-[#eef5f0] text-[12.5px] font-semibold text-[#1f5e3a] active:bg-[#e2efe6]"
+            className="flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[9px] bg-[#eef4f0] text-[12.5px] font-semibold text-[#163828] active:bg-[#e2ece5]"
           >
             <Share className="h-3.5 w-3.5" aria-hidden />
             シェア
@@ -137,7 +137,7 @@ export function MypageProfileHeader({
             href="/saved"
             aria-label="お気に入り"
             title="お気に入り"
-            className="flex h-9 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#fbeff3] text-[#d0567a] active:bg-[#f6e2e9]"
+            className="flex h-8 w-9 shrink-0 items-center justify-center rounded-[9px] bg-[#fbeff3] text-[#d0567a] active:bg-[#f6e2e9]"
           >
             <Heart className="h-4 w-4" aria-hidden />
           </Link>
@@ -146,7 +146,7 @@ export function MypageProfileHeader({
             href="/profile/menu"
             aria-label="設定・サポート"
             title="設定・サポート"
-            className="hidden h-9 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#f2f1ed] text-[#5c5a56] hover:bg-[#ebe9e3] min-[900px]:flex"
+            className="hidden h-8 w-9 shrink-0 items-center justify-center rounded-[9px] bg-[#f2f1ed] text-[#5c5a56] hover:bg-[#ebe9e3] min-[900px]:flex"
           >
             <Settings className="h-4 w-4" aria-hidden />
           </Link>
