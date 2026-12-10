@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useSupabaseUser } from "@/hooks/use-supabase-user";
 import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import type { InboxItem } from "@/lib/inbox-queries";
-import { CalendarDays, ChevronDown, ChevronRight, Heart, MessageCircle, Store } from "lucide-react";
+import { CalendarDays, ChevronDown, Heart, MessageCircle } from "lucide-react";
 import { safeDisplayName } from "@/lib/safe-display-name";
 import { ORG_SERIF, OrgEyebrow } from "@/components/organizer/mobile/organizer-theme";
 import { LoginRequiredPanel } from "@/components/auth/LoginRequiredPanel";
@@ -220,40 +220,6 @@ function PersonRow({ item, activeId, basePath }: { item: InboxItem; activeId?: s
         </span>
       </span>
     </Link>
-  );
-}
-
-/** チャットの始め方。押すと、その相手のいるページへ（利用者のチャット用） */
-function StartChatCards() {
-  const items = [
-    { href: "/events", icon: CalendarDays, tone: "bg-[#fdf1e4] text-[#c7742c]", title: "イベントの主催者に相談", sub: "イベントのページの「主催者に相談」から" },
-    { href: "/machi", icon: Store, tone: "bg-[#e8f1ec] text-[#2d6b4a]", title: "お店・キッチンカーに問い合わせ", sub: "お店のページの「問い合わせ」から、直接聞けます" },
-    { href: "/volunteer", icon: Heart, tone: "bg-[#fbe9f0] text-[#c0507a]", title: "ボランティアに応募・相談", sub: "募集のページから、主催者に質問できます" },
-  ];
-  return (
-    <div className="mx-3 mt-4">
-      <p className="px-1 pb-2 text-[12.5px] font-bold text-[#173f2c]">チャットをはじめる</p>
-      <ul className="space-y-2">
-        {items.map(({ href, icon: Icon, tone, title, sub }) => (
-          <li key={href}>
-            <Link
-              href={href}
-              className="flex items-center gap-3 rounded-[16px] border border-[#ece8dc] bg-white px-3.5 py-3 no-underline shadow-[0_1px_4px_rgba(23,63,44,0.05)] active:bg-[#f7f5ee]"
-            >
-              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${tone}`}>
-                <Icon className="h-5 w-5" aria-hidden />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[13.5px] font-bold text-[#1f2a24]">{title}</span>
-                <span className="mt-0.5 block text-[11.5px] leading-snug text-[#6b776f]">{sub}</span>
-              </span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-[#c5c2ba]" aria-hidden />
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <p className="px-1 pt-3 text-[11.5px] leading-relaxed text-[#8c978f]">フォローした人とのメッセージも、ここに並びます。未読は上に出ます。</p>
-    </div>
   );
 }
 
@@ -558,13 +524,8 @@ export default function MessagesLayout({ children }: { children: React.ReactNode
             <div className="ms-empty-state" style={{ padding: "40px 20px", textAlign: "center" }}>
               <p style={{ fontSize: 14, fontWeight: 600, color: C.t1 }}>メッセージはまだありません</p>
               <p style={{ fontSize: 12, color: C.t3, marginTop: 8, lineHeight: 1.7 }}>
-                気になるところから、はじめてみましょう
+                イベントやお店のページの「主催者に相談」「問い合わせ」から始められます
               </p>
-            </div>
-          )}
-          {!loading && !error && scopedItems.length === 0 && scope === "member" && (
-            <div className="pb-4 pt-2">
-              <StartChatCards />
             </div>
           )}
           {!loading && !error && scopedItems.length > 0 && visible.length === 0 && (
@@ -621,9 +582,7 @@ export default function MessagesLayout({ children }: { children: React.ReactNode
                       イベントのページの「主催者に相談」や、ボランティアの応募から届きます。未読は上に並び、返事がまだの会話には「返事待ち」が付きます。
                     </p>
                   </div>
-                ) : (
-                  <StartChatCards />
-                )
+                ) : null
               ) : null}
             </div>
           ) : null}
