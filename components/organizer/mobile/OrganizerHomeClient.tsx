@@ -298,6 +298,19 @@ export function OrganizerHomeClient() {
                   </span>
                 </Link>
               ) : null}
+              {navPlan === "team" ? (
+                <Link
+                  href="/organizer/team"
+                  className={`flex min-h-[52px] items-center gap-3 px-3.5 py-2.5 active:bg-[#f7f6f2] ${navPlan ? "border-t border-[#eeebe2]" : ""}`}
+                >
+                  <span className="text-[12px] font-bold text-[#6b776f]">チーム</span>
+                  <span className="text-[12px] text-[#6b776f]">メンバーを招待して運営</span>
+                  <span className="ml-auto flex items-center gap-0.5 text-[12.5px] font-bold text-[#173f2c]">
+                    メンバーを招待
+                    <ChevronRight className="h-4 w-4" aria-hidden />
+                  </span>
+                </Link>
+              ) : null}
               {payoutStatus ? (
                 <Link
                   href="/organizer/settings/payouts"
