@@ -333,7 +333,7 @@ export function EventHomepage({
 
             {/* 申し込み・参加のボタン（動きはこれまでと同じ部品） */}
             {primaryActionsSlot ? (
-              <div ref={actionsRef} className="mt-3 min-[900px]:max-w-[520px]">
+              <div ref={actionsRef} className="mg-event-detail mt-3 min-[900px]:max-w-[520px]">
                 {primaryActionsSlot}
               </div>
             ) : (
