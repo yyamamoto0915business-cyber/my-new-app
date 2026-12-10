@@ -397,7 +397,7 @@ export function MyPostsHubClient({
   }, []);
 
   // その人が出しているお店（主催者のアカウントのとき）。プロフィールに出し、投稿がまだなければ写真で埋める
-  const stores = useProfileStores(demoMode ? null : isForeign ? authorId : user?.id);
+  const { stores, owner: storeOwner } = useProfileStores(demoMode ? null : isForeign ? authorId : user?.id);
 
   const emptyMessage = isForeign
     ? "公開中の記録はまだありません"
@@ -566,8 +566,9 @@ export function MyPostsHubClient({
             {profile && authorId ? (
               <MypageProfileHeader
                 displayName={profile.displayName}
-                avatarUrl={profile.avatarUrl}
-                bio={profile.bio}
+                // アイコン・紹介文が空なら、お店の運営のロゴと紹介文を代わりに出す（本人のプロフィールは書きかえない）
+                avatarUrl={profile.avatarUrl || storeOwner?.avatarUrl || null}
+                bio={profile.bio?.trim() ? profile.bio : storeOwner?.shortBio ?? null}
                 region={profile.region}
                 handle={null}
                 userId={authorId}
