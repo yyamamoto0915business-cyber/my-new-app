@@ -34,10 +34,10 @@ export const MOBILE_TOP_HEADER_HEIGHT_ORGANIZER_PX = 52;
 
 /**
  * 「まちの情報｜みんなの投稿」の2択を出す画面。
- * 行き来する場所（ホームとみんなの投稿）だけに出し、マイアルバム・参加パス・チャット・マイページなどでは出さない。
+ * 2026-12-10 から、みんなの投稿は下のメニューの2番目に移したので、どの画面でも出さない（上は1行だけ）。
  */
-export function showsTopModeTabs(pathname: string | null | undefined): boolean {
-  return pathname === "/" || pathname === "/posts";
+export function showsTopModeTabs(_pathname: string | null | undefined): boolean {
+  return false;
 }
 
 const MOBILE_TOP_HEADER_CSS_VAR = "--mg-mobile-top-header-h";
