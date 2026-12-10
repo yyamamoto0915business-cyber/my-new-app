@@ -4,32 +4,36 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight, Store, Truck } from "lucide-react";
-import type { ProfileStore } from "@/app/api/users/[id]/stores/route";
+import type { ProfileStore, ProfileStoreOwner } from "@/app/api/users/[id]/stores/route";
 
 function storeHref(s: ProfileStore) {
   return s.kind === "kitchen_car" ? `/kitchen-cars/${s.id}` : `/stores/${s.id}`;
 }
 
-/** その人が出しているお店・キッチンカー（なければ空） */
+/** その人が出しているお店・キッチンカー（なければ空）と、プロフィールが空のときに代わりに出す運営のアイコン・紹介文 */
 export function useProfileStores(ownerId: string | null | undefined) {
   const [stores, setStores] = useState<ProfileStore[]>([]);
+  const [owner, setOwner] = useState<ProfileStoreOwner | null>(null);
   useEffect(() => {
     if (!ownerId) {
       setStores([]);
+      setOwner(null);
       return;
     }
     let cancelled = false;
     fetch(`/api/users/${ownerId}/stores`)
       .then((r) => (r.ok ? r.json() : { stores: [] }))
-      .then((d: { stores?: ProfileStore[] }) => {
-        if (!cancelled) setStores(Array.isArray(d.stores) ? d.stores : []);
+      .then((d: { stores?: ProfileStore[]; owner?: ProfileStoreOwner | null }) => {
+        if (cancelled) return;
+        setStores(Array.isArray(d.stores) ? d.stores : []);
+        setOwner(d.owner ?? null);
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
   }, [ownerId]);
-  return stores;
+  return { stores, owner };
 }
 
 /** プロフィールの下・タブの上に出すお店のカード（インスタのお店のアカウントのリンクのような1行） */
