@@ -263,7 +263,7 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
         title="写真"
         note={`1枚目がカバーになります・${photos.length}/${MAX_PHOTOS}枚`}
       >
-        <ul className="grid grid-cols-2 gap-2.5 tablet:grid-cols-4 min-[900px]:grid-cols-6">
+        <ul className="grid grid-cols-3 gap-2 tablet:grid-cols-4 min-[900px]:grid-cols-6 min-[900px]:gap-2.5">
           {photos.map((src, i) => (
             <li key={src + i} className="flex min-w-0 flex-col gap-1.5">
               <div className={cn("group relative aspect-square overflow-hidden rounded-[14px] border bg-[#eef2ec]", i === 0 ? "border-[#d9bc6e] ring-2 ring-[#f3e6bf]" : "border-[#e3e8e2]")}>
@@ -282,7 +282,7 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
               >
                 <X className="size-3.5" aria-hidden />
               </button>
-              <div className="absolute inset-x-1.5 bottom-1.5 flex items-center justify-between gap-1">
+              <div className="absolute inset-x-1 bottom-1 flex items-center justify-between gap-0.5">
                 <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label="前へ" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white/90 text-[#173f2c] shadow disabled:opacity-0">
                   <ArrowLeft className="size-3.5" aria-hidden />
                 </button>
@@ -308,9 +308,9 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
                 value={captions[src] ?? ""}
                 onChange={(e) => setCaptions((prev) => ({ ...prev, [src]: e.target.value }))}
                 maxLength={MAX_PHOTO_CAPTION}
-                placeholder="一言を入れる"
+                placeholder="一言"
                 aria-label={`写真${i + 1}の一言`}
-                className="h-9 w-full min-w-0 rounded-[10px] border border-[#e3e8e2] bg-[#fafbf9] px-2.5 text-[16px] text-[#1f2f26] outline-none placeholder:text-[#b4bdb6] focus:border-[#c9a54e] focus:bg-white min-[900px]:text-[12.5px]"
+                className="h-9 w-full min-w-0 rounded-[10px] border border-[#e3e8e2] bg-[#fafbf9] px-2 text-[16px] placeholder:text-[12px] text-[#1f2f26] outline-none placeholder:text-[#b4bdb6] focus:border-[#c9a54e] focus:bg-white min-[900px]:text-[12.5px]"
               />
             </li>
           ))}
@@ -345,19 +345,19 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
         />
         {photoError ? <p className="mt-2 text-[12.5px] font-bold text-red-600">{photoError}</p> : null}
         {photos.length > 0 ? (
-          <p className="mt-2 text-[11.5px] text-[#8a968c]">☆でカバーに、矢印で順番を変えられます。写真の下の一言は公開ページに出ます。4〜6枚あると、雰囲気がよく伝わります。</p>
+          <p className="mt-2 text-[11.5px] text-[#8a968c]">☆でカバーに、矢印で順番を変えられます。4〜6枚あると雰囲気が伝わります。</p>
         ) : null}
       </Card>
 
       {/* 紹介文 */}
-      <Card icon={<FileText className="size-4" aria-hidden />} title="紹介文" note="公開ページの「このお店について」に出ます" summary={description.trim() ? `${description.trim().length}字` : ""}>
+      <Card icon={<FileText className="size-4" aria-hidden />} title="紹介文" note="「このお店について」に出ます" summary={description.trim() ? `${description.trim().length}字` : ""}>
         <Field label="" count={description.length} max={2000} goal={400}>
           <AutoGrow value={description} onChange={setDescription} placeholder={isKitchen ? "キッチンカーのこだわりや出店スタイルを書いてください" : "お店の雰囲気やこだわり、どんな人に来てほしいかを書いてください"} maxLength={2000} minRows={3} />
         </Field>
       </Card>
 
       {/* 営業・場所 */}
-      <Card icon={<Clock className="size-4" aria-hidden />} title="営業・場所" note="公開ページの「ひと目で分かる情報」に出ます" summary={isKitchen ? "" : hoursLabel.trim()}>
+      <Card icon={<Clock className="size-4" aria-hidden />} title="営業・場所" note="「ひと目で分かる情報」に出ます" summary={isKitchen ? "" : hoursLabel.trim()}>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 min-[900px]:grid-cols-[repeat(2,minmax(0,1fr))]">
           {!isKitchen ? (
             <Field label="営業時間" hint="「10:00〜18:00」のように書くと、営業中かどうかが自動で出ます">
@@ -385,8 +385,8 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
       <Card
         icon={<Sparkles className="size-4" aria-hidden />}
         title="設備・特徴"
-        note="当てはまるものを選ぶと、公開ページに出ます"
-        summary={features.map((k) => (featureDefs.find((d) => d.key === k)?.label ?? k).replace(/あり$/, "")).join("・")}
+        note="選んだものが公開ページに出ます"
+        summary={features.map((k) => (featureDefs.find((d) => d.key === k)?.label ?? k).replace(/あり$/, "")).join("、")}
       >
         <div className="flex flex-wrap gap-2">
           {featureDefs.map((f) => {
@@ -465,9 +465,9 @@ function Card({
         <div className="min-w-0 flex-1">
           <h3 className="text-[14.5px] font-bold text-[#163828]">{title}</h3>
           {closed && summary ? (
-            <p className="truncate text-[12px] font-semibold text-[#2f6b47] min-[900px]:hidden">✓ {summary}</p>
+            <p className="line-clamp-2 text-[12px] font-semibold leading-snug text-[#2f6b47] [overflow-wrap:anywhere] [word-break:keep-all] min-[900px]:hidden">✓ {summary}</p>
           ) : null}
-          {note ? <p className={cn("truncate text-[11.5px] text-[#8a968c]", closed && "max-[899px]:hidden")}>{note}</p> : null}
+          {note ? <p className={cn("text-[11.5px] leading-snug text-[#8a968c]", closed && "max-[899px]:hidden")}>{note}</p> : null}
         </div>
         {collapsible ? (
           <button

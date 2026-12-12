@@ -550,7 +550,7 @@ export function OrganizerStoreManagement({
             )}
           </button>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[16px] font-bold text-[#163828]" style={{ fontFamily: "var(--font-serif-display), serif" }}>
+            <p className="line-clamp-2 text-[15.5px] font-bold leading-tight tracking-normal text-[#163828] [overflow-wrap:anywhere]" style={{ fontFamily: "var(--font-serif-display), serif" }}>
               {nameUnset ? `${listingLabel}名未設定` : store.name}
             </p>
             <p className="mt-0.5 flex items-center gap-1.5 text-[11.5px] font-bold">
@@ -565,7 +565,12 @@ export function OrganizerStoreManagement({
                   {record.status === "draft" ? "下書き" : "非公開"}
                 </span>
               )}
-              {store.category?.trim() ? <span className="truncate font-semibold text-[#8a968c]">・{store.category.trim()}</span> : null}
+              {store.category?.trim() ? (
+                <span className="min-w-0 truncate font-semibold text-[#8a968c]">
+                  <span className="mr-1.5 text-[#c5cec7]" aria-hidden>|</span>
+                  {store.category.trim()}
+                </span>
+              ) : null}
             </p>
           </div>
           <a
@@ -594,7 +599,9 @@ export function OrganizerStoreManagement({
               <p className="min-w-0 flex-1 text-[12.5px] font-bold text-[#7a5f1c]">
                 {checklist.every((c) => c.done)
                   ? "公開の準備ができました"
-                  : `公開まで、あと${checklist.filter((c) => !c.done).length}つ`}
+                  : checklist.some((c) => c.required && !c.done)
+                    ? `${checklist.find((c) => c.required && !c.done)!.label}を入れると公開できます`
+                    : "このまま公開できます"}
               </p>
               <button
                 type="button"
@@ -606,7 +613,10 @@ export function OrganizerStoreManagement({
               </button>
             </div>
             {checklist.some((c) => !c.done) ? (
-              <ul className="-mx-2.5 mt-2 flex gap-1.5 overflow-x-auto px-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <ul className="-mx-2.5 mt-2 flex items-center gap-1.5 overflow-x-auto px-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {checklist.every((c) => c.done || !c.required) ? (
+                  <li className="shrink-0 text-[11px] font-semibold text-[#8a7a55]">足すともっと伝わる：</li>
+                ) : null}
                 {checklist.filter((c) => !c.done).map((c) => (
                   <li key={c.key} className="shrink-0">
                     <button
@@ -627,7 +637,6 @@ export function OrganizerStoreManagement({
                 ))}
               </ul>
             ) : null}
-            <p className="mt-1.5 text-[10.5px] text-[#8a7a55]">名前があれば公開できます。あとから足しても大丈夫です</p>
           </div>
         ) : null}
 
