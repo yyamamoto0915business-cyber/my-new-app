@@ -201,6 +201,13 @@ export function OrganizerStoreManagement({
     mostlyEmpty || record.status !== "public" ? "intro" : "news",
   );
   const [newsFilter, setNewsFilter] = useState<NewsFilter>("all");
+  // お知らせなどから ?tab=coupon で開いたら、そのタブを出す
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("tab");
+    if (t && tabs.some((x) => x.id === t)) setActiveTab(t as StoreTab);
+    // 最初の1回だけ
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   /** スマホの「お知らせを書く」「クーポンを作る」：押すとそのタブを開いて、作る画面をすぐ出す */
   const [newsCreateSignal, setNewsCreateSignal] = useState(0);
   const [couponCreateSignal, setCouponCreateSignal] = useState(0);

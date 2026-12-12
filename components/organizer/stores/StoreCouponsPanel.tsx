@@ -277,7 +277,7 @@ export function StoreCouponsPanel({
             <div className="grid gap-2 min-[600px]:grid-cols-2">
               {(
                 [
-                  { id: "self", title: "お客さんが自分で「使う」を押す", note: "店員さんがいなくても使えます" },
+                  { id: "self", title: "お客さんが自分で「使う」を押す", note: "お店に人がいなくても使えます。使われたらベルにお知らせが届きます" },
                   { id: "staff", title: "お店の人がコードを確かめる", note: "この画面の「使用済みにする」で記録します" },
                 ] as const
               ).map((o) => (

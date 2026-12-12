@@ -340,7 +340,7 @@ function CouponTicketSheet({
         ) : coupon.redeemMode === "self" ? (
           confirming ? (
             <div ref={confirmRef} className="mt-3.5 rounded-[16px] border-[1.5px] border-[#e6cf8f] bg-[#fff8e6] p-3.5">
-              <p className="text-center text-[15px] font-bold text-[#163828]">お店の方の前で押していますか？</p>
+              <p className="text-center text-[15px] font-bold text-[#163828]">今、使いますか？</p>
               <p className="mt-1 text-center text-[12.5px] leading-relaxed text-[#6b5a2a]">使うと「使用済み」になり、もう一度は使えません。</p>
               <div className="mt-3 grid grid-cols-[1fr_1.4fr] gap-2.5">
                 <button
@@ -365,7 +365,7 @@ function CouponTicketSheet({
           ) : (
             <>
               <p className="mt-3.5 text-center text-[13px] leading-relaxed text-[#3c4a40]">
-                お店の方にこの画面を見せて、<b className="text-[#163828]">その場で</b>押してください
+                お店で使うときに、<b className="text-[#163828]">その場で</b>押してください
               </p>
               <button
                 type="button"
