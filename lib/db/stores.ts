@@ -8,6 +8,7 @@ import {
   normalizeStoreFeatures,
   normalizeStoreKind,
   type StoreIntroUpdateInput,
+  normalizeLinkUrl,
   normalizePhotoCaptions,
   type StoreKind,
   type StoreRecord,
@@ -36,6 +37,9 @@ function mapRow(r: Record<string, unknown>): StoreRecord {
     paymentMethods: (r.payment_methods as string | null) ?? null,
     accessNote: (r.access_note as string | null) ?? null,
     websiteUrl: (r.website_url as string | null) ?? null,
+    bookingUrl: (r.booking_url as string | null) ?? null,
+    bookingLabel: (r.booking_label as string | null) ?? null,
+    lineUrl: (r.line_url as string | null) ?? null,
     createdAt: String(r.created_at),
     updatedAt: String(r.updated_at),
   };
@@ -209,6 +213,9 @@ export async function updateStore(
   }
   if (patch.accessNote !== undefined) updates.access_note = patch.accessNote;
   if (patch.websiteUrl !== undefined) updates.website_url = patch.websiteUrl;
+  if (patch.bookingUrl !== undefined) updates.booking_url = normalizeLinkUrl(patch.bookingUrl);
+  if (patch.bookingLabel !== undefined) updates.booking_label = patch.bookingLabel?.trim().slice(0, 20) || null;
+  if (patch.lineUrl !== undefined) updates.line_url = normalizeLinkUrl(patch.lineUrl);
 
   if (patch.status !== undefined) {
     updates.status = patch.status;

@@ -39,6 +39,9 @@ export function StoreAccessEditForm({
   const [seatsInfo, setSeatsInfo] = useState(store.seatsInfo ?? "");
   const [paymentMethods, setPaymentMethods] = useState(store.paymentMethods ?? "");
   const [websiteUrl, setWebsiteUrl] = useState(store.websiteUrl ?? "");
+  const [bookingUrl, setBookingUrl] = useState(store.bookingUrl ?? "");
+  const [bookingLabel, setBookingLabel] = useState(store.bookingLabel ?? "");
+  const [lineUrl, setLineUrl] = useState(store.lineUrl ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedFlash, setSavedFlash] = useState(false);
@@ -66,6 +69,9 @@ export function StoreAccessEditForm({
       seatsInfo: isKitchen ? null : seatsInfo.trim() || null,
       paymentMethods: paymentMethods.trim() || null,
       websiteUrl: websiteUrl.trim() || null,
+      bookingUrl: bookingUrl.trim() || null,
+      bookingLabel: bookingLabel.trim() || null,
+      lineUrl: lineUrl.trim() || null,
     };
 
     try {
@@ -248,12 +254,43 @@ export function StoreAccessEditForm({
             placeholder="https://..."
           />
         </label>
+
+        <label className="org-store-intro__field org-store-intro__field--full">
+          <span>予約・申し込みのリンク（Google フォームなど）</span>
+          <input
+            type="url"
+            value={bookingUrl}
+            onChange={(e) => setBookingUrl(e.target.value)}
+            placeholder="https://forms.gle/..."
+          />
+        </label>
+
+        <label className="org-store-intro__field">
+          <span>予約ボタンの文字</span>
+          <input
+            type="text"
+            value={bookingLabel}
+            onChange={(e) => setBookingLabel(e.target.value)}
+            placeholder="予約・お問い合わせ"
+            maxLength={20}
+          />
+        </label>
+
+        <label className="org-store-intro__field">
+          <span>公式 LINE のリンク</span>
+          <input
+            type="url"
+            value={lineUrl}
+            onChange={(e) => setLineUrl(e.target.value)}
+            placeholder="https://page.line.me/..."
+          />
+        </label>
       </div>
 
       <p className="org-store-access__hint">
         {isKitchen
           ? "出店場所はスケジュールから自動反映されます。ここでは連絡先や支払い方法を登録します。"
-          : "住所を保存すると、公開ページの地図・ルートマップに反映されます。"}
+          : "住所を保存すると、公開ページの地図・ルートマップに反映されます。予約のリンクを入れると、公開ページに「予約」ボタンが出ます（押すと別の画面で開きます）。"}
       </p>
 
       {error ? <p className="org-store-intro__error">{error}</p> : null}

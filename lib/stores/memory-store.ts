@@ -40,6 +40,9 @@ function demoToRecord(): StoreRecord {
     paymentMethods: "現金・クレジット・PayPay・楽天ペイ",
     accessNote: "練馬駅北口から徒歩3分",
     websiteUrl: "https://example.com",
+    bookingUrl: null,
+    bookingLabel: null,
+    lineUrl: null,
     createdAt: now,
     updatedAt: now,
   };
@@ -81,6 +84,9 @@ function demoKitchenToRecord(): StoreRecord {
     paymentMethods: "現金・クレジット・PayPay",
     accessNote: null,
     websiteUrl: "https://example.com/machi-cafe-kitchen",
+    bookingUrl: null,
+    bookingLabel: null,
+    lineUrl: null,
     createdAt: now,
     updatedAt: now,
   };
@@ -157,6 +163,9 @@ export function createMemoryStore(
     paymentMethods: data.paymentMethods ?? null,
     accessNote: data.accessNote ?? null,
     websiteUrl: data.websiteUrl ?? null,
+    bookingUrl: null,
+    bookingLabel: null,
+    lineUrl: null,
     createdAt: now,
     updatedAt: now,
   };
@@ -213,6 +222,9 @@ export function updateMemoryStore(
       patch.paymentMethods !== undefined ? patch.paymentMethods : prev.paymentMethods,
     accessNote: patch.accessNote !== undefined ? patch.accessNote : prev.accessNote,
     websiteUrl: patch.websiteUrl !== undefined ? patch.websiteUrl : prev.websiteUrl,
+    bookingUrl: patch.bookingUrl !== undefined ? patch.bookingUrl : prev.bookingUrl,
+    bookingLabel: patch.bookingLabel !== undefined ? patch.bookingLabel : prev.bookingLabel,
+    lineUrl: patch.lineUrl !== undefined ? patch.lineUrl : prev.lineUrl,
     updatedAt: now,
   };
   stores[idx] = next;

@@ -16,6 +16,8 @@ import {
   Heart,
   Images,
   Instagram,
+  CalendarCheck,
+  MessageCircle,
   MapPin,
   Megaphone,
   Navigation,
@@ -30,6 +32,8 @@ import {
 import { cn } from "@/lib/utils";
 import { buildGoogleMapsUrl } from "@/lib/maps-url";
 import {
+  DEFAULT_BOOKING_LABEL,
+  normalizeLinkUrl,
   featureDefsForKind,
   formatStoreDateJa,
   STORE_NEWS_CATEGORY_LABEL,
@@ -173,6 +177,9 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
   const features = store.features.filter((k) => featureDefs.some((d) => d.key === k));
   const payments = splitChips(store.paymentMethods);
   const instagram = organizer?.instagramUrl?.trim() || null;
+  const bookingUrl = normalizeLinkUrl(store.bookingUrl);
+  const lineUrl = normalizeLinkUrl(store.lineUrl);
+  const bookingLabel = store.bookingLabel?.trim() || DEFAULT_BOOKING_LABEL;
   const category = store.category?.trim()
     ? isKitchen && !store.category.includes("キッチンカー")
       ? `キッチンカー・${store.category}`
@@ -466,7 +473,24 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                   ) : null}
                 </div>
 
-              <div ref={actionsRef} className="flex shrink-0 gap-2 min-[900px]:w-[440px]">
+              <div className="flex shrink-0 flex-col gap-2 min-[900px]:w-[440px]">
+              {bookingUrl || lineUrl ? (
+                <div className="flex gap-2">
+                  {bookingUrl ? (
+                    <a href={bookingUrl} target="_blank" rel="noopener noreferrer" className="flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[14px] border border-[#d9bc6e] bg-gradient-to-b from-[#f6e3a3] to-[#e6c872] px-3 text-[13.5px] font-bold text-[#3b2f0b] shadow-[0_3px_10px_rgba(176,145,63,0.25)]">
+                      <CalendarCheck className="size-4 shrink-0" aria-hidden />
+                      <span className="truncate">{bookingLabel}</span>
+                    </a>
+                  ) : null}
+                  {lineUrl ? (
+                    <a href={lineUrl} target="_blank" rel="noopener noreferrer" className="flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-[14px] border border-[#bfe3cb] bg-[#f1faf4] px-4 text-[13.5px] font-bold text-[#1a7a43]">
+                      <MessageCircle className="size-4" aria-hidden />
+                      LINE
+                    </a>
+                  ) : null}
+                </div>
+              ) : null}
+              <div ref={actionsRef} className="flex gap-2">
                 {mapsUrl ? (
                   <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className={cn(actionBase, "border-[#d9bc6e] bg-gradient-to-b from-[#245a3e] to-[#173f2c] text-[#f6ebc8] shadow-[0_3px_10px_rgba(14,42,29,0.18)]")}>
                     <Navigation className="size-4" aria-hidden />
@@ -515,6 +539,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                     {copied ? <Check className="size-[18px] text-[#2f9a5a]" aria-hidden /> : <Share2 className="size-[18px]" aria-hidden />}
                   </button>
                 </div>
+              </div>
               </div>
               </div>
             </div>
@@ -758,13 +783,25 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
               </p>
               {store.hoursLabel ? <p className="mt-2 text-[13px] text-white/80">{store.hoursLabel}</p> : null}
               <div className="mx-auto mt-6 flex max-w-[420px] flex-col gap-2.5 tablet:flex-row">
+                {bookingUrl ? (
+                  <a href={bookingUrl} target="_blank" rel="noopener noreferrer" className="flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-[14px] bg-gradient-to-b from-[#f6e3a3] to-[#e6c872] px-4 tablet:flex-1 text-[14px] font-bold text-[#3b2f0b] shadow-[0_6px_18px_rgba(0,0,0,0.2)]">
+                    <CalendarCheck className="size-4" aria-hidden />
+                    {bookingLabel}
+                  </a>
+                ) : null}
+                {lineUrl && !bookingUrl ? (
+                  <a href={lineUrl} target="_blank" rel="noopener noreferrer" className="flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-[14px] border border-white/40 tablet:flex-1 text-[14px] font-bold text-white backdrop-blur-sm hover:bg-white/10">
+                    <MessageCircle className="size-4" aria-hidden />
+                    LINE
+                  </a>
+                ) : null}
                 {mapsUrl ? (
                   <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-[14px] bg-[#f6ebc8] tablet:flex-1 text-[14px] font-bold text-[#173f2c] shadow-[0_6px_18px_rgba(0,0,0,0.2)]">
                     <Navigation className="size-4" aria-hidden />
                     ルートを見る
                   </a>
                 ) : null}
-                {instagram ? (
+                {instagram && !bookingUrl && !lineUrl ? (
                   <a href={instagram} target="_blank" rel="noopener noreferrer" className="flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-[14px] border border-white/40 tablet:flex-1 text-[14px] font-bold text-white backdrop-blur-sm hover:bg-white/10">
                     <Instagram className="size-4" aria-hidden />
                     Instagram
@@ -777,7 +814,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
       ) : null}
 
       {/* ── スマホ：スクロール中も押せる帯（下のメニューの上） ───────────── */}
-      {mapsUrl || instagram || store.phone ? (
+      {mapsUrl || instagram || store.phone || bookingUrl || lineUrl ? (
         <div
           aria-hidden={!showBar}
           className={cn(
@@ -786,6 +823,12 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
           )}
         >
           <div className="flex items-center gap-2 rounded-[18px] border border-[#e6e1d2] bg-white/95 p-1.5 shadow-[0_8px_24px_rgba(22,56,40,0.16)] backdrop-blur-md">
+            {bookingUrl || lineUrl ? (
+              <a href={(bookingUrl ?? lineUrl) as string} target="_blank" rel="noopener noreferrer" tabIndex={showBar ? 0 : -1} className="flex h-10 flex-[1.6] items-center justify-center gap-1.5 rounded-[13px] bg-gradient-to-b from-[#f6e3a3] to-[#e6c872] text-[13px] font-bold text-[#3b2f0b]">
+                {bookingUrl ? <CalendarCheck className="size-4" aria-hidden /> : <MessageCircle className="size-4" aria-hidden />}
+                <span className="truncate">{bookingUrl ? bookingLabel : "LINE"}</span>
+              </a>
+            ) : null}
             {mapsUrl ? (
               <a href={mapsUrl} target="_blank" rel="noopener noreferrer" tabIndex={showBar ? 0 : -1} className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[13px] bg-gradient-to-b from-[#245a3e] to-[#173f2c] text-[13px] font-bold text-[#f6ebc8]">
                 <Navigation className="size-4" aria-hidden />
@@ -798,7 +841,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                 電話
               </a>
             ) : null}
-            {instagram ? (
+            {instagram && !bookingUrl && !lineUrl ? (
               <a href={instagram} target="_blank" rel="noopener noreferrer" tabIndex={showBar ? 0 : -1} className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[13px] border border-[#dbe5dd] text-[13px] font-bold text-[#173f2c]">
                 <Instagram className="size-4" aria-hidden />
                 Instagram

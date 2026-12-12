@@ -91,6 +91,12 @@ export type StoreRecord = {
   paymentMethods: string | null;
   accessNote: string | null;
   websiteUrl: string | null;
+  /** 予約・申し込みのリンク（Google フォームなど）。ボタンで別の画面で開く */
+  bookingUrl: string | null;
+  /** 予約ボタンの文字（空なら「予約・お問い合わせ」） */
+  bookingLabel: string | null;
+  /** 公式 LINE のリンク */
+  lineUrl: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -112,7 +118,19 @@ export type StoreIntroUpdateInput = {
   paymentMethods?: string | null;
   accessNote?: string | null;
   websiteUrl?: string | null;
+  bookingUrl?: string | null;
+  bookingLabel?: string | null;
+  lineUrl?: string | null;
 };
+
+/** 予約ボタンの既定の文字 */
+export const DEFAULT_BOOKING_LABEL = "予約・お問い合わせ";
+
+/** リンクは https:// か http:// で始まるものだけ受け付ける（それ以外は空にする） */
+export function normalizeLinkUrl(value: string | null | undefined): string | null {
+  const v = (value ?? "").trim().slice(0, 500);
+  return /^https?:\/\/[^\s]+$/i.test(v) ? v : null;
+}
 
 export const MAX_PHOTO_CAPTION = 30;
 

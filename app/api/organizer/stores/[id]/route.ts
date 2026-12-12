@@ -83,6 +83,15 @@ function parsePatchBody(body: Record<string, unknown>): StoreIntroUpdateInput {
   if (body.websiteUrl === null || typeof body.websiteUrl === "string") {
     patch.websiteUrl = body.websiteUrl;
   }
+  if (body.bookingUrl === null || typeof body.bookingUrl === "string") {
+    patch.bookingUrl = body.bookingUrl;
+  }
+  if (body.bookingLabel === null || typeof body.bookingLabel === "string") {
+    patch.bookingLabel = body.bookingLabel;
+  }
+  if (body.lineUrl === null || typeof body.lineUrl === "string") {
+    patch.lineUrl = body.lineUrl;
+  }
 
   return patch;
 }
