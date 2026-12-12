@@ -439,8 +439,11 @@ export function ClearLayer({
         const editing = Boolean(editRef.current);
         if (editing) {
           const active = editRef.current?.active === key;
-          set("outline", active ? "2px solid #1f7a4a" : "1.5px dashed rgba(29, 42, 34, 0.25)");
-          set("outline-offset", "3px");
+          // 選んでいる部品だけ枠を付ける（ほかはマウスを乗せたときだけ点線。wizard-preview.css）。
+          if (active) {
+            set("outline", "2px solid #1f7a4a");
+            set("outline-offset", "3px");
+          }
           set("cursor", "grab");
           // 選んでいる部品だけ、指で動かせるようにする（ほかは画面のスクロールを優先）
           if (active && !el.matches(NO_DRAG) && !el.querySelector(NO_DRAG)) set("touch-action", "none");

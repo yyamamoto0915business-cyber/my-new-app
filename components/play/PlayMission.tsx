@@ -299,9 +299,9 @@ export function PlayMission({ token, mission, progress, onProgress, previewOpen,
         <p className="game-test__kicker">{copy.msg(active.kindLabel)}</p>
         {previewEdit ? (
           <>
-            <h2>
+            <h2 className="quiz-edit__tip" data-tip="押して書きかえ・ダブルクリックで色や大きさ">
               <textarea
-                className={previewEdit.linked === "name" ? "quiz-edit__text is-linked" : "quiz-edit__text"}
+                className={previewEdit.linked === "name" ? "quiz-edit__text quiz-edit__text--quiet is-linked" : "quiz-edit__text quiz-edit__text--quiet"}
                 value={previewEdit.name}
                 placeholder="ミッション名を入力"
                 aria-label="ミッション名"
@@ -312,9 +312,9 @@ export function PlayMission({ token, mission, progress, onProgress, previewOpen,
                 onBlur={() => previewEdit.onField(null)}
               />
             </h2>
-            <p>
+            <p className="quiz-edit__tip" data-tip="押して書きかえ・ダブルクリックで色や大きさ">
               <textarea
-                className={previewEdit.linked === "condition" ? "quiz-edit__text is-linked" : "quiz-edit__text"}
+                className={previewEdit.linked === "condition" ? "quiz-edit__text quiz-edit__text--quiet is-linked" : "quiz-edit__text quiz-edit__text--quiet"}
                 value={previewEdit.condition}
                 placeholder="達成条件を入力（例：広場の看板の前で撮る）"
                 aria-label="達成条件"

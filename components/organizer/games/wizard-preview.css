@@ -1725,7 +1725,58 @@ body.has-edit-sheet .game-create-sheet .game-create-sheet__body {
   background: rgba(255, 255, 255, 0.75);
 }
 
+/* 動かせる部品は、マウスを乗せたときだけ点線を出す（ふだんは参加者と同じすっきりした画面）。 */
+.wizard-preview__screen [data-move]:hover {
+  outline: 1.5px dashed rgba(29, 42, 34, 0.32);
+  outline-offset: 3px;
+}
+
+/* ミッションの書き換え欄：ふだんは枠なし、乗せると点線、打っているときははっきり。 */
+.game-phone.is-editing .quiz-edit__text--quiet {
+  border-color: transparent;
+}
+.game-phone.is-editing .quiz-edit__text--quiet:hover {
+  border-color: rgba(31, 122, 74, 0.45);
+  background: rgba(255, 255, 255, 0.6);
+}
+.quiz-edit__text--quiet:focus,
+.game-phone.is-editing .quiz-edit__text--quiet:focus {
+  border: 2px solid #1f7a4a;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(31, 122, 74, 0.16);
+}
+
+/* 書き換え欄に乗せたら、上に小さく使い方を出す（打っている間は出さない）。 */
+.quiz-edit__tip {
+  position: relative;
+}
+.quiz-edit__tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.5rem;
+  background: #1d2a22;
+  color: #fff;
+  font: 700 14px/1.3 system-ui, sans-serif;
+  letter-spacing: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  z-index: 5;
+}
+.quiz-edit__tip:hover::after {
+  opacity: 1;
+}
+.quiz-edit__tip:focus-within::after {
+  opacity: 0;
+}
+
 /* 左の入力欄で打っている欄を、スマホ画面の上でも光らせる。 */
+.game-phone.is-editing .quiz-edit__text.is-linked,
 .quiz-edit__text.is-linked {
   border-color: #c9a227;
   border-style: solid;
