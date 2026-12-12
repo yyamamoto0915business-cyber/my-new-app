@@ -316,7 +316,7 @@ export function OrganizerMissionCreateForm() {
   const builder = wide && step === 2;
   const editing = builder ? (editingFound ?? missions[0] ?? null) : editingFound;
   /** プレビューに出るのは「公開・名前あり」のミッションだけ。選んだものがその中の何番目か（出ないなら undefined）。 */
-  const previewMissions = missions.filter((item) => item.published && item.name.trim());
+  const previewMissions = missions.filter((item) => item.published);
   const previewFocusIndex = editing ? previewMissions.findIndex((item) => item.key === editing.key) : -1;
   const previewFocus = step === 2 && previewFocusIndex >= 0 ? previewFocusIndex : undefined;
   const periodError =
@@ -411,6 +411,13 @@ export function OrganizerMissionCreateForm() {
     rewards: { coupon: couponOn, points: pointsOn, stamp: stampOn },
     prizePlace,
     publish: { passOnly, ranking: rankingOn, hints: hintsOn },
+  };
+  /** プレビュー用。名前がまだ空のミッションも、仮の名前で出す（入れる前から画面が見えるように）。 */
+  const previewSettings = {
+    ...settingsBody,
+    missions: settingsBody.missions.map((mission) =>
+      mission.name.trim() ? mission : { ...mission, name: "（ミッション名）" },
+    ),
   };
 
   async function save(status: "draft" | "published") {
@@ -655,7 +662,7 @@ export function OrganizerMissionCreateForm() {
             typeLabel="ミッション"
             name={name}
             description={description}
-            settings={settingsBody}
+            settings={previewSettings}
             focus={previewFocus}
             look={lookEdit}
             stepView={step === 0 || step === 4 ? "start" : step === STEPS.length - 1 ? "clear" : "play"}
@@ -929,9 +936,7 @@ export function OrganizerMissionCreateForm() {
                     <p className="mb__editor-head">
                       <span>{missions.findIndex((item) => item.key === editing.key) + 1}</span>
                       ミッションの中身
-                      {!editing.name.trim() ? (
-                        <small>名前を入れるとプレビューに出ます</small>
-                      ) : !editing.published ? (
+                      {!editing.published ? (
                         <small>非公開のためプレビューに出ません</small>
                       ) : (
                         <small className="is-on">プレビューに表示中</small>
