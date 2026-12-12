@@ -2,8 +2,8 @@
 
 import { isLongGameDesc } from "@/lib/play/game-desc";
 import { PreviewZoom, usePreviewZoom } from "@/components/organizer/games/PreviewZoom";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Award, ImagePlus, Palette, Plus, Shapes, Sparkles, Type, Undo2, Video, X } from "lucide-react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ArrowDownToLine, ArrowUpToLine, Award, Bold, Copy, ImagePlus, Minus, MoreHorizontal, Palette, Plus, Redo2, RotateCcw, Shapes, Sparkles, Trash2, Type, Undo2, Video, X } from "lucide-react";
 import { GAME_LOOK_CHARACTERS, GAME_LOOK_THEMES, applyGameLookTheme, lookHasCustomStyle, themeSwatch, type GameLookTheme } from "@/lib/organizer/game-look-themes";
 import { PlayLocaleSwitch } from "@/components/play/PlayLocaleSwitch";
 import { PlayCheckin } from "@/components/play/PlayCheckin";
@@ -86,6 +86,8 @@ export type GameLookEdit = {
   onChange: (look: GameLook) => void;
   /** いまの値から作り直す（ドラッグ中など、続けて変えるとき）。 */
   update: (fn: (current: GameLook) => GameLook) => void;
+  /** 元に戻す・やり直し。 */
+  history?: { undo: () => void; redo: () => void; canUndo: boolean; canRedo: boolean };
   /** 背景の写真の選択欄。 */
   bgImageField: ReactNode;
   /** アイコンに使う写真のアップロード欄。 */
@@ -421,6 +423,10 @@ export function GamePhonePreview({
     screens: lookEdit?.value?.screens ?? {},
     blocks: lookEdit?.value?.blocks ?? {},
   };
+  const lookNow = useRef(look);
+  useLayoutEffect(() => {
+    lookNow.current = look;
+  });
   const [lookSel, setLookSel] = useState<GameLookSelection | null>(null);
   const [pickingIcon, setPickingIcon] = useState(false);
   /** 「挿入」で開く欄（図形か画像）。 */
@@ -433,6 +439,20 @@ export function GamePhonePreview({
   const [themeTab, setThemeTab] = useState<"event" | "season" | "horror" | "color" | "character">("event");
   /** ドラッグで動かす部品のうち、いま選んでいるもの（足した図形は shape:<id>）。 */
   const [activeMove, setActiveMove] = useState<string | null>(null);
+  /** 選んだ部品のくわしい設定（パネル）を開いているか。選んだだけのときは小さな道具のバーを出す。 */
+  const [detail, setDetail] = useState(false);
+  /** ドラッグ中に出す、そろえる線（.wizard-preview__fit の中の位置）。 */
+  const [guides, setGuides] = useState<{ left: number; top: number; height: number }[]>([]);
+  useEffect(() => {
+    if (guides.length === 0) return;
+    const clear = () => setGuides([]);
+    window.addEventListener("pointerup", clear);
+    window.addEventListener("pointercancel", clear);
+    return () => {
+      window.removeEventListener("pointerup", clear);
+      window.removeEventListener("pointercancel", clear);
+    };
+  }, [guides.length]);
   /** 設定パネルを出す側。選んだものが画面の下半分にあるときは上に出して、隠れないようにする。 */
   const [panelPlace, setPanelPlace] = useState<"top" | "bottom">("bottom");
   useEffect(() => {
@@ -468,6 +488,7 @@ export function GamePhonePreview({
     setInserting(null);
     setLookSel(next);
     setActiveMove(move);
+    setDetail(false);
   };
   // ドラッグ中は何度も呼ばれるので、いつも最新の値に足していく。
   const update = (fn: (current: GameLook) => GameLook) => lookEdit?.update(fn);
@@ -478,6 +499,132 @@ export function GamePhonePreview({
       else delete offsets[key];
       return { ...current, offsets };
     });
+  /**
+   * ドラッグで動かすとき：画面の真ん中・左右の端に近づいたら吸いつけて、緑の線を出す。
+   * 元の場所の近くまで戻したら、元の場所にぴったり戻す。
+   */
+  const dragOffset = (key: string, next: StartOffset | null) => {
+    if (!next) {
+      setOffset(key, null);
+      return;
+    }
+    if (Math.abs(next.x) < 0.8 && Math.abs(next.y) < 0.8) {
+      setGuides([]);
+      setOffset(key, null);
+      return;
+    }
+    const stage = stageRef.current;
+    const fit = stage?.querySelector<HTMLElement>(".wizard-preview__fit");
+    const el =
+      stage?.querySelector<HTMLElement>(`[data-move="${key}"]`) ??
+      (key === "button" ? stage?.querySelector<HTMLElement>(".play-dock") : null);
+    const card = el?.closest<HTMLElement>(".play-game__card") ?? stage?.querySelector<HTMLElement>(".play-game__card");
+    if (!el || !card || !fit) {
+      setOffset(key, next);
+      return;
+    }
+    const r = el.getBoundingClientRect();
+    const c = card.getBoundingClientRect();
+    const f = fit.getBoundingClientRect();
+    const ratio = c.width / Math.max(1, card.offsetWidth);
+    const pad = (parseFloat(getComputedStyle(card).paddingLeft) || 0) * ratio;
+    // ドラッグ中は始めたときの関数が呼ばれ続けるので、いつも最新の位置を読む。
+    const cur = lookNow.current.offsets[key] ?? { x: 0, y: 0 };
+    const dx = ((next.x - cur.x) / 100) * c.width;
+    const left = r.left + dx;
+    const right = r.right + dx;
+    const center = (left + right) / 2;
+    const lines: { at: number; diff: number }[] = [
+      { at: c.left + c.width / 2, diff: center - (c.left + c.width / 2) },
+      { at: c.left + pad, diff: left - (c.left + pad) },
+      { at: c.right - pad, diff: right - (c.right - pad) },
+    ];
+    const hit = lines.filter((line) => Math.abs(line.diff) < SNAP_PX).sort((a, b) => Math.abs(a.diff) - Math.abs(b.diff))[0];
+    const x = hit ? next.x - (hit.diff / c.width) * 100 : next.x;
+    setGuides(hit ? [{ left: hit.at - f.left, top: c.top - f.top, height: c.height }] : []);
+    setOffset(key, { x: Math.round(x * 10) / 10, y: next.y });
+  };
+  /** 選んだ部品の文字の書式（大きさ・太字など）を少し変える。 */
+  const patchFine = (key: string, patch: Partial<GameLookTextStyle>) => {
+    if (key.startsWith("extra:")) {
+      patchText(key.slice(6), patch);
+      return;
+    }
+    const blank: GameLookTextStyle = { ...FINE_DEFAULT, color: "", bg: "" };
+    if (/^p?blk:/.test(key)) {
+      update((current) => {
+        const blocks = { ...(current.blocks ?? {}) };
+        const next: GameLookTextStyle = { ...(blocks[key] ?? blank), ...patch };
+        if (next.color || next.bg || !fineIsDefault(next)) blocks[key] = next;
+        else delete blocks[key];
+        return { ...current, blocks };
+      });
+      return;
+    }
+    if ((GAME_LOOK_TEXT_KEYS as readonly string[]).includes(key)) {
+      const textKey = key as GameLookTextKey;
+      update((current) => {
+        const texts = { ...current.texts };
+        const next: GameLookTextStyle = { ...(texts[textKey] ?? blank), ...patch };
+        if (next.color || next.bg || !fineIsDefault(next)) texts[textKey] = next;
+        else delete texts[textKey];
+        return { ...current, texts };
+      });
+    }
+  };
+  /** 選んだ部品のいまの文字の書式（大きさ・太字を道具のバーに出すため）。 */
+  const fineOf = (key: string): GameLookTextStyle | null => {
+    const blank: GameLookTextStyle = { ...FINE_DEFAULT, color: "", bg: "" };
+    if (key.startsWith("extra:")) return look.extraTexts.find((item) => `extra:${item.id}` === key) ?? null;
+    if (/^p?blk:/.test(key)) return look.blocks?.[key] ?? blank;
+    if ((GAME_LOOK_TEXT_KEYS as readonly string[]).includes(key)) return look.texts[key as GameLookTextKey] ?? blank;
+    return null;
+  };
+  /** 足したもの（文字・図形・画像）を複製して、少しずらして置く。 */
+  function duplicateAdded(key: string) {
+    const [kind, id] = [key.slice(0, key.indexOf(":")), key.slice(key.indexOf(":") + 1)];
+    const prefix = kind === "extra" ? "t" : kind === "shape" ? "s" : kind === "img" ? "i" : null;
+    if (!prefix) return;
+    const copyId = `${prefix}${crypto.randomUUID().slice(0, 8)}`;
+    const copyKey = `${kind}:${copyId}`;
+    update((current) => {
+      const base = current.offsets[key] ?? { x: 0, y: 0 };
+      const offsets = { ...current.offsets, [copyKey]: { x: base.x + 4, y: base.y + 3 } };
+      const screens = current.screens?.[key] ? { ...current.screens, [copyKey]: current.screens[key] } : current.screens;
+      if (kind === "extra") {
+        const item = (current.extraTexts ?? []).find((t) => t.id === id);
+        if (!item || (current.extraTexts ?? []).length >= START_TEXT_MAX) return current;
+        return { ...current, offsets, screens, extraTexts: [...(current.extraTexts ?? []), { ...item, id: copyId }] };
+      }
+      if (kind === "shape") {
+        const item = current.shapes.find((t) => t.id === id);
+        if (!item || current.shapes.length >= START_SHAPE_MAX) return current;
+        return { ...current, offsets, screens, shapes: [...current.shapes, { ...item, id: copyId }] };
+      }
+      const item = current.images.find((t) => t.id === id);
+      if (!item || current.images.length >= START_IMAGE_MAX) return current;
+      if (item.video && current.images.filter((t) => t.video).length >= START_VIDEO_MAX) return current;
+      return { ...current, offsets, screens, images: [...current.images, { ...item, id: copyId }] };
+    });
+    selectLook(null, copyKey);
+  }
+  /** 足したものを、いちばん前（後ろ）へ。重なったときに上に出るのは、あとに並んでいるもの。 */
+  function layerAdded(key: string, front: boolean) {
+    const id = key.slice(key.indexOf(":") + 1);
+    const move = <T extends { id: string }>(list: T[]): T[] => {
+      const item = list.find((t) => t.id === id);
+      if (!item) return list;
+      const rest = list.filter((t) => t.id !== id);
+      return front ? [...rest, item] : [item, ...rest];
+    };
+    update((current) =>
+      key.startsWith("extra:")
+        ? { ...current, extraTexts: move(current.extraTexts ?? []) }
+        : key.startsWith("shape:")
+          ? { ...current, shapes: move(current.shapes) }
+          : { ...current, images: move(current.images) },
+    );
+  }
   const patchShape = (id: string, patch: Partial<GameStartShape>) =>
     update((current) => ({
       ...current,
@@ -581,10 +728,55 @@ export function GamePhonePreview({
     });
     selectLook(null);
   }
+  // キーボード：⌘Z で元に戻す・⌘⇧Z でやり直し・矢印で少しずつ動かす・Delete で消す・Esc で選ぶのをやめる。
+  const keyRef = useRef<(event: KeyboardEvent) => void>(() => {});
+  const onKeyNow = (event: KeyboardEvent) => {
+    if (!lookEdit) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
+    if (!stageRef.current?.isConnected || stageRef.current.offsetParent === null) return;
+    const mod = event.metaKey || event.ctrlKey;
+    const key = event.key.toLowerCase();
+    if (mod && (key === "z" || key === "y")) {
+      event.preventDefault();
+      if (key === "y" || event.shiftKey) lookEdit.history?.redo();
+      else lookEdit.history?.undo();
+      return;
+    }
+    if (!activeMove || mod) return;
+    const step = event.shiftKey ? 2.5 : 0.3;
+    const delta: Record<string, [number, number]> = {
+      arrowleft: [-step, 0],
+      arrowright: [step, 0],
+      arrowup: [0, -step],
+      arrowdown: [0, step],
+    };
+    if (delta[key]) {
+      event.preventDefault();
+      const [dx, dy] = delta[key];
+      const cur = look.offsets[activeMove] ?? { x: 0, y: 0 };
+      setOffset(activeMove, { x: Math.round((cur.x + dx) * 10) / 10, y: Math.round((cur.y + dy) * 10) / 10 });
+      return;
+    }
+    if ((key === "delete" || key === "backspace") && isAddedKey(activeMove)) {
+      event.preventDefault();
+      deleteAdded(activeMove);
+      return;
+    }
+    if (key === "escape") selectLook(null);
+  };
+  useLayoutEffect(() => {
+    keyRef.current = onKeyNow;
+  });
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => keyRef.current(event);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const headerEdit: GameStartHeaderEdit | undefined = lookEdit
     ? {
         active: activeMove,
-        onMove: setOffset,
+        onMove: dragOffset,
         onSelect: (key) =>
           key.startsWith("shape:") || key.startsWith("img:") || key.startsWith("extra:")
             ? selectLook(null, key)
@@ -653,9 +845,29 @@ export function GamePhonePreview({
               : "部品はタップで選び、押したままドラッグで動かせます"}
         </p>
       ) : null}
+      {lookEdit?.history ? (
+        <div className="wizard-preview__history">
+          <button type="button" onClick={lookEdit.history.undo} disabled={!lookEdit.history.canUndo} title="元に戻す（⌘Z）">
+            <Undo2 aria-hidden />
+            元に戻す
+          </button>
+          <button type="button" onClick={lookEdit.history.redo} disabled={!lookEdit.history.canRedo} title="やり直し（⌘⇧Z）">
+            <Redo2 aria-hidden />
+            やり直し
+          </button>
+        </div>
+      ) : null}
       <PreviewZoom scale={scale} zoomed={zoomed} setZoom={setZoom} />
       <div ref={stageRef} className={cn("wizard-preview__stage", zoomed && "is-actual")}>
         <div className="wizard-preview__fit" style={{ width: PHONE_W * scale, height: PHONE_H * scale }}>
+          {guides.map((guide, index) => (
+            <span
+              key={index}
+              className="wizard-preview__guide"
+              style={{ left: guide.left, top: guide.top, height: guide.height }}
+              aria-hidden
+            />
+          ))}
           {lookEdit ? (
             <div className="wizard-preview__adds">
               {/* テーマ：押すだけで、背景の色と見出しの書体などをまとめて変える */}
@@ -851,7 +1063,7 @@ export function GamePhonePreview({
                         screen={view === "clear" ? "clear" : "play"}
                         edit={
                           lookEdit
-                            ? { active: activeMove, onSelect: (key) => selectLook(null, key), onMove: setOffset }
+                            ? { active: activeMove, onSelect: (key) => selectLook(null, key), onMove: dragOffset }
                             : undefined
                         }
                       >
@@ -865,7 +1077,7 @@ export function GamePhonePreview({
           </div>
         </div>
       </div>
-      {lookEdit && lookSel && !pickingIcon ? (
+      {lookEdit && lookSel && !pickingIcon && (lookSel !== "text" || detail) ? (
         <FloatingPanel
           anchorKey={lookSel === "background" ? "background" : lookSel === "band" ? "band" : (activeMove ?? "")}
           getAnchor={
@@ -894,7 +1106,7 @@ export function GamePhonePreview({
           />
           </FloatingPanel>
       ) : null}
-      {lookEdit && selectedShape && !inserting ? (
+      {lookEdit && selectedShape && !inserting && detail ? (
         <div className="wizard-preview__toolbar" data-place={panelPlace}>
           <ShapeEditPanel
             key={selectedShape.id}
@@ -1106,7 +1318,7 @@ export function GamePhonePreview({
           </div>
         </FloatingPanel>
       ) : null}
-      {lookEdit && activeMove && /^p?blk:/.test(activeMove) && !inserting ? (
+      {lookEdit && activeMove && /^p?blk:/.test(activeMove) && !inserting && detail ? (
         <FloatingPanel anchorKey={activeMove} getAnchor={getMoveAnchor}>
           <GameLookBlockPanel
             style={look.blocks?.[activeMove] ?? { ...FINE_DEFAULT, color: "", bg: "" }}
@@ -1126,7 +1338,7 @@ export function GamePhonePreview({
           />
         </FloatingPanel>
       ) : null}
-      {lookEdit && selectedText && !inserting ? (
+      {lookEdit && selectedText && !inserting && detail ? (
         <FloatingPanel anchorKey={`extra:${selectedText.id}`} getAnchor={getMoveAnchor}>
           <GameLookTextPanel
             key={selectedText.id}
@@ -1137,7 +1349,7 @@ export function GamePhonePreview({
           />
         </FloatingPanel>
       ) : null}
-      {lookEdit && selectedImage && !inserting ? (
+      {lookEdit && selectedImage && !inserting && detail ? (
         <div className="wizard-preview__toolbar" data-place={panelPlace}>
           <GameLookImagePanel
             key={selectedImage.id}
@@ -1155,6 +1367,22 @@ export function GamePhonePreview({
             onClose={() => selectLook(null)}
           />
         </div>
+      ) : null}
+      {lookEdit && activeMove && !detail && !inserting && !themeOpen && !pickingIcon && (lookSel === null || lookSel === "text") ? (
+        <PartToolbar
+          anchorKey={activeMove}
+          getAnchor={getMoveAnchor}
+          fine={fineOf(activeMove)}
+          added={isAddedKey(activeMove)}
+          moved={Boolean(look.offsets[activeMove])}
+          onFine={(patch) => patchFine(activeMove, patch)}
+          onDetail={() => setDetail(true)}
+          onDuplicate={() => duplicateAdded(activeMove)}
+          onLayer={(front) => layerAdded(activeMove, front)}
+          onResetPosition={() => setOffset(activeMove, null)}
+          onDelete={() => deleteAdded(activeMove)}
+          onClose={() => selectLook(null)}
+        />
       ) : null}
       {lookEdit && pickingIcon ? (
         <div className="wizard-preview__toolbar" data-place="bottom">
@@ -1174,6 +1402,135 @@ export function GamePhonePreview({
       {!built && !edit?.quiz ? <p className="wizard-preview__note">内容を入れると、ほかの画面も見られます。</p> : null}
         </>
       )}
+    </div>
+  );
+}
+
+/** ドラッグで吸いつく近さ（画面上の px）。 */
+const SNAP_PX = 7;
+
+/** 足したもの（文字・図形・画像）か。足したものは複製・重なりの順番・削除ができる。 */
+function isAddedKey(key: string): boolean {
+  return key.startsWith("extra:") || key.startsWith("shape:") || key.startsWith("img:");
+}
+
+/**
+ * 選んだ部品のすぐ上に出す、小さな道具のバー。よく使う操作だけ並べ、細かい設定は「…」で開く。
+ * 部品を動かしても付いてくるように、毎フレーム場所を測り直す。
+ */
+function PartToolbar({
+  anchorKey,
+  getAnchor,
+  fine,
+  added,
+  moved,
+  onFine,
+  onDetail,
+  onDuplicate,
+  onLayer,
+  onResetPosition,
+  onDelete,
+  onClose,
+}: {
+  anchorKey: string;
+  getAnchor: () => Element | null;
+  fine: GameLookTextStyle | null;
+  added: boolean;
+  moved: boolean;
+  onFine: (patch: Partial<GameLookTextStyle>) => void;
+  onDetail: () => void;
+  onDuplicate: () => void;
+  onLayer: (front: boolean) => void;
+  onResetPosition: () => void;
+  onDelete: () => void;
+  onClose: () => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const getRef = useRef(getAnchor);
+  useLayoutEffect(() => {
+    getRef.current = getAnchor;
+  });
+  useEffect(() => {
+    let frame = 0;
+    const place = () => {
+      const box = ref.current;
+      const anchor = getRef.current()?.getBoundingClientRect();
+      if (box && anchor) {
+        const width = box.offsetWidth;
+        const height = box.offsetHeight;
+        let top = anchor.top - height - 10;
+        if (top < 64) top = anchor.bottom + 10;
+        const left = Math.min(Math.max(8, anchor.left + anchor.width / 2 - width / 2), window.innerWidth - width - 8);
+        box.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+        box.style.visibility = "visible";
+      } else if (box) {
+        box.style.visibility = "hidden";
+      }
+      frame = window.requestAnimationFrame(place);
+    };
+    frame = window.requestAnimationFrame(place);
+    return () => window.cancelAnimationFrame(frame);
+  }, [anchorKey]);
+  const scale = fine?.scale ?? 100;
+  return (
+    <div ref={ref} className="part-bar" role="toolbar" aria-label="選んだ部品の操作" style={{ visibility: "hidden" }}>
+      {fine ? (
+        <>
+          <button type="button" title="小さく" aria-label="小さく" disabled={scale <= 40} onClick={() => onFine({ scale: Math.max(40, scale - 10) })}>
+            <Minus aria-hidden />
+          </button>
+          <span className="part-bar__value">{scale}%</span>
+          <button type="button" title="大きく" aria-label="大きく" disabled={scale >= 300} onClick={() => onFine({ scale: Math.min(300, scale + 10) })}>
+            <Plus aria-hidden />
+          </button>
+          <button
+            type="button"
+            title="太字"
+            aria-label="太字"
+            aria-pressed={fine.bold}
+            className={cn(fine.bold && "is-on")}
+            onClick={() => onFine({ bold: !fine.bold })}
+          >
+            <Bold aria-hidden />
+          </button>
+          <span className="part-bar__sep" aria-hidden />
+        </>
+      ) : null}
+      <button type="button" className="part-bar__text" onClick={onDetail} title="色・書体・効果など">
+        <Palette aria-hidden />
+        色・設定
+      </button>
+      {added ? (
+        <>
+          <span className="part-bar__sep" aria-hidden />
+          <button type="button" title="複製" aria-label="複製" onClick={onDuplicate}>
+            <Copy aria-hidden />
+          </button>
+          <button type="button" title="いちばん前へ" aria-label="いちばん前へ" onClick={() => onLayer(true)}>
+            <ArrowUpToLine aria-hidden />
+          </button>
+          <button type="button" title="いちばん後ろへ" aria-label="いちばん後ろへ" onClick={() => onLayer(false)}>
+            <ArrowDownToLine aria-hidden />
+          </button>
+        </>
+      ) : null}
+      {moved ? (
+        <button type="button" title="位置を元に戻す" aria-label="位置を元に戻す" onClick={onResetPosition}>
+          <RotateCcw aria-hidden />
+        </button>
+      ) : null}
+      {added ? (
+        <button type="button" className="part-bar__danger" title="削除（Delete）" aria-label="削除" onClick={onDelete}>
+          <Trash2 aria-hidden />
+        </button>
+      ) : null}
+      <span className="part-bar__sep" aria-hidden />
+      <button type="button" title="くわしい設定" aria-label="くわしい設定" onClick={onDetail}>
+        <MoreHorizontal aria-hidden />
+      </button>
+      <button type="button" title="閉じる（Esc）" aria-label="閉じる" onClick={onClose}>
+        <X aria-hidden />
+      </button>
     </div>
   );
 }
