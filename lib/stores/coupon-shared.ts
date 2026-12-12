@@ -42,3 +42,12 @@ export type CouponClaim = {
   usedBy: CouponRedeemMode | null;
 };
 
+
+/** マイページの「クーポン」：受け取ったクーポン1枚ぶん */
+export type MyCouponState = "usable" | "notYet" | "used" | "expired" | "stopped";
+export type MyCouponItem = {
+  claim: CouponClaim;
+  coupon: PublicStoreCoupon;
+  store: { id: string; name: string; kind: string; coverImageUrl: string | null; href: string };
+  state: MyCouponState;
+};

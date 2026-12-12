@@ -57,6 +57,68 @@ function stateOf(c: StoreCouponWithStats, today: string): { label: string; tone:
   return { label: "配布中", tone: "bg-[#e6f4ea] text-[#1f6a42]" };
 }
 
+type PeriodId = "none" | "today" | "week" | "month" | "custom";
+const PERIOD_OPTIONS: { id: PeriodId; label: string }[] = [
+  { id: "none", label: "期限なし" },
+  { id: "today", label: "今日だけ" },
+  { id: "week", label: "1週間" },
+  { id: "month", label: "今月末まで" },
+  { id: "custom", label: "日付を選ぶ" },
+];
+
+function addDays(ymd: string, n: number): string {
+  const d = new Date(`${ymd}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+function monthEnd(ymd: string): string {
+  const [y, m] = ymd.split("-").map(Number);
+  return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+}
+
+function periodIdOf(d: Pick<Draft, "startsOn" | "endsOn">, today: string): PeriodId {
+  if (d.startsOn) return "custom";
+  if (!d.endsOn) return "none";
+  if (d.endsOn === today) return "today";
+  if (d.endsOn === addDays(today, 6)) return "week";
+  if (d.endsOn === monthEnd(today)) return "month";
+  return "custom";
+}
+
+function periodNote(d: Pick<Draft, "startsOn" | "endsOn">): string {
+  if (!d.endsOn) return "いつまでも使えます。あとから変えられます";
+  return `${md(d.endsOn)}まで使えます`;
+}
+
+/** 作りながら「お客さんにはこう見える」を出す（お店のページのチケットと同じ形） */
+function CouponPreview({ draft }: { draft: Draft }) {
+  const period = draft.startsOn && draft.endsOn ? `${md(draft.startsOn)}〜${md(draft.endsOn)}` : draft.endsOn ? `${md(draft.endsOn)}まで` : draft.startsOn ? `${md(draft.startsOn)}から` : null;
+  return (
+    <div>
+      <p className="mb-1.5 text-[12px] font-bold text-[#8a7340]">お客さんにはこう見えます</p>
+      <div className="relative flex overflow-hidden rounded-[16px] border border-[#ead9a6] bg-gradient-to-br from-[#fffaf0] to-[#fbefd2]">
+        <div className="relative flex w-[52px] shrink-0 flex-col items-center justify-center bg-gradient-to-b from-[#245a3e] to-[#173f2c] text-[#f6ebc8]">
+          <Ticket className="size-4.5" aria-hidden />
+          <span className="mt-1 text-[8.5px] font-bold tracking-[0.2em]">COUPON</span>
+        </div>
+        <div className="min-w-0 flex-1 px-3.5 py-3">
+          <p className={cn("font-serif text-[16px] font-semibold leading-snug [overflow-wrap:anywhere] [word-break:keep-all]", draft.title.trim() ? "text-[#163828]" : "text-[#b9b2a0]")}>
+            {draft.title.trim() || "クーポンの名前"}
+          </p>
+          {draft.detail.trim() ? <p className="mt-0.5 text-[12px] leading-relaxed text-[#5b4a1c]">{draft.detail}</p> : null}
+          <p className="mt-1 flex flex-wrap gap-x-2 text-[11px] font-semibold text-[#8a7340]">
+            {period ? <span>{period}</span> : null}
+            <span>1人1回</span>
+            {draft.limitOn && draft.totalLimit ? <span>先着{draft.totalLimit}枚</span> : null}
+          </p>
+          <span className="mt-2 inline-flex h-8 items-center rounded-[10px] bg-[#c9a54e] px-3 text-[12px] font-bold text-[#173f2c]">受け取る</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const inputCls =
   "w-full rounded-[12px] border border-[#dbe3dc] bg-white px-3 py-2.5 text-[16px] text-[#163828] outline-none focus:border-[#2f7d4e] min-[900px]:text-[14px]";
 
@@ -80,6 +142,19 @@ export function StoreCouponsPanel({
     if (createSignal > 0) setEditing((cur) => cur ?? { id: null, draft: EMPTY });
   }, [createSignal]);
   const [saving, setSaving] = useState(false);
+  /** 期間のボタン：日付を選ぶを押したときだけ日付の欄を出す */
+  const [customPeriod, setCustomPeriod] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const periodChoice: PeriodId = editing ? (customPeriod ? "custom" : periodIdOf(editing.draft, todayJst())) : "none";
+  function choosePeriod(id: PeriodId) {
+    if (id === "custom") {
+      setCustomPeriod(true);
+      return;
+    }
+    setCustomPeriod(false);
+    const t = todayJst();
+    setD({ startsOn: "", endsOn: id === "none" ? "" : id === "today" ? t : id === "week" ? addDays(t, 6) : monthEnd(t) });
+  }
   const [redeemId, setRedeemId] = useState<string | null>(null);
   const today = useMemo(() => todayJst(), []);
 
@@ -157,6 +232,8 @@ export function StoreCouponsPanel({
   }
 
   function startEdit(c: StoreCouponWithStats) {
+    setCustomPeriod(Boolean(c.startsOn) || periodIdOf({ startsOn: c.startsOn ?? "", endsOn: c.endsOn ?? "" }, todayJst()) === "custom");
+    setMoreOpen(Boolean(c.conditions) || c.totalLimit != null);
     setEditing({
       id: c.id,
       draft: {
@@ -189,7 +266,11 @@ export function StoreCouponsPanel({
         {!editing && ready ? (
           <button
             type="button"
-            onClick={() => setEditing({ id: null, draft: EMPTY })}
+            onClick={() => {
+              setCustomPeriod(false);
+              setMoreOpen(false);
+              setEditing({ id: null, draft: EMPTY });
+            }}
             className="ml-auto inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#173f2c] px-4 text-[13px] font-bold text-[#f6ebc8]"
           >
             <Plus className="size-4" aria-hidden />
@@ -243,35 +324,74 @@ export function StoreCouponsPanel({
             </span>
             <textarea value={editing.draft.detail} maxLength={COUPON_DETAIL_MAX} rows={2} onChange={(e) => setD({ detail: e.target.value })} placeholder="例：オープン席の最初の1時間が無料になります" className={cn(inputCls, "resize-none leading-relaxed")} />
           </label>
-          <label className="block">
-            <span className="mb-1 flex justify-between text-[12.5px] font-bold text-[#344a3c]">
-              条件（あれば）<span className="font-semibold text-[#8a968c]">{editing.draft.conditions.length}/{COUPON_CONDITIONS_MAX}</span>
-            </span>
-            <input value={editing.draft.conditions} maxLength={COUPON_CONDITIONS_MAX} onChange={(e) => setD({ conditions: e.target.value })} placeholder="例：はじめての方のみ・ほかの割引と併用できません" className={inputCls} />
-          </label>
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
-            <label className="block min-w-0">
-              <span className="mb-1 block text-[12.5px] font-bold text-[#344a3c]">使える最初の日</span>
-              <input type="date" value={editing.draft.startsOn} onChange={(e) => setD({ startsOn: e.target.value })} className={inputCls} />
-            </label>
-            <label className="block min-w-0">
-              <span className="mb-1 block text-[12.5px] font-bold text-[#344a3c]">最後の日</span>
-              <input type="date" value={editing.draft.endsOn} onChange={(e) => setD({ endsOn: e.target.value })} className={inputCls} />
-            </label>
+          <div>
+            <p className="mb-1.5 text-[12.5px] font-bold text-[#344a3c]">使える期間</p>
+            <div className="flex flex-wrap gap-1.5">
+              {PERIOD_OPTIONS.map((o) => {
+                const on = periodChoice === o.id;
+                return (
+                  <button
+                    key={o.id}
+                    type="button"
+                    onClick={() => choosePeriod(o.id)}
+                    aria-pressed={on}
+                    className={cn(
+                      "min-h-[38px] rounded-full border px-3.5 text-[13px] font-bold",
+                      on ? "border-[#173f2c] bg-[#173f2c] text-[#f6ebc8]" : "border-[#dbe3dc] bg-white text-[#344a3c]",
+                    )}
+                  >
+                    {o.label}
+                  </button>
+                );
+              })}
+            </div>
+            {periodChoice === "custom" ? (
+              <div className="mt-2 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
+                <label className="block min-w-0">
+                  <span className="mb-1 block text-[12px] font-bold text-[#5f6d64]">始まる日</span>
+                  <input type="date" value={editing.draft.startsOn} onChange={(e) => setD({ startsOn: e.target.value })} className={inputCls} />
+                </label>
+                <label className="block min-w-0">
+                  <span className="mb-1 block text-[12px] font-bold text-[#5f6d64]">最後の日</span>
+                  <input type="date" value={editing.draft.endsOn} onChange={(e) => setD({ endsOn: e.target.value })} className={inputCls} />
+                </label>
+              </div>
+            ) : (
+              <p className="mt-1.5 text-[11.5px] text-[#8a968c]">{periodNote(editing.draft)}</p>
+            )}
           </div>
-          <p className="-mt-1 text-[11.5px] text-[#8a968c]">空にすると、期限なしになります。</p>
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="flex min-h-[40px] items-center gap-2 text-[13px] font-bold text-[#344a3c]">
-              <input type="checkbox" checked={editing.draft.limitOn} onChange={(e) => setD({ limitOn: e.target.checked })} className="size-4 accent-[#173f2c]" />
-              先着の枚数を決める
-            </label>
-            {editing.draft.limitOn ? (
-              <span className="flex items-center gap-1.5">
-                <input inputMode="numeric" value={editing.draft.totalLimit} onChange={(e) => setD({ totalLimit: e.target.value.replace(/\D/g, "").slice(0, 6) })} className={cn(inputCls, "w-24 text-right")} />
-                <span className="text-[13px] font-bold text-[#344a3c]">枚</span>
+
+          <details className="group rounded-[14px] border border-[#e6e1d2] bg-white" open={moreOpen} onToggle={(e) => setMoreOpen((e.target as HTMLDetailsElement).open)}>
+            <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between px-3.5 text-[13px] font-bold text-[#344a3c] [&::-webkit-details-marker]:hidden">
+              <span>
+                くわしく決める
+                <span className="ml-1.5 text-[11.5px] font-semibold text-[#8a968c]">
+                  {[editing.draft.conditions ? "条件あり" : "条件なし", editing.draft.limitOn ? `先着${editing.draft.totalLimit || "?"}枚` : "枚数の制限なし"].join("・")}
+                </span>
               </span>
-            ) : null}
-          </div>
+              <span className="text-[#8a968c] transition-transform group-open:rotate-180" aria-hidden>▾</span>
+            </summary>
+            <div className="space-y-3 border-t border-[#eee9da] px-3.5 pb-3.5 pt-3">
+              <label className="block">
+                <span className="mb-1 flex justify-between text-[12.5px] font-bold text-[#344a3c]">
+                  条件（あれば）<span className="font-semibold text-[#8a968c]">{editing.draft.conditions.length}/{COUPON_CONDITIONS_MAX}</span>
+                </span>
+                <input value={editing.draft.conditions} maxLength={COUPON_CONDITIONS_MAX} onChange={(e) => setD({ conditions: e.target.value })} placeholder="例：はじめての方のみ・ほかの割引と併用できません" className={inputCls} />
+              </label>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="flex min-h-[40px] items-center gap-2 text-[13px] font-bold text-[#344a3c]">
+                  <input type="checkbox" checked={editing.draft.limitOn} onChange={(e) => setD({ limitOn: e.target.checked })} className="size-4 accent-[#173f2c]" />
+                  先着の枚数を決める
+                </label>
+                {editing.draft.limitOn ? (
+                  <span className="flex items-center gap-1.5">
+                    <input inputMode="numeric" value={editing.draft.totalLimit} onChange={(e) => setD({ totalLimit: e.target.value.replace(/\D/g, "").slice(0, 6) })} className={cn(inputCls, "w-24 text-right")} />
+                    <span className="text-[13px] font-bold text-[#344a3c]">枚</span>
+                  </span>
+                ) : null}
+              </div>
+            </div>
+          </details>
           <fieldset>
             <legend className="mb-1.5 text-[12.5px] font-bold text-[#344a3c]">使い方</legend>
             <div className="grid gap-2 min-[600px]:grid-cols-2">
@@ -297,6 +417,7 @@ export function StoreCouponsPanel({
               ))}
             </div>
           </fieldset>
+          <CouponPreview draft={editing.draft} />
           <div className="flex gap-2 pt-1">
             <button type="button" onClick={() => setEditing(null)} className="min-h-[44px] flex-1 rounded-[12px] border border-[#dbe3dc] bg-white text-[14px] font-bold text-[#344a3c]">
               やめる

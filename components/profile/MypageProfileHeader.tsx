@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, MapPin, Pencil, Plus, Settings, Share } from "lucide-react";
+import { Heart, MapPin, Pencil, Plus, Settings, Share, Ticket } from "lucide-react";
 import { ProfileBannerAvatar } from "./profile-banner-avatar";
 import { AccountVisibilityChip } from "./account-visibility-chip";
 import { MyAlbumProfileShareSheet } from "./posts/MyAlbumProfileShareSheet";
@@ -184,6 +184,14 @@ export function MypageProfileHeader({
             <Share className="h-3.5 w-3.5" aria-hidden />
             シェア
           </button>
+          <Link
+            href="/coupons"
+            aria-label="クーポン"
+            title="クーポン"
+            className="flex h-8 w-9 shrink-0 items-center justify-center rounded-[9px] bg-[#fbf3dc] text-[#9a7a2c] active:bg-[#f5e9c6]"
+          >
+            <Ticket className="h-4 w-4" aria-hidden />
+          </Link>
           <Link
             href="/saved"
             aria-label="お気に入り"

@@ -20,7 +20,7 @@ function md(ymd: string): string {
   return `${m}/${d}`;
 }
 
-function periodLabel(c: Pick<PublicStoreCoupon, "startsOn" | "endsOn">): string | null {
+export function periodLabel(c: Pick<PublicStoreCoupon, "startsOn" | "endsOn">): string | null {
   if (c.startsOn && c.endsOn) return `${md(c.startsOn)}〜${md(c.endsOn)}`;
   if (c.endsOn) return `${md(c.endsOn)}まで`;
   if (c.startsOn) return `${md(c.startsOn)}から`;
@@ -181,7 +181,7 @@ export function StoreCoupons({
  * お店で見せる画面。コードと今の時刻（秒まで・動く印つき）を大きく出す。
  * 自分で使えるクーポンは「使う」→ 画面の中で確かめてから使用済みにする。使用済みははんこで見せる。
  */
-function CouponTicketSheet({
+export function CouponTicketSheet({
   storeId,
   storeName,
   coupon,

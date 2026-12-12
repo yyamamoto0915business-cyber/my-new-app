@@ -8,7 +8,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  */
 
 export * from "@/lib/stores/coupon-shared";
-import type { CouponClaim, CouponRedeemMode, CouponStatus, PublicStoreCoupon, StoreCoupon, StoreCouponWithStats } from "@/lib/stores/coupon-shared";
+import type { CouponClaim, CouponRedeemMode, CouponStatus, MyCouponItem, MyCouponState, PublicStoreCoupon, StoreCoupon, StoreCouponWithStats } from "@/lib/stores/coupon-shared";
 import { COUPON_CONDITIONS_MAX, COUPON_DETAIL_MAX, COUPON_TITLE_MAX } from "@/lib/stores/coupon-shared";
 
 type CouponRow = {
@@ -354,4 +354,77 @@ export async function redeemStoreCouponBySelf(admin: SupabaseClient, coupon: Sto
   if (error) throw new Error(error.message);
   if (!data) return { ok: false, status: 409, error: "使用済みか、まだ受け取っていません" };
   return { ok: true, claim: toClaim(data as ClaimRow) };
+}
+
+/**
+ * 自分が受け取ったクーポン（全部のお店）。マイページの「クーポン」で出す。
+ * 使える → これから → 使い終わり・期限切れ・配布をやめた の順。
+ */
+export async function listMyCoupons(admin: SupabaseClient, profileId: string): Promise<MyCouponItem[]> {
+  const { data: claimRows, error } = await admin
+    .from("store_coupon_claims")
+    .select(CLAIM_COLUMNS)
+    .eq("profile_id", profileId)
+    .order("claimed_at", { ascending: false })
+    .limit(200);
+  if (error) throw new Error(error.message);
+  const claims = ((claimRows ?? []) as ClaimRow[]).map(toClaim);
+  if (claims.length === 0) return [];
+
+  const couponIds = [...new Set(claims.map((c) => c.couponId))];
+  const { data: couponRows, error: cErr } = await admin.from("store_coupons").select(COUPON_COLUMNS).in("id", couponIds);
+  if (cErr) throw new Error(cErr.message);
+  const coupons = new Map(((couponRows ?? []) as CouponRow[]).map((r) => [r.id, toCoupon(r)]));
+
+  const storeIds = [...new Set([...coupons.values()].map((c) => c.storeId))];
+  const { data: storeRows } = storeIds.length
+    ? await admin.from("stores").select("id, name, kind, status, cover_image_url").in("id", storeIds)
+    : { data: [] };
+  const stores = new Map(
+    ((storeRows ?? []) as { id: string; name: string | null; kind: string | null; status: string | null; cover_image_url: string | null }[]).map((s) => [s.id, s]),
+  );
+
+  const today = jstToday();
+  const order: Record<string, number> = { usable: 0, notYet: 1, used: 2, expired: 3, stopped: 4 };
+  const items: MyCouponItem[] = [];
+  for (const claim of claims) {
+    const c = coupons.get(claim.couponId);
+    if (!c) continue;
+    const s = stores.get(c.storeId);
+    if (!s) continue;
+    const kind = s.kind ?? "store";
+    const state: MyCouponState = claim.usedAt
+      ? "used"
+      : c.endsOn && today > c.endsOn
+        ? "expired"
+        : c.status !== "public" || s.status !== "public"
+          ? "stopped"
+          : c.startsOn && today < c.startsOn
+            ? "notYet"
+            : "usable";
+    items.push({
+      claim,
+      coupon: {
+        id: c.id,
+        title: c.title,
+        detail: c.detail,
+        conditions: c.conditions,
+        startsOn: c.startsOn,
+        endsOn: c.endsOn,
+        totalLimit: c.totalLimit,
+        redeemMode: c.redeemMode,
+        remaining: null,
+      },
+      store: {
+        id: s.id,
+        name: s.name ?? "お店",
+        kind,
+        coverImageUrl: s.cover_image_url,
+        href: kind === "kitchen_car" ? `/kitchen-cars/${s.id}` : `/stores/${s.id}`,
+      },
+      state,
+    });
+  }
+  items.sort((a, b) => order[a.state] - order[b.state]);
+  return items;
 }
