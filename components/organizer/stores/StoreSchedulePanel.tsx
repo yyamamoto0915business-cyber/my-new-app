@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { CalendarDays, Loader2, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { KitActions, KitChoice, KitLabel, KitMore, KitSheet, kitInputCls } from "@/components/organizer/stores/store-form-kit";
 import { cn } from "@/lib/utils";
 import {
   STORE_SCHEDULE_STATUS_LABEL,
@@ -40,11 +41,14 @@ function formatTimeRange(start: string | null, end: string | null): string {
 function ScheduleEditForm({
   storeId,
   initial,
+  last = null,
   onCancel,
   onSaved,
 }: {
   storeId: string;
   initial: StoreScheduleRecord | null;
+  /** 前回の出店予定（「前回と同じ場所で」に使う） */
+  last?: StoreScheduleRecord | null;
   onCancel: () => void;
   onSaved: (s: StoreScheduleRecord) => void;
 }) {
@@ -55,28 +59,29 @@ function ScheduleEditForm({
   const [startTime, setStartTime] = useState(initial?.startTime ?? "");
   const [endTime, setEndTime] = useState(initial?.endTime ?? "");
   const [stallArea, setStallArea] = useState(initial?.stallArea ?? "");
-  const [status, setStatus] = useState<StoreScheduleStatus>(
-    initial?.status ?? "scheduled",
-  );
+  const current: StoreScheduleStatus = initial?.status ?? "scheduled";
+  const [customDate, setCustomDate] = useState(() => Boolean(initial?.eventDate) && !dateChoiceOf(initial!.eventDate).startsWith("d:"));
+  const [customTime, setCustomTime] = useState(() => Boolean(initial?.startTime || initial?.endTime) && timeChoiceOf(initial?.startTime ?? "", initial?.endTime ?? "") === "custom");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!eventName.trim()) {
-      setError("イベント／場所名を入力してください");
+  const dateOptions = quickDates();
+  const dateChoice = customDate ? "custom" : eventDate ? dateChoiceOf(eventDate) : "";
+  const timeChoice = customTime ? "custom" : timeChoiceOf(startTime, endTime);
+
+  async function save(status: StoreScheduleStatus) {
+    if (!eventDate) {
+      setError("出る日を選んでください");
       return;
     }
-    if (!eventDate) {
-      setError("出店日を入力してください");
+    if (!eventName.trim()) {
+      setError("どこに出るか（イベント名・場所）を入れてください");
       return;
     }
     setSaving(true);
     setError(null);
     try {
-      const url = isEdit
-        ? `/api/organizer/stores/${storeId}/schedules/${initial!.id}`
-        : `/api/organizer/stores/${storeId}/schedules`;
+      const url = isEdit ? `/api/organizer/stores/${storeId}/schedules/${initial!.id}` : `/api/organizer/stores/${storeId}/schedules`;
       const res = await fetch(url, {
         method: isEdit ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
@@ -90,143 +95,184 @@ function ScheduleEditForm({
           status,
         }),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(json.error ?? "保存に失敗しました");
+        setError(json.error ?? "保存できませんでした");
         return;
       }
       onSaved(json as StoreScheduleRecord);
     } catch {
-      setError("通信エラーが発生しました");
+      setError("通信できませんでした。もう一度お試しください");
     } finally {
       setSaving(false);
     }
   }
 
+  const dirty = !isEdit && Boolean(eventDate || eventName || location || startTime || endTime || stallArea);
+  const cancel = () => {
+    if (dirty && !window.confirm("書きかけの内容は消えます。閉じますか？")) return;
+    onCancel();
+  };
+  const primary = isEdit ? { label: "保存する", status: current } : { label: "追加する", status: "scheduled" as const };
+  const secondary = !isEdit
+    ? [{ label: "まだ調整中として保存", onClick: () => void save("adjusting") }]
+    : current === "cancelled"
+      ? [{ label: "出店予定に戻す", onClick: () => void save("scheduled") }]
+      : [
+          ...(current === "adjusting" ? [{ label: "出店が決まった", onClick: () => void save("scheduled") }] : [{ label: "調整中にする", onClick: () => void save("adjusting") }]),
+          { label: "中止にする", onClick: () => void save("cancelled") },
+        ];
+
   return (
-    <form className="org-store-news-form" onSubmit={(e) => void handleSubmit(e)}>
-      <div className="org-store-news-form__head">
-        <h3>{isEdit ? "出店スケジュールを編集" : "出店スケジュールを追加"}</h3>
+    <KitSheet
+      title={isEdit ? "出店予定を直す" : "出店予定を足す"}
+      onClose={onCancel}
+      onSubmit={() => void save(primary.status)}
+      dirty={dirty}
+      footer={
+        <>
+          {error ? (
+            <p className="mb-2 rounded-[10px] bg-red-50 px-3 py-2 text-[12.5px] text-red-700" role="alert">
+              {error}
+            </p>
+          ) : null}
+          <KitActions saving={saving} primaryLabel={primary.label} onCancel={cancel} secondary={secondary} />
+        </>
+      }
+    >
+      {!isEdit && last ? (
         <button
           type="button"
-          className="org-store-news-form__close"
-          onClick={onCancel}
-          aria-label="閉じる"
+          onClick={() => {
+            setEventName(last.eventName);
+            setLocation(last.location ?? "");
+            setStallArea(last.stallArea ?? "");
+            setStartTime(last.startTime ?? "");
+            setEndTime(last.endTime ?? "");
+            setCustomTime(timeChoiceOf(last.startTime ?? "", last.endTime ?? "") === "custom");
+          }}
+          className="flex w-full items-center gap-2 rounded-[14px] border border-[#cfe0d4] bg-[#f3f9f5] px-3.5 py-2.5 text-left"
         >
-          <X className="size-4" strokeWidth={2.2} />
-        </button>
-      </div>
-
-      <div className="org-store-news-form__grid">
-        <label className="org-store-news-form__field">
-          <span>
-            出店日 <em>*</em>
+          <RotateCcw className="size-4 shrink-0 text-[#2f6b47]" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[13px] font-bold text-[#173f2c]">前回と同じ場所・時間にする</span>
+            <span className="block truncate text-[11.5px] text-[#5f6d64]">
+              {last.eventName}
+              {last.startTime ? `・${last.startTime.slice(0, 5)}〜${(last.endTime ?? "").slice(0, 5)}` : ""}
+            </span>
           </span>
-          <input
-            type="date"
-            value={eventDate}
-            onChange={(e) => setEventDate(e.target.value)}
-            required
-          />
-        </label>
+        </button>
+      ) : null}
 
-        <label className="org-store-news-form__field">
-          <span>ステータス</span>
-          <select
-            value={status}
-            onChange={(e) => setStatus(e.target.value as StoreScheduleStatus)}
-          >
-            <option value="scheduled">出店予定</option>
-            <option value="adjusting">調整中</option>
-            <option value="cancelled">中止</option>
-          </select>
-        </label>
-
-        <label className="org-store-news-form__field org-store-news-form__field--full">
-          <span>
-            イベント／場所名 <em>*</em>
-          </span>
-          <input
-            type="text"
-            value={eventName}
-            onChange={(e) => setEventName(e.target.value)}
-            placeholder="例: まちフェス2024"
-            required
-            maxLength={120}
-          />
-        </label>
-
-        <label className="org-store-news-form__field org-store-news-form__field--full">
-          <span>場所の詳細</span>
-          <input
-            type="text"
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-            placeholder="例: 代々木公園 / 駅前広場"
-            maxLength={120}
-          />
-        </label>
-
-        <label className="org-store-news-form__field">
-          <span>開始時間</span>
-          <input
-            type="time"
-            value={startTime}
-            onChange={(e) => setStartTime(e.target.value)}
-          />
-        </label>
-
-        <label className="org-store-news-form__field">
-          <span>終了時間</span>
-          <input
-            type="time"
-            value={endTime}
-            onChange={(e) => setEndTime(e.target.value)}
-          />
-        </label>
-
-        <label className="org-store-news-form__field org-store-news-form__field--full">
-          <span>出店エリア</span>
-          <input
-            type="text"
-            value={stallArea}
-            onChange={(e) => setStallArea(e.target.value)}
-            placeholder="例: A区画 / キッチンカーゾーン"
-            maxLength={80}
-          />
-        </label>
+      <div>
+        <KitLabel required>出る日</KitLabel>
+        <KitChoice
+          value={dateChoice}
+          options={[...dateOptions.map((d) => ({ id: `d:${d.ymd}`, label: d.label })), { id: "custom", label: "日付を選ぶ" }]}
+          onChange={(id) => {
+            if (id === "custom") {
+              setCustomDate(true);
+              return;
+            }
+            setCustomDate(false);
+            setEventDate(id.slice(2));
+          }}
+        />
+        {dateChoice === "custom" ? (
+          <input type="date" value={eventDate} onChange={(e) => setEventDate(e.target.value)} className={cn(kitInputCls, "mt-2 max-w-[240px]")} />
+        ) : eventDate ? (
+          <p className="mt-1.5 text-[11.5px] text-[#8a968c]">{longDate(eventDate)}</p>
+        ) : null}
       </div>
 
-      {error ? <p className="org-store-news-form__error">{error}</p> : null}
+      <label className="block">
+        <KitLabel required>どこに出る？</KitLabel>
+        <input value={eventName} onChange={(e) => setEventName(e.target.value)} maxLength={120} placeholder="例：まちフェス2026・代々木公園" className={kitInputCls} />
+      </label>
 
-      <div className="org-store-news-form__actions">
-        <button
-          type="button"
-          className="org-store-news-form__cancel"
-          onClick={onCancel}
-          disabled={saving}
-        >
-          キャンセル
-        </button>
-        <button
-          type="submit"
-          className="org-store-news-form__save"
-          disabled={saving}
-        >
-          {saving ? (
-            <>
-              <Loader2 className="size-3.5 animate-spin" aria-hidden />
-              保存中…
-            </>
-          ) : isEdit ? (
-            "変更を保存"
-          ) : (
-            "追加する"
-          )}
-        </button>
+      <div>
+        <KitLabel>時間</KitLabel>
+        <KitChoice
+          value={timeChoice}
+          options={[...TIME_PRESETS.map((t) => ({ id: t.id, label: t.label })), { id: "custom", label: "時間を選ぶ" }]}
+          onChange={(id) => {
+            if (id === "custom") {
+              setCustomTime(true);
+              return;
+            }
+            setCustomTime(false);
+            const t = TIME_PRESETS.find((x) => x.id === id);
+            setStartTime(t?.start ?? "");
+            setEndTime(t?.end ?? "");
+          }}
+        />
+        {timeChoice === "custom" ? (
+          <div className="mt-2 flex max-w-[320px] items-center gap-2">
+            <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className={kitInputCls} aria-label="始まる時間" />
+            <span className="text-[#8a968c]">〜</span>
+            <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className={kitInputCls} aria-label="終わる時間" />
+          </div>
+        ) : null}
       </div>
-    </form>
+
+      <KitMore summary={[location ? "場所の詳細あり" : null, stallArea ? `区画 ${stallArea}` : null].filter(Boolean).join("・") || "住所・区画など"} defaultOpen={Boolean(location || stallArea)}>
+        <label className="block">
+          <KitLabel>場所の詳細・住所</KitLabel>
+          <input value={location} onChange={(e) => setLocation(e.target.value)} maxLength={200} placeholder="例：代々木公園 けやき並木" className={kitInputCls} />
+        </label>
+        <label className="block">
+          <KitLabel>出店エリア・区画</KitLabel>
+          <input value={stallArea} onChange={(e) => setStallArea(e.target.value)} maxLength={80} placeholder="例：A区画・キッチンカーゾーン" className={kitInputCls} />
+        </label>
+      </KitMore>
+    </KitSheet>
   );
+}
+
+/* ---------- 日付・時間のボタン ---------- */
+
+const TIME_PRESETS = [
+  { id: "t1", label: "11:00〜15:00", start: "11:00", end: "15:00" },
+  { id: "t2", label: "11:00〜19:00", start: "11:00", end: "19:00" },
+  { id: "t3", label: "17:00〜21:00", start: "17:00", end: "21:00" },
+];
+
+function timeChoiceOf(start: string, end: string): string {
+  const s = start.slice(0, 5);
+  const e = end.slice(0, 5);
+  if (!s && !e) return "";
+  return TIME_PRESETS.find((t) => t.start === s && t.end === e)?.id ?? "custom";
+}
+
+function ymdJst(d: Date): string {
+  return new Date(d.getTime() + 9 * 3600_000).toISOString().slice(0, 10);
+}
+
+/** 今日・明日・今度の土曜・今度の日曜 */
+function quickDates(): { ymd: string; label: string }[] {
+  const now = new Date();
+  const today = ymdJst(now);
+  const add = (n: number) => ymdJst(new Date(now.getTime() + n * 86400_000));
+  const dow = new Date(`${today}T00:00:00Z`).getUTCDay();
+  const toSat = (6 - dow + 7) % 7;
+  const out = [
+    { ymd: today, label: "今日" },
+    { ymd: add(1), label: "明日" },
+  ];
+  const sat = add(toSat);
+  const sun = add(toSat + 1);
+  if (!out.some((o) => o.ymd === sat)) out.push({ ymd: sat, label: `土曜 ${Number(sat.slice(5, 7))}/${Number(sat.slice(8, 10))}` });
+  if (!out.some((o) => o.ymd === sun)) out.push({ ymd: sun, label: `日曜 ${Number(sun.slice(5, 7))}/${Number(sun.slice(8, 10))}` });
+  return out;
+}
+
+function dateChoiceOf(ymd: string): string {
+  return quickDates().some((d) => d.ymd === ymd) ? `d:${ymd}` : "custom";
+}
+
+function longDate(ymd: string): string {
+  const d = new Date(`${ymd}T00:00:00Z`);
+  return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${"日月火水木金土"[d.getUTCDay()]}）`;
 }
 
 /** 出店予定のカードの日付（「16」と「12月・水」） */
@@ -249,6 +295,11 @@ export function StoreSchedulePanel({
     if (createSignal > 0) setMode("create");
   }, [createSignal]);
   const [editingId, setEditingId] = useState<string | null>(null);
+  /** いちばん最近の出店予定（「前回と同じ場所で」に使う） */
+  const lastSchedule = useMemo(
+    () => [...schedules].sort((a, b) => b.eventDate.localeCompare(a.eventDate))[0] ?? null,
+    [schedules],
+  );
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [monthKey, setMonthKey] = useState(() => {
     const d = new Date();
@@ -321,6 +372,7 @@ export function StoreSchedulePanel({
         <ScheduleEditForm
           storeId={storeId}
           initial={mode === "edit" ? editing : null}
+          last={lastSchedule}
           onCancel={() => {
             setMode("list");
             setEditingId(null);

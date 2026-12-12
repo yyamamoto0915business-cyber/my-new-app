@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { X } from "lucide-react";
-import { KitActions, KitLabel, KitPhoto, kitInputCls } from "@/components/organizer/stores/store-form-kit";
+import { KitActions, KitSheet, KitLabel, KitPhoto, kitInputCls } from "@/components/organizer/stores/store-form-kit";
 import { cn } from "@/lib/utils";
 import { normalizePriceYen, type StoreMenuInput, type StoreMenuRecord, type StoreMenuStatus } from "@/lib/stores/types";
 
@@ -86,21 +85,29 @@ export function StoreMenuEditForm({ storeId, initial = null, onCancel, onSaved, 
 
   const priceNum = priceYen.trim() ? normalizePriceYen(priceYen) : null;
 
-  return (
-    <form
-      className="org-store-news-form !gap-4"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void save(primary.status);
-      }}
-    >
-      <div className="flex items-center justify-between">
-        <h3 className="text-[16px] font-bold text-[#163828]">{isEdit ? "メニューを直す" : "メニューを足す"}</h3>
-        <button type="button" onClick={onCancel} aria-label="閉じる" className="flex size-9 items-center justify-center rounded-full bg-black/5 text-[#344a3c]">
-          <X className="size-4" aria-hidden />
-        </button>
-      </div>
+  const dirty = (name !== (initial?.name ?? "")) || (description !== (initial?.description ?? "")) || (imageUrl !== (initial?.imageUrl ?? "")) || (priceYen !== (initial != null ? String(initial.priceYen) : ""));
+  const cancel = () => {
+    if (dirty && !window.confirm("書きかけの内容は消えます。閉じますか？")) return;
+    onCancel();
+  };
 
+  return (
+    <KitSheet
+      title={isEdit ? "メニューを直す" : "メニューを足す"}
+      onClose={onCancel}
+      onSubmit={() => void save(primary.status)}
+      dirty={dirty}
+      footer={
+        <>
+          {error ? (
+            <p className="mb-2 rounded-[10px] bg-red-50 px-3 py-2 text-[12.5px] text-red-700" role="alert">
+              {error}
+            </p>
+          ) : null}
+          <KitActions saving={saving} primaryLabel={primary.label} onCancel={cancel} secondary={secondary} />
+        </>
+      }
+    >
       {justAdded ? (
         <p className="rounded-[12px] bg-[#e6f4ea] px-3 py-2 text-[12.5px] font-bold text-[#1f6a42]">「{justAdded}」を追加しました。続けて入れられます</p>
       ) : null}
@@ -159,13 +166,6 @@ export function StoreMenuEditForm({ storeId, initial = null, onCancel, onSaved, 
         </div>
       </div>
 
-      {error ? (
-        <p className="rounded-[10px] bg-red-50 px-3 py-2 text-[12.5px] text-red-700" role="alert">
-          {error}
-        </p>
-      ) : null}
-
-      <KitActions saving={saving} primaryLabel={primary.label} onCancel={onCancel} secondary={secondary} />
-    </form>
+    </KitSheet>
   );
 }

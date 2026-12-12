@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { Eye, EyeOff, Gift, Loader2, Pencil, Plus, Search, Ticket, Trash2, X } from "lucide-react";
+import { Eye, EyeOff, Gift, Pencil, Plus, Search, Ticket, Trash2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { KitActions, KitSheet } from "@/components/organizer/stores/store-form-kit";
 import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import {
   COUPON_CONDITIONS_MAX,
@@ -249,6 +250,11 @@ export function StoreCouponsPanel({
     });
   }
 
+  const couponDirty = Boolean(editing && !editing.id && (editing.draft.title || editing.draft.detail || editing.draft.conditions));
+  function cancelEdit() {
+    if (couponDirty && !window.confirm("書きかけの内容は消えます。閉じますか？")) return;
+    setEditing(null);
+  }
   const setD = (patchD: Partial<Draft>) => setEditing((cur) => (cur ? { ...cur, draft: { ...cur.draft, ...patchD } } : cur));
   const redeeming = coupons?.find((c) => c.id === redeemId) ?? null;
 
@@ -287,7 +293,7 @@ export function StoreCouponsPanel({
       {!ready ? (
         <p className="mt-3 rounded-[12px] bg-[#fdf6ef] px-3 py-3 text-[13px] text-[#7a5a3a]">クーポンの準備ができていません（運営にお知らせください）。</p>
       ) : null}
-      {error ? (
+      {error && !editing ? (
         <p className="mt-2 rounded-[10px] bg-red-50 px-3 py-2 text-[12.5px] text-red-700" role="alert">
           {error}
         </p>
@@ -295,8 +301,22 @@ export function StoreCouponsPanel({
 
       {/* 作る・直す */}
       {editing ? (
-        <div className="mt-3 space-y-3 rounded-[18px] border border-[#ead9a6] bg-[#fffbf1] p-3.5 min-[900px]:p-4">
-          <p className="text-[14px] font-bold text-[#163828]">{editing.id ? "クーポンを直す" : "新しいクーポン"}</p>
+        <KitSheet
+          title={editing.id ? "クーポンを直す" : "クーポンを作る"}
+          onClose={() => setEditing(null)}
+          onSubmit={() => void save()}
+          dirty={couponDirty}
+          footer={
+            <>
+              {error ? (
+                <p className="mb-2 rounded-[10px] bg-red-50 px-3 py-2 text-[12.5px] text-red-700" role="alert">
+                  {error}
+                </p>
+              ) : null}
+              <KitActions saving={saving} primaryLabel={editing.id ? "保存する" : "作って公開する"} onCancel={cancelEdit} />
+            </>
+          }
+        >
           {!editing.id ? (
             <div className="flex flex-wrap gap-1.5">
               <span className="self-center text-[12px] font-semibold text-[#8a7340]">ひな形：</span>
@@ -418,21 +438,7 @@ export function StoreCouponsPanel({
             </div>
           </fieldset>
           <CouponPreview draft={editing.draft} />
-          <div className="flex gap-2 pt-1">
-            <button type="button" onClick={() => setEditing(null)} className="min-h-[44px] flex-1 rounded-[12px] border border-[#dbe3dc] bg-white text-[14px] font-bold text-[#344a3c]">
-              やめる
-            </button>
-            <button
-              type="button"
-              onClick={() => void save()}
-              disabled={saving}
-              className="flex min-h-[44px] flex-[2] items-center justify-center gap-1.5 rounded-[12px] border-[1.5px] border-[#d9bc6e] bg-gradient-to-b from-[#245a3e] to-[#173f2c] text-[14px] font-bold text-[#f6ebc8] disabled:opacity-60"
-            >
-              {saving ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-              {editing.id ? "保存する" : "作って公開する"}
-            </button>
-          </div>
-        </div>
+        </KitSheet>
       ) : null}
 
       {/* 一覧 */}

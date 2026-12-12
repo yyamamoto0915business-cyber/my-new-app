@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
-import { Camera, ChevronDown, Loader2, RefreshCw, Trash2 } from "lucide-react";
+import { Camera, ChevronDown, Loader2, RefreshCw, Trash2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   logStoreUploadError,
@@ -74,7 +75,7 @@ export function KitPhoto({
     }
   }
 
-  const box = aspect === "square" ? "aspect-square w-[148px]" : "aspect-[16/9] w-full max-w-[520px]";
+  const box = aspect === "square" ? "aspect-square w-[120px]" : has ? "aspect-[16/9] w-full max-w-[360px]" : "h-[112px] w-full max-w-[520px]";
 
   return (
     <div>
@@ -95,7 +96,7 @@ export function KitPhoto({
             <Image src={url.trim()} alt="" fill sizes="(max-width: 900px) 100vw, 480px" className="object-cover" unoptimized />
           ) : (
             <span className="flex size-full flex-col items-center justify-center gap-1.5 text-[#9a7a2c]">
-              <Camera className="size-7" strokeWidth={1.8} aria-hidden />
+              <Camera className="size-6" strokeWidth={1.8} aria-hidden />
               <span className="text-[13px] font-bold">{label}を選ぶ</span>
               {note && aspect === "wide" ? <span className="px-4 text-center text-[11.5px] font-semibold text-[#a8955c]">{note}</span> : null}
             </span>
@@ -289,7 +290,7 @@ export function KitActions({
   secondary?: { label: string; onClick: () => void }[];
 }) {
   return (
-    <div className="space-y-2 pt-1">
+    <div className="space-y-1.5">
       <div className="flex gap-2">
         <button
           type="button"
@@ -324,5 +325,103 @@ export function KitActions({
         </div>
       ) : null}
     </div>
+  );
+}
+
+/* ---------- 全画面の入れ物（スマホ）／その場に出す（PC） ---------- */
+
+const MOBILE_QUERY = "(max-width: 899px)";
+function subscribeMobile(cb: () => void) {
+  const mq = window.matchMedia(MOBILE_QUERY);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+function useIsMobile(): boolean {
+  return useSyncExternalStore(
+    subscribeMobile,
+    () => window.matchMedia(MOBILE_QUERY).matches,
+    () => false,
+  );
+}
+
+/**
+ * 作る・直す画面の入れ物。
+ * スマホ：全画面で開き、上に「×・題名」、下に保存ボタンを固定。書きかけで閉じるときは確かめる。
+ * PC：今までどおり、その場（パネルの中）に出す。
+ */
+export function KitSheet({
+  title,
+  onClose,
+  onSubmit,
+  dirty = false,
+  footer,
+  children,
+  className,
+}: {
+  title: string;
+  onClose: () => void;
+  onSubmit: () => void;
+  /** 書きかけがあるか（閉じるときに確かめる） */
+  dirty?: boolean;
+  footer: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  const mobile = useIsMobile();
+
+  function close() {
+    if (dirty && !window.confirm("書きかけの内容は消えます。閉じますか？")) return;
+    onClose();
+  }
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    onSubmit();
+  }
+
+  useEffect(() => {
+    if (!mobile) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobile]);
+
+  if (!mobile) {
+    return (
+      <form onSubmit={submit} className={cn("org-store-news-form !gap-4", className)}>
+        <div className="flex items-center justify-between">
+          <h3 className="text-[16px] font-bold text-[#163828]">{title}</h3>
+          <button type="button" onClick={close} aria-label="閉じる" className="flex size-9 items-center justify-center rounded-full bg-black/5 text-[#344a3c]">
+            <X className="size-4" aria-hidden />
+          </button>
+        </div>
+        {children}
+        {footer}
+      </form>
+    );
+  }
+
+  return createPortal(
+    <form
+      onSubmit={submit}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      className="fixed inset-0 z-[220] flex flex-col bg-[#fbfaf6]"
+    >
+      <header className="flex shrink-0 items-center gap-2 border-b border-[#ece8dc] bg-[#fbfaf6]/95 px-2 pb-2 pt-[calc(8px+env(safe-area-inset-top,0px))] backdrop-blur">
+        <button type="button" onClick={close} aria-label="閉じる" className="flex size-10 items-center justify-center rounded-full text-[#344a3c] active:bg-black/5">
+          <X className="size-5" aria-hidden />
+        </button>
+        <h2 className="min-w-0 flex-1 truncate text-[16px] font-bold text-[#163828]">{title}</h2>
+        <span className="size-10" aria-hidden />
+      </header>
+      <div className={cn("min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 pb-6 pt-4", className)}>{children}</div>
+      <div className="shrink-0 border-t border-[#ece8dc] bg-white px-4 pb-[calc(10px+env(safe-area-inset-bottom,0px))] pt-2.5 shadow-[0_-6px_18px_rgba(22,56,40,0.06)]">
+        {footer}
+      </div>
+    </form>,
+    document.body,
   );
 }

@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { X } from "lucide-react";
-import { KitActions, KitChoice, KitLabel, KitPeriod, KitPhoto, kitInputCls } from "@/components/organizer/stores/store-form-kit";
+import { KitActions, KitSheet, KitChoice, KitLabel, KitPeriod, KitPhoto, kitInputCls } from "@/components/organizer/stores/store-form-kit";
 import { cn } from "@/lib/utils";
 import {
   newsCategoryDefsForKind,
@@ -110,21 +109,29 @@ export function StoreNewsEditForm({ storeId, kind = "store", initial = null, onC
   const period = periodStart && periodEnd ? `${md(periodStart)}〜${md(periodEnd)}` : periodEnd ? `${md(periodEnd)}まで` : periodStart ? `${md(periodStart)}から` : null;
   const catLabel = options.find((o) => o.id === category)?.label ?? "";
 
-  return (
-    <form
-      className="org-store-news-form !gap-4"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void save(primary.status);
-      }}
-    >
-      <div className="flex items-center justify-between">
-        <h3 className="text-[16px] font-bold text-[#163828]">{isEdit ? "お知らせを直す" : "お知らせを書く"}</h3>
-        <button type="button" onClick={onCancel} aria-label="閉じる" className="flex size-9 items-center justify-center rounded-full bg-black/5 text-[#344a3c]">
-          <X className="size-4" aria-hidden />
-        </button>
-      </div>
+  const dirty = (title !== (initial?.title ?? "")) || (excerpt !== (initial?.excerpt ?? "")) || (thumbnailUrl !== (initial?.thumbnailUrl ?? ""));
+  const cancel = () => {
+    if (dirty && !window.confirm("書きかけの内容は消えます。閉じますか？")) return;
+    onCancel();
+  };
 
+  return (
+    <KitSheet
+      title={isEdit ? "お知らせを直す" : "お知らせを書く"}
+      onClose={onCancel}
+      onSubmit={() => void save(primary.status)}
+      dirty={dirty}
+      footer={
+        <>
+          {error ? (
+            <p className="mb-2 rounded-[10px] bg-red-50 px-3 py-2 text-[12.5px] text-red-700" role="alert">
+              {error}
+            </p>
+          ) : null}
+          <KitActions saving={saving} primaryLabel={primary.label} onCancel={cancel} secondary={secondary.map((s) => ({ label: s.label, onClick: () => void save(s.status) }))} />
+        </>
+      }
+    >
       <KitPhoto url={thumbnailUrl} onChange={setThumbnailUrl} kind="news" storeId={storeId} label="写真" note="写真があると、ぐっと目に留まります" />
 
       <div>
@@ -185,18 +192,6 @@ export function StoreNewsEditForm({ storeId, kind = "store", initial = null, onC
         </div>
       </div>
 
-      {error ? (
-        <p className="rounded-[10px] bg-red-50 px-3 py-2 text-[12.5px] text-red-700" role="alert">
-          {error}
-        </p>
-      ) : null}
-
-      <KitActions
-        saving={saving}
-        primaryLabel={primary.label}
-        onCancel={onCancel}
-        secondary={secondary.map((s) => ({ label: s.label, onClick: () => void save(s.status) }))}
-      />
-    </form>
+    </KitSheet>
   );
 }
