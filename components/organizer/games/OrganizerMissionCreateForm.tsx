@@ -133,7 +133,7 @@ const BUILDER_CSS = `
 .mb__kinds button { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 2.1rem; padding: 0 0.75rem; border-radius: 999px; border: 1px solid #dfe8e2; background: #fff; color: #173f2c; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
 .mb__kinds button:hover { border-color: #9fd3b2; background: #f3fbf6; }
 .mb__sample { margin-top: 0.6rem; min-height: 2.5rem; padding: 0 1rem; border-radius: 999px; border: 1px solid #e1d6b4; background: #fffdf7; color: #173f2c; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
-.mb__split { display: grid; grid-template-columns: repeat(auto-fit, minmax(23rem, 1fr)); gap: 1rem; align-items: start; }
+.mb__split { display: grid; grid-template-columns: repeat(auto-fit, minmax(20.5rem, 1fr)); gap: 1rem; align-items: start; }
 .mb__list { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
 .mb__row { position: relative; display: flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.55rem 0.45rem 0.3rem; border: 1.5px solid #e4ece6; border-radius: 0.85rem; background: #fff; transition: border-color .15s, box-shadow .15s; }
 .mb__row:hover { border-color: #cfe3d6; }
@@ -160,6 +160,9 @@ const BUILDER_CSS = `
 .mb__editor-head span { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #2d7a4f; color: #fff; font-size: 0.72rem; }
 .mb__editor .org-mission__editor { margin: 0; padding: 0; border: 0; background: none; gap: 0.6rem; }
 .mb__editor .org-mission__editor h3, .mb__editor .org-mission__editor-done { display: none; }
+.mb__editor .org-mission__editor-row { grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)) !important; }
+.mb__editor-head small { margin-left: auto; font-size: 0.7rem; font-weight: 700; color: #b45309; background: #fff4dc; border-radius: 999px; padding: 0.1rem 0.55rem; }
+.mb__editor-head small.is-on { color: #1f7a4a; background: #e7f4ec; }
 `;
 
 const OPEN_CARD_CSS = `
@@ -312,6 +315,10 @@ export function OrganizerMissionCreateForm() {
   /** PC のミッションの手順は右に編集欄をいつも出すので、何も選んでいなければ先頭を選んでおく。 */
   const builder = wide && step === 2;
   const editing = builder ? (editingFound ?? missions[0] ?? null) : editingFound;
+  /** プレビューに出るのは「公開・名前あり」のミッションだけ。選んだものがその中の何番目か（出ないなら undefined）。 */
+  const previewMissions = missions.filter((item) => item.published && item.name.trim());
+  const previewFocusIndex = editing ? previewMissions.findIndex((item) => item.key === editing.key) : -1;
+  const previewFocus = step === 2 && previewFocusIndex >= 0 ? previewFocusIndex : undefined;
   const periodError =
     !startDate || !endDate ? "開催期間の開始日と終了日を入れてください" : endDate < startDate ? "終了日は開始日より後にしてください" : null;
   const periodDays =
@@ -649,6 +656,7 @@ export function OrganizerMissionCreateForm() {
             name={name}
             description={description}
             settings={settingsBody}
+            focus={previewFocus}
             look={lookEdit}
             stepView={step === 0 || step === 4 ? "start" : step === STEPS.length - 1 ? "clear" : "play"}
             pass={{
@@ -921,6 +929,13 @@ export function OrganizerMissionCreateForm() {
                     <p className="mb__editor-head">
                       <span>{missions.findIndex((item) => item.key === editing.key) + 1}</span>
                       ミッションの中身
+                      {!editing.name.trim() ? (
+                        <small>名前を入れるとプレビューに出ます</small>
+                      ) : !editing.published ? (
+                        <small>非公開のためプレビューに出ません</small>
+                      ) : (
+                        <small className="is-on">プレビューに表示中</small>
+                      )}
                     </p>
                     {editorNode}
                   </>

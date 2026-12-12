@@ -311,7 +311,7 @@ export function GamePhonePreview({
           mission: { needed: stored.clearCount, done, rewards: stored.rewards },
         },
         screen: (progress) =>
-          progress ? <PlayMission key={tab.id} token={TOKEN} mission={mission} progress={progress} onProgress={noop} previewOpen={tab.detail === "open" ? pickOpen(stored.missions, focus) : undefined} /> : null,
+          progress ? <PlayMission key={`${tab.id}-${tab.detail === "open" ? pickOpen(stored.missions, focus) : ""}`} token={TOKEN} mission={mission} progress={progress} onProgress={noop} previewOpen={tab.detail === "open" ? pickOpen(stored.missions, focus) : undefined} /> : null,
       };
     }
     if (kind === "photo") {
@@ -332,7 +332,7 @@ export function GamePhonePreview({
           photo: { needed: photo.clearCount, done, rewards: photo.rewards },
         },
         screen: (progress) =>
-          progress ? <PlayPhoto key={tab.id} token={TOKEN} photo={photo} progress={progress} onProgress={noop} previewOpen={tab.detail === "open" ? pickOpen(photo.spots, focus) : undefined} /> : null,
+          progress ? <PlayPhoto key={`${tab.id}-${tab.detail === "open" ? pickOpen(photo.spots, focus) : ""}`} token={TOKEN} photo={photo} progress={progress} onProgress={noop} previewOpen={tab.detail === "open" ? pickOpen(photo.spots, focus) : undefined} /> : null,
       };
     }
     if (kind === "coupon") {
@@ -352,7 +352,7 @@ export function GamePhonePreview({
           coupon: { needed: coupon.needed, done, autoGrant: coupon.autoGrant, noStack: coupon.noStack },
         },
         screen: (progress) =>
-          progress ? <PlayCoupon key={tab.id} token={TOKEN} coupon={coupon} progress={progress} onProgress={noop} previewOpen={tab.detail === "open" ? pickOpen(coupon.stores, focus) : undefined} /> : null,
+          progress ? <PlayCoupon key={`${tab.id}-${tab.detail === "open" ? pickOpen(coupon.stores, focus) : ""}`} token={TOKEN} coupon={coupon} progress={progress} onProgress={noop} previewOpen={tab.detail === "open" ? pickOpen(coupon.stores, focus) : undefined} /> : null,
       };
     }
     if (kind === "checkin") {
@@ -375,7 +375,7 @@ export function GamePhonePreview({
           checkin: { needed: stored.needed, done, rewards: stored.rewards },
         },
         screen: (progress) =>
-          progress ? <PlayCheckin key={tab.id} token={TOKEN} checkin={checkin} progress={progress} onProgress={noop} previewOpen={tab.detail === "open" ? pickOpen(stored.spots, focus) : undefined} /> : null,
+          progress ? <PlayCheckin key={`${tab.id}-${tab.detail === "open" ? pickOpen(stored.spots, focus) : ""}`} token={TOKEN} checkin={checkin} progress={progress} onProgress={noop} previewOpen={tab.detail === "open" ? pickOpen(stored.spots, focus) : undefined} /> : null,
       };
     }
     const clean = sanitizeMysterySettings(settings);
