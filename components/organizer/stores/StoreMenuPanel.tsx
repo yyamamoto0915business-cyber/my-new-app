@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -11,10 +11,18 @@ type Props = {
   storeId: string;
   menu: StoreMenuRecord[];
   onMenuChange: (menu: StoreMenuRecord[]) => void;
+  /** 増えたら「メニューを足す」をすぐ開く（上の「メニューを足す」から） */
+  createSignal?: number;
 };
 
-export function StoreMenuPanel({ storeId, menu, onMenuChange }: Props) {
-  const [mode, setMode] = useState<"list" | "create" | "edit">("list");
+export function StoreMenuPanel({ storeId, menu, onMenuChange, createSignal = 0 }: Props) {
+  const [mode, setMode] = useState<"list" | "create" | "edit">(createSignal > 0 ? "create" : "list");
+  useEffect(() => {
+    if (createSignal > 0) setMode("create");
+  }, [createSignal]);
+  /** 続けて足すとき、入力を空にするための番号と、いま足した名前 */
+  const [formKey, setFormKey] = useState(0);
+  const [justAdded, setJustAdded] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
@@ -44,18 +52,27 @@ export function StoreMenuPanel({ storeId, menu, onMenuChange }: Props) {
     return (
       <section className="org-store-mgmt__panel" aria-labelledby="store-menu-form-heading">
         <StoreMenuEditForm
+          key={formKey}
+          justAdded={mode === "create" ? justAdded : null}
           storeId={storeId}
           initial={mode === "edit" ? editing : null}
           onCancel={() => {
             setMode("list");
             setEditingId(null);
+            setJustAdded(null);
           }}
-          onSaved={(saved) => {
+          onSaved={(saved, opts) => {
             if (mode === "edit") {
               onMenuChange(menu.map((m) => (m.id === saved.id ? saved : m)));
             } else {
               onMenuChange([saved, ...menu.filter((m) => m.id !== saved.id)]);
             }
+            if (opts?.keepOpen) {
+              setJustAdded(saved.name);
+              setFormKey((k) => k + 1);
+              return;
+            }
+            setJustAdded(null);
             setMode("list");
             setEditingId(null);
           }}

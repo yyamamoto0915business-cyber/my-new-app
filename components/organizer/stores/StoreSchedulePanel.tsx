@@ -14,6 +14,8 @@ type Props = {
   storeId: string;
   schedules: StoreScheduleRecord[];
   onSchedulesChange: (schedules: StoreScheduleRecord[]) => void;
+  /** 増えたら「出店予定を足す」をすぐ開く（上の「出店予定を足す」から） */
+  createSignal?: number;
 };
 
 type Mode = "list" | "create" | "edit";
@@ -240,8 +242,12 @@ export function StoreSchedulePanel({
   storeId,
   schedules,
   onSchedulesChange,
+  createSignal = 0,
 }: Props) {
-  const [mode, setMode] = useState<Mode>("list");
+  const [mode, setMode] = useState<Mode>(createSignal > 0 ? "create" : "list");
+  useEffect(() => {
+    if (createSignal > 0) setMode("create");
+  }, [createSignal]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [monthKey, setMonthKey] = useState(() => {

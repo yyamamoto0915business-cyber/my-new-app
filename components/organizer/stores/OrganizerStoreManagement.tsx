@@ -211,11 +211,15 @@ export function OrganizerStoreManagement({
   /** スマホの「お知らせを書く」「クーポンを作る」：押すとそのタブを開いて、作る画面をすぐ出す */
   const [newsCreateSignal, setNewsCreateSignal] = useState(0);
   const [couponCreateSignal, setCouponCreateSignal] = useState(0);
+  const [menuCreateSignal, setMenuCreateSignal] = useState(0);
+  const [scheduleCreateSignal, setScheduleCreateSignal] = useState(0);
   const tabsAnchorRef = useRef<HTMLDivElement>(null);
-  function openTab(tab: StoreTab, create?: "news" | "coupon") {
+  function openTab(tab: StoreTab, create?: "news" | "coupon" | "menu" | "schedule") {
     setActiveTab(tab);
     if (create === "news") setNewsCreateSignal((n) => n + 1);
     if (create === "coupon") setCouponCreateSignal((n) => n + 1);
+    if (create === "menu") setMenuCreateSignal((n) => n + 1);
+    if (create === "schedule") setScheduleCreateSignal((n) => n + 1);
     // タブのところまで動かす（上の帯の下に来るように）
     requestAnimationFrame(() => {
       const el = tabsAnchorRef.current;
@@ -633,8 +637,8 @@ export function OrganizerStoreManagement({
             { key: "news", label: "お知らせを書く", Icon: Megaphone, go: () => openTab("news", "news") },
             { key: "coupon", label: "クーポンを作る", Icon: Ticket, go: () => openTab("coupon", "coupon") },
             isKitchen
-              ? { key: "schedule", label: "出店予定を足す", Icon: CalendarDays, go: () => openTab("schedule") }
-              : { key: "menu", label: "メニューを足す", Icon: UtensilsCrossed, go: () => openTab("menu") },
+              ? { key: "schedule", label: "出店予定を足す", Icon: CalendarDays, go: () => openTab("schedule", "schedule") }
+              : { key: "menu", label: "メニューを足す", Icon: UtensilsCrossed, go: () => openTab("menu", "menu") },
           ].map(({ key, label, Icon, go }) => (
             <button
               key={key}
@@ -1157,6 +1161,7 @@ export function OrganizerStoreManagement({
           storeId={record.id}
           menu={menuRecords}
           onMenuChange={onMenuChange}
+          createSignal={menuCreateSignal}
         />
       ) : null}
 
@@ -1167,6 +1172,7 @@ export function OrganizerStoreManagement({
           storeId={record.id}
           schedules={scheduleRecords}
           onSchedulesChange={onSchedulesChange}
+          createSignal={scheduleCreateSignal}
         />
       ) : null}
 
