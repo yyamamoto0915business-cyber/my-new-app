@@ -2599,3 +2599,59 @@
 .tplOpener span { display: grid; gap: 0.1rem; min-width: 0; }
 .tplOpener b { font-size: 0.9rem; font-weight: 800; }
 .tplOpener small { font-size: 0.74rem; color: #6b776f; }
+
+/*
+ * PC（900px 以上）：手順の丸と操作ボタン（戻る・お試し・下書き・次へ）を1本の帯にまとめ、上に残す。
+ * 前は「手順の丸」と「操作の帯」が2段に分かれ、同じ「STEP 3 / 5 ミッション」が2回出ていた。
+ */
+@media (min-width: 900px) {
+  .stepperBar {
+    position: sticky;
+    top: calc(var(--mg-pc-top-nav-h, 52px) + 0.5rem);
+    z-index: 30;
+    overflow: visible;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.1rem;
+    padding: 0.55rem 0.7rem 0.55rem 1rem;
+    box-shadow: 0 8px 20px rgba(26, 58, 38, 0.08);
+  }
+  .stepperBar .stepperTrack {
+    flex: 0 1 15rem;
+    min-width: 11rem;
+    margin-left: 0;
+  }
+  .stepperActions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-left: auto;
+    flex-wrap: nowrap;
+  }
+  .stepperActions .footerQuiet {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.3rem;
+  }
+  .stepperActions .footerQuiet button,
+  .stepperActions .footerMain .primary {
+    white-space: nowrap;
+  }
+  .stepperActions .footerMain .primary {
+    min-height: 2.6rem;
+    padding: 0 1.2rem;
+  }
+}
+
+/* ゲーム作成（スタンプラリー以外）の PC：右のプレビューはスマホの絵が入る幅だけにして、作成欄を広くする。 */
+@media (min-width: 1080px) {
+  .layout.layoutGame,
+  :global(html:not([data-org-sidebar="open"])) .layout.layoutGame {
+    grid-template-columns: minmax(0, 1fr) clamp(24rem, 30vw, 30rem);
+  }
+}
+@media (min-width: 900px) {
+  .stepperBar .stepperHead { gap: 0.5rem; }
+  .stepperBar .stepperTitle { font-size: 0.95rem; }
+  .stepperActions .textAction { padding-left: 0.8rem; padding-right: 0.8rem; }
+}

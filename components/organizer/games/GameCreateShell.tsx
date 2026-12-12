@@ -57,6 +57,15 @@ export function GameCreateShell({
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
   }, []);
+  /** PC（900px 以上）：手順の丸と操作ボタンを1本の帯にまとめて、上に残す。 */
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 900px)");
+    const update = () => setWide(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
   const last = step >= steps.length - 1;
   /** 下へスクロールしているあいだは、右下のプレビューのボタンを隠す（スイッチや入力欄に重ならないように）。 */
   const [fabHidden, setFabHidden] = useState(false);
@@ -86,13 +95,7 @@ export function GameCreateShell({
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  const footerBar = (
-  <div className={styles.footer}>
-    <p className={styles.footerStep}>
-      <b>STEP {step + 1} / {steps.length}</b>
-      {steps[step]?.label}
-      {!last ? <span>次：{steps[step + 1]?.label}</span> : null}
-    </p>
+  const quietActions = (
     <div className={styles.footerQuiet}>
       {step > 0 ? (
         <button type="button" className={styles.textAction} disabled={saving} onClick={() => go(step - 1)}>
@@ -113,35 +116,49 @@ export function GameCreateShell({
         下書き保存
       </button>
     </div>
+  );
+
+  const mainActions = (
     <div className={styles.footerMain}>
-    {/* スマホ：プレビューは下の帯の中に（前は右下に浮いて、入力欄にかぶっていた） */}
-    {preview ? (
-      <button type="button" className={styles.footerPreview} onClick={() => setPreviewOpen(true)}>
-        <Smartphone className="h-4 w-4" aria-hidden />
-        プレビュー
+      {/* スマホ：プレビューは下の帯の中に（前は右下に浮いて、入力欄にかぶっていた） */}
+      {preview ? (
+        <button type="button" className={styles.footerPreview} onClick={() => setPreviewOpen(true)}>
+          <Smartphone className="h-4 w-4" aria-hidden />
+          プレビュー
+        </button>
+      ) : null}
+      <button
+        type="button"
+        className={styles.primary}
+        disabled={saving}
+        onClick={() => {
+          if (last) onPublish();
+          else if (onNext) {
+            onNext();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else go(step + 1);
+        }}
+      >
+        {last ? "公開する" : `次へ：${(wide ? steps[step + 1]?.short : null) ?? steps[step + 1]?.label ?? ""}`}
       </button>
-    ) : null}
-    <button
-      type="button"
-      className={styles.primary}
-      disabled={saving}
-      onClick={() => {
-        if (last) onPublish();
-        else if (onNext) {
-          onNext();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        } else go(step + 1);
-      }}
-    >
-      {last ? "公開する" : `次へ：${steps[step + 1]?.label ?? ""}`}
-    </button>
     </div>
-  </div>
+  );
+
+  const footerBar = (
+    <div className={styles.footer}>
+      <p className={styles.footerStep}>
+        <b>STEP {step + 1} / {steps.length}</b>
+        {steps[step]?.label}
+        {!last ? <span>次：{steps[step + 1]?.label}</span> : null}
+      </p>
+      {quietActions}
+      {mainActions}
+    </div>
   );
 
   return (
     <div className={cn("org-game-create", styles.wizard)}>
-      <div className={styles.layout} style={preview ? undefined : { gridTemplateColumns: "minmax(0, 1fr)" }}>
+      <div className={cn(styles.layout, preview && styles.layoutGame)} style={preview ? undefined : { gridTemplateColumns: "minmax(0, 1fr)" }}>
         <div className={styles.main}>
           {/* スマホはゲームの一覧が掲載管理にあるので、そこへ戻る */}
           <Link
@@ -156,7 +173,11 @@ export function GameCreateShell({
             <OrganizerWorkspacePageHeader title={title} />
           </div>
 
-          <nav className={styles.stepper} aria-label="作成ステップ">
+          <nav
+            className={cn(styles.stepper, wide && styles.stepperBar)}
+            aria-label="作成ステップ"
+            title={wide ? "丸を押すと、好きな順に開けます。ゲーム名と期間だけで下書き保存できます。" : undefined}
+          >
             <div className={styles.stepperHead}>
               <span className={styles.stepperCount}>
                 STEP <b>{step + 1}</b>
@@ -195,7 +216,14 @@ export function GameCreateShell({
               })}
             </ol>
             {/* 順番どおりでなくてよい（丸から好きな所を開ける。保存はゲーム名と期間があれば下書きでできる） */}
-            <p className="mt-2 text-center text-[11px] text-[#7b877f] max-[719px]:hidden">丸を押すと、好きな順に開けます。ゲーム名と期間だけで下書き保存できます。</p>
+            {wide ? (
+              <div className={styles.stepperActions}>
+                {quietActions}
+                {mainActions}
+              </div>
+            ) : (
+              <p className="mt-2 text-center text-[11px] text-[#7b877f] max-[719px]:hidden">丸を押すと、好きな順に開けます。ゲーム名と期間だけで下書き保存できます。</p>
+            )}
           </nav>
           {step === 0 ? <GamePlayStyleSwitch /> : null}
           {children}
@@ -203,7 +231,7 @@ export function GameCreateShell({
           {phone ? (
             // 下の帯の分だけ空けておく
             <div style={{ height: "calc(7.5rem + env(safe-area-inset-bottom, 0px))" }} aria-hidden />
-          ) : (
+          ) : wide ? null : (
             footerBar
           )}
           {phone && typeof document !== "undefined" ? createPortal(<div className={styles.footerFixed}>{footerBar}</div>, document.body) : null}

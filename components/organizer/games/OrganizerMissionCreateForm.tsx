@@ -22,6 +22,7 @@ import {
   Sparkles,
   Stamp,
   Trash2,
+  GripVertical,
   Trophy,
   Users,
   MessageSquareText,
@@ -121,6 +122,46 @@ const PERIOD_PRESETS = [
 ];
 
 /** 開いたカードの中の編集欄を、スマホでも縦に長くならないよう詰める。 */
+/** PC のミッションの手順（左に一覧・右に編集欄）。 */
+const BUILDER_CSS = `
+.mb__head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.2rem 0.9rem; }
+.mb__head h2 { margin: 0; font-size: 1.15rem; font-weight: 800; color: #173f2c; }
+.mb__head h2 small { margin-left: 0.4rem; font-size: 0.78rem; font-weight: 700; color: #7b877f; }
+.mb__head p { margin: 0; font-size: 0.78rem; color: #6a7568; }
+.mb__kinds { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin: 0.8rem 0 0.9rem; padding: 0.55rem 0.65rem; border-radius: 0.9rem; background: #f6f9f6; border: 1px solid #e4ece6; }
+.mb__kinds > span { font-size: 0.75rem; font-weight: 800; color: #9a7a2c; margin-right: 0.2rem; }
+.mb__kinds button { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 2.1rem; padding: 0 0.75rem; border-radius: 999px; border: 1px solid #dfe8e2; background: #fff; color: #173f2c; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+.mb__kinds button:hover { border-color: #9fd3b2; background: #f3fbf6; }
+.mb__sample { margin-top: 0.6rem; min-height: 2.5rem; padding: 0 1rem; border-radius: 999px; border: 1px solid #e1d6b4; background: #fffdf7; color: #173f2c; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+.mb__split { display: grid; grid-template-columns: repeat(auto-fit, minmax(23rem, 1fr)); gap: 1rem; align-items: start; }
+.mb__list { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.mb__row { position: relative; display: flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.55rem 0.45rem 0.3rem; border: 1.5px solid #e4ece6; border-radius: 0.85rem; background: #fff; transition: border-color .15s, box-shadow .15s; }
+.mb__row:hover { border-color: #cfe3d6; }
+.mb__row.is-selected { border-color: #2d7a4f; box-shadow: 0 0 0 3px rgba(45,122,79,.12); background: #fbfefc; }
+.mb__row.is-dragging { opacity: .45; }
+.mb__row.is-off .mb__text b { color: #8a968e; }
+.mb__grip { display: inline-flex; color: #b3bfb7; cursor: grab; flex: none; }
+.mb__pick { display: flex; align-items: center; gap: 0.5rem; flex: 1; min-width: 0; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.mb__num { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #e7f4ec; color: #1f7a4a; font-weight: 900; font-size: 0.72rem; }
+.mb__row.is-selected .mb__num { background: #2d7a4f; color: #fff; }
+.mb__kind { flex: none; padding: 0.3rem !important; }
+.mb__text { display: grid; gap: 0.15rem; min-width: 0; flex: 1; }
+.mb__text b { font-size: 0.9rem; color: #1a2214; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mb__text small { font-size: 0.72rem; color: #6a7568; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mb__text em { justify-self: start; white-space: nowrap; font-style: normal; font-size: 0.68rem; font-weight: 800; color: #b45309; background: #fff4dc; border-radius: 999px; padding: 0.05rem 0.45rem; }
+.mb__tools { display: none; gap: 0.1rem; flex: none; }
+.mb__row:hover .mb__tools, .mb__row.is-selected .mb__tools, .mb__row:focus-within .mb__tools { display: inline-flex; }
+.mb__tools button { display: inline-flex; align-items: center; justify-content: center; width: 1.8rem; height: 1.8rem; border-radius: 0.5rem; border: 0; background: none; color: #5d6b62; cursor: pointer; }
+.mb__tools button:hover:not(:disabled) { background: #eef5f0; color: #173f2c; }
+.mb__tools button.is-danger:hover { background: #fdecea; color: #c0392b; }
+.mb__tools button:disabled { opacity: .3; cursor: default; }
+.mb__editor { position: sticky; top: calc(var(--mg-pc-top-nav-h, 52px) + 5.5rem); padding: 0.9rem 1rem 1rem; border: 1.5px solid #cfe3d6; border-radius: 1rem; background: #fbfefc; }
+.mb__editor-head { display: flex; align-items: center; gap: 0.45rem; margin: 0 0 0.6rem; font-size: 0.85rem; font-weight: 800; color: #173f2c; }
+.mb__editor-head span { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #2d7a4f; color: #fff; font-size: 0.72rem; }
+.mb__editor .org-mission__editor { margin: 0; padding: 0; border: 0; background: none; gap: 0.6rem; }
+.mb__editor .org-mission__editor h3, .mb__editor .org-mission__editor-done { display: none; }
+`;
+
 const OPEN_CARD_CSS = `
 .mission-open .org-mission__editor { margin: 0; padding: 0; border: 0; background: none; gap: 0.45rem; }
 .mission-open .org-mission__editor h3 { display: none; }
@@ -188,6 +229,17 @@ export function OrganizerMissionCreateForm() {
   const [missions, setMissions] = useState<MissionItem[]>([]);
   const [starterId, setStarterId] = useState<string | null>(null);
   const [editingKey, setEditingKey] = useState<string | null>(null);
+  /** PC（900px 以上）：ミッションは「左に一覧・右に編集欄」で作る。 */
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 900px)");
+    const update = () => setWide(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  /** つまんで動かしているミッション（並べかえ用）。 */
+  const [dragKey, setDragKey] = useState<string | null>(null);
   const [clearCount, setClearCount] = useState(3);
   const [couponOn, setCouponOn] = useState(true);
   const [pointsOn, setPointsOn] = useState(false);
@@ -256,7 +308,10 @@ export function OrganizerMissionCreateForm() {
     return null;
   }, [loadingEvents, events.length]);
 
-  const editing = missions.find((mission) => mission.key === editingKey) ?? null;
+  const editingFound = missions.find((mission) => mission.key === editingKey) ?? null;
+  /** PC のミッションの手順は右に編集欄をいつも出すので、何も選んでいなければ先頭を選んでおく。 */
+  const builder = wide && step === 2;
+  const editing = builder ? (editingFound ?? missions[0] ?? null) : editingFound;
   const periodError =
     !startDate || !endDate ? "開催期間の開始日と終了日を入れてください" : endDate < startDate ? "終了日は開始日より後にしてください" : null;
   const periodDays =
@@ -312,6 +367,21 @@ export function OrganizerMissionCreateForm() {
       const [item] = next.splice(index, 1);
       next.splice(to, 0, item!);
       return next;
+    });
+  }
+
+  /** つまんで動かしたミッションを、落とした所（to の前）へ。 */
+  function dropMission(from: string, to: string) {
+    if (from === to) return;
+    setMissions((current) => {
+      const moving = current.find((item) => item.key === from);
+      if (!moving) return current;
+      const rest = current.filter((item) => item.key !== from);
+      const at = rest.findIndex((item) => item.key === to);
+      const fromIndex = current.findIndex((item) => item.key === from);
+      const toIndex = current.findIndex((item) => item.key === to);
+      rest.splice(fromIndex < toIndex ? at + 1 : at, 0, moving);
+      return rest;
     });
   }
 
@@ -751,7 +821,116 @@ export function OrganizerMissionCreateForm() {
             </div>
           </section>
       ) : null}
-      {step === 2 ? (
+      {step === 2 && builder ? (
+        <section className="org-mission__card mb" aria-labelledby="mission-list">
+          <style>{BUILDER_CSS}</style>
+          <div className="mb__head">
+            <h2 id="mission-list">
+              ミッション<small>{missions.length}こ</small>
+            </h2>
+            <p>左で選んで、右で中身を書きます。行をつまんで動かすと順番が変わります。</p>
+          </div>
+          <div className="mb__kinds" role="group" aria-label="ミッションを足す">
+            <span>足す</span>
+            {MISSION_KINDS.map((kind) => {
+              const Icon = KIND_ICONS[kind.id];
+              return (
+                <button key={kind.id} type="button" className={`is-${kind.id}`} onClick={() => addMission(kind.id)}>
+                  <Icon className="h-3.5 w-3.5" aria-hidden />
+                  {kind.label}
+                </button>
+              );
+            })}
+          </div>
+          {missions.length === 0 ? (
+            <div className="org-mission__empty">
+              <p>まだミッションがありません。上の「足す」から選ぶか、見本を入れて始めましょう。</p>
+              <button type="button" className="mb__sample" onClick={() => setMissions(sampleMissions())}>
+                見本のミッションを入れて始める
+              </button>
+            </div>
+          ) : (
+            <div className="mb__split">
+              <ol className="mb__list">
+                {missions.map((mission, index) => {
+                  const Icon = KIND_ICONS[mission.kind];
+                  const selected = editing?.key === mission.key;
+                  const todo = missionTodo(mission);
+                  return (
+                    <li
+                      key={mission.key}
+                      draggable
+                      onDragStart={(e) => {
+                        setDragKey(mission.key);
+                        e.dataTransfer.effectAllowed = "move";
+                      }}
+                      onDragOver={(e) => {
+                        if (dragKey) e.preventDefault();
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        if (dragKey) dropMission(dragKey, mission.key);
+                        setDragKey(null);
+                      }}
+                      onDragEnd={() => setDragKey(null)}
+                      className={cn("mb__row", selected && "is-selected", dragKey === mission.key && "is-dragging", !mission.published && "is-off")}
+                    >
+                      <span className="mb__grip" aria-hidden title="つまんで動かす">
+                        <GripVertical className="h-4 w-4" />
+                      </span>
+                      <button type="button" className="mb__pick" aria-pressed={selected} onClick={() => setEditingKey(mission.key)}>
+                        <span className="mb__num">{index + 1}</span>
+                        <span className={cn("org-mission__kind", "mb__kind", `is-${mission.kind}`)} title={missionKindLabel(mission.kind)}>
+                          <Icon className="h-3.5 w-3.5" aria-hidden />
+                        </span>
+                        <span className="mb__text">
+                          <b>{mission.name.trim() || "名前を入れてください"}</b>
+                          <small>
+                            {missionKindLabel(mission.kind)}・{missionRewardLabel(mission)}
+                            {mission.published ? null : "・非公開"}
+                          </small>
+                          {todo ? <em>{todo}</em> : null}
+                        </span>
+                      </button>
+                      <span className="mb__tools">
+                        <button type="button" title="複製" aria-label="複製" onClick={() => duplicateMission(mission.key)}>
+                          <Copy className="h-3.5 w-3.5" aria-hidden />
+                        </button>
+                        <button type="button" title="削除" aria-label="削除" className="is-danger" onClick={() => removeMission(mission.key)}>
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                        </button>
+                      </span>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={mission.published}
+                        aria-label={`${mission.name || "ミッション"}を公開`}
+                        title={mission.published ? "公開中（押すと非公開）" : "非公開（押すと公開）"}
+                        className={cn("org-mission__switch", mission.published && "is-on")}
+                        onClick={() => updateMission(mission.key, { published: !mission.published })}
+                      >
+                        <span />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+              <div className="mb__editor">
+                {editing ? (
+                  <>
+                    <p className="mb__editor-head">
+                      <span>{missions.findIndex((item) => item.key === editing.key) + 1}</span>
+                      ミッションの中身
+                    </p>
+                    {editorNode}
+                  </>
+                ) : null}
+              </div>
+            </div>
+          )}
+        </section>
+      ) : null}
+      {step === 2 && !builder ? (
           <section className="org-mission__card" aria-labelledby="mission-list">
             <div className="org-mission__card-head">
               <div className="org-mission__card-title">
