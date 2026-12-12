@@ -6,6 +6,7 @@ import {
   useRef,
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
+  type MouseEvent as ReactMouseEvent,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -323,7 +324,9 @@ function clearBlocks(container: HTMLElement): HTMLElement[] {
 }
 
 /** 地図の上は、押したままの操作を地図を動かすのに使う（部品は選ぶだけ）。 */
-const NO_DRAG = ".rally-map, .leaflet-container";
+const NO_DRAG = ".rally-map, .leaflet-container, .quiz-edit__text";
+/** その場で文字を打つ欄。 */
+const TYPE_IN = "textarea.quiz-edit__text";
 
 /**
  * 部品ごとのキー。クリアは上から数えた順（blk:<番号>）。
@@ -467,6 +470,8 @@ export function ClearLayer({
     const blocks = clearBlocks(container);
     const index = blocks.findIndex((el) => el.contains(event.target as Node));
     if (index < 0) return;
+    // 書き換える欄は、押したらそのまま打てるようにする（見た目の設定はダブルクリックで開く）。
+    if ((event.target as Element).closest(TYPE_IN)) return;
     const key = blockKeys(blocks, screen)[index];
     // 1回目のタップは選ぶだけ。選んである部品を押したときだけ動かす（少し触れただけで動かないように）
     const wasActive = handler.active === key;
@@ -505,8 +510,20 @@ export function ClearLayer({
     window.addEventListener("pointercancel", onUp);
   }
 
+  /** 書き換える欄をダブルクリックしたら、その部品を選んで見た目の設定を開く。 */
+  function onDoubleClick(event: ReactMouseEvent) {
+    const container = ref.current;
+    const handler = editRef.current;
+    if (!enabled || !handler || !container || !(event.target as Element).closest(TYPE_IN)) return;
+    const blocks = clearBlocks(container);
+    const index = blocks.findIndex((el) => el.contains(event.target as Node));
+    if (index < 0) return;
+    (event.target as HTMLElement).blur();
+    handler.onSelect(blockKeys(blocks, screen)[index]);
+  }
+
   return (
-    <div ref={ref} onPointerDown={edit ? onPointerDown : undefined}>
+    <div ref={ref} onPointerDown={edit ? onPointerDown : undefined} onDoubleClick={edit ? onDoubleClick : undefined}>
       {children}
     </div>
   );

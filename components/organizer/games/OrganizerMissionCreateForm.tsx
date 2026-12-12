@@ -47,6 +47,7 @@ import {
 } from "@/lib/organizer/mission";
 import { MissionTestPlay } from "@/components/organizer/games/MissionTestPlay";
 import { GamePhonePreview } from "@/components/organizer/games/GamePhonePreview";
+import type { MissionPreviewEdit } from "@/components/play/PlayMission";
 import { ArrivalFields } from "@/components/organizer/games/ArrivalFields";
 import { type GameAudienceChoice } from "@/components/organizer/games/AudienceField";
 import { type GameParticipationChoice } from "@/components/organizer/games/ParticipationField";
@@ -163,6 +164,9 @@ const BUILDER_CSS = `
 .mb__editor .org-mission__editor-row { grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)) !important; }
 .mb__editor-head small { margin-left: auto; font-size: 0.7rem; font-weight: 700; color: #b45309; background: #fff4dc; border-radius: 999px; padding: 0.1rem 0.55rem; }
 .mb__editor-head small.is-on { color: #1f7a4a; background: #e7f4ec; }
+.mb__editor label.is-linked input { border-color: #c9a227; background: #fff8e1; box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.22); }
+.mb__editor label.is-linked { color: #8a6a0c; }
+.mb__tip { margin: 0 0 0.2rem; font-size: 0.72rem; color: #5f6f64; line-height: 1.5; }
 `;
 
 const OPEN_CARD_CSS = `
@@ -243,6 +247,8 @@ export function OrganizerMissionCreateForm() {
   }, []);
   /** つまんで動かしているミッション（並べかえ用）。 */
   const [dragKey, setDragKey] = useState<string | null>(null);
+  /** いま打っている欄と、どちら側（左の入力欄・右のスマホ画面）で打っているか。反対側の同じ欄に印を付ける。 */
+  const [link, setLink] = useState<{ field: "name" | "condition"; from: "form" | "phone" } | null>(null);
   const [clearCount, setClearCount] = useState(3);
   const [couponOn, setCouponOn] = useState(true);
   const [pointsOn, setPointsOn] = useState(false);
@@ -319,6 +325,28 @@ export function OrganizerMissionCreateForm() {
   const previewMissions = missions.filter((item) => item.published);
   const previewFocusIndex = editing ? previewMissions.findIndex((item) => item.key === editing.key) : -1;
   const previewFocus = step === 2 && previewFocusIndex >= 0 ? previewFocusIndex : undefined;
+  /** スマホ画面の上で、開いているミッションの名前・達成条件をそのまま書き換える。 */
+  const previewMissionEdit: MissionPreviewEdit | undefined =
+    previewFocus != null && editing
+      ? {
+          name: editing.name,
+          condition: editing.condition,
+          onName: (value) => updateMission(editing.key, { name: value.slice(0, 40) }),
+          onCondition: (value) => updateMission(editing.key, { condition: value.slice(0, 80) }),
+          linked: link?.from === "form" ? link.field : null,
+          onField: (field) => setLink(field ? { field, from: "phone" } : null),
+          onOpen: (index) => {
+            const next = previewMissions[index];
+            if (next) setEditingKey(next.key);
+          },
+        }
+      : undefined;
+  /** 左の入力欄：スマホ画面の上で同じ欄を打っているときに印を付ける。 */
+  const linkedFromPhone = (field: "name" | "condition") => (link?.from === "phone" && link.field === field ? "is-linked" : undefined);
+  const linkFromForm = (field: "name" | "condition") => ({
+    onFocus: () => setLink({ field, from: "form" }),
+    onBlur: () => setLink(null),
+  });
   const periodError =
     !startDate || !endDate ? "開催期間の開始日と終了日を入れてください" : endDate < startDate ? "終了日は開始日より後にしてください" : null;
   const periodDays =
@@ -498,9 +526,10 @@ export function OrganizerMissionCreateForm() {
   const editorNode = editing ? (
               <div className="org-mission__editor">
                 <h3>ミッションを編集</h3>
-                <label>
+                <label className={linkedFromPhone("name")}>
                   ミッション名
                   <input
+                    {...linkFromForm("name")}
                     value={editing.name}
                     maxLength={40}
                     onChange={(e) => updateMission(editing.key, { name: e.target.value })}
@@ -553,9 +582,10 @@ export function OrganizerMissionCreateForm() {
                     />
                   </label>
                 </div>
-                <label>
+                <label className={linkedFromPhone("condition")}>
                   達成条件
                   <input
+                    {...linkFromForm("condition")}
                     value={editing.condition}
                     maxLength={80}
                     onChange={(e) => updateMission(editing.key, { condition: e.target.value })}
@@ -664,6 +694,7 @@ export function OrganizerMissionCreateForm() {
             description={description}
             settings={previewSettings}
             focus={previewFocus}
+            edit={{ onName: setName, onDescription: setDescription, mission: previewMissionEdit }}
             look={lookEdit}
             stepView={step === 0 || step === 4 ? "start" : step === STEPS.length - 1 ? "clear" : "play"}
             pass={{
@@ -942,6 +973,9 @@ export function OrganizerMissionCreateForm() {
                         <small className="is-on">プレビューに表示中</small>
                       )}
                     </p>
+                    {editing.published ? (
+                      <p className="mb__tip">名前と達成条件は、右のスマホの画面の文字を押して、そのまま書きかえることもできます。</p>
+                    ) : null}
                     {editorNode}
                   </>
                 ) : null}

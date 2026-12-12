@@ -14,6 +14,7 @@ import { PlayPhoto } from "@/components/play/PlayPhoto";
 import { PlayQuiz } from "@/components/play/PlayQuiz";
 import { usePlayCopy } from "@/components/play/usePlayCopy";
 import { QuizPreviewEditor, type QuizPreviewEdit } from "@/components/organizer/games/QuizPreviewEditor";
+import type { MissionPreviewEdit } from "@/components/play/PlayMission";
 import {
   GameLookEditPanel,
   GameLookImagePanel,
@@ -226,6 +227,8 @@ export function GamePhonePreview({
     onName: (value: string) => void;
     onDescription: (value: string) => void;
     quiz?: QuizPreviewEdit;
+    /** ミッション：開いたミッションの名前・達成条件を書き換える。 */
+    mission?: MissionPreviewEdit;
   };
   /** 渡すと、プレビューの上で参加画面のアイコンと背景を変えられる。 */
   look?: GameLookEdit;
@@ -311,7 +314,7 @@ export function GamePhonePreview({
           mission: { needed: stored.clearCount, done, rewards: stored.rewards },
         },
         screen: (progress) =>
-          progress ? <PlayMission key={`${tab.id}-${tab.detail === "open" ? pickOpen(stored.missions, focus) : ""}`} token={TOKEN} mission={mission} progress={progress} onProgress={noop} previewOpen={tab.detail === "open" ? pickOpen(stored.missions, focus) : undefined} /> : null,
+          progress ? <PlayMission key={`${tab.id}-${tab.detail === "open" ? pickOpen(stored.missions, focus) : ""}`} token={TOKEN} mission={mission} progress={progress} onProgress={noop} previewOpen={tab.detail === "open" ? pickOpen(stored.missions, focus) : undefined} previewEdit={edit?.mission} /> : null,
       };
     }
     if (kind === "photo") {
@@ -406,7 +409,7 @@ export function GamePhonePreview({
             previewMap={tab.detail === "map"}
           /> : null,
     };
-  }, [kind, settings, view, tab, focus, copy]);
+  }, [kind, settings, view, tab, focus, copy, edit?.mission]);
 
   // 実機（390×844）の大きさで描き、置き場所に収まるよう縮める。
   const stageRef = useRef<HTMLDivElement>(null);
@@ -636,7 +639,11 @@ export function GamePhonePreview({
       ) : (
         <>
       {edit && view !== "clear" ? (
-        <p className="wizard-preview__edit-hint">文字はタップして、そのまま書き換えられます</p>
+        <p className="wizard-preview__edit-hint">
+          {edit.mission && view === "play"
+            ? "文字は押してそのまま書きかえ・ダブルクリックで色や大きさ"
+            : "文字はタップして、そのまま書き換えられます"}
+        </p>
       ) : lookEdit ? (
         <p className="wizard-preview__edit-hint">
           {view === "start"

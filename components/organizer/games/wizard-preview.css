@@ -1725,6 +1725,21 @@ body.has-edit-sheet .game-create-sheet .game-create-sheet__body {
   background: rgba(255, 255, 255, 0.75);
 }
 
+/* 左の入力欄で打っている欄を、スマホ画面の上でも光らせる。 */
+.quiz-edit__text.is-linked {
+  border-color: #c9a227;
+  border-style: solid;
+  background: rgba(255, 246, 214, 0.8);
+  box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.22);
+}
+
+/* 動かせる部品の中でも、書き換える欄は文字を選べるようにする。 */
+textarea.quiz-edit__text {
+  -webkit-user-select: text;
+  user-select: text;
+  cursor: text;
+}
+
 .quiz-edit__text::placeholder {
   color: #a3b0a7;
 }

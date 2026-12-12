@@ -18,9 +18,25 @@ type Props = {
   onProgress: (progress: PlayProgress) => void;
   /** 主催者のプレビュー：この項目を開いたところから見せる。 */
   previewOpen?: number;
+  /** 主催者のプレビュー：開いたミッションの名前・達成条件を、画面の上で直接書き換える。 */
+  previewEdit?: MissionPreviewEdit;
 };
 
-export function PlayMission({ token, mission, progress, onProgress, previewOpen }: Props) {
+/** 作成画面のプレビューで、開いたミッションの文字をその場で書き換えるための値。 */
+export type MissionPreviewEdit = {
+  name: string;
+  condition: string;
+  onName: (value: string) => void;
+  onCondition: (value: string) => void;
+  /** 左の入力欄で打っている欄（画面の上の同じ場所に印を付ける）。 */
+  linked: "name" | "condition" | null;
+  /** 画面の上の欄を触ったとき（左の同じ欄に印を付ける）。 */
+  onField: (field: "name" | "condition" | null) => void;
+  /** 一覧で別のミッションを押したとき（左でもそのミッションを選ぶ）。 */
+  onOpen: (index: number) => void;
+};
+
+export function PlayMission({ token, mission, progress, onProgress, previewOpen, previewEdit }: Props) {
   const done = progress.mission?.done ?? [];
   const needed = progress.mission?.needed ?? mission.clearCount;
   const rewards = progress.mission?.rewards ?? mission.rewards;
@@ -281,8 +297,41 @@ export function PlayMission({ token, mission, progress, onProgress, previewOpen 
     return (
       <div className="play-quiz">
         <p className="game-test__kicker">{copy.msg(active.kindLabel)}</p>
-        <h2>{active.name}</h2>
-        {active.condition ? <p>{active.condition}</p> : null}
+        {previewEdit ? (
+          <>
+            <h2>
+              <textarea
+                className={previewEdit.linked === "name" ? "quiz-edit__text is-linked" : "quiz-edit__text"}
+                value={previewEdit.name}
+                placeholder="ミッション名を入力"
+                aria-label="ミッション名"
+                maxLength={40}
+                rows={1}
+                onChange={(event) => previewEdit.onName(event.target.value.replace(/\n/g, ""))}
+                onFocus={() => previewEdit.onField("name")}
+                onBlur={() => previewEdit.onField(null)}
+              />
+            </h2>
+            <p>
+              <textarea
+                className={previewEdit.linked === "condition" ? "quiz-edit__text is-linked" : "quiz-edit__text"}
+                value={previewEdit.condition}
+                placeholder="達成条件を入力（例：広場の看板の前で撮る）"
+                aria-label="達成条件"
+                maxLength={80}
+                rows={1}
+                onChange={(event) => previewEdit.onCondition(event.target.value.replace(/\n/g, ""))}
+                onFocus={() => previewEdit.onField("condition")}
+                onBlur={() => previewEdit.onField(null)}
+              />
+            </p>
+          </>
+        ) : (
+          <>
+            <h2>{active.name}</h2>
+            {active.condition ? <p>{active.condition}</p> : null}
+          </>
+        )}
         {active.arrival ? (
           <p className="game-test__meta">
             {active.place ? `${active.place}・` : ""}
@@ -429,6 +478,10 @@ export function PlayMission({ token, mission, progress, onProgress, previewOpen 
             className={done.includes(item.index) ? "game-test__item is-done" : "game-test__item"}
             onClick={() => {
               if (done.includes(item.index)) return;
+              if (previewEdit) {
+                previewEdit.onOpen(item.index);
+                return;
+              }
               setActiveIndex(item.index);
               setNote(null);
               setError(null);
