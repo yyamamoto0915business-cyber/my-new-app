@@ -60,11 +60,25 @@ function stateOf(c: StoreCouponWithStats, today: string): { label: string; tone:
 const inputCls =
   "w-full rounded-[12px] border border-[#dbe3dc] bg-white px-3 py-2.5 text-[16px] text-[#163828] outline-none focus:border-[#2f7d4e] min-[900px]:text-[14px]";
 
-export function StoreCouponsPanel({ storeId, storeStatus }: { storeId: string; storeStatus: string }) {
+export function StoreCouponsPanel({
+  storeId,
+  storeStatus,
+  createSignal = 0,
+}: {
+  storeId: string;
+  storeStatus: string;
+  /** 増えたら「新しいクーポン」の入力をすぐ開く（スマホの「クーポンを作る」から） */
+  createSignal?: number;
+}) {
   const [coupons, setCoupons] = useState<StoreCouponWithStats[] | null>(null);
   const [ready, setReady] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [editing, setEditing] = useState<{ id: string | null; draft: Draft } | null>(null);
+  const [editing, setEditing] = useState<{ id: string | null; draft: Draft } | null>(
+    createSignal > 0 ? { id: null, draft: EMPTY } : null,
+  );
+  useEffect(() => {
+    if (createSignal > 0) setEditing((cur) => cur ?? { id: null, draft: EMPTY });
+  }, [createSignal]);
   const [saving, setSaving] = useState(false);
   const [redeemId, setRedeemId] = useState<string | null>(null);
   const today = useMemo(() => todayJst(), []);

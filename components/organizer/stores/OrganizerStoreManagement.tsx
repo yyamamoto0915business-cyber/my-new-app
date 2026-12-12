@@ -201,6 +201,22 @@ export function OrganizerStoreManagement({
     mostlyEmpty || record.status !== "public" ? "intro" : "news",
   );
   const [newsFilter, setNewsFilter] = useState<NewsFilter>("all");
+  /** スマホの「お知らせを書く」「クーポンを作る」：押すとそのタブを開いて、作る画面をすぐ出す */
+  const [newsCreateSignal, setNewsCreateSignal] = useState(0);
+  const [couponCreateSignal, setCouponCreateSignal] = useState(0);
+  const tabsAnchorRef = useRef<HTMLDivElement>(null);
+  function openTab(tab: StoreTab, create?: "news" | "coupon") {
+    setActiveTab(tab);
+    if (create === "news") setNewsCreateSignal((n) => n + 1);
+    if (create === "coupon") setCouponCreateSignal((n) => n + 1);
+    // タブのところまで動かす（上の帯の下に来るように）
+    requestAnimationFrame(() => {
+      const el = tabsAnchorRef.current;
+      if (!el) return;
+      const y = el.getBoundingClientRect().top + window.scrollY - 70;
+      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+    });
+  }
   /**
    * スマホ：上の写真とカードがスクロールで隠れたら、タブの上に1行の帯（写真・店名・プレビュー・公開）を出す。
    * タブを押しただけでは上を閉じない（前は押すと上が消えて、どこにいるか分からなくなっていた）
@@ -505,7 +521,141 @@ export function OrganizerStoreManagement({
       ) : null}
 
       {/* ヒーロー＋掲載状況 */}
-      <div className="org-store-mgmt__top is-wide">
+      {/* スマホ：上はコンパクトな1枚（小さな写真・名前・状態・よく使う操作）。大きな写真のカードはPCだけ */}
+      <section className="min-[900px]:hidden rounded-[20px] border border-[#e3e8e2] bg-white p-3 shadow-[0_2px_10px_rgba(22,56,40,0.06)]" aria-label={`${listingLabel}の概要`}>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => (heroImages[0] ? openTab("intro") : coverInputRef.current?.click())}
+            aria-label={heroImages[0] ? "写真を直す" : "カバー写真を入れる"}
+            className="relative size-14 shrink-0 overflow-hidden rounded-[14px] bg-[#eef2ec]"
+          >
+            {heroImages[0] ? (
+              <Image src={heroImages[0]} alt="" fill sizes="56px" className="object-cover" unoptimized />
+            ) : (
+              <span className="flex size-full items-center justify-center text-[#8aa093]">
+                <ImageIcon className="size-5" aria-hidden />
+              </span>
+            )}
+          </button>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[16px] font-bold text-[#163828]" style={{ fontFamily: "var(--font-serif-display), serif" }}>
+              {nameUnset ? `${listingLabel}名未設定` : store.name}
+            </p>
+            <p className="mt-0.5 flex items-center gap-1.5 text-[11.5px] font-bold">
+              {record.status === "public" ? (
+                <span className="inline-flex items-center gap-1 text-[#1f6a42]">
+                  <span className="size-1.5 rounded-full bg-[#2f9a5a]" aria-hidden />
+                  公開中
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 text-[#8a968c]">
+                  <span className="size-1.5 rounded-full bg-[#b9c4bc]" aria-hidden />
+                  {record.status === "draft" ? "下書き" : "非公開"}
+                </span>
+              )}
+              {store.category?.trim() ? <span className="truncate font-semibold text-[#8a968c]">・{store.category.trim()}</span> : null}
+            </p>
+          </div>
+          <a
+            href={record.status === "public" ? publicPathForKind(record.kind, store.id) : `/stores/${record.id}/preview`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={record.status === "public" ? "公開ページを見る" : "プレビューを見る"}
+            className="flex size-10 shrink-0 items-center justify-center rounded-[12px] border border-[#e6d6a8] bg-[#fbf5e3] text-[#7a5f1c]"
+          >
+            <Eye className="size-4" aria-hidden />
+          </a>
+          <button
+            type="button"
+            onClick={() => openTab("intro")}
+            aria-label="お店の情報を直す"
+            className="flex size-10 shrink-0 items-center justify-center rounded-[12px] border border-[#e1e7e2] bg-white text-[#173f2c]"
+          >
+            <Pencil className="size-4" aria-hidden />
+          </button>
+        </div>
+
+        {record.status !== "public" ? (
+          /* 公開前：残り・すぐ公開を1行に */
+          <div className="mt-3 rounded-[14px] bg-[#fbf5e3] p-2.5">
+            <div className="flex items-center gap-2">
+              <p className="min-w-0 flex-1 text-[12.5px] font-bold text-[#7a5f1c]">
+                {checklist.every((c) => c.done)
+                  ? "公開の準備ができました"
+                  : `公開まで、あと${checklist.filter((c) => !c.done).length}つ`}
+              </p>
+              <button
+                type="button"
+                onClick={() => void togglePublish()}
+                disabled={statusBusy}
+                className="h-9 shrink-0 rounded-[11px] border-[1.5px] border-[#d9bc6e] bg-gradient-to-b from-[#245a3e] to-[#173f2c] px-4 text-[13px] font-bold text-[#f6ebc8] disabled:opacity-60"
+              >
+                {statusBusy ? "更新中…" : "公開する"}
+              </button>
+            </div>
+            {checklist.some((c) => !c.done) ? (
+              <ul className="-mx-2.5 mt-2 flex gap-1.5 overflow-x-auto px-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {checklist.filter((c) => !c.done).map((c) => (
+                  <li key={c.key} className="shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        c.onGo();
+                        requestAnimationFrame(() => {
+                          const el = tabsAnchorRef.current;
+                          if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 70), behavior: "smooth" });
+                        });
+                      }}
+                      className="inline-flex h-8 items-center gap-1 rounded-full border border-[#e6d6a8] bg-white px-3 text-[12px] font-bold text-[#3f5146]"
+                    >
+                      {c.label}
+                      {c.required ? <span className="text-[9.5px] text-[#b5483b]">必須</span> : <ChevronRight className="size-3.5 text-[#b9a36a]" aria-hidden />}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <p className="mt-1.5 text-[10.5px] text-[#8a7a55]">名前があれば公開できます。あとから足しても大丈夫です</p>
+          </div>
+        ) : null}
+
+        {/* よく使う操作：押すとその画面（作る画面）がすぐ開く */}
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {[
+            { key: "news", label: "お知らせを書く", Icon: Megaphone, go: () => openTab("news", "news") },
+            { key: "coupon", label: "クーポンを作る", Icon: Ticket, go: () => openTab("coupon", "coupon") },
+            isKitchen
+              ? { key: "schedule", label: "出店予定を足す", Icon: CalendarDays, go: () => openTab("schedule") }
+              : { key: "menu", label: "メニューを足す", Icon: UtensilsCrossed, go: () => openTab("menu") },
+          ].map(({ key, label, Icon, go }) => (
+            <button
+              key={key}
+              type="button"
+              onClick={go}
+              className="flex flex-col items-center justify-center gap-1 rounded-[14px] border border-[#e3e8e2] bg-[#f7f9f6] px-1 py-2.5 text-[11.5px] font-bold text-[#173f2c] active:bg-[#eef4ef]"
+            >
+              <span className="flex size-8 items-center justify-center rounded-full bg-white text-[#2f7d4e] shadow-[0_1px_3px_rgba(22,56,40,0.08)]">
+                <Icon className="size-4" aria-hidden />
+              </span>
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {record.status === "public" ? (
+          <button
+            type="button"
+            onClick={() => void togglePublish()}
+            disabled={statusBusy}
+            className="mt-2 w-full text-center text-[11.5px] font-semibold text-[#8a968c] underline-offset-2 hover:underline disabled:opacity-60"
+          >
+            {statusBusy ? "更新中…" : "非公開にする"}
+          </button>
+        ) : null}
+      </section>
+
+      <div className="org-store-mgmt__top is-wide max-[899px]:!hidden">
         <section
           className={cn(
             "org-store-mgmt__hero",
@@ -794,7 +944,7 @@ export function OrganizerStoreManagement({
       {record.status !== "public" ? (
         /* スマホ：公開までのカード。残りの項目だけを横に並べ、押すとその入力へ。下に公開ボタン */
         <section
-          className={cn("relative overflow-hidden rounded-[20px] border border-[#e6dcc0] bg-gradient-to-br from-[#fffdf6] to-[#fbf3df] p-4 shadow-[0_2px_10px_rgba(120,90,30,0.07)] min-[900px]:hidden")}
+          className={cn("relative hidden overflow-hidden rounded-[20px] border border-[#e6dcc0] bg-gradient-to-br from-[#fffdf6] to-[#fbf3df] p-4 shadow-[0_2px_10px_rgba(120,90,30,0.07)]")}
           aria-label="公開までにやること"
         >
           {(() => {
@@ -881,6 +1031,7 @@ export function OrganizerStoreManagement({
 
       {/* ここより上（写真・カード）がスクロールで隠れたら、1行の帯を出す目印 */}
       <div ref={topEndRef} aria-hidden className="h-px" />
+      <div ref={tabsAnchorRef} aria-hidden className="h-0" />
 
       {/* タブ。スマホは帯とタブを1つにして上についてくる。帯はタブの上の空き（top をずらした分）に重ねるので、中身はずれない */}
       <div
@@ -976,6 +1127,7 @@ export function OrganizerStoreManagement({
           filters={newsFilters}
           onFilterChange={setNewsFilter}
           onNewsChange={onNewsChange}
+          createSignal={newsCreateSignal}
         />
       ) : null}
 
@@ -1001,7 +1153,7 @@ export function OrganizerStoreManagement({
         />
       ) : null}
 
-      {activeTab === "coupon" ? <StoreCouponsPanel storeId={record.id} storeStatus={record.status} /> : null}
+      {activeTab === "coupon" ? <StoreCouponsPanel storeId={record.id} storeStatus={record.status} createSignal={couponCreateSignal} /> : null}
 
       {activeTab === "schedule" && isKitchen && onSchedulesChange ? (
         <StoreSchedulePanel
@@ -1103,6 +1255,7 @@ function NewsPanel({
   filters,
   onFilterChange,
   onNewsChange,
+  createSignal = 0,
 }: {
   storeId: string;
   kind: StoreRecord["kind"];
@@ -1113,9 +1266,14 @@ function NewsPanel({
   filters: { id: NewsFilter; label: string }[];
   onFilterChange: (f: NewsFilter) => void;
   onNewsChange: (news: StoreNewsRecord[]) => void;
+  /** 増えたら「お知らせを書く」の画面を開く */
+  createSignal?: number;
 }) {
   const isKitchen = kind === "kitchen_car";
-  const [mode, setMode] = useState<"list" | "create" | "edit">("list");
+  const [mode, setMode] = useState<"list" | "create" | "edit">(createSignal > 0 ? "create" : "list");
+  useEffect(() => {
+    if (createSignal > 0) setMode("create");
+  }, [createSignal]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [showAllNews, setShowAllNews] = useState(false);
