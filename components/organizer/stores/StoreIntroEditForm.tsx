@@ -16,7 +16,7 @@ import {
   Sparkles,
   FileText,
   X,
-  ChevronDown,
+  ChevronRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -29,6 +29,7 @@ import {
 } from "@/lib/stores/types";
 import { isStoreNameUnset } from "@/lib/stores/draft-shell";
 import { logStoreUploadError, storageErrorMessage, uploadStoreImageFile } from "@/lib/stores/upload-store-image";
+import { KitActions, KitSheet, useIsMobile } from "@/components/organizer/stores/store-form-kit";
 
 type Props = {
   store: StoreRecord;
@@ -108,7 +109,40 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
   const [photoError, setPhotoError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
+  // スマホで1つのまとまりを全画面で開いたときの、開いた時点の中身（やめる で戻す）
+  const textNow = { name, category, tagline, description, hoursLabel, features };
+  const [openSnap, setOpenSnap] = useState<typeof textNow | null>(null);
+  const [resetKey, setResetKey] = useState(0);
+  const sheetDirty = openSnap != null && JSON.stringify(openSnap) !== JSON.stringify(textNow);
+  const sheet = {
+    saving,
+    error,
+    dirty: sheetDirty,
+    onOpen: () => {
+      setError(null);
+      setOpenSnap(textNow);
+    },
+    onCancel: () => {
+      if (openSnap) {
+        setName(openSnap.name);
+        setCategory(openSnap.category);
+        setTagline(openSnap.tagline);
+        setDescription(openSnap.description);
+        setHoursLabel(openSnap.hoursLabel);
+        setFeatures(openSnap.features);
+      }
+      setOpenSnap(null);
+      setError(null);
+    },
+    onSave: async () => {
+      const ok = await save();
+      if (ok) setOpenSnap(null);
+      return ok;
+    },
+  };
+
   function reset() {
+    setResetKey((k) => k + 1);
     setName(initial.name);
     setCategory(initial.category);
     setTagline(initial.tagline);
@@ -181,10 +215,10 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
     }
   }
 
-  async function save() {
+  async function save(): Promise<boolean> {
     if (!name.trim()) {
       setError(`${nameLabel}を入力してください`);
-      return;
+      return false;
     }
     setSaving(true);
     setError(null);
@@ -210,13 +244,15 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
       const json = await res.json();
       if (!res.ok) {
         setError(json.error ?? "保存に失敗しました");
-        return;
+        return false;
       }
       onSaved(json as StoreRecord);
       setSavedFlash(true);
       window.setTimeout(() => setSavedFlash(false), 2200);
+      return true;
     } catch {
       setError("通信エラーが発生しました");
+      return false;
     } finally {
       setSaving(false);
     }
@@ -234,7 +270,20 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
       }}
     >
       {/* 基本 */}
-      <Card icon={<Store className="size-4" aria-hidden />} title="基本" note="公開ページの一番上に出ます" summary={name.trim() ? [name.trim(), category.trim()].filter(Boolean).join("・") : ""}>
+      <Card
+        sheet={sheet}
+        icon={<Store className="size-4" aria-hidden />}
+        title="基本"
+        note="公開ページの一番上に出ます"
+        summary={name.trim()}
+        preview={
+          <>
+            <PreviewRow label="名前" value={name} />
+            <PreviewRow label="カテゴリ" value={category} empty="なし" />
+            <PreviewRow label="ひとこと" value={tagline} empty="なし" />
+          </>
+        }
+      >
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 min-[900px]:grid-cols-[repeat(2,minmax(0,1fr))]">
           <Field label={nameLabel} required>
             <input type="text" value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} className={field} />
@@ -350,19 +399,44 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
       </Card>
 
       {/* 紹介文 */}
-      <Card icon={<FileText className="size-4" aria-hidden />} title="紹介文" note="「このお店について」に出ます" summary={description.trim() ? `${description.trim().length}字` : ""}>
+      <Card
+        sheet={sheet}
+        icon={<FileText className="size-4" aria-hidden />}
+        title="紹介文"
+        note="「このお店について」に出ます"
+        summary={description.trim()}
+        preview={
+          <>
+            <p className="line-clamp-4 whitespace-pre-line [overflow-wrap:anywhere]">{description.trim()}</p>
+            <p className="mt-1 text-right text-[11px] text-[#8a968c]">{description.trim().length}字</p>
+          </>
+        }
+      >
         <Field label="" count={description.length} max={2000} goal={400}>
           <AutoGrow value={description} onChange={setDescription} placeholder={isKitchen ? "キッチンカーのこだわりや出店スタイルを書いてください" : "お店の雰囲気やこだわり、どんな人に来てほしいかを書いてください"} maxLength={2000} minRows={3} />
         </Field>
       </Card>
 
       {/* 営業・場所 */}
-      <Card icon={<Clock className="size-4" aria-hidden />} title="営業・場所" note="「ひと目で分かる情報」に出ます" summary={isKitchen ? "" : hoursLabel.trim()}>
+      <Card
+        sheet={sheet}
+        icon={<Clock className="size-4" aria-hidden />}
+        title="営業・場所"
+        note="「ひと目で分かる情報」に出ます"
+        summary={isKitchen ? "" : hoursLabel.trim() || store.address?.trim() || ""}
+        preview={
+          <>
+            <PreviewRow label="営業時間" value={hoursLabel} />
+            <PreviewRow label="住所" value={store.address} />
+          </>
+        }
+      >
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 min-[900px]:grid-cols-[repeat(2,minmax(0,1fr))]">
           {!isKitchen ? (
-            <Field label="営業時間" hint="「10:00〜18:00」のように書くと、営業中かどうかが自動で出ます">
-              <input type="text" value={hoursLabel} onChange={(e) => setHoursLabel(e.target.value)} placeholder="例：10:00〜18:00（火曜定休）" maxLength={40} className={field} />
-            </Field>
+            <div>
+              <p className="mb-1.5 text-[12.5px] font-bold text-[#2f4a3b]">営業時間</p>
+              <HoursPicker key={resetKey} value={hoursLabel} onChange={setHoursLabel} fieldCls={field} />
+            </div>
           ) : (
             <p className="rounded-[12px] bg-[#f7f9f6] px-3.5 py-3 text-[13px] text-[#56645b]">キッチンカーの営業時間・出店場所は「出店予定」「アクセス」のタブで入れます。</p>
           )}
@@ -384,9 +458,20 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
       {/* 設備・特徴 */}
       <Card
         icon={<Sparkles className="size-4" aria-hidden />}
+        sheet={sheet}
         title="設備・特徴"
         note="選んだものが公開ページに出ます"
-        summary={features.map((k) => (featureDefs.find((d) => d.key === k)?.label ?? k).replace(/あり$/, "")).join("、")}
+        summary={features.length ? "あり" : ""}
+        preview={
+          <div className="flex flex-wrap gap-1.5">
+            {features.map((k) => (
+              <span key={k} className="inline-flex items-center gap-1 rounded-full border border-[#cfe3d6] bg-white px-2.5 py-0.5 text-[12.5px] font-bold text-[#1f6a42]">
+                <Check className="size-3" strokeWidth={3} aria-hidden />
+                {featureDefs.find((d) => d.key === k)?.label ?? k}
+              </span>
+            ))}
+          </div>
+        }
       >
         <div className="flex flex-wrap gap-2">
           {featureDefs.map((f) => {
@@ -442,47 +527,276 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
 /**
  * まとまりのカード。スマホでは、入力済み（summary がある）なら1行にたたんで始め、押すと開く。PC はいつも開いている。
  */
+type CardSheet = {
+  saving: boolean;
+  error: string | null;
+  dirty: boolean;
+  onOpen: () => void;
+  onCancel: () => void;
+  onSave: () => Promise<boolean>;
+};
+
 function Card({
   icon,
   title,
   note,
   summary,
+  sheet,
+  preview,
   children,
 }: {
   icon: React.ReactNode;
   title: string;
   note?: string;
+  /** スマホでたたんだときに出す、入っている中身（空なら「まだ」） */
   summary?: string;
+  /** スマホでは、押すとこのまとまりだけを全画面で開いて書く */
+  sheet?: CardSheet;
+  /** スマホでたたんだときに見せる、いま入っている中身 */
+  preview?: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const collapsible = summary !== undefined;
-  const [open, setOpen] = useState(!summary);
-  const closed = collapsible && !open;
+  const mobile = useIsMobile();
+  const [sheetOpen, setSheetOpen] = useState(false);
+
+  // スマホ：中身は全画面で書く。ここは「何が入っているか」と「直す」だけ
+  if (mobile && sheet) {
+    const filled = Boolean(summary?.trim());
+    return (
+      <section className="rounded-[18px] border border-[#e3e8e2] bg-white shadow-[0_2px_10px_rgba(22,56,40,0.04)]">
+        <button
+          type="button"
+          onClick={() => {
+            sheet.onOpen();
+            setSheetOpen(true);
+          }}
+          className="flex w-full items-center gap-2.5 p-3.5 text-left active:bg-[#f7f9f6]"
+        >
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#fbf5e3] text-[#b0913f]">{icon}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[14.5px] font-bold text-[#163828]">{title}</span>
+            {!filled ? (
+              <span className="block text-[11.5px] leading-snug text-[#a07a2a]">まだ入っていません{note ? `・${note}` : ""}</span>
+            ) : null}
+          </span>
+          <span className="flex h-9 shrink-0 items-center gap-0.5 rounded-full border border-[#dfe6e0] px-3 text-[12.5px] font-bold text-[#1f5e3a]">
+            {filled ? "直す" : "入れる"}
+            <ChevronRight className="size-4" aria-hidden />
+          </span>
+        </button>
+        {filled && preview ? (
+          <button
+            type="button"
+            onClick={() => {
+              sheet.onOpen();
+              setSheetOpen(true);
+            }}
+            className="block w-full px-3.5 pb-3.5 text-left"
+          >
+            <div className="rounded-[12px] bg-[#f7f9f6] px-3 py-2.5 text-[13.5px] leading-relaxed text-[#1f2f26]">{preview}</div>
+          </button>
+        ) : null}
+        {sheetOpen ? (
+          <KitSheet
+            title={title}
+            dirty={sheet.dirty}
+            onClose={() => {
+              sheet.onCancel();
+              setSheetOpen(false);
+            }}
+            onSubmit={() => {
+              void sheet.onSave().then((ok) => {
+                if (ok) setSheetOpen(false);
+              });
+            }}
+            footer={
+              <>
+                {sheet.error ? <p className="mb-2 text-[12.5px] font-bold text-[#b42318]">{sheet.error}</p> : null}
+                <KitActions
+                  saving={sheet.saving}
+                  primaryLabel={sheet.saving ? "保存中…" : "保存する"}
+                  onCancel={() => {
+                    if (sheet.dirty && !window.confirm("書きかけの内容は消えます。やめますか？")) return;
+                    sheet.onCancel();
+                    setSheetOpen(false);
+                  }}
+                />
+              </>
+            }
+          >
+            {note ? <p className="-mt-1 text-[12px] text-[#8a968c]">{note}</p> : null}
+            {children}
+          </KitSheet>
+        ) : null}
+      </section>
+    );
+  }
+
   return (
     <section className="rounded-[18px] border border-[#e3e8e2] bg-white p-3.5 shadow-[0_2px_10px_rgba(22,56,40,0.04)] min-[900px]:rounded-[20px] min-[900px]:p-5">
-      <div className={cn("flex items-center gap-2", closed ? "max-[899px]:mb-0" : "", "mb-2.5 min-[900px]:mb-3")}>
+      <div className="mb-2.5 flex items-center gap-2 min-[900px]:mb-3">
         <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#fbf5e3] text-[#b0913f]">{icon}</span>
         <div className="min-w-0 flex-1">
           <h3 className="text-[14.5px] font-bold text-[#163828]">{title}</h3>
-          {closed && summary ? (
-            <p className="line-clamp-2 text-[12px] font-semibold leading-snug text-[#2f6b47] [overflow-wrap:anywhere] [word-break:keep-all] min-[900px]:hidden">✓ {summary}</p>
-          ) : null}
-          {note ? <p className={cn("text-[11.5px] leading-snug text-[#8a968c]", closed && "max-[899px]:hidden")}>{note}</p> : null}
+          {note ? <p className="text-[11.5px] leading-snug text-[#8a968c]">{note}</p> : null}
         </div>
-        {collapsible ? (
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={!closed}
-            className="flex h-9 shrink-0 items-center gap-0.5 rounded-full px-2.5 text-[12px] font-bold text-[#1f5e3a] min-[900px]:hidden"
-          >
-            {closed ? "直す" : "閉じる"}
-            <ChevronDown className={cn("size-4 transition", !closed && "rotate-180")} aria-hidden />
-          </button>
-        ) : null}
       </div>
-      <div className={cn(closed && "max-[899px]:hidden")}>{children}</div>
+      <div>{children}</div>
     </section>
+  );
+}
+
+/** たたんだときの「項目：中身」1行 */
+function PreviewRow({ label, value, empty = "まだ" }: { label: string; value?: string | null; empty?: string }) {
+  const v = value?.trim();
+  return (
+    <div className="flex gap-2.5 py-0.5">
+      <span className="w-[4.5em] shrink-0 text-[11.5px] font-bold leading-[1.9] text-[#8a968c]">{label}</span>
+      <span className={cn("min-w-0 flex-1 [overflow-wrap:anywhere]", v ? "text-[#1f2f26]" : "text-[#b4bdb6]")}>{v || empty}</span>
+    </div>
+  );
+}
+
+const WEEK_DAYS = ["月", "火", "水", "木", "金", "土", "日"] as const;
+const HOURS_PRESETS: [string, string][] = [
+  ["9:00", "18:00"],
+  ["10:00", "18:00"],
+  ["11:00", "20:00"],
+  ["17:00", "23:00"],
+];
+
+/** 「10:00〜18:00（火・水曜定休）」を ボタンで組み立てる。読めない書き方なら、そのまま文字で直せる */
+function parseHours(v: string): { open: string; close: string; off: string[]; irregular: boolean } | null {
+  const t = v.trim();
+  if (!t) return { open: "", close: "", off: [], irregular: false };
+  const m = t.match(/^(\d{1,2}:\d{2})\s*[〜~～\-–ー]\s*(\d{1,2}:\d{2})\s*(?:[（(]\s*(.+?)\s*[）)])?$/);
+  if (!m) return null;
+  const rest = m[3]?.trim() ?? "";
+  if (!rest) return { open: m[1]!, close: m[2]!, off: [], irregular: false };
+  if (rest === "不定休") return { open: m[1]!, close: m[2]!, off: [], irregular: true };
+  const dm = rest.match(/^([月火水木金土日](?:[・、][月火水木金土日])*)曜(?:日)?定休(?:日)?$/);
+  if (!dm) return null;
+  return { open: m[1]!, close: m[2]!, off: dm[1]!.split(/[・、]/), irregular: false };
+}
+
+function hoursText(open: string, close: string, off: string[], irregular: boolean): string {
+  if (!open || !close) return "";
+  const days = WEEK_DAYS.filter((d) => off.includes(d));
+  const tail = irregular ? "（不定休）" : days.length ? `（${days.join("・")}曜定休）` : "";
+  return `${open}〜${close}${tail}`;
+}
+
+const trimHour = (t: string) => t.replace(/^0(\d):/, "$1:");
+const padHour = (t: string) => (/^\d:/.test(t) ? `0${t}` : t);
+
+function HoursPicker({ value, onChange, fieldCls }: { value: string; onChange: (v: string) => void; fieldCls: string }) {
+  const parsed = parseHours(value);
+  const [free, setFree] = useState(parsed == null);
+  const [open, setOpen] = useState(parsed?.open ?? "");
+  const [close, setClose] = useState(parsed?.close ?? "");
+  const [off, setOff] = useState<string[]>(parsed?.off ?? []);
+  const [irregular, setIrregular] = useState(parsed?.irregular ?? false);
+
+  function emit(next: { open?: string; close?: string; off?: string[]; irregular?: boolean }) {
+    const o = next.open ?? open;
+    const c = next.close ?? close;
+    const d = next.off ?? off;
+    const ir = next.irregular ?? irregular;
+    if (next.open !== undefined) setOpen(o);
+    if (next.close !== undefined) setClose(c);
+    if (next.off !== undefined) setOff(d);
+    if (next.irregular !== undefined) setIrregular(ir);
+    onChange(hoursText(o, c, d, ir));
+  }
+
+  if (free) {
+    return (
+      <div className="space-y-1.5">
+        <input type="text" value={value} onChange={(e) => onChange(e.target.value)} placeholder="例：11:00〜14:00、17:00〜21:00（月曜定休）" maxLength={40} className={fieldCls} />
+        <p className="text-[11.5px] text-[#8a968c]">昼休みがあるときなどは、ここに自由に書けます。</p>
+        <button
+          type="button"
+          onClick={() => {
+            setFree(false);
+            emit({ open: "", close: "", off: [], irregular: false });
+          }}
+          className="min-h-[36px] text-[12.5px] font-bold text-[#2f6b47] underline decoration-[#cfe0d4] underline-offset-4"
+        >
+          ボタンで選びなおす
+        </button>
+      </div>
+    );
+  }
+
+  const chip = (on: boolean) =>
+    cn(
+      "inline-flex h-10 items-center justify-center rounded-full border px-3 text-[13px] font-bold transition",
+      on ? "border-[#2f7d4e] bg-[#e9f5ed] text-[#1f6a42]" : "border-[#dfe6e0] bg-white text-[#56645b]",
+    );
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap gap-2">
+        {HOURS_PRESETS.map(([o, c]) => (
+          <button key={o + c} type="button" aria-pressed={open === o && close === c} onClick={() => emit({ open: o, close: c })} className={chip(open === o && close === c)}>
+            {o}〜{c}
+          </button>
+        ))}
+      </div>
+      <div className="flex items-center gap-2">
+        <input
+          type="time"
+          step={900}
+          value={padHour(open)}
+          onChange={(e) => emit({ open: trimHour(e.target.value) })}
+          aria-label="開く時間"
+          className={cn(fieldCls, "min-w-0 flex-1 px-2 text-center")}
+        />
+        <span className="text-[#8a968c]">〜</span>
+        <input
+          type="time"
+          step={900}
+          value={padHour(close)}
+          onChange={(e) => emit({ close: trimHour(e.target.value) })}
+          aria-label="閉める時間"
+          className={cn(fieldCls, "min-w-0 flex-1 px-2 text-center")}
+        />
+      </div>
+      <div>
+        <p className="mb-1.5 text-[12px] font-bold text-[#56645b]">お休みの日</p>
+        <div className="grid grid-cols-7 gap-1.5">
+          {WEEK_DAYS.map((d) => {
+            const on = !irregular && off.includes(d);
+            return (
+              <button
+                key={d}
+                type="button"
+                aria-pressed={on}
+                onClick={() => emit({ irregular: false, off: on ? off.filter((x) => x !== d) : [...off, d] })}
+                className={cn(chip(on), "px-0")}
+              >
+                {d}
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-1.5 flex gap-1.5">
+          <button type="button" aria-pressed={!irregular && off.length === 0} onClick={() => emit({ irregular: false, off: [] })} className={chip(!irregular && off.length === 0)}>
+            休みなし
+          </button>
+          <button type="button" aria-pressed={irregular} onClick={() => emit({ irregular: !irregular, off: [] })} className={chip(irregular)}>
+            不定休
+          </button>
+        </div>
+      </div>
+      <div className="rounded-[12px] bg-[#f7f9f6] px-3 py-2 text-[13px] text-[#1f2f26]">
+        <span className="text-[11.5px] text-[#8a968c]">公開ページには　</span>
+        {hoursText(open, close, off, irregular) || <span className="text-[#a3ada6]">時間を選ぶと出ます</span>}
+      </div>
+      <button type="button" onClick={() => setFree(true)} className="min-h-[36px] text-[12.5px] font-bold text-[#2f6b47] underline decoration-[#cfe0d4] underline-offset-4">
+        昼休みがあるなど、自分で書く
+      </button>
+    </div>
   );
 }
 

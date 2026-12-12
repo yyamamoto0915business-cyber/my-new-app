@@ -336,7 +336,7 @@ function subscribeMobile(cb: () => void) {
   mq.addEventListener("change", cb);
   return () => mq.removeEventListener("change", cb);
 }
-function useIsMobile(): boolean {
+export function useIsMobile(): boolean {
   return useSyncExternalStore(
     subscribeMobile,
     () => window.matchMedia(MOBILE_QUERY).matches,
@@ -375,6 +375,8 @@ export function KitSheet({
   }
   function submit(e: FormEvent) {
     e.preventDefault();
+    // 画面の外側の form（ポータルでも React ではつながっている）に届かないようにする
+    e.stopPropagation();
     onSubmit();
   }
 
