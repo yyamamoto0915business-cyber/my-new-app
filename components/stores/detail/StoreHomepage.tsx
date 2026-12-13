@@ -322,6 +322,10 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
     return out.slice(0, 4);
   })();
 
+  // 営業時間は長くなりがちなので、区切り（／・改行）ごとに行を分けて全部見せる。長いときスマホは横いっぱい
+  const hoursLines = (store.hoursLabel ?? "").split(/[／\n]+/).map((t) => t.trim()).filter(Boolean);
+  const wideHours = Boolean(store.hoursLabel) && (hoursLines.length > 1 || (store.hoursLabel?.length ?? 0) > 14);
+
   const actionBase =
     "flex h-[54px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[14px] border text-[11px] font-bold leading-none transition active:scale-[0.97] tablet:h-11 tablet:flex-row tablet:gap-1.5 tablet:text-[13px]";
 
@@ -549,26 +553,32 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
             {/* ── ひと目で分かる情報 ───────────── */}
             {facts.length > 0 ? (
               <dl className={cn("mt-4 grid border-t border-[#efe8d6] tablet:mt-5 tablet:pt-1", facts.length >= 3 ? "grid-cols-2 tablet:grid-cols-4" : "grid-cols-2")}>
-                {facts.map((f, i) => (
-                  <div
-                    key={f.label}
-                    className={cn(
-                      "min-w-0 px-1 py-3 tablet:px-4 tablet:py-3.5",
-                      i % 2 === 1 && "border-l border-[#efe8d6] pl-3.5",
-                      i >= 2 && "border-t border-[#efe8d6] tablet:border-t-0",
-                      i >= 1 && "tablet:border-l tablet:border-[#efe8d6] tablet:pl-4",
-                      i === 0 && "tablet:pl-0",
-                    )}
-                  >
-                    <dt className="flex items-center gap-1.5 text-[10.5px] font-bold tracking-[0.08em] text-[#9a8550]">
-                      <span className="flex size-6 items-center justify-center rounded-full bg-[#fbf3dc] text-[#b0913f]">{f.icon}</span>
-                      {f.label}
-                    </dt>
-                    <dd className="mt-1 line-clamp-2 text-[14.5px] tablet:mt-1.5 font-bold leading-snug text-[#163828] tablet:text-[16px]" title={f.value}>
-                      {f.value}
-                    </dd>
-                  </div>
-                ))}
+                {facts.map((f, i) => {
+                  const isHours = i === 0 && Boolean(store.hoursLabel);
+                  // スマホの2列の中の位置（横いっぱいの営業時間は2つ分）
+                  const pos = wideHours && i > 0 ? i + 1 : i;
+                  return (
+                    <div
+                      key={f.label}
+                      className={cn(
+                        "min-w-0 px-1 py-3 tablet:px-4 tablet:py-3.5",
+                        pos % 2 === 1 && "border-l border-[#efe8d6] pl-3.5",
+                        pos >= 2 && "border-t border-[#efe8d6] tablet:border-t-0",
+                        i >= 1 && "tablet:border-l tablet:border-[#efe8d6] tablet:pl-4",
+                        i === 0 && "tablet:pl-0",
+                        isHours && wideHours && "col-span-2 tablet:col-span-1",
+                      )}
+                    >
+                      <dt className="flex items-center gap-1.5 text-[10.5px] font-bold tracking-[0.08em] text-[#9a8550]">
+                        <span className="flex size-6 items-center justify-center rounded-full bg-[#fbf3dc] text-[#b0913f]">{f.icon}</span>
+                        {f.label}
+                      </dt>
+                      <dd className={cn("mt-1 text-[14.5px] tablet:mt-1.5 font-bold leading-snug text-[#163828] tablet:text-[16px]", !isHours && "line-clamp-2")} title={f.value}>
+                        {isHours ? hoursLines.map((line, n) => <span key={n} className="block">{line}</span>) : f.value}
+                      </dd>
+                    </div>
+                );
+                })}
               </dl>
             ) : null}
           </div>
