@@ -48,15 +48,15 @@ export const metadata: Metadata = {
   description: APP_TAGLINE1,
   manifest: "/site.webmanifest",
   icons: {
-    // アプリのアイコン（マスコット）にそろえる。タブの小さいアイコンは、分かるように顔と芽だけを切り抜いたもの
+    // アプリのアイコン（葉と金の丸）にそろえる。タブの小さいアイコンは背景なし
     icon: [
-      { url: "/brand/mascot-favicon.ico", type: "image/x-icon" },
-      { url: "/brand/mascot-favicon-32.png", sizes: "32x32", type: "image/png" },
-      { url: "/brand/mascot-favicon-16.png", sizes: "16x16", type: "image/png" },
-      { url: "/brand/mascot-icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/brand/leaf-favicon.ico", type: "image/x-icon" },
+      { url: "/brand/leaf-favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/brand/leaf-favicon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/brand/leaf-icon-192.png", sizes: "192x192", type: "image/png" },
     ],
-    apple: "/brand/mascot-apple-touch-icon.png",
-    shortcut: "/brand/mascot-favicon.ico",
+    apple: "/brand/leaf-apple-touch-icon.png",
+    shortcut: "/brand/leaf-favicon.ico",
   },
   openGraph: {
     title: `${APP_NAME} - ${APP_SUBTITLE}`,

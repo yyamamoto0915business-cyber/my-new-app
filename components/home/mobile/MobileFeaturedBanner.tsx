@@ -57,7 +57,7 @@ function FeaturedCard({ item, priority }: { item: MachiFeedItem; priority: boole
         ) : (
           // 写真がないときは、淡い緑にロゴを置く
           <span className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#eef6ef] to-[#dcebdf]" aria-hidden>
-            <Image src="/brand/machiglyph_mark.png" alt="" width={56} height={56} unoptimized className="h-14 w-14 object-contain opacity-80" />
+            <Image src="/brand/leaf-mark.png" alt="" width={56} height={56} unoptimized className="h-14 w-14 object-contain opacity-80" />
           </span>
         )}
         <span className="absolute left-2 top-2 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-bold text-[#1f5e3a] shadow-sm">

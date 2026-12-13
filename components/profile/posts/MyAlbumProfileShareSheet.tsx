@@ -7,7 +7,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { Check, Download, Link2, ScanLine, Upload, X } from "lucide-react";
 import jsQR from "jsqr";
 
-const LOGO = "/auth/brand-mark.png";
+const LOGO = "/brand/leaf-mark.png";
 
 const PALETTES = [
   { from: "#1f7a4d", to: "#7ec8d4", qr: "#1b6b45" },

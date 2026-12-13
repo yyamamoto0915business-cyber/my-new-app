@@ -17,7 +17,7 @@ export function AuthPcHeader({ onSignupClick }: Props) {
         aria-label="MachiGlyph ホームへ"
       >
         <Image
-          src="/auth/brand-mark.png"
+          src="/brand/leaf-mark.png"
           alt=""
           width={32}
           height={32}

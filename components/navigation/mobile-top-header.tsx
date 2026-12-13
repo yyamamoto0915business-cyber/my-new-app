@@ -130,7 +130,7 @@ export function MobileTopHeader({ className }: Props) {
               aria-label="MachiGlyph ホームへ"
             >
               <Image
-                src="/brand/machiglyph_mark.png"
+                src="/brand/leaf-mark.png"
                 alt=""
                 width={32}
                 height={32}

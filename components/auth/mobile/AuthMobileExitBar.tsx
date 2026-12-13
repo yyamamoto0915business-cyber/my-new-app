@@ -44,7 +44,7 @@ export function AuthMobileExitBar() {
       </button>
       <Link href="/" className="mx-auto flex items-center gap-1.5 pr-12 text-[15px] tracking-[0.08em] text-[#1d3a2b]" style={{ fontFamily: "var(--font-noto-serif-jp, serif)" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/machiglyph_mark.png" alt="" className="h-6 w-6" />
+        <img src="/brand/leaf-mark.png" alt="" className="h-6 w-6" />
         MachiGlyph
       </Link>
     </div>

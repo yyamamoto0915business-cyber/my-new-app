@@ -66,7 +66,7 @@ export function MobileNewArrivals({ events, stores, volunteers, games, loading, 
                     <Image src={item.imageUrl} alt="" fill sizes="68px" className="object-cover" />
                   ) : (
                     <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#eef6ef] to-[#dcebdf]" aria-hidden>
-                      <Image src="/brand/machiglyph_mark.png" alt="" width={32} height={32} unoptimized className="h-8 w-8 object-contain opacity-80" />
+                      <Image src="/brand/leaf-mark.png" alt="" width={32} height={32} unoptimized className="h-8 w-8 object-contain opacity-80" />
                     </span>
                   )}
                 </span>
