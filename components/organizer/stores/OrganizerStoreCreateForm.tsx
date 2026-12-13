@@ -7,6 +7,7 @@ import { ArrowLeft, Camera, Check, Clock, Infinity as InfinityIcon, Loader2, Map
 import { ORG_SERIF, OrgEyebrow } from "@/components/organizer/mobile/organizer-theme";
 import { organizerPathForKind } from "@/lib/stores/draft-shell";
 import type { StoreKind, StoreRecord } from "@/lib/stores/types";
+import { HoursPicker } from "@/components/organizer/stores/StoreIntroEditForm";
 
 type Props = {
   kind?: StoreKind;
@@ -205,19 +206,28 @@ export function OrganizerStoreCreateForm({ kind = "store" }: Props) {
 
         {/* 広い PC：営業時間とキャッチコピーを横に並べる */}
         <div className="space-y-4 min-[1200px]:grid min-[1200px]:grid-cols-2 min-[1200px]:gap-4 min-[1200px]:space-y-0">
-        <label className="block">
-          <span className={fieldLabel}>
-            営業時間<span className="text-[10px] font-medium text-[#9aa29c]">任意</span>
-          </span>
-          <input
-            type="text"
-            value={hoursLabel}
-            onChange={(e) => setHoursLabel(e.target.value)}
-            placeholder={isKitchen ? "例：11:00〜15:00（出店日による）" : "例：10:00〜18:00（水曜休み）"}
-            maxLength={40}
-            className={fieldInput}
-          />
-        </label>
+        {isKitchen ? (
+          <label className="block">
+            <span className={fieldLabel}>
+              営業時間<span className="text-[10px] font-medium text-[#9aa29c]">任意</span>
+            </span>
+            <input
+              type="text"
+              value={hoursLabel}
+              onChange={(e) => setHoursLabel(e.target.value)}
+              placeholder="例：11:00〜15:00（出店日による）"
+              maxLength={40}
+              className={fieldInput}
+            />
+          </label>
+        ) : (
+          <div>
+            <span className={fieldLabel}>
+              営業時間<span className="text-[10px] font-medium text-[#9aa29c]">任意</span>
+            </span>
+            <HoursPicker value={hoursLabel} onChange={setHoursLabel} fieldCls={fieldInput} />
+          </div>
+        )}
 
         <label className="block">
           <span className={fieldLabel}>

@@ -388,6 +388,19 @@ export function EventFormStepContent({
               min={todayJst}
               className={`${inp} ${errors.date ? err : ""}`}
             />
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {quickEventDates(todayJst).map((q) => (
+                <button
+                  key={q.label}
+                  type="button"
+                  aria-pressed={form.date === q.ymd}
+                  onClick={() => setForm((prev) => ({ ...prev, date: q.ymd }))}
+                  className={quickChipCls(form.date === q.ymd)}
+                >
+                  {q.label}
+                </button>
+              ))}
+            </div>
           </div>
           <div
             className={
@@ -419,6 +432,22 @@ export function EventFormStepContent({
               />
             </div>
           </div>
+        </div>
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {EVENT_TIME_PRESETS.map(([st, en]) => {
+            const on = form.startTime === st && (form.endTime || "") === en;
+            return (
+              <button
+                key={st + en}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setForm((prev) => ({ ...prev, startTime: st, endTime: en }))}
+                className={quickChipCls(on)}
+              >
+                {st}〜{en}
+              </button>
+            );
+          })}
         </div>
         <EventFormError msg={errors.date || errors.startTime || errors.endTime} />
       </>
@@ -898,19 +927,23 @@ export function EventFormStepContent({
           </div>
 
           {/* モバイル: 公開後設定カード */}
-          <div className="mt-4 min-[900px]:hidden pb-2">
-            <div className="mb-0.5 text-[13px] font-[600] text-[#888]">
-              公開後に設定できること
+          <details className="group mt-4 rounded-[14px] border border-[#e8e6e0] bg-white min-[900px]:hidden">
+            <summary className="flex min-h-[52px] cursor-pointer list-none items-center gap-2 px-3.5 py-2.5 [&::-webkit-details-marker]:hidden">
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13px] font-[600] text-[#3f4a44]">公開したあとにできること</span>
+                <span className="block text-[11px] leading-snug text-[#888]">スタッフ募集・参加パス・支払い・ゲーム</span>
+              </span>
+              <span className="shrink-0 text-[12px] font-bold text-[#2f6b47] group-open:hidden">見る ›</span>
+              <span className="hidden shrink-0 text-[12px] font-bold text-[#2f6b47] group-open:inline">閉じる</span>
+            </summary>
+            <div className="px-3 pb-3">
+              <PostPublishFeatures
+                eventId={eventId}
+                onOpenPassSettings={onOpenPassSettings}
+                form={postPublishForm}
+              />
             </div>
-            <p className="mb-2.5 text-[11px] leading-snug text-[#888]">
-              イベント公開後にこれらの機能を追加できます
-            </p>
-            <PostPublishFeatures
-              eventId={eventId}
-              onOpenPassSettings={onOpenPassSettings}
-              form={postPublishForm}
-            />
-          </div>
+          </details>
         </div>
 
         <div className="evf-col hidden min-[900px]:flex min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:flex-col min-[900px]:overflow-y-auto min-[900px]:px-5 min-[900px]:py-4">
@@ -935,4 +968,38 @@ export function EventFormStepContent({
   }
 
   return null;
+}
+
+/** 開催日をすぐ選べる候補（今日・明日・次の土曜・日曜） */
+function quickEventDates(todayYmd: string): { label: string; ymd: string }[] {
+  const [y, m, d] = todayYmd.split("-").map(Number);
+  if (!y || !m || !d) return [];
+  const base = new Date(Date.UTC(y, m - 1, d));
+  const ymd = (dt: Date) => dt.toISOString().slice(0, 10);
+  const add = (n: number) => new Date(base.getTime() + n * 86400000);
+  const md = (dt: Date) => `${dt.getUTCMonth() + 1}/${dt.getUTCDate()}`;
+  const dow = base.getUTCDay();
+  const toSat = (6 - dow + 7) % 7 || 7;
+  const sat = add(dow === 6 ? 0 : toSat);
+  const sun = add(dow === 0 ? 0 : 7 - dow);
+  const out = [
+    { label: "今日", ymd: ymd(base) },
+    { label: "明日", ymd: ymd(add(1)) },
+    { label: `土曜 ${md(sat)}`, ymd: ymd(sat) },
+    { label: `日曜 ${md(sun)}`, ymd: ymd(sun) },
+  ];
+  return out.filter((q, i) => out.findIndex((o) => o.ymd === q.ymd) === i);
+}
+
+const EVENT_TIME_PRESETS: [string, string][] = [
+  ["10:00", "15:00"],
+  ["10:00", "16:00"],
+  ["13:00", "17:00"],
+  ["18:00", "21:00"],
+];
+
+function quickChipCls(on: boolean): string {
+  return `inline-flex min-h-[36px] items-center rounded-full border px-3 text-[12.5px] font-bold transition ${
+    on ? "border-[#173f2c] bg-[#eef4ef] text-[#173f2c]" : "border-[#e0ddd5] bg-white text-[#5c5a54]"
+  }`;
 }

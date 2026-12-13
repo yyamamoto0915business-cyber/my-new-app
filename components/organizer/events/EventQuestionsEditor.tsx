@@ -145,9 +145,9 @@ export function EventQuestionsEditor({ value, onChange, inputClassName }: Props)
                 key={p.label}
                 type="button"
                 onClick={() => add(p)}
-                className="min-h-[34px] rounded-full border border-[#e0ddd5] bg-white px-3 py-1.5 text-[12px] text-[#5c5a54] hover:border-[#173f2c] min-[900px]:min-h-0 min-[900px]:px-2.5 min-[900px]:py-1 min-[900px]:text-[11.5px]"
+                className="min-h-[34px] max-w-full rounded-[16px] border border-[#e0ddd5] bg-white px-3 py-1.5 text-left text-[12px] leading-snug text-[#5c5a54] hover:border-[#173f2c] min-[900px]:min-h-0 min-[900px]:px-2.5 min-[900px]:py-1 min-[900px]:text-[11.5px]"
               >
-                ＋ {p.label.length > 16 ? `${p.label.slice(0, 16)}…` : p.label}
+                ＋ {p.label}
               </button>
             ))}
           </div>

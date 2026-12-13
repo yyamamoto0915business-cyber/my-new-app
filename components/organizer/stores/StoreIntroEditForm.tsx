@@ -689,7 +689,8 @@ function hoursText(open: string, close: string, off: string[], irregular: boolea
 const trimHour = (t: string) => t.replace(/^0(\d):/, "$1:");
 const padHour = (t: string) => (/^\d:/.test(t) ? `0${t}` : t);
 
-function HoursPicker({ value, onChange, fieldCls }: { value: string; onChange: (v: string) => void; fieldCls: string }) {
+/** 営業時間をボタンで選ぶ（お店の作成でも使う） */
+export function HoursPicker({ value, onChange, fieldCls }: { value: string; onChange: (v: string) => void; fieldCls: string }) {
   const parsed = parseHours(value);
   const [free, setFree] = useState(parsed == null);
   const [open, setOpen] = useState(parsed?.open ?? "");
