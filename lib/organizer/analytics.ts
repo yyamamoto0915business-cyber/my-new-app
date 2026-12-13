@@ -15,7 +15,9 @@ export const ANALYTICS_PERIODS: { id: AnalyticsPeriod; label: string }[] = [
   { id: "last_month", label: "先月" },
 ];
 
-export type MetricId = "participants" | "sales" | "views" | "applications";
+export type MetricId = "participants" | "sales" | "views" | "applications" | "coupons" | "follows" | "plays";
+
+export const METRIC_IDS: MetricId[] = ["participants", "sales", "views", "applications", "coupons", "follows", "plays"];
 
 export type DayPoint = { day: string } & Record<MetricId, number>;
 
@@ -26,6 +28,25 @@ export type AnalyticsResult = {
   series: DayPoint[];
   /** 閲覧数を数え始めた日（null：まだ数えていない） */
   viewsSince: string | null;
+};
+
+/** 掲載ごとの1行（ダッシュボードの「掲載ごと」） */
+export type ListingKind = "event" | "store" | "kitchen_car" | "recruitment" | "vendor" | "game";
+export type ListingStat = {
+  kind: ListingKind;
+  id: string;
+  name: string;
+  href: string;
+  /** 大きく出す数字（例：申込 24件） */
+  main: { label: string; value: number; unit: string };
+  /** 前の期間の main（増え方の％に使う） */
+  mainPrev: number;
+  /** 小さく出す補足（例：見られた 640回・12/20 開催） */
+  sub: string[];
+  /** うまくいっていないときの一言 */
+  hint?: string;
+  /** 並べ替えの重み */
+  score: number;
 };
 
 /** 日本時間の今日（YYYY-MM-DD） */
@@ -86,6 +107,9 @@ export type AnalyticsRows = {
   applications: { at: string }[];
   sales: { at: string; yen: number }[];
   views: { day: string; views: number }[];
+  coupons?: { at: string }[];
+  follows?: { at: string }[];
+  plays?: { at: string }[];
 };
 
 /** 行の集まりから、期間の合計・前の期間の合計・日ごとの値を作る */
@@ -99,16 +123,13 @@ export function buildAnalytics(
   const series: DayPoint[] = [];
   const index = new Map<string, DayPoint>();
   for (let d = r.from; d <= r.to; d = addDays(d, 1)) {
-    const p: DayPoint = { day: d, participants: 0, sales: 0, views: 0, applications: 0 };
+    const p = { day: d } as DayPoint;
+    for (const m of METRIC_IDS) p[m] = 0;
     series.push(p);
     index.set(d, p);
   }
-  const kpis: AnalyticsResult["kpis"] = {
-    participants: { value: 0, previous: 0 },
-    sales: { value: 0, previous: 0 },
-    views: { value: 0, previous: 0 },
-    applications: { value: 0, previous: 0 },
-  };
+  const kpis = {} as AnalyticsResult["kpis"];
+  for (const m of METRIC_IDS) kpis[m] = { value: 0, previous: 0 };
   const add = (metric: MetricId, day: string, n: number) => {
     if (day >= r.from && day <= r.to) {
       kpis[metric].value += n;
@@ -122,6 +143,9 @@ export function buildAnalytics(
   for (const a of rows.applications) add("applications", jstDayOf(a.at), 1);
   for (const s of rows.sales) add("sales", jstDayOf(s.at), Math.max(0, Math.round(s.yen)));
   for (const v of rows.views) add("views", v.day, Math.max(0, v.views));
+  for (const c of rows.coupons ?? []) add("coupons", jstDayOf(c.at), 1);
+  for (const f of rows.follows ?? []) add("follows", jstDayOf(f.at), 1);
+  for (const g of rows.plays ?? []) add("plays", jstDayOf(g.at), 1);
 
   return {
     period: { id: period, from: r.from, to: r.to },
@@ -136,4 +160,21 @@ export function buildAnalytics(
 export function changePercent(value: number, previous: number): number | null {
   if (previous <= 0) return null;
   return Math.round(((value - previous) / previous) * 100);
+}
+
+/** いちばん上に大きく出す3つ（持っている掲載で決める） */
+export function focusMetrics(has: { events: boolean; stores: boolean; recruitments: boolean; games: boolean }): MetricId[] {
+  if (has.events) return ["applications", "sales", "views"];
+  if (has.stores) return ["views", "coupons", "follows"];
+  if (has.games) return ["plays", "views", "follows"];
+  if (has.recruitments) return ["applications", "views", "follows"];
+  return ["views", "applications", "follows"];
+}
+
+/** 期間の中か・前の期間の中か（日本時間の日付で） */
+export function whichPeriod(period: AnalyticsPeriod, today: string, day: string): "now" | "prev" | null {
+  const r = periodRange(period, today);
+  if (day >= r.from && day <= r.to) return "now";
+  if (day >= r.prevFrom && day <= r.prevTo) return "prev";
+  return null;
 }
