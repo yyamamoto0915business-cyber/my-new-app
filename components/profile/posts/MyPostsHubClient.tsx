@@ -303,7 +303,7 @@ export function MyPostsHubClient({
               avatarUrl: "https://picsum.photos/seed/mg-yama/96/96",
               bio: "まちの魅力を、未来のしるしに。",
               region: null,
-              handle: "machi_glyph",
+              handle: "machinoha",
               isPro: false,
               counts: {
                 posts: sourceItems.filter((p) => p.status !== "draft").length,

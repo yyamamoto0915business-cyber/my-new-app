@@ -54,7 +54,6 @@ export function MyAlbumProfileHeader({
 }) {
   const [shareOpen, setShareOpen] = useState(false);
   const name = profile?.displayName ?? (isOwn ? "あなた" : "ユーザー");
-  const handle = profile?.handle?.replace(/^@/, "") || "machi_glyph";
   const sharePath = shareUserId ? `/users/${shareUserId}/album` : "/profile";
 
   const avatarFace = profile?.avatarUrl ? (
@@ -227,7 +226,6 @@ export function MyAlbumProfileHeader({
         open={shareOpen}
         onClose={() => setShareOpen(false)}
         path={sharePath}
-        handle={handle}
         displayName={name}
       />
     </header>

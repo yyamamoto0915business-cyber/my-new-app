@@ -49,13 +49,11 @@ export function MyAlbumProfileShareSheet({
   open,
   onClose,
   path,
-  handle,
   displayName,
 }: {
   open: boolean;
   onClose: () => void;
   path: string;
-  handle: string;
   displayName: string;
 }) {
   const router = useRouter();
@@ -203,7 +201,6 @@ export function MyAlbumProfileShareSheet({
   if (!mounted || !open) return null;
 
   const theme = PALETTES[palette % PALETTES.length];
-  const label = `@${handle.replace(/^@/, "").toUpperCase()}`;
 
   return createPortal(
     <div
@@ -264,7 +261,7 @@ export function MyAlbumProfileShareSheet({
                 </span>
               </div>
               <p className="mg-album-qr__handle" style={{ color: theme.qr }}>
-                {label}
+                {displayName}
               </p>
             </div>
           </div>
@@ -282,7 +279,7 @@ export function MyAlbumProfileShareSheet({
               type="button"
               className="mg-album-qr__act"
               onClick={() => {
-                if (qrRef.current) downloadQr(qrRef.current, `machiglyph-${handle}-qr.png`);
+                if (qrRef.current) downloadQr(qrRef.current, "machinoha-profile-qr.png");
               }}
             >
               <Download className="h-5 w-5" aria-hidden />

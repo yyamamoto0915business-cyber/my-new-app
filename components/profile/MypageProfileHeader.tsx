@@ -48,7 +48,6 @@ export function MypageProfileHeader({
   avatarUrl,
   bio,
   region,
-  handle,
   userId,
   counts,
   other,
@@ -217,7 +216,6 @@ export function MypageProfileHeader({
         open={shareOpen}
         onClose={() => setShareOpen(false)}
         path={`/users/${userId}/album`}
-        handle={handle?.replace(/^@/, "") || "machi_glyph"}
         displayName={displayName}
       />
     </section>
