@@ -111,13 +111,13 @@ function FieldRow({
         )}
       </div>
       {field.id === "message" && field.enabled && onPlaceholderChange ? (
-        <input
-          type="text"
+        <textarea
+          rows={2}
           value={field.placeholder ?? ""}
-          onChange={(e) => onPlaceholderChange(e.target.value)}
+          onChange={(e) => onPlaceholderChange(e.target.value.replace(/\n/g, ""))}
           placeholder="応募する人への案内（例：お店の紹介をひとこと）"
           aria-label={`${field.label}の案内文`}
-          className="mt-1.5 w-full rounded-[10px] border border-[#e6e2d6] bg-[#fbfaf6] px-3 py-2 text-[16px] outline-none focus:border-[#173f2c] focus:bg-white min-[900px]:text-[13px]"
+          className="mt-1.5 block w-full resize-none rounded-[10px] border border-[#e6e2d6] bg-[#fbfaf6] px-3 py-2 text-[16px] leading-snug outline-none [field-sizing:content] focus:border-[#173f2c] focus:bg-white min-[900px]:text-[13px]"
         />
       ) : null}
     </div>

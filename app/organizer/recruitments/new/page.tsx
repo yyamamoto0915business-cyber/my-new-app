@@ -7,6 +7,7 @@ import Link from "next/link";
 import { Store, Users } from "lucide-react";
 import { OrganizerRegistrationGate } from "@/components/organizer/OrganizerRegistrationGate";
 import { EventFormPickerInput } from "@/components/organizer/events/event-form-ui";
+import { quickEventDates } from "@/lib/quick-dates";
 import { DraftSaveHint } from "@/components/organizer/events/DraftSaveButtonWithHint";
 import { EventImageInput } from "@/components/organizer/events/EventImageInput";
 import { EventGalleryImagesInput } from "@/components/organizer/events/EventGalleryImagesInput";
@@ -79,7 +80,7 @@ type FormData = {
   applyDeadline: string;
 };
 
-type OrgEvent = { id: string; title: string; date: string | null };
+type OrgEvent = { id: string; title: string; date: string | null; start_time?: string | null; end_time?: string | null };
 
 const initial: FormData = {
   kind: "staff",
@@ -622,7 +623,7 @@ function NewRecruitmentPageContent() {
       if (!org?.id) return;
       const { data: evts } = await supabase
         .from("events")
-        .select("id,title,date")
+        .select("id,title,date,start_time,end_time")
         .eq("organizer_id", org.id)
         .order("date", { ascending: false })
         .limit(30);
@@ -1190,6 +1191,15 @@ function NewRecruitmentPageContent() {
             />
           </div>
         </div>
+        <RecruitQuickDates
+          startAt={form.start_at}
+          endAt={form.end_at}
+          event={events.find((ev) => ev.id === form.eventId) ?? null}
+          onChange={(startAt, endAt) => {
+            update("start_at", startAt);
+            update("end_at", endAt);
+          }}
+        />
       </FieldWrap>
       {form.kind === "vendor" ? (
         <div className="@min-[600px]/form:grid @min-[600px]/form:grid-cols-2 @min-[600px]/form:gap-4">
@@ -1273,6 +1283,7 @@ function NewRecruitmentPageContent() {
               onChange={(e) => update("applyDeadline", e.target.value)}
               className={`${inpSm} max-w-full`}
             />
+            <RecruitQuickDeadline startAt={form.start_at} value={form.applyDeadline} onChange={(v) => update("applyDeadline", v)} />
             <Fh text="過ぎると、応募のボタンが押せなくなります" />
           </FieldWrap>
         </div>
@@ -1935,5 +1946,111 @@ function NewRecruitmentPageEntry() {
     <OrganizerRegistrationGate>
       <NewRecruitmentPageContent />
     </OrganizerRegistrationGate>
+  );
+}
+
+/* ── 日時をボタンで選ぶ（募集の開始・終了・しめきり） ── */
+
+const RECRUIT_TIME_PRESETS: [string, string][] = [
+  ["9:00", "17:00"],
+  ["10:00", "16:00"],
+  ["13:00", "18:00"],
+  ["17:00", "21:00"],
+];
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+/** 「9:00」「09:00:00」→「09:00」 */
+const hhmm = (t: string) => {
+  const m = t.match(/^(\d{1,2}):(\d{2})/);
+  return m ? `${pad2(Number(m[1]))}:${m[2]}` : "";
+};
+const jstToday = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+const shortMd = (ymd: string) => {
+  const [, m, d] = ymd.split("-").map(Number);
+  return `${m}/${d}`;
+};
+
+function quickChip(on: boolean) {
+  return `inline-flex min-h-[36px] items-center rounded-full border px-3 text-[12.5px] font-bold transition ${
+    on ? "border-[#173f2c] bg-[#eef4ef] text-[#173f2c]" : "border-[#e0ddd5] bg-white text-[#5c5a54]"
+  }`;
+}
+
+function RecruitQuickDates({
+  startAt,
+  endAt,
+  event,
+  onChange,
+}: {
+  startAt: string;
+  endAt: string;
+  event: OrgEvent | null;
+  onChange: (startAt: string, endAt: string) => void;
+}) {
+  const day = startAt.slice(0, 10);
+  const st = startAt.slice(11, 16);
+  const en = endAt.slice(11, 16);
+  const setDay = (ymd: string) => onChange(`${ymd}T${st || "10:00"}`, `${ymd}T${en || "16:00"}`);
+  const setTime = (a: string, b: string) => onChange(`${day}T${hhmm(a)}`, `${day}T${hhmm(b)}`);
+  const evStart = event?.start_time ? hhmm(event.start_time) : "";
+  const evEnd = event?.end_time ? hhmm(event.end_time) : "";
+
+  return (
+    <div className="mt-2 space-y-1.5">
+      {event?.date ? (
+        <button
+          type="button"
+          onClick={() => onChange(`${event.date}T${evStart || "10:00"}`, evEnd ? `${event.date}T${evEnd}` : endAt && endAt.slice(0, 10) === event.date ? endAt : "")}
+          className="flex min-h-[40px] w-full items-center justify-center gap-1 rounded-[12px] border border-[#cfe0d4] bg-[#f3f8f4] px-3 text-[12.5px] font-bold text-[#1f5e3a]"
+        >
+          イベントの日にそろえる（{shortMd(event.date)}{evStart ? ` ${evStart.replace(/^0/, "")}` : ""}
+          {evEnd ? `〜${evEnd.replace(/^0/, "")}` : ""}）
+        </button>
+      ) : null}
+      <div className="flex flex-wrap gap-1.5">
+        {quickEventDates(jstToday()).map((q) => (
+          <button key={q.label} type="button" aria-pressed={day === q.ymd} onClick={() => setDay(q.ymd)} className={quickChip(day === q.ymd)}>
+            {q.label}
+          </button>
+        ))}
+      </div>
+      {day ? (
+        <div className="flex flex-wrap gap-1.5">
+          {RECRUIT_TIME_PRESETS.map(([a, b]) => {
+            const on = st === hhmm(a) && en === hhmm(b) && endAt.slice(0, 10) === day;
+            return (
+              <button key={a + b} type="button" aria-pressed={on} onClick={() => setTime(a, b)} className={quickChip(on)}>
+                {a}〜{b}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function RecruitQuickDeadline({ startAt, value, onChange }: { startAt: string; value: string; onChange: (v: string) => void }) {
+  const day = startAt.slice(0, 10);
+  if (!day) return null;
+  const [y, m, d] = day.split("-").map(Number);
+  const before = (n: number) => {
+    const dt = new Date(Date.UTC(y!, m! - 1, d! - n));
+    return `${dt.toISOString().slice(0, 10)}T23:59`;
+  };
+  const opts = [
+    { label: "1週間前まで", v: before(7) },
+    { label: "3日前まで", v: before(3) },
+    { label: "前日まで", v: before(1) },
+  ].filter((o) => o.v.slice(0, 10) >= jstToday());
+  if (opts.length === 0) return null;
+  return (
+    <div className="mt-2 flex flex-wrap gap-1.5">
+      {opts.map((o) => (
+        <button key={o.label} type="button" aria-pressed={value === o.v} onClick={() => onChange(o.v)} className={quickChip(value === o.v)}>
+          {o.label}
+        </button>
+      ))}
+    </div>
   );
 }
