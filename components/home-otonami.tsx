@@ -41,6 +41,7 @@ import {
 import { MobileUpcomingEvents } from "@/components/home/mobile/MobileUpcomingEvents";
 import { MobileNewArrivals } from "@/components/home/mobile/MobileNewArrivals";
 import { MobileCouponStores } from "@/components/home/mobile/MobileCouponStores";
+import { PcCouponStores } from "@/components/home/pc/PcCouponStores";
 import type { FeaturedCoupon } from "@/lib/stores/coupon-shared";
 import { MobilePastEventsSection } from "@/components/home/mobile/MobilePastEventsSection";
 import { TownInfoKindFeed } from "@/components/home/TownInfoKindFeed";
@@ -355,6 +356,7 @@ export function HomeOtonami() {
                     includeEnded={showEnded}
                   />
                 ) : null}
+                {activeChip === "all" && !hasActiveFilter ? <PcCouponStores coupons={featuredCoupons} /> : null}
                 {activeChip === "all" && !hasActiveFilter && (
                   <PcTownKindColumns
                     events={allEvents}
