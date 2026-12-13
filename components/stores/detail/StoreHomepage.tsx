@@ -323,7 +323,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
   })();
 
   const actionBase =
-    "flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[14px] border text-[13px] font-bold transition active:scale-[0.97]";
+    "flex h-[54px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[14px] border text-[11px] font-bold leading-none transition active:scale-[0.97] tablet:h-11 tablet:flex-row tablet:gap-1.5 tablet:text-[13px]";
 
   const infoRows = (
     <dl className="divide-y divide-[#eef1ec] text-[14px]">
@@ -490,7 +490,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                   ) : null}
                 </div>
               ) : null}
-              <div ref={actionsRef} className="flex gap-2">
+              <div ref={actionsRef} className="flex gap-1.5 tablet:gap-2">
                 {mapsUrl ? (
                   <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className={cn(actionBase, "border-[#d9bc6e] bg-gradient-to-b from-[#245a3e] to-[#173f2c] text-[#f6ebc8] shadow-[0_3px_10px_rgba(14,42,29,0.18)]")}>
                     <Navigation className="size-4" aria-hidden />
@@ -510,7 +510,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                   </a>
                 ) : null}
                 {/* ♡・共有・チャットは、ひとつにまとめた小さな帯（文字のボタンとの大きさのバランスをとる） */}
-                <div className="flex h-11 shrink-0 items-stretch overflow-hidden rounded-[14px] border border-[#dbe5dd] bg-white">
+                <div className="flex min-h-11 shrink-0 items-stretch overflow-hidden rounded-[14px] border border-[#dbe5dd] bg-white">
                   {!preview && store.organizerId ? (
                     <StoreInquiryButton
                       organizerId={store.organizerId}
@@ -518,7 +518,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                       isKitchen={store.kind === "kitchen_car"}
                       iconOnly
                       label={store.kind === "kitchen_car" ? "キッチンカーに問い合わせる" : "お店に問い合わせる"}
-                      className="flex w-10 items-center justify-center text-[#173f2c] transition active:bg-[#f3f9f5]"
+                      className="flex w-9 tablet:w-10 items-center justify-center text-[#173f2c] transition active:bg-[#f3f9f5]"
                     />
                   ) : null}
                   <button
@@ -526,7 +526,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                     onClick={toggleFav}
                     aria-pressed={fav}
                     aria-label={fav ? "お気に入り解除" : "お気に入りに追加"}
-                    className={cn("flex w-10 items-center justify-center transition active:bg-[#f3f9f5]", store.organizerId && !preview && "border-l border-[#e8eee9]", fav ? "text-[#d0567a]" : "text-[#173f2c]")}
+                    className={cn("flex w-9 tablet:w-10 items-center justify-center transition active:bg-[#f3f9f5]", store.organizerId && !preview && "border-l border-[#e8eee9]", fav ? "text-[#d0567a]" : "text-[#173f2c]")}
                   >
                     <Heart className="size-[18px]" fill={fav ? "currentColor" : "none"} aria-hidden />
                   </button>
@@ -534,7 +534,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                     type="button"
                     onClick={() => void share()}
                     aria-label="このページを共有"
-                    className="flex w-10 items-center justify-center border-l border-[#e8eee9] text-[#173f2c] transition active:bg-[#f3f9f5]"
+                    className="flex w-9 tablet:w-10 items-center justify-center border-l border-[#e8eee9] text-[#173f2c] transition active:bg-[#f3f9f5]"
                   >
                     {copied ? <Check className="size-[18px] text-[#2f9a5a]" aria-hidden /> : <Share2 className="size-[18px]" aria-hidden />}
                   </button>
