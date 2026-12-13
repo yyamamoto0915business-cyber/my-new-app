@@ -106,6 +106,19 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* 日本語フォントはビルドで取らず、開いたときに読む（上のコメント） */}
         <link rel="stylesheet" href={JP_FONTS_HREF} />
+        {/* 検索結果に出るサイト名（旧名 MachiGlyph でも同じサイトとわかるように alternateName に残す） */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: "まちのは",
+              alternateName: ["まちのは - まちの掲示板", "MachiGlyph"],
+              url: "https://www.machiglyph.jp/",
+            }),
+          }}
+        />
         {/* iOS アプリの中では html に mg-app を付ける（長押しでリンクの中身やSafariで開くメニューを出さないため） */}
         <script
           dangerouslySetInnerHTML={{
