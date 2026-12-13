@@ -75,6 +75,10 @@ export const ITEM_BUILDER_CSS = `
 .mb-sheet__icon svg { width: 1.25rem; height: 1.25rem; }
 .mb-sheet__body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0.9rem 0.9rem 1.5rem; }
 .mb-sheet__body .org-mission__editor, .mb-sheet__body .org-quiz__editor { margin: 0; padding: 0; border: 0; background: none; }
+/* 中の欄が横に広がって、画面の外にはみ出さないように */
+.mb-sheet__body { overflow-x: hidden; }
+.mb-sheet__body .org-store-intro__grid { grid-template-columns: minmax(0, 1fr); }
+.mb-sheet__body .org-store-intro__field { min-width: 0; }
 .mb-sheet__body .org-mission__editor h3, .mb-sheet__body .org-mission__editor-done, .mb-sheet__body .org-quiz__editor-done { display: none; }
 .mb-sheet__foot { display: flex; align-items: center; gap: 0.25rem; padding: 0.55rem 0.7rem calc(env(safe-area-inset-bottom, 0px) + 0.55rem); border-top: 1px solid #e4ece6; background: #fff; }
 .mb-sheet__tool { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; width: 3.1rem; height: 2.9rem; border: 0; border-radius: 0.7rem; background: none; color: #3c4a40; font-size: 0.62rem; font-weight: 700; cursor: pointer; }
@@ -286,6 +290,8 @@ export function ItemEditSheet({
   if (typeof document === "undefined") return null;
   return createPortal(
     <div className="mb-sheet" role="dialog" aria-modal="true" aria-label={`${label}を編集`}>
+      {/* 一覧の部品を使わない画面（スタンプラリーなど）からも開けるよう、見た目はここでも読みこむ */}
+      <style>{ITEM_BUILDER_CSS}</style>
       <div className="mb-sheet__head">
         <button type="button" className="mb-sheet__icon" aria-label="閉じる" onClick={onClose}>
           <X aria-hidden />

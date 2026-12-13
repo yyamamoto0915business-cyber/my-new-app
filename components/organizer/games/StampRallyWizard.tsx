@@ -146,6 +146,7 @@ import {
   type StampRallyTemplateGroup,
 } from "@/lib/organizer/stamp-rally-templates";
 import { cn } from "@/lib/utils";
+import { ItemEditSheet, useWideBuilder } from "@/components/organizer/games/ItemBuilder";
 
 const DRAFT_KEY = "mg-stamp-rally-draft-v1";
 const STEPS = ["テンプレート", "基本設定", "スポット設定", "画面・演出設定", "達成条件・特典", "参加パス", "確認・公開"] as const;
@@ -483,6 +484,299 @@ export function StampRallyWizard() {
 
   const periodLabel = formatPeriod(startDate, startTime, endDate, endTime);
   const selectedSpot = spots[selectedIndex] ?? null;
+
+  /** PC（900px 以上）は詳細を一覧の中に開き、スマホは全画面で開く。 */
+  const wideSpots = useWideBuilder();
+  /** 開いているスポットの詳細（4つのタブと中身）。PC は一覧の中、スマホは全画面に出す。 */
+  const spotDetailNode = selectedSpot ? (
+          <>
+        <div className={styles.spotTabs} role="tablist" aria-label="スポットの設定">
+          {SPOT_TABS.map((tab) => {
+            const todo = spotTabTodo(selectedSpot, tab.id);
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={spotTab === tab.id}
+                className={cn(styles.spotTab, spotTab === tab.id && styles["is-on"])}
+                onClick={() => setSpotTab(tab.id)}
+              >
+                {tab.label}
+                {todo ? <span className={styles.spotTabDot} aria-label="未設定あり" /> : null}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="org-store-intro__grid">
+          {spotTab === "basic" ? (
+            <>
+              <div className="org-store-intro__field org-store-intro__field--full">
+                <span>種類</span>
+                <div className={styles.quickIcons} role="radiogroup" aria-label="スポットの種類">
+                  {QUICK_SPOT_ICONS.map((icon) => (
+                    <button
+                      key={icon}
+                      type="button"
+                      role="radio"
+                      aria-checked={selectedSpot.icon === icon}
+                      className={cn(styles.quickIcon, selectedSpot.icon === icon && styles["is-on"])}
+                      onClick={() => updateSpot(selectedSpot.key, { icon })}
+                    >
+                      <img src={spotMarkerUrl({ icon })} alt="" />
+                      <small>{QUICK_SPOT_ICON_LABEL[icon]}</small>
+                    </button>
+                  ))}
+                  <button type="button" className={styles.quickIcon} onClick={() => setSpotTab("look")}>
+                    <span className={styles.quickMore}>…</span>
+                    <small>ほかの種類</small>
+                  </button>
+                </div>
+              </div>
+              <label className="org-store-intro__field">
+                <span>種別</span>
+                <select
+                  value={selectedSpot.kind}
+                  onChange={(e) =>
+                    updateSpot(selectedSpot.key, { kind: e.target.value as OrganizerGameSpotKind })
+                  }
+                >
+                  {Object.entries(ORGANIZER_GAME_SPOT_KIND_LABEL).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="org-store-intro__field org-store-intro__field--full">
+                <span>説明</span>
+                <textarea
+                  value={selectedSpot.description}
+                  maxLength={200}
+                  rows={3}
+                  onChange={(e) => updateSpot(selectedSpot.key, { description: e.target.value })}
+                />
+              </label>
+              <label className="org-store-intro__field org-store-intro__field--full">
+                <span>ヒント</span>
+                <input
+                  value={selectedSpot.hint}
+                  maxLength={120}
+                  onChange={(e) => updateSpot(selectedSpot.key, { hint: e.target.value })}
+                />
+              </label>
+              <div className={styles.switches}>
+                <button
+                  type="button"
+                  className={styles.switch}
+                  aria-pressed={selectedSpot.required}
+                  onClick={() => updateSpot(selectedSpot.key, { required: !selectedSpot.required })}
+                >
+                  必須スポット
+                  <em>{selectedSpot.required ? "必須" : "任意"}</em>
+                </button>
+                <button
+                  type="button"
+                  className={styles.switch}
+                  aria-pressed={selectedSpot.published}
+                  onClick={() => updateSpot(selectedSpot.key, { published: !selectedSpot.published })}
+                >
+                  公開
+                  <em>{selectedSpot.published ? "公開" : "非公開"}</em>
+                </button>
+              </div>
+            </>
+          ) : null}
+
+          {spotTab === "look" ? (
+            <>
+              <p className={cn(styles.note, styles.spotSectionNote)}>
+                参加者の地図での見え方です。場所は上の地図で置きます。
+              </p>
+              {mapUnavailable ? (
+                <SpotPinField
+                  lat={selectedSpot.lat}
+                  lng={selectedSpot.lng}
+                  onChange={(place) =>
+                    updateSpot(selectedSpot.key, {
+                      lat: place?.lat ?? null,
+                      lng: place?.lng ?? null,
+                    })
+                  }
+                />
+              ) : null}
+              <div className={cn("org-store-intro__field org-store-intro__field--full", styles.mapLook)}>
+                <div className={styles.mapStyles} role="radiogroup" aria-label="地図での見せ方">
+                  {GAME_SPOT_MAP_STYLES.map((mapStyle) => {
+                    const preview =
+                      mapStyle === "marker"
+                        ? spotMarkerUrl(selectedSpot)
+                        : mapStyle === "art"
+                          ? spotIconUrl(selectedSpot)
+                          : selectedSpot.mapImageUrl || selectedSpot.imageUrl || "";
+                    return (
+                      <button
+                        key={mapStyle}
+                        type="button"
+                        role="radio"
+                        aria-checked={selectedSpot.mapStyle === mapStyle}
+                        className={cn(styles.mapStyle, selectedSpot.mapStyle === mapStyle && styles["is-on"])}
+                        onClick={() => updateSpot(selectedSpot.key, { mapStyle })}
+                      >
+                        <span className={cn(styles.mapStyleArt, mapStyle === "photo" && styles.mapStylePhoto)}>
+                          {preview ? <img src={preview} alt="" /> : <ImageIcon className="h-5 w-5" aria-hidden />}
+                        </span>
+                        {GAME_SPOT_MAP_STYLE_LABEL[mapStyle]}
+                      </button>
+                    );
+                  })}
+                </div>
+                {selectedSpot.mapStyle === "photo" ? (
+                  <div className="mt-2">
+                    <GameImageField
+                      label="地図に出す画像（空ならスポットの写真）"
+                      url={selectedSpot.mapImageUrl ?? ""}
+                      gameId={savedGameId}
+                      onChange={(mapImageUrl) => updateSpot(selectedSpot.key, { mapImageUrl })}
+                    />
+                    {!selectedSpot.mapImageUrl && !selectedSpot.imageUrl ? (
+                      <small>画像がないあいだは、マーカーで表示します。</small>
+                    ) : null}
+                  </div>
+                ) : null}
+                <span className={styles.mapLookSub}>種類（マーカーの形・絞り込み・建物イラスト）</span>
+                <div className={styles.iconGroups}>
+                  {GAME_SPOT_CATEGORIES.map((category) => {
+                    const icons = GAME_SPOT_ICON_IDS.filter((id) => GAME_SPOT_ICONS[id].category === category);
+                    if (icons.length === 0) return null;
+                    return (
+                      <div key={category} className={styles.iconGroup}>
+                        <p>{GAME_SPOT_CATEGORY_LABEL[category]}</p>
+                        <div className={styles.iconGrid}>
+                          {icons.map((icon) => (
+                            <button
+                              key={icon}
+                              type="button"
+                              aria-pressed={selectedSpot.icon === icon}
+                              className={cn(styles.iconPick, selectedSpot.icon === icon && styles["is-on"])}
+                              onClick={() => updateSpot(selectedSpot.key, { icon })}
+                              title={GAME_SPOT_ICONS[icon].label}
+                            >
+                              <img src={`/play/spots/${icon}.webp`} alt="" />
+                              <small>{GAME_SPOT_ICONS[icon].label}</small>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
+          ) : null}
+
+          {spotTab === "media" ? (
+            <>
+              <GameImageField
+                label="スポットの写真"
+                url={selectedSpot.imageUrl ?? ""}
+                gameId={savedGameId}
+                onChange={(imageUrl) => updateSpot(selectedSpot.key, { imageUrl })}
+              />
+              <GameVideoField
+                label="スポットの動画"
+                url={selectedSpot.videoUrl ?? ""}
+                gameId={savedGameId}
+                onChange={(videoUrl) => updateSpot(selectedSpot.key, { videoUrl })}
+              />
+              <GameImageField
+                label="このスポットのスタンプ画像"
+                url={selectedSpot.stampImageUrl ?? ""}
+                gameId={savedGameId}
+                onChange={(stampImageUrl) => updateSpot(selectedSpot.key, { stampImageUrl })}
+              />
+              <p className={cn(styles.note, styles.spotSectionNote)}>
+                空のときは、画面・演出設定のスタンプ画像（全スポット共通）を使います。
+              </p>
+            </>
+          ) : null}
+
+          {spotTab === "checkin" ? (
+            <>
+              <label className="org-store-intro__field">
+                <span>チェックイン</span>
+                <select
+                  value={selectedSpot.checkin}
+                  onChange={(e) =>
+                    updateSpot(selectedSpot.key, {
+                      checkin: e.target.value as DraftSpot["checkin"],
+                    })
+                  }
+                >
+                  {GAME_CHECKIN_METHODS.map((method) => (
+                    <option key={method} value={method}>
+                      {GAME_CHECKIN_LABEL[method]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {selectedSpot.checkin === "gps" ? (
+                <label className="org-store-intro__field">
+                  <span>判定半径（m）</span>
+                  <select
+                    value={
+                      (GAME_CHECKIN_RADIUS_PRESETS as readonly number[]).includes(selectedSpot.radiusM)
+                        ? String(selectedSpot.radiusM)
+                        : "custom"
+                    }
+                    onChange={(e) => {
+                      if (e.target.value === "custom") {
+                        updateSpot(selectedSpot.key, { radiusM: 40 });
+                        return;
+                      }
+                      updateSpot(selectedSpot.key, { radiusM: Number(e.target.value) });
+                    }}
+                  >
+                    {GAME_CHECKIN_RADIUS_PRESETS.map((radius) => (
+                      <option key={radius} value={radius}>
+                        {radius}m
+                      </option>
+                    ))}
+                    <option value="custom">任意</option>
+                  </select>
+                  <small>この半径の中にいるときだけ押せます。ピンがないときは、QRを読むだけで押せます。</small>
+                </label>
+              ) : null}
+              {selectedSpot.checkin === "gps" &&
+              !(GAME_CHECKIN_RADIUS_PRESETS as readonly number[]).includes(selectedSpot.radiusM) ? (
+                <label className="org-store-intro__field">
+                  <span>任意の半径</span>
+                  <input
+                    type="number"
+                    min={5}
+                    max={500}
+                    value={selectedSpot.radiusM}
+                    onChange={(e) => updateSpot(selectedSpot.key, { radiusM: Number(e.target.value) })}
+                  />
+                </label>
+              ) : null}
+              {selectedSpot.checkin === "keyword" ? (
+                <label className="org-store-intro__field org-store-intro__field--full">
+                  <span>正解キーワード</span>
+                  <input
+                    value={selectedSpot.keyword}
+                    maxLength={40}
+                    onChange={(e) => updateSpot(selectedSpot.key, { keyword: e.target.value })}
+                  />
+                  <small>この言葉を入れるとスタンプが押されます。空欄のときは、QRを読むだけで押せます。</small>
+                </label>
+              ) : null}
+            </>
+          ) : null}
+        </div>
+          </>
+  ) : null;
   const checks = useMemo(
     () => experienceChecklist({ name, spots, experience }),
     [name, spots, experience]
@@ -549,6 +843,8 @@ export function StampRallyWizard() {
 
   /** プレビューのマップ・リストから、スポットの編集へ移る。 */
   const previewSpotEdit = {
+    // スポットの手順では、選んでいるスポットに右のスマホの地図を寄せる。
+    focusId: step === 3 ? (selectedSpot?.key ?? null) : null,
     onAdd:
       spots.length < MAX_ORGANIZER_GAME_SPOTS
         ? () => {
@@ -906,6 +1202,20 @@ export function StampRallyWizard() {
     setNotice(`${template.name}を入れました。名前・スポット・画面の文章が入りました。あとから全部変えられます。`);
   }
 
+  function duplicateSpot(index: number) {
+    const source = spots[index];
+    if (!source || spots.length >= MAX_ORGANIZER_GAME_SPOTS) return;
+    // 保存済みのスポットの番号（id）は写さない（新しいスポットとして保存する）。
+    const copy: DraftSpot = { ...source, key: crypto.randomUUID(), id: undefined };
+    setSpots((current) => {
+      const next = [...current];
+      next.splice(index + 1, 0, copy);
+      return next;
+    });
+    setSelectedIndex(index + 1);
+    setNotice(null);
+  }
+
   function removeSpot(index: number) {
     setSpots((current) => current.filter((_, itemIndex) => itemIndex !== index));
     setSelectedIndex((current) => Math.max(0, Math.min(current, spots.length - 2)));
@@ -1007,6 +1317,63 @@ export function StampRallyWizard() {
 
   const otherTypes = ORGANIZER_GAME_TYPES.filter((type) => type.available && type.id !== "stamp");
 
+  /** 戻る・お試し・下書き保存と、次へ（保存して次へ・公開する）。PC は上の帯、スマホは下の帯に出す。 */
+  const footerActions = (
+    <>
+      <div className={styles.footerQuiet}>
+        {stepPosition(step) > 0 ? (
+          <button
+            type="button"
+            className={styles.textAction}
+            disabled={saving}
+            onClick={() => {
+              setStep((current) => prevStep(current));
+              setNotice(null);
+            }}
+          >
+            戻る
+          </button>
+        ) : null}
+        {/* スマホは右下の「プレビュー」と同じ働きなので出さない（ほかのゲームの作成とそろえる） */}
+        <button
+          type="button"
+          className={`${styles.textAction} max-[899px]:!hidden`}
+          disabled={saving}
+          onClick={() => setTesting(true)}
+        >
+          お試しで見る
+        </button>
+        <button type="button" className={styles.textAction} disabled={saving} onClick={() => void saveDraft("stay")}>
+          {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null}
+          下書き保存
+        </button>
+      </div>
+      <button
+        type="button"
+        className={styles.primary}
+        disabled={saving}
+        onClick={() => {
+          if (step === 1) {
+            setStep(nextStep(step));
+            setNotice(null);
+            return;
+          }
+          void saveDraft(step === 7 ? "publish" : "next");
+        }}
+      >
+        {step === 1
+          ? templateId && templateId !== "blank"
+            ? "このテンプレートで始める"
+            : "次へ"
+          : step === 7
+            ? published
+              ? "変更を保存"
+              : "公開する"
+            : "保存して次へ"}
+      </button>
+    </>
+  );
+
   return (
     <div className={cn("org-game-create", styles.wizard)}>
       <div className={styles.layout}>
@@ -1031,7 +1398,7 @@ export function StampRallyWizard() {
             <p className={styles.note}>{selectedMeta.label}は準備中です。いまはスタンプラリーとして作成します。</p>
           ) : null}
 
-          <nav className={styles.stepper} aria-label="作成ステップ">
+          <nav className={cn(styles.stepper, wideSpots && styles.stepperBar)} aria-label="作成ステップ">
             <div className={styles.stepperHead}>
               <span className={styles.stepperCount}>
                 STEP <b>{stepPosition(step) + 1}</b>
@@ -1073,6 +1440,8 @@ export function StampRallyWizard() {
                 );
               })}
             </ol>
+            {/* PC は手順の丸と操作ボタンを1本の帯に（ほかのゲームの作成とそろえる） */}
+            {wideSpots ? <div className={styles.stepperActions}>{footerActions}</div> : null}
           </nav>
           {step === 2 ? <GamePlayStyleSwitch /> : null}
           {step === 3 && tplOpen ? (
@@ -1413,7 +1782,7 @@ export function StampRallyWizard() {
                           <ChevronDown className={cn("h-4 w-4", open && "rotate-180")} aria-hidden />
                         </button>
                       </div>
-                      {open && selectedSpot ? (
+                      {open && selectedSpot && wideSpots ? (
                         <div className={styles.spotRowDetail}>
                           <div className={styles.spotRowTools}>
                             <button type="button" disabled={index === 0} onClick={() => moveSpot(index, -1)}>
@@ -1435,298 +1804,54 @@ export function StampRallyWizard() {
                               削除
                             </button>
                           </div>
-                        <div className={styles.spotTabs} role="tablist" aria-label="スポットの設定">
-                          {SPOT_TABS.map((tab) => {
-                            const todo = spotTabTodo(selectedSpot, tab.id);
-                            return (
-                              <button
-                                key={tab.id}
-                                type="button"
-                                role="tab"
-                                aria-selected={spotTab === tab.id}
-                                className={cn(styles.spotTab, spotTab === tab.id && styles["is-on"])}
-                                onClick={() => setSpotTab(tab.id)}
-                              >
-                                {tab.label}
-                                {todo ? <span className={styles.spotTabDot} aria-label="未設定あり" /> : null}
-                              </button>
-                            );
-                          })}
-                        </div>
-
-                        <div className="org-store-intro__grid">
-                          {spotTab === "basic" ? (
-                            <>
-                              <div className="org-store-intro__field org-store-intro__field--full">
-                                <span>種類</span>
-                                <div className={styles.quickIcons} role="radiogroup" aria-label="スポットの種類">
-                                  {QUICK_SPOT_ICONS.map((icon) => (
-                                    <button
-                                      key={icon}
-                                      type="button"
-                                      role="radio"
-                                      aria-checked={selectedSpot.icon === icon}
-                                      className={cn(styles.quickIcon, selectedSpot.icon === icon && styles["is-on"])}
-                                      onClick={() => updateSpot(selectedSpot.key, { icon })}
-                                    >
-                                      <img src={spotMarkerUrl({ icon })} alt="" />
-                                      <small>{QUICK_SPOT_ICON_LABEL[icon]}</small>
-                                    </button>
-                                  ))}
-                                  <button type="button" className={styles.quickIcon} onClick={() => setSpotTab("look")}>
-                                    <span className={styles.quickMore}>…</span>
-                                    <small>ほかの種類</small>
-                                  </button>
-                                </div>
-                              </div>
-                              <label className="org-store-intro__field">
-                                <span>種別</span>
-                                <select
-                                  value={selectedSpot.kind}
-                                  onChange={(e) =>
-                                    updateSpot(selectedSpot.key, { kind: e.target.value as OrganizerGameSpotKind })
-                                  }
-                                >
-                                  {Object.entries(ORGANIZER_GAME_SPOT_KIND_LABEL).map(([value, label]) => (
-                                    <option key={value} value={value}>
-                                      {label}
-                                    </option>
-                                  ))}
-                                </select>
-                              </label>
-                              <label className="org-store-intro__field org-store-intro__field--full">
-                                <span>説明</span>
-                                <textarea
-                                  value={selectedSpot.description}
-                                  maxLength={200}
-                                  rows={3}
-                                  onChange={(e) => updateSpot(selectedSpot.key, { description: e.target.value })}
-                                />
-                              </label>
-                              <label className="org-store-intro__field org-store-intro__field--full">
-                                <span>ヒント</span>
-                                <input
-                                  value={selectedSpot.hint}
-                                  maxLength={120}
-                                  onChange={(e) => updateSpot(selectedSpot.key, { hint: e.target.value })}
-                                />
-                              </label>
-                              <div className={styles.switches}>
-                                <button
-                                  type="button"
-                                  className={styles.switch}
-                                  aria-pressed={selectedSpot.required}
-                                  onClick={() => updateSpot(selectedSpot.key, { required: !selectedSpot.required })}
-                                >
-                                  必須スポット
-                                  <em>{selectedSpot.required ? "必須" : "任意"}</em>
-                                </button>
-                                <button
-                                  type="button"
-                                  className={styles.switch}
-                                  aria-pressed={selectedSpot.published}
-                                  onClick={() => updateSpot(selectedSpot.key, { published: !selectedSpot.published })}
-                                >
-                                  公開
-                                  <em>{selectedSpot.published ? "公開" : "非公開"}</em>
-                                </button>
-                              </div>
-                            </>
-                          ) : null}
-
-                          {spotTab === "look" ? (
-                            <>
-                              <p className={cn(styles.note, styles.spotSectionNote)}>
-                                参加者の地図での見え方です。場所は上の地図で置きます。
-                              </p>
-                              {mapUnavailable ? (
-                                <SpotPinField
-                                  lat={selectedSpot.lat}
-                                  lng={selectedSpot.lng}
-                                  onChange={(place) =>
-                                    updateSpot(selectedSpot.key, {
-                                      lat: place?.lat ?? null,
-                                      lng: place?.lng ?? null,
-                                    })
-                                  }
-                                />
-                              ) : null}
-                              <div className={cn("org-store-intro__field org-store-intro__field--full", styles.mapLook)}>
-                                <div className={styles.mapStyles} role="radiogroup" aria-label="地図での見せ方">
-                                  {GAME_SPOT_MAP_STYLES.map((mapStyle) => {
-                                    const preview =
-                                      mapStyle === "marker"
-                                        ? spotMarkerUrl(selectedSpot)
-                                        : mapStyle === "art"
-                                          ? spotIconUrl(selectedSpot)
-                                          : selectedSpot.mapImageUrl || selectedSpot.imageUrl || "";
-                                    return (
-                                      <button
-                                        key={mapStyle}
-                                        type="button"
-                                        role="radio"
-                                        aria-checked={selectedSpot.mapStyle === mapStyle}
-                                        className={cn(styles.mapStyle, selectedSpot.mapStyle === mapStyle && styles["is-on"])}
-                                        onClick={() => updateSpot(selectedSpot.key, { mapStyle })}
-                                      >
-                                        <span className={cn(styles.mapStyleArt, mapStyle === "photo" && styles.mapStylePhoto)}>
-                                          {preview ? <img src={preview} alt="" /> : <ImageIcon className="h-5 w-5" aria-hidden />}
-                                        </span>
-                                        {GAME_SPOT_MAP_STYLE_LABEL[mapStyle]}
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-                                {selectedSpot.mapStyle === "photo" ? (
-                                  <div className="mt-2">
-                                    <GameImageField
-                                      label="地図に出す画像（空ならスポットの写真）"
-                                      url={selectedSpot.mapImageUrl ?? ""}
-                                      gameId={savedGameId}
-                                      onChange={(mapImageUrl) => updateSpot(selectedSpot.key, { mapImageUrl })}
-                                    />
-                                    {!selectedSpot.mapImageUrl && !selectedSpot.imageUrl ? (
-                                      <small>画像がないあいだは、マーカーで表示します。</small>
-                                    ) : null}
-                                  </div>
-                                ) : null}
-                                <span className={styles.mapLookSub}>種類（マーカーの形・絞り込み・建物イラスト）</span>
-                                <div className={styles.iconGroups}>
-                                  {GAME_SPOT_CATEGORIES.map((category) => {
-                                    const icons = GAME_SPOT_ICON_IDS.filter((id) => GAME_SPOT_ICONS[id].category === category);
-                                    if (icons.length === 0) return null;
-                                    return (
-                                      <div key={category} className={styles.iconGroup}>
-                                        <p>{GAME_SPOT_CATEGORY_LABEL[category]}</p>
-                                        <div className={styles.iconGrid}>
-                                          {icons.map((icon) => (
-                                            <button
-                                              key={icon}
-                                              type="button"
-                                              aria-pressed={selectedSpot.icon === icon}
-                                              className={cn(styles.iconPick, selectedSpot.icon === icon && styles["is-on"])}
-                                              onClick={() => updateSpot(selectedSpot.key, { icon })}
-                                              title={GAME_SPOT_ICONS[icon].label}
-                                            >
-                                              <img src={`/play/spots/${icon}.webp`} alt="" />
-                                              <small>{GAME_SPOT_ICONS[icon].label}</small>
-                                            </button>
-                                          ))}
-                                        </div>
-                                      </div>
-                                    );
-                                  })}
-                                </div>
-                              </div>
-                            </>
-                          ) : null}
-
-                          {spotTab === "media" ? (
-                            <>
-                              <GameImageField
-                                label="スポットの写真"
-                                url={selectedSpot.imageUrl ?? ""}
-                                gameId={savedGameId}
-                                onChange={(imageUrl) => updateSpot(selectedSpot.key, { imageUrl })}
-                              />
-                              <GameVideoField
-                                label="スポットの動画"
-                                url={selectedSpot.videoUrl ?? ""}
-                                gameId={savedGameId}
-                                onChange={(videoUrl) => updateSpot(selectedSpot.key, { videoUrl })}
-                              />
-                              <GameImageField
-                                label="このスポットのスタンプ画像"
-                                url={selectedSpot.stampImageUrl ?? ""}
-                                gameId={savedGameId}
-                                onChange={(stampImageUrl) => updateSpot(selectedSpot.key, { stampImageUrl })}
-                              />
-                              <p className={cn(styles.note, styles.spotSectionNote)}>
-                                空のときは、画面・演出設定のスタンプ画像（全スポット共通）を使います。
-                              </p>
-                            </>
-                          ) : null}
-
-                          {spotTab === "checkin" ? (
-                            <>
-                              <label className="org-store-intro__field">
-                                <span>チェックイン</span>
-                                <select
-                                  value={selectedSpot.checkin}
-                                  onChange={(e) =>
-                                    updateSpot(selectedSpot.key, {
-                                      checkin: e.target.value as DraftSpot["checkin"],
-                                    })
-                                  }
-                                >
-                                  {GAME_CHECKIN_METHODS.map((method) => (
-                                    <option key={method} value={method}>
-                                      {GAME_CHECKIN_LABEL[method]}
-                                    </option>
-                                  ))}
-                                </select>
-                              </label>
-                              {selectedSpot.checkin === "gps" ? (
-                                <label className="org-store-intro__field">
-                                  <span>判定半径（m）</span>
-                                  <select
-                                    value={
-                                      (GAME_CHECKIN_RADIUS_PRESETS as readonly number[]).includes(selectedSpot.radiusM)
-                                        ? String(selectedSpot.radiusM)
-                                        : "custom"
-                                    }
-                                    onChange={(e) => {
-                                      if (e.target.value === "custom") {
-                                        updateSpot(selectedSpot.key, { radiusM: 40 });
-                                        return;
-                                      }
-                                      updateSpot(selectedSpot.key, { radiusM: Number(e.target.value) });
-                                    }}
-                                  >
-                                    {GAME_CHECKIN_RADIUS_PRESETS.map((radius) => (
-                                      <option key={radius} value={radius}>
-                                        {radius}m
-                                      </option>
-                                    ))}
-                                    <option value="custom">任意</option>
-                                  </select>
-                                  <small>この半径の中にいるときだけ押せます。ピンがないときは、QRを読むだけで押せます。</small>
-                                </label>
-                              ) : null}
-                              {selectedSpot.checkin === "gps" &&
-                              !(GAME_CHECKIN_RADIUS_PRESETS as readonly number[]).includes(selectedSpot.radiusM) ? (
-                                <label className="org-store-intro__field">
-                                  <span>任意の半径</span>
-                                  <input
-                                    type="number"
-                                    min={5}
-                                    max={500}
-                                    value={selectedSpot.radiusM}
-                                    onChange={(e) => updateSpot(selectedSpot.key, { radiusM: Number(e.target.value) })}
-                                  />
-                                </label>
-                              ) : null}
-                              {selectedSpot.checkin === "keyword" ? (
-                                <label className="org-store-intro__field org-store-intro__field--full">
-                                  <span>正解キーワード</span>
-                                  <input
-                                    value={selectedSpot.keyword}
-                                    maxLength={40}
-                                    onChange={(e) => updateSpot(selectedSpot.key, { keyword: e.target.value })}
-                                  />
-                                  <small>この言葉を入れるとスタンプが押されます。空欄のときは、QRを読むだけで押せます。</small>
-                                </label>
-                              ) : null}
-                            </>
-                          ) : null}
-                        </div>
-
+                          {spotDetailNode}
                         </div>
                       ) : null}
                     </li>
                   );
                 })}
               </ol>
+
+              {!wideSpots && detailsOpen && selectedSpot ? (
+                <ItemEditSheet
+                  label="スポット"
+                  index={selectedIndex}
+                  total={spots.length}
+                  onIndex={(index) => {
+                    setSelectedIndex(index);
+                    setSpotTab("basic");
+                  }}
+                  onClose={() => setDetailsOpen(false)}
+                  onMove={(delta) => moveSpot(selectedIndex, delta)}
+                  onDuplicate={() => duplicateSpot(selectedIndex)}
+                  onRemove={() => {
+                    removeSpot(selectedIndex);
+                    setDetailsOpen(false);
+                  }}
+                  canDuplicate={spots.length < MAX_ORGANIZER_GAME_SPOTS}
+                >
+                  <div className={styles.sheetSpotHead}>
+                    <label className="org-store-intro__field org-store-intro__field--full">
+                      <span>スポット名</span>
+                      <input
+                        value={selectedSpot.name}
+                        maxLength={40}
+                        placeholder="スポット名（例：入口の鳥居）"
+                        onChange={(e) => updateSpot(selectedSpot.key, { name: e.target.value })}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className={cn(styles.placeBtn, selectedSpot.lat == null && styles["is-todo"])}
+                      onClick={() => openPicker(selectedIndex)}
+                    >
+                      <MapPin className="h-4 w-4" aria-hidden />
+                      {selectedSpot.lat == null ? "場所を選ぶ" : "場所OK・変更"}
+                    </button>
+                  </div>
+                  {spotDetailNode}
+                </ItemEditSheet>
+              ) : null}
 
               <button
                 type="button"
@@ -2485,7 +2610,8 @@ export function StampRallyWizard() {
 
           {error ? <p className="org-store-intro__error">{error}</p> : null}
           {notice ? <p className={styles.notice}>{notice}</p> : null}
-          <div className={styles.footer}>
+          {wideSpots ? null : (
+            <div className={styles.footer}>
             <p className={styles.footerStep}>
               <b>
                 STEP {stepPosition(step) + 1} / {STEP_ORDER.length}
@@ -2493,58 +2619,9 @@ export function StampRallyWizard() {
               {STEPS[step - 1]}
               {stepPosition(step) < STEP_ORDER.length - 1 ? <span>次：{STEPS[nextStep(step) - 1]}</span> : null}
             </p>
-            <div className={styles.footerQuiet}>
-              {stepPosition(step) > 0 ? (
-                <button
-                  type="button"
-                  className={styles.textAction}
-                  disabled={saving}
-                  onClick={() => {
-                    setStep((current) => prevStep(current));
-                    setNotice(null);
-                  }}
-                >
-                  戻る
-                </button>
-              ) : null}
-              {/* スマホは右下の「プレビュー」と同じ働きなので出さない（ほかのゲームの作成とそろえる） */}
-              <button
-                type="button"
-                className={`${styles.textAction} max-[899px]:!hidden`}
-                disabled={saving}
-                onClick={() => setTesting(true)}
-              >
-                お試しで見る
-              </button>
-              <button type="button" className={styles.textAction} disabled={saving} onClick={() => void saveDraft("stay")}>
-                {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null}
-                下書き保存
-              </button>
+              {footerActions}
             </div>
-            <button
-              type="button"
-              className={styles.primary}
-              disabled={saving}
-              onClick={() => {
-                if (step === 1) {
-                  setStep(nextStep(step));
-                  setNotice(null);
-                  return;
-                }
-                void saveDraft(step === 7 ? "publish" : "next");
-              }}
-            >
-              {step === 1
-                ? templateId && templateId !== "blank"
-                  ? "このテンプレートで始める"
-                  : "次へ"
-                : step === 7
-                  ? published
-                    ? "変更を保存"
-                    : "公開する"
-                  : "保存して次へ"}
-            </button>
-          </div>
+          )}
           <p className={styles.types}>
             ほかの種類：
             {otherTypes.map((type) => (

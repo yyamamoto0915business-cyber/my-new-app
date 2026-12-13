@@ -2655,3 +2655,26 @@
   .stepperBar .stepperTitle { font-size: 0.95rem; }
   .stepperActions .textAction { padding-left: 0.8rem; padding-right: 0.8rem; }
 }
+
+/* スマホの全画面の編集：上にスポット名と場所 */
+.sheetSpotHead {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 0.9rem;
+  padding: 0 0 0.9rem;
+  border-bottom: 1px dashed #d8e5dc;
+}
+.sheetSpotHead .placeBtn {
+  width: 100%;
+}
+@media (min-width: 900px) {
+  .stepperActions > .primary {
+    white-space: nowrap;
+    min-height: 2.6rem;
+    padding: 0 1.2rem;
+  }
+}
+/* スマホの全画面の編集では、種類のアイコンを折り返して全部見せる */
+:global(.mb-sheet__body) .quickIcons {
+  flex-wrap: wrap;
+}

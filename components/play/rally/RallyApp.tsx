@@ -154,6 +154,8 @@ export type RallySpotEdit = {
   /** なければ（上限に達したなど）追加ボタンを出さない。 */
   onAdd?: () => void;
   onEdit: (spotId: string) => void;
+  /** 作成画面で選んでいるスポット。変わったら地図をそこへ寄せる（null は寄せない）。 */
+  focusId?: string | null;
 };
 
 export function RallyApp({
@@ -199,6 +201,12 @@ export function RallyApp({
   const [tab, setTab] = useState<RallyTab>(initialTab);
   const [sheetSpotId, setSheetSpotId] = useState<string | null>(null);
   const [mapSpotId, setMapSpotId] = useState<string | null>(null);
+  // 作成画面でスポットを選びかえたら、地図もそのスポットを選んだ状態にする（描画中に前の値と比べる）。
+  const [seenFocus, setSeenFocus] = useState<string | null | undefined>(undefined);
+  if (spotEdit && spotEdit.focusId !== seenFocus) {
+    setSeenFocus(spotEdit.focusId);
+    if (spotEdit.focusId) setMapSpotId(spotEdit.focusId);
+  }
   const { here, locating, failed, locate } = useHere(tab === "map");
   const favorites = useFavorites(favoritesKey);
 
