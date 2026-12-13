@@ -7,14 +7,9 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
   Ticket,
-  ChevronDown,
-  ChevronUp,
-  Copy,
   Gift,
   PenLine,
-  Plus,
   Search,
-  Trash2,
   Trophy,
   Rocket,
 } from "lucide-react";
@@ -36,8 +31,22 @@ import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import type { OrganizerGameEventOption } from "@/lib/organizer/games";
 import { ClearCountCard, RewardCard, RewardList } from "@/components/organizer/games/RewardOptions";
 import { ArrivalFields } from "@/components/organizer/games/ArrivalFields";
-import { cn } from "@/lib/utils";
 import { GamePhonePreview } from "@/components/organizer/games/GamePhonePreview";
+import {
+  ITEM_BUILDER_CSS,
+  ItemBuilderEditor,
+  ItemBuilderList,
+  ItemEditSheet,
+  reorderByDrop,
+  useWideBuilder,
+} from "@/components/organizer/games/ItemBuilder";
+
+/** 編集欄の中の謎の欄を整える。 */
+const MYSTERY_BUILDER_CSS =
+  ITEM_BUILDER_CSS +
+  `
+.mb__editor .org-quiz__editor { margin: 0; padding: 0; border: 0; background: none; }
+`;
 import { useGameLookEdit } from "@/components/organizer/games/useGameLookEdit";
 import { GameCreateShell, type GameCreateStep } from "@/components/organizer/games/GameCreateShell";
 import { GameCardSetup, gameCardItem } from "@/components/organizer/games/GameCardSetup";
@@ -185,6 +194,81 @@ export function OrganizerMysteryCreateForm() {
     setSteps((current) => (current.length > 1 ? current.filter((step) => step.key !== key) : current));
     if (openKey === key) setOpenKey(null);
     setPreviewIndex(0);
+  }
+
+  /** PC（900px 以上）の謎の手順は「左に一覧・右に編集欄」。スマホは一覧から全画面で開く。 */
+  const wide = useWideBuilder();
+  const openFound = steps.find((step) => step.key === openKey) ?? null;
+  const editing = page === 1 && wide ? (openFound ?? steps[previewIndex] ?? steps[0] ?? null) : openFound;
+  /** まだ入っていないものがあるか（謎の文・答え・着いたら開くの場所や合言葉）。 */
+  function stepMissing(step: MysteryStep): boolean {
+    return (
+      !step.prompt.trim() ||
+      !step.answer.trim() ||
+      (step.arrival === "gps" && (step.lat == null || step.lng == null)) ||
+      (step.arrival === "keyword" && !step.keyword.trim())
+    );
+  }
+  /** 1問ぶんの編集欄。 */
+  function stepFields(step: MysteryStep) {
+    return (
+      <>
+        {!step.prompt.trim() || !step.answer.trim() ? (
+          <p style={{ margin: 0, padding: "0.5rem 0.7rem", borderRadius: "0.7rem", background: "#fff4dc", color: "#8a5a00", fontSize: "0.75rem", fontWeight: 700 }}>
+            「謎の文」と「答え」を入れると、プレビューと参加者の画面（マップも）に出ます。
+          </p>
+        ) : null}
+        <label>
+          場所
+          <input
+            value={step.place}
+            maxLength={40}
+            placeholder="例：さくら通りの入口"
+            onChange={(event) => updateStep(step.key, { place: event.target.value })}
+          />
+        </label>
+        <ArrivalFields
+          value={step}
+          itemLabel="謎"
+          arrivalNote="その場所に着くまで、参加者には謎の文と写真を見せません。場所の名前は、着く前から見えます。"
+          onChange={(patch) => updateStep(step.key, patch)} />
+        <label>
+          謎の文
+          <textarea
+            autoFocus={!step.prompt}
+            value={step.prompt}
+            maxLength={120}
+            rows={2}
+            placeholder="例：春に、このまちでいちばん先に咲く花は？"
+            onChange={(event) => updateStep(step.key, { prompt: event.target.value })}
+          />
+        </label>
+        <label>
+          答え
+          <input
+            value={step.answer}
+            maxLength={24}
+            placeholder="例：桜"
+            onChange={(event) => updateStep(step.key, { answer: event.target.value })}
+          />
+          <small style={{ color: "#7b877f", fontWeight: 500 }}>参加する人の画面には出ません。この言葉を入れると正解です。</small>
+        </label>
+        <label>
+          ヒント（まちがえたときに出す）
+          <input
+            value={step.hint}
+            maxLength={80}
+            placeholder="例：ピンクの花です。"
+            onChange={(event) => updateStep(step.key, { hint: event.target.value })}
+          />
+        </label>
+        <GameImageField
+          label="謎の写真"
+          url={step.imageUrl}
+          onChange={(imageUrl) => updateStep(step.key, { imageUrl })}
+        />
+      </>
+    );
   }
 
   /** 保存で送る設定。プレビューも同じものから描く。 */
@@ -342,146 +426,84 @@ export function OrganizerMysteryCreateForm() {
           </section>
       ) : null}
       {page === 1 ? (
-          <section className="org-quiz__card" aria-labelledby="mystery-list">
-            <div className="org-quiz__card-head">
-              <h2 id="mystery-list">謎の一覧</h2>
-              <button type="button" className="org-quiz__add" onClick={addStep} disabled={steps.length >= 20}>
-                <Plus className="h-4 w-4" aria-hidden />
-                謎を追加する
-              </button>
-            </div>
-            <p style={{ margin: "0.2rem 0 0.6rem", fontSize: "0.78rem", color: "#66726a" }}>
-              参加者は好きな謎から解けます。番号は一覧と地図での並びです。押すと開いて編集でき、右のプレビューにもその謎が出ます。
+        <section className="org-quiz__card mb" aria-labelledby="mystery-list">
+          <style>{MYSTERY_BUILDER_CSS}</style>
+          <div className="mb__head">
+            <h2 id="mystery-list">
+              謎<small>{steps.length}問</small>
+            </h2>
+            <p>
+              {wide
+                ? "左で選んで、右で中身を書きます。行をつまんで動かすと順番が変わります。参加者は好きな謎から解けます。"
+                : "押すと、その謎を書けます。参加者は好きな謎から解けます。"}
             </p>
-            <ol className="org-quiz__questions">
-              {steps.map((step, index) => {
-                const open = openKey === step.key;
-                const missing =
-                  !step.prompt.trim() ||
-                  !step.answer.trim() ||
-                  (step.arrival === "gps" && (step.lat == null || step.lng == null)) ||
-                  (step.arrival === "keyword" && !step.keyword.trim());
-                return (
-                  <li key={step.key} className={cn(open && "is-open")}>
-                    <button
-                      type="button"
-                      className="org-quiz__q-main"
-                      aria-expanded={open}
-                      onClick={() => {
-                        setOpenKey(open ? null : step.key);
-                        setPreviewIndex(index);
-                      }}
-                    >
-                      <span className="org-quiz__q-index">{index + 1}</span>
-                      {step.imageUrl ? (
-                        <span className="org-quiz__q-thumb">
-                          <Image src={step.imageUrl} alt="" width={96} height={72} unoptimized />
-                        </span>
-                      ) : (
-                        <span className="org-quiz__q-thumb is-empty" aria-hidden />
-                      )}
-                      <span className="org-quiz__q-body">
-                        <p>{step.prompt || "タップして謎の文を入力"}</p>
-                        <span>
-                          <em>{step.place.trim() || "場所は未設定"}</em>
-                          {step.lat == null || step.lng == null ? <em>地図の場所なし</em> : <em>地図に出ます</em>}
-                          {step.arrival !== "none" ? <em>{step.arrival === "gps" ? "着いたら開く（GPS）" : "着いたら開く（合言葉）"}</em> : null}
-                          <em>答え {step.answer.trim() || "未設定"}</em>
-                          {missing ? <em className="is-warn">未入力あり</em> : null}
-                        </span>
-                      </span>
-                    </button>
-                    <div className="org-quiz__q-tools">
-                      <button type="button" onClick={() => moveStep(step.key, -1)} disabled={index === 0} aria-label="上へ">
-                        <ChevronUp className="h-4 w-4" aria-hidden />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => moveStep(step.key, 1)}
-                        disabled={index === steps.length - 1}
-                        aria-label="下へ"
-                      >
-                        <ChevronDown className="h-4 w-4" aria-hidden />
-                      </button>
-                      <button type="button" onClick={() => duplicateStep(step.key)} disabled={steps.length >= 20} aria-label="複製">
-                        <Copy className="h-3.5 w-3.5" aria-hidden />
-                      </button>
-                      <button type="button" onClick={() => removeStep(step.key)} disabled={steps.length <= 1} aria-label="削除">
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden />
-                      </button>
-                    </div>
-                    {open ? (
-                      <div className="org-quiz__editor">
-                        {!step.prompt.trim() || !step.answer.trim() ? (
-                          <p style={{ margin: 0, padding: "0.5rem 0.7rem", borderRadius: "0.7rem", background: "#fff4dc", color: "#8a5a00", fontSize: "0.75rem", fontWeight: 700 }}>
-                            「謎の文」と「答え」を入れると、プレビューと参加者の画面（マップも）に出ます。
-                          </p>
-                        ) : null}
-                        <label>
-                          場所
-                          <input
-                            value={step.place}
-                            maxLength={40}
-                            placeholder="例：さくら通りの入口"
-                            onChange={(event) => updateStep(step.key, { place: event.target.value })}
-                          />
-                        </label>
-                        <ArrivalFields
-                          value={step}
-                          itemLabel="謎"
-                          arrivalNote="その場所に着くまで、参加者には謎の文と写真を見せません。場所の名前は、着く前から見えます。"
-                          onChange={(patch) => updateStep(step.key, patch)} />
-                        <label>
-                          謎の文
-                          <textarea
-                            autoFocus={!step.prompt}
-                            value={step.prompt}
-                            maxLength={120}
-                            rows={2}
-                            placeholder="例：春に、このまちでいちばん先に咲く花は？"
-                            onChange={(event) => updateStep(step.key, { prompt: event.target.value })}
-                          />
-                        </label>
-                        <label>
-                          答え
-                          <input
-                            value={step.answer}
-                            maxLength={24}
-                            placeholder="例：桜"
-                            onChange={(event) => updateStep(step.key, { answer: event.target.value })}
-                          />
-                          <small style={{ color: "#7b877f", fontWeight: 500 }}>参加する人の画面には出ません。この言葉を入れると正解です。</small>
-                        </label>
-                        <label>
-                          ヒント（まちがえたときに出す）
-                          <input
-                            value={step.hint}
-                            maxLength={80}
-                            placeholder="例：ピンクの花です。"
-                            onChange={(event) => updateStep(step.key, { hint: event.target.value })}
-                          />
-                        </label>
-                        <GameImageField
-                          label="謎の写真"
-                          url={step.imageUrl}
-                          onChange={(imageUrl) => updateStep(step.key, { imageUrl })}
-                        />
-                        <button type="button" className="org-quiz__editor-done" onClick={() => setOpenKey(null)}>
-                          できた
-                        </button>
-                      </div>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ol>
-            {steps.length < 20 ? (
-              <button type="button" className="org-quiz__add" style={{ width: "100%", marginTop: "0.6rem" }} onClick={addStep}>
-                <Plus className="h-4 w-4" aria-hidden />
-                謎を追加する
-              </button>
+          </div>
+          <div className={wide ? "mb__split" : undefined}>
+            <ItemBuilderList
+              label="謎"
+              selectedKey={wide ? (editing?.key ?? null) : null}
+              rows={steps.map((step) => ({
+                key: step.key,
+                lead: step.imageUrl ? (
+                  <span className="mb__thumb">
+                    <Image src={step.imageUrl} alt="" width={96} height={72} unoptimized />
+                  </span>
+                ) : null,
+                title: step.prompt,
+                emptyTitle: "謎の文を入れてください",
+                sub: `${step.place.trim() || "場所は未設定"}・答え ${step.answer.trim() || "未設定"}${
+                  step.arrival === "gps" ? "・着いたら開く（GPS）" : step.arrival === "keyword" ? "・着いたら開く（合言葉）" : ""
+                }`,
+                todo: stepMissing(step) ? "未入力あり" : null,
+              }))}
+              onSelect={(key) => {
+                setOpenKey(key);
+                setPreviewIndex(Math.max(0, steps.findIndex((step) => step.key === key)));
+              }}
+              onReorder={(from, to) => {
+                const next = reorderByDrop(steps, (step) => step.key, from, to);
+                setSteps(next);
+                const at = next.findIndex((step) => step.key === (editing?.key ?? ""));
+                if (at >= 0) setPreviewIndex(at);
+              }}
+              onDuplicate={duplicateStep}
+              onRemove={removeStep}
+              canDuplicate={steps.length < 20}
+              canRemove={steps.length > 1}
+              add={steps.length < 20 ? { label: "謎を足す", onClick: addStep } : undefined}
+            />
+            {wide && editing ? (
+              <ItemBuilderEditor
+                number={steps.findIndex((step) => step.key === editing.key) + 1}
+                title="謎の中身"
+                badge={stepMissing(editing) ? { text: "未入力あり" } : { text: "プレビューに表示中", on: true }}
+              >
+                <div key={editing.key} className="org-quiz__editor">{stepFields(editing)}</div>
+              </ItemBuilderEditor>
             ) : null}
-          </section>
+          </div>
+          {!wide && editing ? (
+            <ItemEditSheet
+              label="謎"
+              index={steps.findIndex((step) => step.key === editing.key)}
+              total={steps.length}
+              onIndex={(index) => {
+                const next = steps[index];
+                if (!next) return;
+                setOpenKey(next.key);
+                setPreviewIndex(index);
+              }}
+              onClose={() => setOpenKey(null)}
+              onMove={(delta) => moveStep(editing.key, delta)}
+              onDuplicate={() => duplicateStep(editing.key)}
+              onRemove={() => removeStep(editing.key)}
+              canDuplicate={steps.length < 20}
+              canRemove={steps.length > 1}
+            >
+              <div key={editing.key} className="org-quiz__editor">{stepFields(editing)}</div>
+            </ItemEditSheet>
+          ) : null}
+        </section>
       ) : null}
       {page === 2 ? (
           <section className="org-quiz__card">

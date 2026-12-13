@@ -259,6 +259,7 @@ export function ItemEditSheet({
   onDuplicate,
   onRemove,
   canDuplicate = true,
+  canRemove = true,
   children,
 }: {
   /** 例：「問題」「ミッション」。 */
@@ -271,6 +272,7 @@ export function ItemEditSheet({
   onDuplicate: () => void;
   onRemove: () => void;
   canDuplicate?: boolean;
+  canRemove?: boolean;
   children: ReactNode;
 }) {
   useEffect(() => {
@@ -323,6 +325,7 @@ export function ItemEditSheet({
         <button
           type="button"
           className="mb-sheet__tool is-danger"
+          disabled={!canRemove}
           onClick={() => {
             if (window.confirm(`この${label}を削除しますか？`)) onRemove();
           }}
