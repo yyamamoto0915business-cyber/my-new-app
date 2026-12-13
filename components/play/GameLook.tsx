@@ -344,7 +344,8 @@ function blockKeys(blocks: HTMLElement[], screen: "play" | "clear"): string[] {
   if (screen === "clear") return blocks.map((_, index) => `blk:${index}`);
   const seen = new Map<string, number>();
   return blocks.map((el) => {
-    const base = (el.classList[0] ?? el.tagName.toLowerCase()).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40) || "el";
+    // data-part があれば、それを種類にする（プレビューで書きかえ用に包んだ部品も、参加者の画面と同じキーにするため）。
+    const base = (el.dataset.part || el.classList[0] || el.tagName.toLowerCase()).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40) || "el";
     const count = seen.get(base) ?? 0;
     seen.set(base, count + 1);
     return `pblk:${base}.${count}`;
