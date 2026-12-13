@@ -42,6 +42,7 @@ import { MobileUpcomingEvents } from "@/components/home/mobile/MobileUpcomingEve
 import { MobileNewArrivals } from "@/components/home/mobile/MobileNewArrivals";
 import { MobileCouponStores } from "@/components/home/mobile/MobileCouponStores";
 import { PcCouponStores } from "@/components/home/pc/PcCouponStores";
+import { ListingStartCard } from "@/components/listing-start/ListingStartCard";
 import type { FeaturedCoupon } from "@/lib/stores/coupon-shared";
 import { MobilePastEventsSection } from "@/components/home/mobile/MobilePastEventsSection";
 import { TownInfoKindFeed } from "@/components/home/TownInfoKindFeed";
@@ -379,13 +380,16 @@ export function HomeOtonami() {
             )}
           </div>
 
-          <PcTownSidebar
-            events={allEvents}
-            stores={stores}
-            volunteers={volunteers}
-            games={games}
-            loading={bootLoading}
-          />
+          <div className="space-y-4">
+            <PcTownSidebar
+              events={allEvents}
+              stores={stores}
+              volunteers={volunteers}
+              games={games}
+              loading={bootLoading}
+            />
+            <ListingStartCard compact />
+          </div>
         </div>
 
         <PcPastEventsRow events={allEvents} loading={eventsSectionLoading} />
@@ -477,6 +481,7 @@ export function HomeOtonami() {
                   loading={bootLoading || storesLoading}
                   couponStoreIds={couponStoreIds}
                 />
+                <ListingStartCard />
               </>
             )}
             <MobilePastEventsSection

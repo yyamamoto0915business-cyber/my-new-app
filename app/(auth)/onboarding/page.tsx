@@ -71,6 +71,7 @@ function returnLabel(next: string): string {
   const [path, query = ""] = next.split("?");
   const seg = path.split("/")[1] ?? "";
   if (/apply|application|entry/.test(path) || /(^|&)(apply|entry)=/.test(query)) return "申し込みに戻る";
+  if (path === "/organizer/register") return "主催者の登録に進む";
   if (seg === "events") return "イベントのページに戻る";
   if (seg === "recruitments") return "募集のページに戻る";
   if (seg === "stores") return "お店のページに戻る";

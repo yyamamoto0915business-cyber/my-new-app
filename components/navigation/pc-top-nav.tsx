@@ -14,7 +14,8 @@ import {
 import { OrganizerAccountMenu } from "@/components/organizer/OrganizerAccountMenu";
 import { useOrganizerNavPlan } from "@/lib/organizer-pro-store";
 import { isOrganizerDashboardPath } from "@/lib/top-mode-active";
-import { ArrowLeftRight } from "lucide-react";
+import { ArrowLeftRight, Plus } from "lucide-react";
+import { LISTING_START_HREF, useListingEntry } from "@/hooks/use-listing-entry";
 import { getOrganizerCatalogPlan } from "@/lib/organizer-plans";
 import { ORGANIZER_MOBILE_HOME_HREF } from "@/lib/organizer/organizer-nav";
 import { setModeCookie } from "@/lib/mode-preference";
@@ -90,6 +91,7 @@ function PcTopNavInner() {
   const { user } = useSupabaseUser();
   const organizerPlan = useOrganizerNavPlan();
   const organizerArea = isOrganizerDashboardPath(pathname);
+  const listingEntry = useListingEntry();
   const [participantAvatarUrl, setParticipantAvatarUrl] = useState<string | null>(null);
   const [organizerAvatarUrl, setOrganizerAvatarUrl] = useState<string | null>(null);
   const [profileDisplayName, setProfileDisplayName] = useState<string | null>(null);
@@ -199,6 +201,16 @@ function PcTopNavInner() {
 
       {/* 右側: モードの切りかえ・通知・ユーザー（参加パスは左のメニュー） */}
       <div className="flex items-center gap-2">
+        {/* まだ主催者でない人（ログイン前を含む）には「＋ 掲載する」 */}
+        {!organizerArea && (listingEntry === "guest" || listingEntry === "member") ? (
+          <Link
+            href={LISTING_START_HREF}
+            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[20px] bg-[#1f5e3a] px-3.5 text-[13px] font-bold text-white transition hover:bg-[#184a2e]"
+          >
+            <Plus className="h-4 w-4 shrink-0" aria-hidden />
+            掲載する
+          </Link>
+        ) : (
         <Link
           href={organizerArea ? "/" : ORGANIZER_ENTRY_HREF}
           prefetch
@@ -211,6 +223,7 @@ function PcTopNavInner() {
             <ModeSwitchUnreadDot />
           </Suspense>
         </Link>
+        )}
         <Suspense fallback={null}>
           <NotificationBell showLabel />
         </Suspense>

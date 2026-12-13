@@ -9,7 +9,8 @@ import { setModeCookie } from "@/lib/mode-preference";
 import { NotificationBell } from "@/components/notification-bell";
 import { cn } from "@/lib/utils";
 import { isOrganizerDashboardPath } from "@/lib/top-mode-active";
-import { ArrowLeftRight, Settings } from "lucide-react";
+import { ArrowLeftRight, Plus, Settings } from "lucide-react";
+import { LISTING_START_HREF, useListingEntry } from "@/hooks/use-listing-entry";
 import { ORGANIZER_MOBILE_HOME_HREF } from "@/lib/organizer/organizer-nav";
 import { isEventDetailRoute } from "@/lib/is-event-detail-route";
 import { isMessagesConversationRoute } from "@/lib/is-messages-conversation-route";
@@ -56,6 +57,7 @@ export function MobileTopHeader({ className }: Props) {
   const pathname = usePathname();
   const headerRef = useRef<HTMLElement>(null);
   const organizerArea = pathname ? isOrganizerDashboardPath(pathname) : false;
+  const listingEntry = useListingEntry();
   const organizerPlan = useOrganizerNavPlan();
   const handleTabClick = (id: TopModeTabId) => {
     setModeCookie(id === "machi" ? "VOLUNTEER" : "EVENT");
@@ -164,6 +166,16 @@ export function MobileTopHeader({ className }: Props) {
           {/* 初めての画面では、モードの切り替えとお知らせを出さない（始めたばかりの人が迷わないように） */}
           {pathname === "/onboarding" ? null : (
           <div className="flex shrink-0 items-center justify-end gap-1.5">
+            {/* まだ主催者でない人（ログイン前を含む）には「＋ 掲載する」。はじめての人が載せる場所に迷わないように */}
+            {!organizerArea && (listingEntry === "guest" || listingEntry === "member") ? (
+              <Link
+                href={LISTING_START_HREF}
+                className="flex h-9 items-center gap-1 rounded-full bg-[#1f5e3a] px-3 text-[12px] font-bold text-white shadow-[0_2px_8px_rgba(22,56,40,0.18)] active:bg-[#184a2e]"
+              >
+                <Plus className="h-4 w-4 shrink-0" aria-hidden />
+                <span className="whitespace-nowrap">掲載する</span>
+              </Link>
+            ) : (
             <Link
               href={organizerArea ? "/" : ORGANIZER_MOBILE_HOME_HREF}
               prefetch
@@ -178,6 +190,7 @@ export function MobileTopHeader({ className }: Props) {
                 <ModeSwitchUnreadDot />
               </Suspense>
             </Link>
+            )}
             <Suspense fallback={null}>
               <NotificationBell className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#dde9e1] bg-white text-[#163828] shadow-[0_2px_8px_rgba(22,56,40,0.06)] active:bg-[#f7fbf8] hover:bg-white hover:text-[#163828]" />
             </Suspense>
