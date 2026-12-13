@@ -312,10 +312,11 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
         title="写真"
         note={`1枚目がカバーになります・${photos.length}/${MAX_PHOTOS}枚`}
       >
-        <ul className="grid grid-cols-3 gap-2 tablet:grid-cols-4 min-[900px]:grid-cols-6 min-[900px]:gap-2.5">
+        {/* スマホは1枚ずつ横に並べて一言の欄を広く。タブレット・PC は写真を並べて下に欄 */}
+        <ul className="flex flex-col gap-3 tablet:grid tablet:grid-cols-4 tablet:gap-2 min-[900px]:grid-cols-6 min-[900px]:gap-2.5">
           {photos.map((src, i) => (
-            <li key={src + i} className="flex min-w-0 flex-col gap-1.5">
-              <div className={cn("group relative aspect-square overflow-hidden rounded-[14px] border bg-[#eef2ec]", i === 0 ? "border-[#d9bc6e] ring-2 ring-[#f3e6bf]" : "border-[#e3e8e2]")}>
+            <li key={src + i} className="flex min-w-0 items-start gap-3 tablet:flex-col tablet:items-stretch tablet:gap-1.5">
+              <div className={cn("group relative aspect-square w-[116px] shrink-0 tablet:w-auto overflow-hidden rounded-[14px] border bg-[#eef2ec]", i === 0 ? "border-[#d9bc6e] ring-2 ring-[#f3e6bf]" : "border-[#e3e8e2]")}>
               <Image src={src} alt="" fill sizes="160px" className="object-cover" unoptimized />
               {i === 0 ? (
                 <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-0.5 rounded-full bg-[#173f2c] px-2 py-0.5 text-[10.5px] font-bold text-[#f6ebc8]">
@@ -352,14 +353,14 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
                 </button>
               </div>
               </div>
-              <input
-                type="text"
+              <textarea
                 value={captions[src] ?? ""}
-                onChange={(e) => setCaptions((prev) => ({ ...prev, [src]: e.target.value }))}
+                onChange={(e) => setCaptions((prev) => ({ ...prev, [src]: e.target.value.replace(/\n/g, "") }))}
+                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
                 maxLength={MAX_PHOTO_CAPTION}
-                placeholder="一言"
+                placeholder="一言（例：季節のブーケ）"
                 aria-label={`写真${i + 1}の一言`}
-                className="h-9 w-full min-w-0 rounded-[10px] border border-[#e3e8e2] bg-[#fafbf9] px-2 text-[16px] placeholder:text-[12px] text-[#1f2f26] outline-none placeholder:text-[#b4bdb6] focus:border-[#c9a54e] focus:bg-white min-[900px]:text-[12.5px]"
+                className="h-[116px] min-w-0 flex-1 resize-none rounded-[12px] border border-[#e3e8e2] bg-[#fafbf9] px-3 py-2.5 text-[16px] leading-relaxed text-[#1f2f26] outline-none placeholder:text-[13px] placeholder:text-[#b4bdb6] focus:border-[#c9a54e] focus:bg-white tablet:h-[72px] tablet:w-full tablet:flex-none tablet:px-2 tablet:py-1.5 tablet:placeholder:text-[12px] min-[900px]:text-[12.5px]"
               />
             </li>
           ))}
@@ -371,7 +372,7 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
                 disabled={uploading}
                 className={cn(
                   "flex w-full items-center justify-center gap-1 rounded-[14px] border-2 border-dashed border-[#d6ccb0] bg-[#fffcf3] text-[12px] font-bold text-[#8a6d1f] transition hover:border-[#c9a54e] disabled:opacity-60",
-                  photos.length === 0 ? "h-14 flex-row gap-1.5 text-[13px]" : "aspect-square flex-col",
+                  photos.length === 0 ? "h-14 flex-row gap-1.5 text-[13px]" : "h-14 flex-row gap-1.5 text-[13px] tablet:aspect-square tablet:h-auto tablet:flex-col tablet:gap-1 tablet:text-[12px]",
                 )}
               >
                 {uploading ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <ImagePlus className="size-5" aria-hidden />}
@@ -499,6 +500,8 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
       <div
         className={cn(
           "sticky bottom-[calc(10px+env(safe-area-inset-bottom,0px))] z-20 transition-all min-[900px]:bottom-3",
+          // スマホで文字を打っている間は、キーボードの上で入力欄にかぶらないように隠す
+          "max-[899px]:[form:has(:is(input,textarea):focus)_&]:hidden",
           dirty || saving || error || savedFlash ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0",
         )}
         aria-live="polite"
