@@ -6,7 +6,7 @@ import { AdminServiceRoleWarning } from "@/components/admin/AdminServiceRoleWarn
 import { getDeveloperAdminContext } from "@/lib/admin-auth";
 
 export const metadata: Metadata = {
-  title: "MachiGlyph 管理者画面",
+  title: "まちのは管理者画面",
   robots: "noindex, nofollow",
 };
 

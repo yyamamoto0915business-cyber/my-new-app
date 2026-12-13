@@ -670,7 +670,7 @@ export function OrganizerVoteCreateForm() {
               </select>
             </label>
             <p className="rounded-xl bg-[#f6f8f4] px-3.5 py-3 text-[12px] leading-[1.7] text-[#4a5a50]">
-              参加者は、参加用の QR や参加コードから、どこからでも参加できます。1人1票にするため、MachiGlyph にログインして参加します。
+              参加者は、参加用の QR や参加コードから、どこからでも参加できます。1人1票にするため、まちのはにログインして参加します。
             </p>
             <GameCardSetup
               type="vote"

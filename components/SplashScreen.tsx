@@ -1086,7 +1086,7 @@ export function SplashScreen() {
           {/* 7. 特長バナー（安心・地域・かんたん） */}
           <aside
             className="sp-trust"
-            aria-label="MachiGlyphの特長"
+            aria-label="まちのはの特長"
             style={{
               width: "100%",
               maxWidth: "min(100%, 600px)",

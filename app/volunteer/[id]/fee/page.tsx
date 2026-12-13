@@ -228,7 +228,7 @@ function VendorFeeContent() {
                 </button>
                 <p className="mt-2 flex items-center justify-center gap-1 text-[11.5px] text-[#7b877f]">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
-                  お支払いは Stripe の画面で行います。カードの番号は MachiGlyph に残りません
+                  お支払いは Stripe の画面で行います。カードの番号はまちのはに残りません
                 </p>
               </>
             ) : (

@@ -703,7 +703,7 @@ export function PlayJoinClient() {
                       {copy.msg("ログインして申し込む")}
                     </Link>
                     <small style={{ fontSize: "0.74rem", color: "#5d6b62", lineHeight: 1.5 }}>
-                      {copy.msg("申し込みには、MachiGlyphのアカウントが必要です。")}
+                      {copy.msg("申し込みには、まちのはのアカウントが必要です。")}
                     </small>
                   </>
                 )}

@@ -1,6 +1,6 @@
 {
-  "name": "MachiGlyph",
-  "short_name": "MachiGlyph",
+  "name": "まちのは - まちの掲示板",
+  "short_name": "まちのは",
   "start_url": "/",
   "display": "standalone",
   "theme_color": "#3F4A38",

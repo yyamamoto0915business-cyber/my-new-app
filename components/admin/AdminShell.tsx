@@ -130,7 +130,7 @@ export function AdminSidebar() {
           管理者画面
         </div>
         <div className="mt-0.5 text-[10px] tracking-[0.06em] text-white/70">
-          MachiGlyph Admin
+          まちのは Admin
         </div>
       </div>
 

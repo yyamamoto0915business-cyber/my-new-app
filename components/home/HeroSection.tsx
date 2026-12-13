@@ -13,10 +13,10 @@ const FILTER_TAGS = [
 
 export function HeroSection() {
   return (
-    <section aria-label="MachiGlyphのご紹介">
+    <section aria-label="まちのはのご紹介">
       {/* 和テイストヒーローバナー */}
       <WaHeroBanner
-        eyebrow="MACHIGLYPH"
+        eyebrow="まちのは"
         title="まちの魅力と出会える場所"
         subtitle="近くで開かれる催しや活動を、見つけられます。"
         className="rounded-2xl sm:rounded-2xl"

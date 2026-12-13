@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const data = await getStoreForPublicPage(id);
   return {
-    title: data ? `${data.store.name} | MachiGlyph` : "店舗 | MachiGlyph",
+    title: data ? `${data.store.name} | まちのは` : "店舗 | まちのは",
     description: data?.store.tagline ?? data?.store.description ?? undefined,
   };
 }

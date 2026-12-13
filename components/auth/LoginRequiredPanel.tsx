@@ -51,7 +51,7 @@ export function LoginRequiredPanel({ returnTo, Icon, title, description, benefit
 
           <div className="flex flex-col justify-center gap-3 px-6 py-6 min-[900px]:px-9 min-[900px]:py-10">
             <p className="hidden text-[13px] font-semibold text-[#1e3828] min-[900px]:block">
-              MachiGlyph のアカウントで続ける
+              まちのはのアカウントで続ける
             </p>
             <Link
               href={loginHref}

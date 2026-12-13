@@ -54,7 +54,7 @@ export function OrganizerTeamInvitePage() {
 
   async function share() {
     if (!link) return;
-    const text = `${orgName || "主催者"}のチームに招待します（MachiGlyph）`;
+    const text = `${orgName || "主催者"}のチームに招待します（まちのは）`;
     try {
       if (navigator.share) await navigator.share({ title: "チームへの招待", text, url: link });
       else {

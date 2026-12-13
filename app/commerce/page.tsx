@@ -8,8 +8,8 @@ import {
 } from "@/lib/legal";
 
 export const metadata: Metadata = {
-  title: `${COMMERCE_TITLE} - MachiGlyph`,
-  description: "MachiGlyphの特定商取引法に基づく表記",
+  title: `${COMMERCE_TITLE} - まちのは`,
+  description: "まちのはの特定商取引法に基づく表記",
 };
 
 export default function CommercePage() {

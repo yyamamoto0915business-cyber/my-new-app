@@ -26,7 +26,7 @@ export const EVENT_ANSWER_MAX = 300;
 export const EVENT_QUESTION_PRESETS: Omit<EventQuestion, "id">[] = [
   { label: "アレルギーや、気をつけてほしいことはありますか？", type: "text", required: false },
   { label: "参加する人数を教えてください", type: "select", required: true, options: ["1人", "2人", "3人", "4人以上"] },
-  { label: "何で知りましたか？", type: "select", required: false, options: ["MachiGlyph", "SNS", "チラシ・ポスター", "知り合いから", "その他"] },
+  { label: "何で知りましたか？", type: "select", required: false, options: ["まちのは", "SNS", "チラシ・ポスター", "知り合いから", "その他"] },
   { label: "主催者に伝えたいことがあれば、どうぞ", type: "text", required: false },
 ];
 

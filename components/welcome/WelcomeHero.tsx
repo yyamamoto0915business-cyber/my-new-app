@@ -3,9 +3,9 @@
 /** 上部：ラベル・タイトル・サブ文 */
 export function WelcomeHero() {
   return (
-    <header className="text-center" aria-label="MachiGlyphのご紹介">
+    <header className="text-center" aria-label="まちのはのご紹介">
       <p className="text-xs font-medium tracking-wider text-slate-500 uppercase">
-        MachiGlyph
+        まちのは
       </p>
       <h1 className="mt-3 font-serif text-2xl font-semibold leading-tight text-slate-900 sm:text-3xl">
         まちの出来事に出会う

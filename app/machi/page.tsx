@@ -5,7 +5,7 @@ import { PcTownBrowsePage } from "@/components/home/pc/PcTownBrowsePage";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "まちの情報をすべて見る | MachiGlyph",
+  title: "まちの情報をすべて見る | まちのは",
   description: "イベント・お店・体験・ボランティア・ゲームを、まとめて探せます。",
 };
 

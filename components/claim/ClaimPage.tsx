@@ -66,7 +66,7 @@ export function ClaimPage({ token }: { token: string }) {
     <main className="flex min-h-screen-dvh items-start justify-center bg-[#f7f6f2] px-4 pb-16 pt-8">
       <div className="w-full max-w-md overflow-hidden rounded-[22px] border border-[#e6e2d6] bg-white shadow-[0_8px_28px_rgba(23,63,44,0.1)]">
         <div className="bg-gradient-to-br from-[#245a3e] to-[#173f2c] px-5 py-5">
-          <p className="text-[10.5px] font-bold tracking-[0.2em] text-[#d9bc6e]">MACHIGLYPH</p>
+          <p className="text-[10.5px] font-bold tracking-[0.2em] text-[#d9bc6e]">まちのは</p>
           <h1 className="mt-1 text-[20px] font-semibold text-white" style={{ fontFamily: SERIF }}>
             主催者ページの受け取り
           </h1>

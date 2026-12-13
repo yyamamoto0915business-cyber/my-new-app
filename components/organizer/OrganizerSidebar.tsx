@@ -107,7 +107,7 @@ export default function OrganizerSidebar({
           <div className="flex min-h-11 items-center gap-2.5">
             <OrganizerSidebarBrandLogo />
             <div className="min-w-0 flex-1">
-              <p className="text-[16px] font-bold tracking-tight text-[#1a4d32]">MachiGlyph</p>
+              <p className="text-[16px] font-bold tracking-tight text-[#1a4d32]">まちのは</p>
               <p className="text-[11px] font-medium text-[#7a9485]">
                 {variant === "lite" ? "主催者ページ" : "主催者管理"}
               </p>

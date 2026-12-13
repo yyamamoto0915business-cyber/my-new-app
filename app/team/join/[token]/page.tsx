@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { TeamJoinPage } from "@/components/team/TeamJoinPage";
 
 export const metadata: Metadata = {
-  title: "チームへの招待 | MachiGlyph",
+  title: "チームへの招待 | まちのは",
   robots: { index: false, follow: false },
 };
 

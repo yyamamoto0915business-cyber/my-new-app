@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { MyCouponsClient } from "@/components/coupons/MyCouponsClient";
 
 export const metadata: Metadata = {
-  title: "クーポン | MachiGlyph",
+  title: "クーポン | まちのは",
   description: "お店で受け取ったクーポンをまとめて見られます。",
 };
 

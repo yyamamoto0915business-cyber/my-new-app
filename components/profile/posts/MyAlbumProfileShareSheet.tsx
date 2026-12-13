@@ -188,7 +188,7 @@ export function MyAlbumProfileShareSheet({
     try {
       if (navigator.share) {
         await navigator.share({
-          title: `${displayName} | MachiGlyph`,
+          title: `${displayName} | まちのは`,
           text: `${displayName}のマイアルバム`,
           url,
         });

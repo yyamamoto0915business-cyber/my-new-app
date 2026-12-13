@@ -8,7 +8,7 @@ export function HomeQuickNav() {
   return (
     <nav
       className="flex gap-2 sm:gap-3"
-      aria-label="MachiGlyphの主な機能"
+      aria-label="まちのはの主な機能"
     >
       <Link
         href="/events"

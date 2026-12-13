@@ -148,7 +148,7 @@ const EXACT: Record<string, string> = {
   "申し込みの締め切りを過ぎました": "Registration has closed",
   "定員に達したため、申し込みを締め切りました": "Registration is full",
   "ログインして申し込む": "Log in to register",
-  "申し込みには、MachiGlyphのアカウントが必要です。": "You need a MachiGlyph account to register.",
+  "申し込みには、まちのはのアカウントが必要です。": "You need a Machinoha account to register.",
   "対象イベントに申し込み済みのアカウントなので、ニックネームと合言葉は要りません。": "You’re registered for the event, so no nickname or passphrase is needed.",
   "または、ニックネームと合言葉で参加": "Or join with a nickname and passphrase",
   "対象イベントに申し込んだアカウントだけが、この方法で参加できます": "Only accounts registered for the event can join this way",

@@ -12,7 +12,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
  */
 const config: CapacitorConfig = {
   appId: "jp.machiglyph.app",
-  appName: "MachiGlyph",
+  appName: "まちのは",
   webDir: "mobile/www",
   server: {
     url: "https://www.machiglyph.jp",

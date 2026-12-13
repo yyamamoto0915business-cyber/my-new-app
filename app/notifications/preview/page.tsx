@@ -3,7 +3,7 @@ import { NotificationsView } from "@/components/notifications/NotificationsView"
 import { buildNotificationsPreview } from "@/lib/notifications-preview";
 
 export const metadata: Metadata = {
-  title: "お知らせ（プレビュー） | MachiGlyph",
+  title: "お知らせ（プレビュー） | まちのは",
   description: "フォロー・応募フォームなどお知らせ画面のプレビュー（ログイン不要）",
 };
 

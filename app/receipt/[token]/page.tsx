@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ReceiptView, type ReceiptItem } from "@/components/pos-pay/ReceiptView";
 
-export const metadata = { title: "領収書 | MachiGlyph", robots: { index: false, follow: false } };
+export const metadata = { title: "領収書 | まちのは", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 type SaleRow = {

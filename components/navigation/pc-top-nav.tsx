@@ -171,9 +171,9 @@ function PcTopNavInner() {
         href={organizerArea ? ORGANIZER_ENTRY_HREF : "/"}
         className="mr-3 shrink-0 whitespace-nowrap text-[18px] font-semibold tracking-[0.05em] text-[#0e1610]"
         style={{ fontFamily: "'Shippori Mincho', serif" }}
-        aria-label="MachiGlyph ホームへ"
+        aria-label="まちのはホームへ"
       >
-        MachiGlyph
+        まちのは
       </Link>
 
       {/* 真ん中：主催者モードではモード名とプラン。利用者モードの行き先は左のメニュー（スマホの下のメニューと同じ）にまとめた（2026-12-11） */}

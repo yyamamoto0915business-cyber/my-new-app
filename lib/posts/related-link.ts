@@ -64,7 +64,7 @@ export function relatedLinkCtaLabel(kind: RelatedLinkKind): string {
 export function relatedLinkHostLabel(href: string): string {
   const url = tryParseUrl(href.trim());
   if (!url) return href.trim();
-  if (href.trim().startsWith("/")) return "MachiGlyph";
+  if (href.trim().startsWith("/")) return "まちのは";
   return hostnameOf(url) || href.trim();
 }
 

@@ -122,7 +122,7 @@ export function PcDiscoverHero({
                   "var(--font-shippori-mincho), 'Shippori Mincho', 'Noto Serif JP', serif",
               }}
             >
-              MachiGlyphとは
+              まちのはとは
             </h2>
             <p className="mt-1 text-[10px] leading-relaxed text-[#5a6a60]">
               まちの情報を、ひとつの場所で見つけられます。

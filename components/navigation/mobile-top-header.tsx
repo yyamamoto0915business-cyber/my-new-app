@@ -114,20 +114,20 @@ export function MobileTopHeader({ className }: Props) {
           : "bg-gradient-to-b from-[#eef6ee] via-[#f7fbf6] to-[#fbfcf9]",
         className
       )}
-      aria-label="MachiGlyph 上部ヘッダー"
+      aria-label="まちのは上部ヘッダー"
     >
       <div className={cn("w-full px-4", organizerArea ? "pb-2 pt-2" : "pb-2 pt-2")}>
         {/* 1行目：ロゴ／モード切替／お知らせ（利用者・主催者で同じ形） */}
         <div className="flex h-9 items-center justify-between gap-2">
           {/*
-            ロゴ。主催者側では「MachiGlyph」の下にプラン名を小さく重ねる（2段）。
+            ロゴ。主催者側では「まちのは」の下にプラン名を小さく重ねる（2段）。
             横に並べると「利用者へ」「お知らせ」「管理」と合わせて幅が足りず、「Machi…」と切れていた。
           */}
           <div className="flex min-w-0 items-center gap-1.5">
             <Link
               href={organizerArea ? ORGANIZER_MOBILE_HOME_HREF : "/"}
               className="flex min-w-0 shrink-0 items-center"
-              aria-label="MachiGlyph ホームへ"
+              aria-label="まちのはホームへ"
             >
               <Image
                 src="/brand/leaf-mark.png"
@@ -146,7 +146,7 @@ export function MobileTopHeader({ className }: Props) {
                 className="truncate text-[15px] font-semibold leading-[1.15] tracking-[-0.02em] text-[#163828]"
                 style={{ fontFamily: "var(--font-serif-display)" }}
               >
-                MachiGlyph
+                まちのは
               </Link>
               {organizerArea && organizerPlan ? (
                 <Link

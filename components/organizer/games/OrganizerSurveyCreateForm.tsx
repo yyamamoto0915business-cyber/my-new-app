@@ -61,7 +61,7 @@ const TEMPLATES: { label: string; name: string; questions: Draft[] }[] = [
     questions: [
       { label: "イベントの満足度を教えてください", type: "scale", required: true },
       { label: "よかったところは？", type: "multi", required: false, options: ["内容", "会場", "スタッフ", "時間", "料金"] },
-      { label: "何で知りましたか？", type: "choice", required: false, options: ["MachiGlyph", "SNS", "チラシ・ポスター", "知り合いから", "その他"] },
+      { label: "何で知りましたか？", type: "choice", required: false, options: ["まちのは", "SNS", "チラシ・ポスター", "知り合いから", "その他"] },
       { label: "感想や、次にやってほしいことがあれば教えてください", type: "text", required: false },
     ],
   },
@@ -573,7 +573,7 @@ export function OrganizerSurveyCreateForm() {
               </select>
             </label>
             <p className="rounded-xl bg-[#f6f8f4] px-3.5 py-3 text-[12px] leading-[1.7] text-[#4a5a50]">
-              参加者は、参加用の QR や参加コードから答えられます。1人1回にするため、MachiGlyph にログインして参加します。
+              参加者は、参加用の QR や参加コードから答えられます。1人1回にするため、まちのはにログインして参加します。
             </p>
             <GameCardSetup
               type="survey"

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { ApplicationsConfirmPreviewClient } from "./preview-client";
 
 export const metadata: Metadata = {
-  title: "応募確認（プレビュー） | MachiGlyph",
+  title: "応募確認（プレビュー） | まちのは",
   description: "ボランティア応募確認画面のプレビュー（全項目入力済み・ログイン不要）",
 };
 

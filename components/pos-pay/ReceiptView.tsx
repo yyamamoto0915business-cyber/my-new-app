@@ -111,7 +111,7 @@ export function ReceiptView(p: ReceiptViewProps): ReactNode {
           <br />
           お問い合わせは {shopName} へ。
         </p>
-        <p className="mt-6 text-center text-[11px] tracking-[0.18em] text-[#b5ad95]">MACHIGLYPH</p>
+        <p className="mt-6 text-center text-[11px] tracking-[0.18em] text-[#b5ad95]">まちのは</p>
       </div>
     </main>
   );

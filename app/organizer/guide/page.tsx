@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { GuideView } from "@/components/guide/GuideView";
 import { parseGuideTab } from "@/components/guide/guide-content";
 
-export const metadata: Metadata = { title: "使い方ガイド | MachiGlyph" };
+export const metadata: Metadata = { title: "使い方ガイド | まちのは" };
 
 type Props = { searchParams: Promise<{ tab?: string | string[] }> };
 

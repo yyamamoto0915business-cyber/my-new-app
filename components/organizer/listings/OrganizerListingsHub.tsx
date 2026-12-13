@@ -212,7 +212,7 @@ export function OrganizerListingsHub() {
             <h2 id="listings-about-heading">掲載について</h2>
           </div>
           <p>
-            掲載した情報は MachiGlyph の利用者に公開されます。
+            掲載した情報はまちのはの利用者に公開されます。
             <br className="hidden min-[900px]:inline" />
             ガイドラインを守って、わかりやすい情報を届けましょう。
           </p>

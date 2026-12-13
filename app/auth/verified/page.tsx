@@ -57,10 +57,10 @@ export default function VerifiedPage() {
       <AuthResultScreen
         icon="check"
         title="登録が完了しました"
-        description="メールアドレスの確認ができました。MachiGlyph アプリで登録したときは、下のボタンでアプリに戻ると、そのままログインした状態で続けられます。"
+        description="メールアドレスの確認ができました。まちのはアプリで登録したときは、下のボタンでアプリに戻ると、そのままログインした状態で続けられます。"
       >
         <a href={appUrl} className={authResultButtonClass.primary}>
-          MachiGlyph アプリで続ける
+          まちのはアプリで続ける
         </a>
         <Link href="/" className={authResultButtonClass.secondary}>
           このままブラウザで使う

@@ -531,7 +531,7 @@ export function OrganizerLotteryCreateForm() {
               </select>
             </label>
             <p className="rounded-xl bg-[#f6f8f4] px-3.5 py-3 text-[12px] leading-[1.7] text-[#4a5a50]">
-              参加者は、参加用の QR や参加コードから参加すると、抽選にエントリーされます。1人1回にするため、MachiGlyph にログインして参加します。
+              参加者は、参加用の QR や参加コードから参加すると、抽選にエントリーされます。1人1回にするため、まちのはにログインして参加します。
             </p>
             <GameCardSetup
               type="lottery"

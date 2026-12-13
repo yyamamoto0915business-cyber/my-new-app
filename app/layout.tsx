@@ -47,6 +47,8 @@ export const metadata: Metadata = {
   title: `${APP_NAME} - ${APP_SUBTITLE}`,
   description: APP_TAGLINE1,
   manifest: "/site.webmanifest",
+  // ホーム画面に追加したときの呼び名
+  appleWebApp: { title: "まちのは" },
   icons: {
     // アプリのアイコン（葉と金の丸）にそろえる。タブの小さいアイコンは背景なし
     icon: [

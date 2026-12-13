@@ -106,7 +106,7 @@ export default async function PaymentSuccessPage({ searchParams }: Props) {
                 応援ありがとうございます！
               </h1>
               <p className="mt-2 text-center text-sm text-[var(--mg-muted)]">
-                あなたの応援がイベントを支えます。引き続き MachiGlyph をお楽しみください。
+                あなたの応援がイベントを支えます。引き続きまちのはをお楽しみください。
               </p>
               <div className="mt-8 space-y-4">
                 <Link href={`/events/${kind.eventId}`} className={PRIMARY_BTN}>
@@ -125,7 +125,7 @@ export default async function PaymentSuccessPage({ searchParams }: Props) {
                 お支払いが完了しました
               </h1>
               <p className="mt-2 text-center text-sm text-[var(--mg-muted)]">
-                ご利用ありがとうございます。引き続き MachiGlyph をお楽しみください。
+                ご利用ありがとうございます。引き続きまちのはをお楽しみください。
               </p>
               <div className="mt-8 space-y-4">
                 <Link href="/" className={PRIMARY_BTN}>

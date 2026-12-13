@@ -11,7 +11,7 @@ import { buildPointsQr } from "@/lib/points/points-qr";
 import { PointsRegisterQr } from "@/components/points/PointsRegisterQr";
 
 export const metadata: Metadata = {
-  title: "イベントポイント | MachiGlyph",
+  title: "イベントポイント | まちのは",
   description: "イベントで使えるポイントと、受け取ったバッジを確認できます",
 };
 

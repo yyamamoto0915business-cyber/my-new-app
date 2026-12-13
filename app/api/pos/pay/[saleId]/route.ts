@@ -53,7 +53,7 @@ export async function GET(request: NextRequest, { params }: Params) {
       {
         status,
         amount: pi.amount,
-        shop: (org as { organization_name?: string } | null)?.organization_name ?? "MachiGlyph",
+        shop: (org as { organization_name?: string } | null)?.organization_name ?? "まちのは",
         event: (ev as { title?: string } | null)?.title ?? null,
         items: ((items ?? []) as { product_name: string; quantity: number; unit_price_yen: number }[]).map((i) => ({
           name: i.product_name,

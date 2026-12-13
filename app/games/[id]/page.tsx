@@ -18,9 +18,9 @@ async function load(id: string): Promise<PublicGameDetail | null> {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const game = await load(id);
-  if (!game) return { title: "ゲーム | MachiGlyph" };
+  if (!game) return { title: "ゲーム | まちのは" };
   return {
-    title: `${game.name} | MachiGlyph`,
+    title: `${game.name} | まちのは`,
     description: game.catchCopy || game.description.slice(0, 100) || `${game.typeLabel}のゲームです`,
   };
 }

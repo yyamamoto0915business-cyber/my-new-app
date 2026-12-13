@@ -3,7 +3,7 @@ import { OrganizerRegistrationGate } from "@/components/organizer/OrganizerRegis
 import { OrganizerHomeClient } from "@/components/organizer/mobile/OrganizerHomeClient";
 
 export const metadata: Metadata = {
-  title: "主催者ホーム | MachiGlyph",
+  title: "主催者ホーム | まちのは",
 };
 
 export default function OrganizerHomePage() {

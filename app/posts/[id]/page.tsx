@@ -17,14 +17,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const access = await getCommunityPostAccess(id, user?.id ?? null);
   if (access.kind === "ok") {
     return {
-      title: `${access.post.title} | MachiGlyph`,
+      title: `${access.post.title} | まちのは`,
       description: access.post.body || `${access.post.area_label}の投稿`,
     };
   }
   if (access.kind === "private") {
-    return { title: "非公開の投稿 | MachiGlyph" };
+    return { title: "非公開の投稿 | まちのは" };
   }
-  return { title: "投稿 | MachiGlyph" };
+  return { title: "投稿 | まちのは" };
 }
 
 export default async function PostDetailPage({ params }: Props) {

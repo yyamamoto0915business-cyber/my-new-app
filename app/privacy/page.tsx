@@ -8,8 +8,8 @@ import {
 } from "@/lib/legal";
 
 export const metadata: Metadata = {
-  title: `${PRIVACY_TITLE} - MachiGlyph`,
-  description: "MachiGlyphのプライバシーポリシー",
+  title: `${PRIVACY_TITLE} - まちのは`,
+  description: "まちのはのプライバシーポリシー",
 };
 
 export default function PrivacyPage() {

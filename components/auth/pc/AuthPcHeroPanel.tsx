@@ -58,7 +58,7 @@ export function AuthPcHeroPanel() {
   return (
     <section
       className="relative flex h-full min-h-0 min-w-0 flex-[11] basis-0 flex-col overflow-hidden"
-      aria-label="MachiGlyph の紹介"
+      aria-label="まちのはの紹介"
     >
       <Image
         src="/auth/pc-hero-street-v2.jpg"

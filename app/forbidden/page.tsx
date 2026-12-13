@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "アクセス権限がありません | MachiGlyph",
+  title: "アクセス権限がありません | まちのは",
   description: "このページにアクセスする権限がありません。",
 };
 

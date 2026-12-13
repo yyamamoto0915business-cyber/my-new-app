@@ -233,7 +233,7 @@ export default function OnboardingPage() {
     return (
       <div className="flex min-h-screen-dvh items-center justify-center bg-[var(--mg-paper)] px-5 dark:bg-zinc-950">
         <div className="w-full max-w-md rounded-3xl border border-zinc-200/70 bg-white p-6 text-center shadow-xl shadow-zinc-900/5 dark:border-zinc-800 dark:bg-zinc-900">
-          <p className="text-[11px] font-semibold tracking-[0.25em] text-[var(--accent)] uppercase">MachiGlyph</p>
+          <p className="text-[11px] font-semibold tracking-[0.25em] text-[var(--accent)] uppercase">まちのは</p>
           <h1 className="mt-3 text-[20px] font-bold leading-snug text-zinc-900 dark:text-zinc-50">{fromClaim ? "主催者ページを受け取ります" : "チームの招待に参加します"}</h1>
           <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
             {fromClaim
@@ -362,7 +362,7 @@ export default function OnboardingPage() {
             <br />
             まちを歩いてみよう
           </>,
-          "ようこそ、MachiGlyph へ",
+          "ようこそ、まちのはへ",
           "名前と地域を教えてください。どちらも、あとからマイページで変えられます。",
         )}
 

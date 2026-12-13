@@ -16,7 +16,7 @@ import { listPublicStoreCoupons } from "@/lib/stores/coupons";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "プレビュー | MachiGlyph",
+  title: "プレビュー | まちのは",
   robots: { index: false, follow: false },
 };
 

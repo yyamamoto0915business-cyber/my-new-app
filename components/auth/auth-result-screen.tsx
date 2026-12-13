@@ -68,7 +68,7 @@ export function AuthPageHeader() {
         className="mt-3 text-xl font-semibold tracking-tight text-[var(--mg-ink)] sm:text-2xl"
         style={{ fontFamily: "var(--font-heading)" }}
       >
-        MachiGlyph
+        まちのは
       </h1>
       <p className="mt-0.5 text-sm text-[var(--mg-muted)] leading-relaxed">
         まちの出来事に出会う

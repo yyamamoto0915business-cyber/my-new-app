@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { PostCreatePageClient } from "@/components/posts/PostCreatePageClient";
 
 export const metadata: Metadata = {
-  title: "投稿を編集 | MachiGlyph",
+  title: "投稿を編集 | まちのは",
   description: "あなたの投稿を編集します。",
 };
 

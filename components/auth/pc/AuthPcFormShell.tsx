@@ -22,7 +22,7 @@ export function AuthPcFormShell({ isLogin, children }: Props) {
       >
         <header className={cn("text-center", isLogin ? "mb-5" : "mb-4")}>
           <span className="inline-flex items-center rounded-full border border-[#cfe5d4] bg-[#edf6ef] px-3.5 py-1 text-[11px] font-medium tracking-[0.1em] text-[#3d5c48]">
-            MachiGlyph
+            まちのは
           </span>
           <h2
             className={cn(

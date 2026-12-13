@@ -81,7 +81,7 @@ export function TeamJoinPage({ token }: { token: string }) {
                   className="flex h-11 w-full items-center justify-center gap-2 rounded-[12px] bg-[#163828] text-[14.5px] font-bold text-white"
                 >
                   <Smartphone className="h-[18px] w-[18px]" aria-hidden />
-                  MachiGlyph アプリで開く
+                  まちのはアプリで開く
                 </a>
                 <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#5f6d64]">
                   アプリを入れていれば、アプリで参加できます。入れていなければ、このまま下から参加できます（あとでアプリを入れても使えます）。

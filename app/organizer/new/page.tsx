@@ -7,7 +7,7 @@ import { ORG_SERIF, OrgEyebrow } from "@/components/organizer/mobile/organizer-t
 import { PlanBadge } from "@/components/organizer/mobile/plan-badge";
 
 export const metadata: Metadata = {
-  title: "新しく掲載する | MachiGlyph",
+  title: "新しく掲載する | まちのは",
 };
 
 type Choice = {

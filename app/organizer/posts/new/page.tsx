@@ -8,7 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getOrganizerAccess, roleAtLeast } from "@/lib/organizer/team";
 
 export const metadata: Metadata = {
-  title: "みんなの投稿を作る（団体として） | MachiGlyph",
+  title: "みんなの投稿を作る（団体として） | まちのは",
   description: "主催者として、まちの様子やお知らせをみんなの投稿に共有します。",
 };
 

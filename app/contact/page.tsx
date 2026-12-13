@@ -3,7 +3,7 @@ import { getCachedAuthUser } from "@/lib/supabase/get-cached-auth-user";
 import { ContactPageClient } from "@/components/contact/ContactPageClient";
 
 export const metadata: Metadata = {
-  title: "お問い合わせ - MachiGlyph",
+  title: "お問い合わせ - まちのは",
   description: "ご質問・ご相談など、お気軽にお問い合わせください。",
 };
 

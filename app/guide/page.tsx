@@ -3,9 +3,9 @@ import { GuideView } from "@/components/guide/GuideView";
 import { parseGuideTab } from "@/components/guide/guide-content";
 
 export const metadata: Metadata = {
-  title: "使い方ガイド | MachiGlyph",
+  title: "使い方ガイド | まちのは",
   description:
-    "MachiGlyphの使い方。イベントへの参加やゲーム、イベントの主催、お店・キッチンカーの掲載とクーポンまで、できることをまとめています。",
+    "まちのはの使い方。イベントへの参加やゲーム、イベントの主催、お店・キッチンカーの掲載とクーポンまで、できることをまとめています。",
 };
 
 type Props = { searchParams: Promise<{ tab?: string | string[] }> };

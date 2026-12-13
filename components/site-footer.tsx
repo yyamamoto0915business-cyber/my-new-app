@@ -16,7 +16,7 @@ export function SiteFooter() {
           className="whitespace-nowrap text-[14px] text-[#0e1610]"
           style={{ fontFamily: "'Shippori Mincho', serif" }}
         >
-          MachiGlyph
+          まちのは
         </span>
         <nav aria-label="フッターナビゲーション" className="flex items-center gap-1">
           {footerLinks.map((link, i) => (
@@ -36,7 +36,7 @@ export function SiteFooter() {
           ))}
         </nav>
         <span className="whitespace-nowrap text-[10px] text-[#7a9888]">
-          &copy; MachiGlyph
+          &copy; まちのは
         </span>
       </div>
 
@@ -66,7 +66,7 @@ export function SiteFooter() {
           ))}
         </nav>
         <p className="mt-3 text-center text-[11px] text-[var(--mg-muted)]/60">
-          &copy; MachiGlyph
+          &copy; まちのは
         </p>
       </div>
     </footer>

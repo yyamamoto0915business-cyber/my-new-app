@@ -39,7 +39,7 @@ export function EventConsultationCard({
         <div className="shrink-0">
           <ShareButton
             url={`/events/${eventId}`}
-            title={`${eventTitle} - MachiGlyph`}
+            title={`${eventTitle} - まちのは`}
             variant="compact"
           />
         </div>

@@ -198,7 +198,7 @@ export function PosPayClient({ saleId }: { saleId: string }) {
     <main className="flex min-h-[100dvh] flex-col gap-4 bg-[#f7f6f1] px-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] pt-[calc(20px+env(safe-area-inset-top,0px))] text-[#163828]">
       <div className="flex items-center justify-between">
         <span className="text-[17px] font-semibold tracking-[0.04em]" style={{ fontFamily: "'Shippori Mincho', serif" }}>
-          MachiGlyph
+          まちのは
         </span>
         <span className="inline-flex items-center gap-1 text-[12px] text-[#4f5d55]">
           <Lock className="h-3.5 w-3.5" aria-hidden />

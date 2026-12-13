@@ -481,7 +481,7 @@ export function ContactPageClient({ isGuest }: { isGuest: boolean }) {
                   <span className="h-px w-8 bg-[#2f6b4f]/35" />
                 </div>
                 <p className="mt-3 w-full text-center text-[11px] leading-[1.75] text-[#4a6858]">
-                  MachiGlyphをご利用いただき、ありがとうございます。サービスに関するご意見・ご要望・ご質問など、どんなことでもお気軽にご連絡ください。
+                  まちのはをご利用いただき、ありがとうございます。サービスに関するご意見・ご要望・ご質問など、どんなことでもお気軽にご連絡ください。
                 </p>
                 <div className="mt-auto w-full pt-5">
                   <div className="flex gap-2.5 rounded-[12px] bg-[#e4f2ea] px-3.5 py-3">

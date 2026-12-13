@@ -12,7 +12,7 @@ import {
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
-  title: "参加パス | MachiGlyph",
+  title: "参加パス | まちのは",
   description: "申し込み済み・取得済みのイベント参加パスを確認できます",
 };
 

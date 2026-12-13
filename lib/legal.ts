@@ -5,7 +5,7 @@
 
 // ─── 事業者情報 ─────────────────────────────────────────────
 /** Stripe・特商法で「サイト上の名称」と登記名の対応を示すためのサービス名（屋号） */
-export const SERVICE_TRADE_NAME = "MachiGlyph" as const;
+export const SERVICE_TRADE_NAME = "まちのは（旧 MachiGlyph）" as const;
 
 export const LEGAL_ENTITY = {
   name: "合同会社Act.",
@@ -34,9 +34,9 @@ export type CommerceItem = {
 };
 
 // ─── 利用規約 ───────────────────────────────────────────────
-export const TERMS_TITLE = "MachiGlyph 利用規約";
+export const TERMS_TITLE = "まちのは 利用規約";
 
-export const TERMS_INTRO = `この利用規約（以下「本規約」といいます。）は、${LEGAL_ENTITY.name}（以下「当社」といいます。）が提供する地域イベント・地域活動プラットフォーム「MachiGlyph」（以下「本サービス」といいます。）の利用条件を定めるものです。ユーザーは、本規約に同意のうえ、本サービスを利用するものとします。`;
+export const TERMS_INTRO = `この利用規約（以下「本規約」といいます。）は、${LEGAL_ENTITY.name}（以下「当社」といいます。）が提供する地域イベント・地域活動プラットフォーム「まちのは（旧 MachiGlyph）」（以下「本サービス」といいます。）の利用条件を定めるものです。ユーザーは、本規約に同意のうえ、本サービスを利用するものとします。`;
 
 export const TERMS_SECTIONS: LegalSection[] = [
   {
@@ -117,9 +117,9 @@ export const TERMS_SECTIONS: LegalSection[] = [
 ];
 
 // ─── プライバシーポリシー ───────────────────────────────────
-export const PRIVACY_TITLE = "MachiGlyph プライバシーポリシー";
+export const PRIVACY_TITLE = "まちのは プライバシーポリシー";
 
-export const PRIVACY_INTRO = `${LEGAL_ENTITY.name}（以下「当社」といいます。）は、当社が提供する地域イベント・地域活動プラットフォーム「MachiGlyph」（以下「本サービス」といいます。）における、ユーザーの個人情報を含む利用者情報の取扱いについて、以下のとおり定めます。`;
+export const PRIVACY_INTRO = `${LEGAL_ENTITY.name}（以下「当社」といいます。）は、当社が提供する地域イベント・地域活動プラットフォーム「まちのは（旧 MachiGlyph）」（以下「本サービス」といいます。）における、ユーザーの個人情報を含む利用者情報の取扱いについて、以下のとおり定めます。`;
 
 export const PRIVACY_SECTIONS: LegalSection[] = [
   {

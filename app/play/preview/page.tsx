@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { RallyPreviewClient } from "./preview-client";
 
 export const metadata: Metadata = {
-  title: "スタンプラリー（プレビュー） | MachiGlyph",
+  title: "スタンプラリー（プレビュー） | まちのは",
   description: "参加者のスタンプラリー画面の表示確認（仮データ）",
   robots: { index: false },
 };

@@ -174,7 +174,7 @@ export default function ApplicationFormPage() {
         returnTo={`/recruitments/${recruitmentId}/application-form`}
         Icon={ClipboardList}
         title="応募フォーム"
-        description="応募には MachiGlyph のアカウントが必要です。入力した内容は、募集を出している人に届きます。"
+        description="応募にはまちのはのアカウントが必要です。入力した内容は、募集を出している人に届きます。"
         benefits={["応募の状況をあとから確かめられる", "募集を出している人とメッセージでやりとりできる"]}
       />
     );

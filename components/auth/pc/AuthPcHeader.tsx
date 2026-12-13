@@ -14,7 +14,7 @@ export function AuthPcHeader({ onSignupClick }: Props) {
       <Link
         href="/"
         className="flex items-center gap-2.5"
-        aria-label="MachiGlyph ホームへ"
+        aria-label="まちのはホームへ"
       >
         <Image
           src="/brand/leaf-mark.png"
@@ -27,7 +27,7 @@ export function AuthPcHeader({ onSignupClick }: Props) {
           className="text-[18px] font-semibold tracking-[0.02em] text-[#1e3828]"
           style={{ fontFamily: "var(--font-serif-display)" }}
         >
-          MachiGlyph
+          まちのは
         </span>
       </Link>
 

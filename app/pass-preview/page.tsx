@@ -7,7 +7,7 @@ import {
 } from "@/lib/pass-online-preview";
 
 export const metadata: Metadata = {
-  title: "参加パス（プレビュー） | MachiGlyph",
+  title: "参加パス（プレビュー） | まちのは",
   description: "オンライン参加パスの表示確認（本番と同じ画面レイアウト）",
 };
 

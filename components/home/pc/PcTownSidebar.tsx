@@ -113,7 +113,7 @@ export function PcTownSidebar({
           <h2 className="text-[13.5px] font-semibold text-[#1a3e28]">はじめての方へ</h2>
         </div>
         <p className="text-[11px] leading-relaxed text-[#3d5c48]">
-          MachiGlyphの楽しみ方や使い方を、ガイドでご紹介します。
+          まちのはの楽しみ方や使い方を、ガイドでご紹介します。
         </p>
         <Link
           href="/guide"

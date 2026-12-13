@@ -3,7 +3,7 @@ import { OrganizerRegistrationGate } from "@/components/organizer/OrganizerRegis
 import { OrganizerTeamInvitePage } from "@/components/organizer/team/OrganizerTeamInvitePage";
 
 export const metadata: Metadata = {
-  title: "メンバーを招待 | MachiGlyph",
+  title: "メンバーを招待 | まちのは",
 };
 
 export default function Page() {

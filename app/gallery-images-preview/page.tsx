@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { GalleryImagesPreviewClient } from "./preview-client";
 
 export const metadata: Metadata = {
-  title: "複数画像（プレビュー） | MachiGlyph",
+  title: "複数画像（プレビュー） | まちのは",
   description: "イベント・ボランティアの複数画像対応プレビュー（ログイン不要）",
 };
 

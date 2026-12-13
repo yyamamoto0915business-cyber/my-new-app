@@ -31,7 +31,7 @@ function CheckoutReturnInner() {
       <p className="text-[13px] leading-relaxed text-[#5f6d64]">戻らないときは、下のボタンか、左上の「完了」を押してください</p>
       {link ? (
         <a href={link} className="mt-2 inline-flex h-12 items-center rounded-[14px] bg-[#173f2c] px-6 text-[15px] font-bold text-white">
-          MachiGlyph に戻る
+          まちのはに戻る
         </a>
       ) : null}
     </main>

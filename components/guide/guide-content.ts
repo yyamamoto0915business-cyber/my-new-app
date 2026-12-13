@@ -112,7 +112,7 @@ export const GUIDE_SECTIONS: Record<GuideTabId, GuideSection> = {
       },
       {
         q: "お金はかかりますか？",
-        a: "MachiGlyphは無料で使えます。参加費は、イベントごとに主催者が決めています。",
+        a: "まちのはは無料で使えます。参加費は、イベントごとに主催者が決めています。",
       },
       {
         q: "支払い方法は何が使えますか？",
