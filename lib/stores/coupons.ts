@@ -8,7 +8,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  */
 
 export * from "@/lib/stores/coupon-shared";
-import type { CouponClaim, CouponRedeemMode, CouponStatus, MyCouponItem, MyCouponState, PublicStoreCoupon, StoreCoupon, StoreCouponWithStats } from "@/lib/stores/coupon-shared";
+import type { CouponClaim, CouponRedeemMode, CouponStatus, FeaturedCoupon, MyCouponItem, MyCouponState, PublicStoreCoupon, StoreCoupon, StoreCouponWithStats } from "@/lib/stores/coupon-shared";
 import { COUPON_CONDITIONS_MAX, COUPON_DETAIL_MAX, COUPON_TITLE_MAX } from "@/lib/stores/coupon-shared";
 
 type CouponRow = {
@@ -427,4 +427,65 @@ export async function listMyCoupons(admin: SupabaseClient, profileId: string): P
   }
   items.sort((a, b) => order[a.state] - order[b.state]);
   return items;
+}
+
+// ── ホーム ──────────────────────────────
+
+/**
+ * ホームに出すクーポン（公開中のお店の、公開中・期間内・残りありのもの）。
+ * 1つのお店から1枚だけ（並びの先頭）。終わりが近い順、次に新しい順。
+ */
+export async function listFeaturedCoupons(admin: SupabaseClient, limit = 10): Promise<FeaturedCoupon[]> {
+  const { data, error } = await admin
+    .from("store_coupons")
+    .select(`${COUPON_COLUMNS}, stores!inner(id, name, kind, status, cover_image_url, address, access_note)`)
+    .eq("status", "public")
+    .eq("stores.status", "public")
+    .order("sort_order")
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (error) {
+    if (!isMissingTable(error.message)) console.error("listFeaturedCoupons:", error.message);
+    return [];
+  }
+  type Joined = CouponRow & {
+    stores: { id: string; name: string; kind: string; cover_image_url: string | null; address: string | null; access_note: string | null } | null;
+  };
+  const today = jstToday();
+  const rows = ((data ?? []) as unknown as Joined[]).filter((r) => r.stores && (!r.ends_on || today <= r.ends_on));
+  const limited = rows.filter((r) => r.total_limit != null);
+  const counts = limited.length ? await countClaims(admin, limited.map((r) => r.id)).catch(() => new Map()) : new Map();
+
+  const seen = new Set<string>();
+  const out: FeaturedCoupon[] = [];
+  for (const r of rows) {
+    const s = r.stores!;
+    if (seen.has(s.id)) continue;
+    const remaining = r.total_limit != null ? Math.max(0, r.total_limit - (counts.get(r.id)?.claimed ?? 0)) : null;
+    if (remaining === 0) continue;
+    seen.add(s.id);
+    out.push({
+      id: r.id,
+      title: r.title,
+      startsOn: r.starts_on,
+      endsOn: r.ends_on,
+      remaining,
+      store: {
+        id: s.id,
+        name: s.name,
+        kind: s.kind,
+        coverImageUrl: s.cover_image_url,
+        href: s.kind === "kitchen_car" ? `/kitchen-cars/${s.id}` : `/stores/${s.id}`,
+        areaLabel: s.address?.replace(/^〒?\s*\d{3}-?\d{4}\s*/, "").slice(0, 18) || s.access_note?.slice(0, 16) || null,
+      },
+    });
+  }
+  // 使える期間が始まっているものを先に・終わりが近い順
+  out.sort((a, b) => {
+    const as = a.startsOn && today < a.startsOn ? 1 : 0;
+    const bs = b.startsOn && today < b.startsOn ? 1 : 0;
+    if (as !== bs) return as - bs;
+    return (a.endsOn ?? "9999").localeCompare(b.endsOn ?? "9999");
+  });
+  return out.slice(0, limit);
 }

@@ -51,3 +51,13 @@ export type MyCouponItem = {
   store: { id: string; name: string; kind: string; coverImageUrl: string | null; href: string };
   state: MyCouponState;
 };
+
+/** ホームの「クーポンがあるお店」：1枚ぶん（お店の情報つき） */
+export type FeaturedCoupon = {
+  id: string;
+  title: string;
+  startsOn: string | null;
+  endsOn: string | null;
+  remaining: number | null;
+  store: { id: string; name: string; kind: string; coverImageUrl: string | null; href: string; areaLabel: string | null };
+};

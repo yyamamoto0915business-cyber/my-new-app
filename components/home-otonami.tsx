@@ -40,6 +40,8 @@ import {
 } from "@/components/home/mobile/MobileFeaturedBanner";
 import { MobileUpcomingEvents } from "@/components/home/mobile/MobileUpcomingEvents";
 import { MobileNewArrivals } from "@/components/home/mobile/MobileNewArrivals";
+import { MobileCouponStores } from "@/components/home/mobile/MobileCouponStores";
+import type { FeaturedCoupon } from "@/lib/stores/coupon-shared";
 import { MobilePastEventsSection } from "@/components/home/mobile/MobilePastEventsSection";
 import { TownInfoKindFeed } from "@/components/home/TownInfoKindFeed";
 import { TownGallery } from "@/components/home/TownGallery";
@@ -98,6 +100,19 @@ export function HomeOtonami() {
       setAsHome: current.setAsHome,
     });
   }, [prefecture, city]);
+
+  // ホームの「クーポンがあるお店」。読めなくてもほかの表示には関係ないので、失敗したら出さないだけ
+  const [featuredCoupons, setFeaturedCoupons] = useState<FeaturedCoupon[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    void fetchJsonArray<FeaturedCoupon>("/api/coupons/featured").then((result) => {
+      if (!cancelled && result.ok) setFeaturedCoupons(result.data);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  const couponStoreIds = useMemo(() => new Set(featuredCoupons.map((c) => c.store.id)), [featuredCoupons]);
 
   useEffect(() => {
     let cancelled = false;
@@ -451,12 +466,14 @@ export function HomeOtonami() {
                   excludeIds={featuredIds}
                 />
                 <MobileUpcomingEvents events={allEvents} loading={eventsSectionLoading} />
+                <MobileCouponStores coupons={featuredCoupons} />
                 <MobileNewArrivals
                   events={allEvents}
                   stores={stores}
                   volunteers={volunteers}
                   games={games}
                   loading={bootLoading || storesLoading}
+                  couponStoreIds={couponStoreIds}
                 />
               </>
             )}
