@@ -1,5 +1,6 @@
 "use server";
 
+import { safeInAppPath } from "@/lib/native/app-shell";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { getSignupEmailRedirectToServer } from "@/lib/auth-email-redirect-server";
@@ -29,6 +30,8 @@ export async function signUpWithEmail(formData: {
   website?: string;
   /** Cloudflare Turnstile トークン（キー設定時は必須） */
   captchaToken?: string;
+  /** 登録のあとに戻る画面（受け取りリンクなど） */
+  next?: string;
 }) {
   const supabase = await createClient();
   if (!supabase) {
@@ -68,7 +71,7 @@ export async function signUpWithEmail(formData: {
 
   const signUpOptions: {
     emailRedirectTo: string;
-    data: { display_name?: string; name: string };
+    data: { display_name?: string; name: string; signup_next?: string };
     captchaToken?: string;
   } = {
     emailRedirectTo,
@@ -77,6 +80,10 @@ export async function signUpWithEmail(formData: {
       name: displayName || email.split("@")[0] || "User",
     },
   };
+
+  // 確認メールが別のブラウザ（Safari など）で開かれても戻れるように、戻り先はアカウントにも持たせる
+  const next = safeInAppPath(formData.next);
+  if (next !== "/") signUpOptions.data.signup_next = next;
 
   // Supabase Dashboard で CAPTCHA を有効にしている場合に必要
   if (isTurnstileConfigured() && formData.captchaToken?.trim()) {

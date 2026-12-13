@@ -112,7 +112,9 @@ export default function OnboardingPage() {
   // 送信成功時は自前で遷移するため、role 反映後の自動リダイレクトを抑止する
   const redirectingRef = useRef(false);
   /** 終わったあとの戻り先（proxy が渡す）。チームの招待から来たときは招待の画面 */
-  const [next] = useState(readNext);
+  const [deviceNext] = useState(readNext);
+  // 端末に残っていないとき（確認メールを別のブラウザで開いたなど）は、アカウントに持たせた戻り先を使う
+  const next = deviceNext !== "/" ? deviceNext : safeInAppPath(user?.user_metadata?.signup_next as string | undefined);
   /** 申し込みやクーポンなどの途中で登録した人。選ばせずに、元の画面へ戻す */
   const hasReturn = next !== "/";
   const fromTeamInvite = next.startsWith("/team/join/");
@@ -195,7 +197,7 @@ export default function OnboardingPage() {
         /* ignore */
       }
 
-      const { error: updateError } = await supabase.auth.updateUser({ data: { role, ...(name ? { display_name: name } : {}) } });
+      const { error: updateError } = await supabase.auth.updateUser({ data: { role, signup_next: null, ...(name ? { display_name: name } : {}) } });
       if (updateError) throw updateError;
       // proxy の role 判定で再び /onboarding に戻されないようセッションを更新
       await supabase.auth.refreshSession();

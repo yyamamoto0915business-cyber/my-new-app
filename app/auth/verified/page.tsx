@@ -3,13 +3,25 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AuthResultScreen, authResultButtonClass } from "@/components/auth/auth-result-screen";
-import { isIosBrowser } from "@/lib/native/app-shell";
+import { isIosBrowser, safeInAppPath } from "@/lib/native/app-shell";
+import { createClient } from "@/lib/supabase/client";
 
 export default function VerifiedPage() {
   // iPhone のブラウザ（Gmail の中など）で開いたときは、アプリへ引きつぐリンクを先に用意しておく
   // （押してから読みこむと、アプリを開く操作として扱われないことがある）
   const [appUrl, setAppUrl] = useState<string | null>(null);
   const [isIos, setIsIos] = useState(false);
+  // 受け取りリンクから登録した人は、受け取りの画面へまっすぐ案内する（ホームへ行くと受け取り忘れになる）
+  const [claimPath, setClaimPath] = useState<string | null>(null);
+
+  useEffect(() => {
+    void createClient()
+      ?.auth.getUser()
+      .then(({ data }) => {
+        const next = safeInAppPath(data.user?.user_metadata?.signup_next as string | undefined);
+        if (next.startsWith("/claim/")) setClaimPath(next);
+      });
+  }, []);
 
   useEffect(() => {
     if (!isIosBrowser()) return;
@@ -25,6 +37,20 @@ export default function VerifiedPage() {
       alive = false;
     };
   }, []);
+
+  if (claimPath) {
+    return (
+      <AuthResultScreen
+        icon="check"
+        title="登録が完了しました"
+        description="つづいて、主催者ページを受け取ってください。下のボタンから受け取りの画面に進めます。"
+      >
+        <a href={claimPath} className={authResultButtonClass.primary}>
+          受け取りに進む
+        </a>
+      </AuthResultScreen>
+    );
+  }
 
   if (isIos && appUrl) {
     return (

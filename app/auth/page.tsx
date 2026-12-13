@@ -200,6 +200,7 @@ function AuthPageContent() {
       agreedToTerms,
       website,
       captchaToken: captchaToken ?? undefined,
+      next: returnTo,
     });
 
     setSignupLoading(false);
