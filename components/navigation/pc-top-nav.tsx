@@ -171,10 +171,13 @@ function PcTopNavInner() {
     >
       <Link
         href={organizerArea ? ORGANIZER_ENTRY_HREF : "/"}
-        className="mr-3 shrink-0 whitespace-nowrap text-[18px] font-semibold tracking-[0.05em] text-[#0e1610]"
+        className="mr-3 flex shrink-0 items-center gap-2 whitespace-nowrap text-[18px] font-semibold tracking-[0.05em] text-[#0e1610]"
         style={{ fontFamily: "'Shippori Mincho', serif" }}
         aria-label="まちのはホームへ"
       >
+        {/* スマホの上の部分と同じ葉のマーク */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/leaf-mark.png" alt="" width={30} height={30} className="h-[30px] w-[30px] shrink-0 object-contain" />
         まちのは
       </Link>
 
