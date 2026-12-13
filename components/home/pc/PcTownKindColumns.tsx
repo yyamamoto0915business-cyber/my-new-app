@@ -38,7 +38,7 @@ type ColumnDef = {
 const COLUMNS: ColumnDef[] = [
   { key: "event", label: "イベント", Icon: CalendarCheck, color: "#2f7d4e" },
   { key: "kitchen", label: "キッチンカー", Icon: Truck, color: "#d4843a" },
-  { key: "store", label: "お店", Icon: Store, color: "#4a78b8" },
+  { key: "store", label: "お店・教室", Icon: Store, color: "#4a78b8" },
   { key: "volunteer", label: "募集", Icon: HeartHandshake, color: "#c05a7a" },
   { key: "game", label: "ゲーム", Icon: Gamepad2, color: "#2d7a4f" },
 ];

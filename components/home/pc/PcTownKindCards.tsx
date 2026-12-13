@@ -22,7 +22,7 @@ type KindCard = {
 const CARDS: KindCard[] = [
   { key: "event", label: "イベント", en: "Events", sky: ["#fbe9d6", "#f7ddc4"], desc: "催し・お祭り" },
   { key: "kitchen", label: "キッチンカー", en: "Kitchen cars", sky: ["#e3eef4", "#d6e6ef"], desc: "今日の出店" },
-  { key: "store", label: "お店", en: "Shops", sky: ["#e6f0e2", "#d9e8d4"], desc: "カフェ・雑貨" },
+  { key: "store", label: "お店・教室", en: "Shops", sky: ["#e6f0e2", "#d9e8d4"], desc: "カフェ・雑貨・教室" },
   { key: "volunteer", label: "募集", en: "Recruit", sky: ["#f6e3e3", "#efd6d4"], desc: "スタッフ・出店者" },
   { key: "game", label: "ゲーム", en: "Games", sky: ["#ebe6f2", "#e0d9ec"], desc: "まちをめぐる" },
 ];

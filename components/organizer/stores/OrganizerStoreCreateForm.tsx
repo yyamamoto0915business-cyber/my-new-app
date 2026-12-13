@@ -264,7 +264,7 @@ export function OrganizerStoreCreateForm({ kind = "store" }: Props) {
           <div className="space-y-1.5 p-4">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="rounded-full px-2 py-0.5 text-[10.5px] font-bold" style={{ background: accent.bg, color: accent.color }}>
-                {isKitchen ? "キッチンカー" : "お店"}
+                {isKitchen ? "キッチンカー" : "お店・教室"}
               </span>
               {category.trim() ? (
                 <span className="rounded-full border border-[#e6e2d6] px-2 py-0.5 text-[10.5px] font-semibold text-[#5f6d64]">{category.trim()}</span>

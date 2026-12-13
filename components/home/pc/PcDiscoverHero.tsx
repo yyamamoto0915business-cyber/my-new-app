@@ -29,7 +29,7 @@ type ChipDef = {
 export const TOWN_INFO_KIND_CHIPS: ChipDef[] = [
   { key: "all", label: "すべて", Icon: LayoutGrid },
   { key: "event", label: "イベント", Icon: CalendarDays },
-  { key: "store", label: "お店", Icon: Store },
+  { key: "store", label: "お店・教室", Icon: Store },
   { key: "volunteer", label: "ボランティア", Icon: HandHeart },
   { key: "kitchen", label: "キッチンカー", Icon: Truck },
   { key: "game", label: "ゲーム", Icon: Gamepad2 },

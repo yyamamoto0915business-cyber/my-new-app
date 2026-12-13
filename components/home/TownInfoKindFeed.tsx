@@ -115,7 +115,7 @@ export function TownInfoKindFeed({ kind, searchQuery }: Props) {
 
   const title =
     kind === "store"
-      ? "お店"
+      ? "お店・教室"
       : kind === "volunteer"
         ? "ボランティア・出店者募集"
         : kind === "game"

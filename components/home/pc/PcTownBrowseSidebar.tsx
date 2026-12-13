@@ -39,7 +39,7 @@ const KINDS: {
   { key: "all", label: "すべて", Icon: CalendarDays },
   { key: "event", label: "イベント", Icon: Flag },
   { key: "kitchen", label: "キッチンカー", Icon: Truck },
-  { key: "store", label: "お店", Icon: Store },
+  { key: "store", label: "お店・教室", Icon: Store },
   { key: "volunteer", label: "募集", Icon: HeartHandshake },
   { key: "game", label: "ゲーム", Icon: Gamepad2 },
 ];

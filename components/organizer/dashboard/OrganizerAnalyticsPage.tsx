@@ -180,7 +180,7 @@ function TrendChart({ points, metric }: { points: DayPoint[]; metric: (typeof ME
 
 const KIND: Record<ListingKind, { label: string; Icon: LucideIcon }> = {
   event: { label: "イベント", Icon: CalendarDays },
-  store: { label: "お店", Icon: Store },
+  store: { label: "お店・教室", Icon: Store },
   kitchen_car: { label: "キッチンカー", Icon: Truck },
   recruitment: { label: "募集", Icon: Megaphone },
   vendor: { label: "出店者募集", Icon: Megaphone },

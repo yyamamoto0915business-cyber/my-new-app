@@ -62,7 +62,7 @@ export function ProfileStoreLinks({ stores }: { stores: ProfileStore[] }) {
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-1 text-[10.5px] font-bold tracking-[0.12em] text-[#b0913f]">
                 <Icon className="h-3 w-3" aria-hidden />
-                {s.kind === "kitchen_car" ? "キッチンカー" : "お店"}
+                {s.kind === "kitchen_car" ? "キッチンカー" : "お店・教室"}
                 {s.category ? `・${s.category}` : ""}
               </span>
               <span className="mt-0.5 block truncate text-[14px] font-bold text-[#163828]">{s.name}</span>

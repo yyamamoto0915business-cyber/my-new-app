@@ -136,7 +136,7 @@ function fromStores(stores: StoreRecord[] | null): Listing[] {
       imageUrl: s.coverImageUrl || s.galleryImages[0] || null,
       status,
       statusLabel: status === "ended" ? "非公開" : "",
-      sub: joinSub(kitchen ? "キッチンカー" : "お店", s.category, s.address?.split(/[\s　]/)[0]),
+      sub: joinSub(kitchen ? "キッチンカー" : "お店・教室", s.category, s.address?.split(/[\s　]/)[0]),
       metric: null,
       href: kitchen ? `/organizer/kitchen-cars/${s.id}` : `/organizer/stores/${s.id}`,
       publicHref: kitchen ? `/kitchen-cars/${s.id}` : `/stores/${s.id}`,
@@ -500,7 +500,7 @@ const GROUP_ORDER: GroupId[] = ["upcoming", "volunteer", "game", "store", "kitch
 const GROUP_META: Record<GroupId, { title: string; en: string; kind: Kind | null; note: string | null; always?: boolean }> = {
   upcoming: { title: "イベント", en: "EVENTS", kind: "event", note: "開催日まで" },
   volunteer: { title: "募集（スタッフ・出店者）", en: "RECRUIT", kind: "volunteer", note: "締切まで" },
-  store: { title: "お店", en: "SHOPS", kind: "store", note: "期限なし・ずっと掲載", always: true },
+  store: { title: "お店・教室", en: "SHOPS", kind: "store", note: "期限なし・ずっと掲載", always: true },
   kitchen: { title: "キッチンカー", en: "KITCHEN CARS", kind: "kitchen", note: "期限なし・ずっと掲載", always: true },
   game: { title: "ゲーム", en: "GAMES", kind: "game", note: "開催期間まで" },
   ended: { title: "終わったもの", en: "ARCHIVE", kind: null, note: null },

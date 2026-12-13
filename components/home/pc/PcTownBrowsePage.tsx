@@ -47,7 +47,7 @@ const RESULT_TITLES: Record<string, string> = {
   all: "検索結果",
   event: "イベント",
   kitchen: "キッチンカー",
-  store: "お店",
+  store: "お店・教室",
   volunteer: "ボランティア",
   game: "ゲーム",
 };
