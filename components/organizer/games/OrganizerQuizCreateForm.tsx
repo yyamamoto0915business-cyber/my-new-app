@@ -8,14 +8,9 @@ import { useRouter } from "next/navigation";
 import {
   Ticket,
   BookOpen,
-  ChevronDown,
-  ChevronUp,
   CircleHelp,
-  Copy,
   Gift,
   PenLine,
-  Plus,
-  Trash2,
   Trophy,
   Rocket,
 } from "lucide-react";
@@ -57,6 +52,22 @@ import { GamePublishSuccess } from "@/components/organizer/games/GamePublishSucc
 import { GameDraftLoading } from "@/components/organizer/games/GameDraftLoading";
 import { useGameDraft } from "@/components/organizer/games/useGameDraft";
 import { readGameLook } from "@/lib/organizer/game-look";
+import {
+  ITEM_BUILDER_CSS,
+  ItemBuilderEditor,
+  ItemBuilderList,
+  ItemEditSheet,
+  reorderByDrop,
+  useWideBuilder,
+} from "@/components/organizer/games/ItemBuilder";
+
+/** PC の「左に一覧・右に編集欄」で、編集欄の中のクイズの欄を整える。 */
+const QUIZ_BUILDER_CSS =
+  ITEM_BUILDER_CSS +
+  `
+.mb__editor .org-quiz__editor { margin: 0; padding: 0; border: 0; background: none; }
+.mb__editor .org-quiz__editor-done { display: none; }
+`;
 
 /** 欄ははじめ空にし、例は薄い灰色の見本として出す（前は例の文が入っていて、消してから書く手間があった） */
 const EXAMPLE_NAME = "春のまち歩きクイズ";
@@ -198,7 +209,12 @@ export function OrganizerQuizCreateForm() {
     return null;
   }, [loadingEvents, events.length]);
 
-  const editing = questions.find((question) => question.key === editingKey) ?? null;
+  /** PC（900px 以上）の問題の手順は「左に一覧・右に編集欄」。 */
+  const wide = useWideBuilder();
+  const builder = step === 2;
+  const editingFound = questions.find((question) => question.key === editingKey) ?? null;
+  /** PC は、選んでいなければプレビューに出ている問題（なければ1問目）を編集する。 */
+  const editing = builder && wide ? (editingFound ?? questions[previewIndex] ?? questions[0] ?? null) : editingFound;
 
 
 
@@ -242,6 +258,103 @@ export function OrganizerQuizCreateForm() {
   function updateQuestion(key: string, patch: Partial<QuizQuestion>) {
     setQuestions((current) =>
       current.map((question) => (question.key === key ? { ...question, ...patch } : question))
+    );
+  }
+
+
+  /** 1問ぶんの編集欄（形式・場所・問題文・選択肢・写真など）。スマホは一覧の中、PC は右の欄に出す。 */
+  function questionFields(question: QuizQuestion) {
+    return (
+      <>
+      <QuizFormatChips
+        question={question}
+        allowed={QUIZ_FORMATS.map((format) => format.id)}
+        onChange={(next) => updateQuestion(question.key, next)}
+      />
+      <QuizCheckpointFields
+        question={question}
+        map
+        onChange={(patch) => updateQuestion(question.key, patch)}
+      />
+      <label>
+        問題文
+        <textarea
+          autoFocus={!question.prompt}
+          value={question.prompt}
+          onChange={(e) => updateQuestion(question.key, { prompt: e.target.value })}
+          rows={2}
+          placeholder="例：このまちのシンボルは何でしょう？"
+        />
+      </label>
+      <div className="org-quiz__editor-answers">
+        <span>
+          {question.format === "ox" ? "正解をタップ" : "選択肢（正解の ● をタップ）"}
+        </span>
+        {question.format === "ox" ? (
+          <div className="org-quiz__ox">
+            {question.choices.map((choice, choiceIndex) => (
+              <button
+                key={choice}
+                type="button"
+                className={cn(question.correctIndex === choiceIndex && "is-on")}
+                onClick={() => updateQuestion(question.key, { correctIndex: choiceIndex })}
+              >
+                {choiceIndex === 0 ? "○" : "×"}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <ul className="org-quiz__editor-choices">
+            {question.choices.map((choice, choiceIndex) => (
+              <li key={`${question.key}-choice-${choiceIndex}`}>
+                <input
+                  type="radio"
+                  name={`correct-${question.key}`}
+                  checked={question.correctIndex === choiceIndex}
+                  onChange={() => updateQuestion(question.key, { correctIndex: choiceIndex })}
+                  aria-label="正答にする"
+                />
+                <input
+                  value={choice}
+                  onChange={(e) => {
+                    const next = [...question.choices];
+                    next[choiceIndex] = e.target.value;
+                    updateQuestion(question.key, { choices: next });
+                  }}
+                  placeholder={`選択肢 ${choiceIndex + 1}`}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <details className="org-quiz__more">
+        <summary>写真・ヒント・カテゴリ（任意）</summary>
+        <GameImageField
+          label="問題の写真"
+          url={question.imageUrl}
+          onChange={(imageUrl) => updateQuestion(question.key, { imageUrl })}
+        />
+        <label>
+          ヒント
+          <input
+            value={question.hint}
+            onChange={(e) => updateQuestion(question.key, { hint: e.target.value })}
+          />
+        </label>
+        <label>
+          カテゴリ
+          <select
+            value={question.category}
+            onChange={(e) => updateQuestion(question.key, { category: e.target.value })}
+          >
+            {QUIZ_CATEGORIES.map((category) => (
+              <option key={category}>{category}</option>
+            ))}
+          </select>
+        </label>
+      </details>
+      </>
     );
   }
 
@@ -371,7 +484,11 @@ export function OrganizerQuizCreateForm() {
               quiz: {
                 questions,
                 index: previewIndex,
-                onIndex: setPreviewIndex,
+                onIndex: (index) => {
+                  setPreviewIndex(index);
+                  // PC はスマホの画面で問題を変えたら、左の一覧と右の欄もその問題にする。
+                  if (builder && wide) setEditingKey(questions[index]?.key ?? null);
+                },
                 onChange: updateQuestion,
                 onAdd: addQuestion,
                 onDuplicate: duplicateQuestion,
@@ -461,179 +578,97 @@ export function OrganizerQuizCreateForm() {
             </div>
           </section>
       ) : null}
-      {step === 2 ? (
-          <section className="org-quiz__card" aria-labelledby="quiz-list">
-            <div className="org-quiz__card-head">
-              <h2 id="quiz-list">クイズ一覧</h2>
-              <button type="button" className="org-quiz__add" onClick={addQuestion}>
-                <Plus className="h-4 w-4" aria-hidden />
-                問題を追加する
+      {builder ? (
+        <section className="org-quiz__card mb" aria-labelledby="quiz-list">
+          <style>{QUIZ_BUILDER_CSS}</style>
+          <div className="mb__head">
+            <h2 id="quiz-list">
+              問題<small>{questions.length}問</small>
+            </h2>
+            <p>
+              {wide
+                ? "左で選んで、右で中身を書きます。行をつまんで動かすと順番が変わります。"
+                : "押すと、その問題を書けます。"}
+            </p>
+          </div>
+          {questions.length === 0 ? (
+            <div className="org-quiz__empty">
+              <p>まだ問題がありません。まちの魅力が伝わるクイズを追加しましょう。</p>
+              <button type="button" className="mb__sample" onClick={() => setQuestions(sampleQuizQuestions())}>
+                見本の問題を入れて始める
+              </button>
+              <button type="button" className="mb__sample" style={{ marginLeft: "0.4rem" }} onClick={addQuestion}>
+                1問目を作る
               </button>
             </div>
-            {questions.length === 0 ? (
-              <div className="org-quiz__empty">
-                <p>まだ問題がありません。まちの魅力が伝わるクイズを追加しましょう。</p>
-                <button
-                  type="button"
-                  onClick={() => setQuestions(sampleQuizQuestions())}
-                  style={{ marginTop: "0.6rem", minHeight: "2.5rem", padding: "0 1rem", borderRadius: 999, border: "1px solid #e1d6b4", background: "#fffdf7", color: "#173f2c", fontWeight: 700, fontSize: "0.85rem", cursor: "pointer" }}
+          ) : (
+            <div className={wide ? "mb__split" : undefined}>
+              <ItemBuilderList
+                label="問題"
+                selectedKey={wide ? (editing?.key ?? null) : null}
+                rows={questions.map((question, index) => ({
+                  key: question.key,
+                  lead: question.imageUrl ? (
+                    <span className="mb__thumb">
+                      <Image src={question.imageUrl} alt="" width={96} height={72} unoptimized />
+                    </span>
+                  ) : null,
+                  title: question.prompt,
+                  emptyTitle: "問題文を入れてください",
+                  sub: `${quizFormatLabel(question.format)}・正解 ${question.choices[question.correctIndex] || "未設定"}`,
+                  todo: quizQuestionProblem(question, index + 1) ? "未入力あり" : null,
+                }))}
+                onSelect={(key) => {
+                  setEditingKey(key);
+                  setPreviewIndex(Math.max(0, questions.findIndex((question) => question.key === key)));
+                }}
+                onReorder={(from, to) => {
+                  const next = reorderByDrop(questions, (question) => question.key, from, to);
+                  setQuestions(next);
+                  // 並べかえても、プレビューは選んでいる問題のまま。
+                  const at = next.findIndex((question) => question.key === (editing?.key ?? ""));
+                  if (at >= 0) setPreviewIndex(at);
+                }}
+                onDuplicate={duplicateQuestion}
+                onRemove={(key) => {
+                  const at = questions.findIndex((question) => question.key === key);
+                  removeQuestion(key);
+                  setPreviewIndex(Math.max(0, Math.min(at, questions.length - 2)));
+                }}
+                add={{ label: "問題を足す", onClick: addQuestion }}
+              />
+              {wide && editing ? (
+                <ItemBuilderEditor
+                  number={questions.findIndex((question) => question.key === editing.key) + 1}
+                  title="問題の中身"
+                  badge={{ text: "プレビューに表示中", on: true }}
+                  tip="問題文と選択肢は、右のスマホの画面の文字を押して、そのまま書きかえることもできます。"
                 >
-                  見本の問題を入れて始める
-                </button>
-              </div>
-            ) : (
-              <ol className="org-quiz__questions">
-                {questions.map((question, index) => {
-                  const problem = quizQuestionProblem(question, index + 1);
-                  const open = editingKey === question.key;
-                  return (
-                    <li key={question.key} className={cn(open && "is-open")}>
-                      <button
-                        type="button"
-                        className="org-quiz__q-main"
-                        aria-expanded={open}
-                        onClick={() => {
-                          setEditingKey(open ? null : question.key);
-                          setPreviewIndex(index);
-                        }}
-                      >
-                        <span className="org-quiz__q-index">{index + 1}</span>
-                        {question.imageUrl ? (
-                          <span className="org-quiz__q-thumb">
-                            <Image src={question.imageUrl} alt="" width={96} height={72} unoptimized />
-                          </span>
-                        ) : (
-                          <span className="org-quiz__q-thumb is-empty" aria-hidden />
-                        )}
-                        <span className="org-quiz__q-body">
-                          <p>{question.prompt || "タップして問題文を入力"}</p>
-                          <span>
-                            <em>{quizFormatLabel(question.format)}</em>
-                            <em>正答 {question.choices[question.correctIndex] || "未設定"}</em>
-                            {problem ? <em className="is-warn">未入力あり</em> : null}
-                          </span>
-                        </span>
-                      </button>
-                      <div className="org-quiz__q-tools">
-                        <button type="button" onClick={() => moveQuestion(question.key, -1)} disabled={index === 0} aria-label="上へ">
-                          <ChevronUp className="h-4 w-4" aria-hidden />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => moveQuestion(question.key, 1)}
-                          disabled={index === questions.length - 1}
-                          aria-label="下へ"
-                        >
-                          <ChevronDown className="h-4 w-4" aria-hidden />
-                        </button>
-                        <button type="button" onClick={() => duplicateQuestion(question.key)} aria-label="複製">
-                          <Copy className="h-3.5 w-3.5" aria-hidden />
-                        </button>
-                        <button type="button" onClick={() => removeQuestion(question.key)} aria-label="削除">
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden />
-                        </button>
-                      </div>
-                      {open ? (
-                        <div className="org-quiz__editor">
-                          <QuizFormatChips
-                            question={question}
-                            allowed={QUIZ_FORMATS.map((format) => format.id)}
-                            onChange={(next) => updateQuestion(question.key, next)}
-                          />
-                          <QuizCheckpointFields
-                            question={question}
-                            map
-                            onChange={(patch) => updateQuestion(question.key, patch)}
-                          />
-                          <label>
-                            問題文
-                            <textarea
-                              autoFocus={!question.prompt}
-                              value={question.prompt}
-                              onChange={(e) => updateQuestion(question.key, { prompt: e.target.value })}
-                              rows={2}
-                              placeholder="例：このまちのシンボルは何でしょう？"
-                            />
-                          </label>
-                          <div className="org-quiz__editor-answers">
-                            <span>
-                              {question.format === "ox" ? "正解をタップ" : "選択肢（正解の ● をタップ）"}
-                            </span>
-                            {question.format === "ox" ? (
-                              <div className="org-quiz__ox">
-                                {question.choices.map((choice, choiceIndex) => (
-                                  <button
-                                    key={choice}
-                                    type="button"
-                                    className={cn(question.correctIndex === choiceIndex && "is-on")}
-                                    onClick={() => updateQuestion(question.key, { correctIndex: choiceIndex })}
-                                  >
-                                    {choiceIndex === 0 ? "○" : "×"}
-                                  </button>
-                                ))}
-                              </div>
-                            ) : (
-                              <ul className="org-quiz__editor-choices">
-                                {question.choices.map((choice, choiceIndex) => (
-                                  <li key={`${question.key}-choice-${choiceIndex}`}>
-                                    <input
-                                      type="radio"
-                                      name={`correct-${question.key}`}
-                                      checked={question.correctIndex === choiceIndex}
-                                      onChange={() => updateQuestion(question.key, { correctIndex: choiceIndex })}
-                                      aria-label="正答にする"
-                                    />
-                                    <input
-                                      value={choice}
-                                      onChange={(e) => {
-                                        const next = [...question.choices];
-                                        next[choiceIndex] = e.target.value;
-                                        updateQuestion(question.key, { choices: next });
-                                      }}
-                                      placeholder={`選択肢 ${choiceIndex + 1}`}
-                                    />
-                                  </li>
-                                ))}
-                              </ul>
-                            )}
-                          </div>
-                          <details className="org-quiz__more">
-                            <summary>写真・ヒント・カテゴリ（任意）</summary>
-                            <GameImageField
-                              label="問題の写真"
-                              url={question.imageUrl}
-                              onChange={(imageUrl) => updateQuestion(question.key, { imageUrl })}
-                            />
-                            <label>
-                              ヒント
-                              <input
-                                value={question.hint}
-                                onChange={(e) => updateQuestion(question.key, { hint: e.target.value })}
-                              />
-                            </label>
-                            <label>
-                              カテゴリ
-                              <select
-                                value={question.category}
-                                onChange={(e) => updateQuestion(question.key, { category: e.target.value })}
-                              >
-                                {QUIZ_CATEGORIES.map((category) => (
-                                  <option key={category}>{category}</option>
-                                ))}
-                              </select>
-                            </label>
-                          </details>
-                          <button type="button" className="org-quiz__editor-done" onClick={() => setEditingKey(null)}>
-                            できた
-                          </button>
-                        </div>
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ol>
-            )}
-          </section>
+                  <div key={editing.key} className="org-quiz__editor">{questionFields(editing)}</div>
+                </ItemBuilderEditor>
+              ) : null}
+            </div>
+          )}
+          {!wide && editing ? (
+            <ItemEditSheet
+              label="問題"
+              index={questions.findIndex((question) => question.key === editing.key)}
+              total={questions.length}
+              onIndex={(index) => {
+                const next = questions[index];
+                if (!next) return;
+                setEditingKey(next.key);
+                setPreviewIndex(index);
+              }}
+              onClose={() => setEditingKey(null)}
+              onMove={(delta) => moveQuestion(editing.key, delta)}
+              onDuplicate={() => duplicateQuestion(editing.key)}
+              onRemove={() => removeQuestion(editing.key)}
+            >
+              <div key={editing.key} className="org-quiz__editor">{questionFields(editing)}</div>
+            </ItemEditSheet>
+          ) : null}
+        </section>
       ) : null}
       {step === 3 ? (
           <section className="org-quiz__card" aria-labelledby="quiz-rewards">
