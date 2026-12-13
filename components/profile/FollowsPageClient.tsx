@@ -17,6 +17,8 @@ type Item = {
   displayName: string;
   avatarUrl: string | null;
   albumHref: string;
+  /** 主催者のときの行き先の呼び方。ないときは「アルバムを見る」 */
+  linkLabel?: string;
 };
 
 type FollowsPayload = {
@@ -200,7 +202,7 @@ export function FollowsPageClient() {
                     {item.displayName}
                   </span>
                   <span className="mt-0.5 block truncate text-[13px] leading-tight text-[#8e8e8e]">
-                    アルバムを見る
+                    {item.linkLabel ?? "アルバムを見る"}
                   </span>
                 </span>
               </Link>
