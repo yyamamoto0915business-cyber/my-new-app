@@ -2678,3 +2678,24 @@
 :global(.mb-sheet__body) .quickIcons {
   flex-wrap: wrap;
 }
+/* PC：左のスポットの一覧（一覧と「スポットを追加」） */
+.spotListCol {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  min-width: 0;
+}
+:global(.mb__editor) .spotRowTools {
+  margin: 0 0 0.6rem;
+}
+/* PC の右の編集欄：幅が狭いので、種類のアイコンは折り返し、タブは2つずつ並べる（はみ出して隠れないように） */
+:global(.mb__editor) .quickIcons {
+  flex-wrap: wrap;
+}
+@media (max-width: 1399px) {
+  :global(.mb__editor) .spotTabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+  }
+}

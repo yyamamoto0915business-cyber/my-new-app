@@ -28,6 +28,7 @@ import {
   Search,
   Trash2,
   X,
+  Copy,
 } from "lucide-react";
 import { OrganizerWorkspacePageHeader } from "@/components/organizer/OrganizerWorkspacePageHeader";
 import { GameAudioField } from "@/components/organizer/games/GameAudioField";
@@ -146,7 +147,7 @@ import {
   type StampRallyTemplateGroup,
 } from "@/lib/organizer/stamp-rally-templates";
 import { cn } from "@/lib/utils";
-import { ItemEditSheet, useWideBuilder } from "@/components/organizer/games/ItemBuilder";
+import { ITEM_BUILDER_CSS, ItemBuilderEditor, ItemEditSheet, useWideBuilder } from "@/components/organizer/games/ItemBuilder";
 
 const DRAFT_KEY = "mg-stamp-rally-draft-v1";
 const STEPS = ["テンプレート", "基本設定", "スポット設定", "画面・演出設定", "達成条件・特典", "参加パス", "確認・公開"] as const;
@@ -1376,7 +1377,7 @@ export function StampRallyWizard() {
 
   return (
     <div className={cn("org-game-create", styles.wizard)}>
-      <div className={styles.layout}>
+      <div className={cn(styles.layout, styles.layoutGame)}>
         <div className={styles.main}>
           {/* スマホはゲームの一覧が掲載管理にあるので、そこへ戻る */}
           <Link
@@ -1736,10 +1737,14 @@ export function StampRallyWizard() {
                 </span>
               </button>
 
+              <style>{ITEM_BUILDER_CSS}</style>
+              {/* PC は左にスポットの一覧、右に選んだスポットの編集欄（狭いときは一覧の下に回る）。スマホは全画面で開く */}
+              <div className={wideSpots ? "mb__split" : undefined}>
+              <div className={styles.spotListCol}>
               <ol className={styles.spotRows}>
                 {spots.map((spot, index) => {
-                  const open = index === selectedIndex && detailsOpen;
-                  const label = spot.name.trim() || `スポット ${index + 1}`;
+                  // PC は選んでいるスポットをいつも開いた扱いにする（編集欄は右に出す）
+                  const open = index === selectedIndex && (wideSpots || detailsOpen);
                   return (
                     <li key={spot.key} className={cn(styles.spotRow, open && styles["is-open"])}>
                       <div className={styles.spotRowMain}>
@@ -1772,41 +1777,17 @@ export function StampRallyWizard() {
                         <button
                           type="button"
                           className={styles.detailBtn}
-                          aria-expanded={open}
+                          aria-expanded={wideSpots ? undefined : open}
+                          aria-pressed={wideSpots ? open : undefined}
                           onClick={() => {
                             setSelectedIndex(index);
-                            setDetailsOpen(!open);
+                            setDetailsOpen(wideSpots ? true : !open);
                           }}
                         >
-                          詳細
-                          <ChevronDown className={cn("h-4 w-4", open && "rotate-180")} aria-hidden />
+                          {wideSpots ? "編集" : "詳細"}
+                          {wideSpots ? null : <ChevronDown className="h-4 w-4" aria-hidden />}
                         </button>
                       </div>
-                      {open && selectedSpot && wideSpots ? (
-                        <div className={styles.spotRowDetail}>
-                          <div className={styles.spotRowTools}>
-                            <button type="button" disabled={index === 0} onClick={() => moveSpot(index, -1)}>
-                              <ArrowUp className="h-4 w-4" aria-hidden />
-                              前へ
-                            </button>
-                            <button type="button" disabled={index === spots.length - 1} onClick={() => moveSpot(index, 1)}>
-                              <ArrowDown className="h-4 w-4" aria-hidden />
-                              後ろへ
-                            </button>
-                            <button
-                              type="button"
-                              className={styles.dangerText}
-                              onClick={() => {
-                                if (window.confirm(`「${label}」を削除しますか？`)) removeSpot(index);
-                              }}
-                            >
-                              <Trash2 className="h-4 w-4" aria-hidden />
-                              削除
-                            </button>
-                          </div>
-                          {spotDetailNode}
-                        </div>
-                      ) : null}
                     </li>
                   );
                 })}
@@ -1862,6 +1843,37 @@ export function StampRallyWizard() {
                 <Plus className="h-5 w-5" aria-hidden />
                 スポットを追加
               </button>
+              </div>
+              {wideSpots && selectedSpot ? (
+                <ItemBuilderEditor number={selectedIndex + 1} title={`${selectedSpot.name.trim() || "スポット"}の中身`}>
+                  <div className={styles.spotRowTools}>
+                    <button type="button" disabled={selectedIndex === 0} onClick={() => moveSpot(selectedIndex, -1)}>
+                      <ArrowUp className="h-4 w-4" aria-hidden />
+                      前へ
+                    </button>
+                    <button type="button" disabled={selectedIndex === spots.length - 1} onClick={() => moveSpot(selectedIndex, 1)}>
+                      <ArrowDown className="h-4 w-4" aria-hidden />
+                      後ろへ
+                    </button>
+                    <button type="button" disabled={spots.length >= MAX_ORGANIZER_GAME_SPOTS} onClick={() => duplicateSpot(selectedIndex)}>
+                      <Copy className="h-4 w-4" aria-hidden />
+                      複製
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.dangerText}
+                      onClick={() => {
+                        if (window.confirm(`「${selectedSpot.name.trim() || `スポット ${selectedIndex + 1}`}」を削除しますか？`)) removeSpot(selectedIndex);
+                      }}
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden />
+                      削除
+                    </button>
+                  </div>
+                  {spotDetailNode}
+                </ItemBuilderEditor>
+              ) : null}
+              </div>
 
               {mapUnavailable || placedSpots.length === 0 ? null : (
                 <div className={styles.spotMapCard}>
