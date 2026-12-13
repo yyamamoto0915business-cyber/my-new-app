@@ -2843,6 +2843,46 @@ body.has-edit-sheet .wizard-preview-sheet .wizard-preview__stage {
   cursor: default;
 }
 
+/* ---- 隠した部品の一覧 ---- */
+.wizard-preview__hidden {
+  position: relative;
+}
+.wizard-preview__hidden-list {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 85;
+  display: grid;
+  gap: 0.2rem;
+  width: 16rem;
+  padding: 0.5rem;
+  border: 1px solid #d5e2d8;
+  border-radius: 0.8rem;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(16, 32, 22, 0.18);
+}
+.wizard-preview__hidden-list p {
+  margin: 0 0 0.2rem;
+  color: #5b6b60;
+  font-size: 0.72rem;
+}
+.wizard-preview__history .wizard-preview__hidden-list button {
+  justify-content: flex-start;
+  width: 100%;
+  border-color: transparent;
+  border-radius: 0.55rem;
+  text-align: left;
+}
+.wizard-preview__hidden-list button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wizard-preview__history .wizard-preview__hidden-list button.is-all {
+  justify-content: center;
+  border-color: #d5e2d8;
+}
+
 /* ---- ドラッグ中のそろえる線 ---- */
 .wizard-preview__guide {
   position: absolute;

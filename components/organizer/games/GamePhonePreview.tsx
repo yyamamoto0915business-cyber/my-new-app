@@ -3,7 +3,7 @@
 import { isLongGameDesc } from "@/lib/play/game-desc";
 import { PreviewZoom, usePreviewZoom } from "@/components/organizer/games/PreviewZoom";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowDownToLine, ArrowUpToLine, Award, Bold, Copy, ImagePlus, Minus, MoreHorizontal, Palette, Plus, Redo2, RotateCcw, Shapes, Sparkles, Trash2, Type, Undo2, Video, X } from "lucide-react";
+import { ArrowDownToLine, ArrowUpToLine, Award, Bold, Copy, Eye, EyeOff, ImagePlus, Minus, MoreHorizontal, Palette, Plus, Redo2, RotateCcw, Shapes, Sparkles, Trash2, Type, Undo2, Video, X } from "lucide-react";
 import { GAME_LOOK_CHARACTERS, GAME_LOOK_THEMES, applyGameLookTheme, lookHasCustomStyle, themeSwatch, type GameLookTheme } from "@/lib/organizer/game-look-themes";
 import { PlayLocaleSwitch } from "@/components/play/PlayLocaleSwitch";
 import { PlayCheckin } from "@/components/play/PlayCheckin";
@@ -54,6 +54,8 @@ import {
   fineIsDefault,
   lookForScreen,
   GAME_LOOK_TEXT_KEYS,
+  GAME_LOOK_TEXT_LABEL,
+  LOOK_HIDE_KEY,
   type GameLook,
   type GameLookExtraText,
   type GameLookTextStyle,
@@ -441,6 +443,8 @@ export function GamePhonePreview({
   const [activeMove, setActiveMove] = useState<string | null>(null);
   /** 選んだ部品のくわしい設定（パネル）を開いているか。選んだだけのときは小さな道具のバーを出す。 */
   const [detail, setDetail] = useState(false);
+  /** 「隠した部品」の一覧（開いているときだけ。名前は開いたときに画面から読む）。 */
+  const [hiddenList, setHiddenList] = useState<{ key: string; label: string }[] | null>(null);
   /** ドラッグ中に出す、そろえる線（.wizard-preview__fit の中の位置）。 */
   const [guides, setGuides] = useState<{ left: number; top: number; height: number }[]>([]);
   useEffect(() => {
@@ -728,6 +732,30 @@ export function GamePhonePreview({
     });
     selectLook(null);
   }
+  /** その部品を隠せるか（ボタン・入力欄など、ゲームに必要な部品は隠せない）。 */
+  function canHide(key: string): boolean {
+    if (!LOOK_HIDE_KEY.test(key)) return false;
+    if (!/^p?blk:/.test(key)) return true;
+    const el = stageRef.current?.querySelector<HTMLElement>(`[data-move="${key}"]`);
+    return Boolean(el) && el?.dataset.keep !== "1";
+  }
+  function hidePart(key: string) {
+    if (!canHide(key)) return;
+    update((current) => ({ ...current, hidden: Array.from(new Set([...(current.hidden ?? []), key])) }));
+    selectLook(null);
+  }
+  function showPart(key: string | null) {
+    update((current) => ({ ...current, hidden: key ? (current.hidden ?? []).filter((k) => k !== key) : [] }));
+    setHiddenList((list) => (key && list ? list.filter((item) => item.key !== key) : null));
+  }
+  /** 隠した部品の名前。文字の部品は決まった名前、画面の中身は書いてある文字から作る。 */
+  function hiddenLabel(key: string): string {
+    if (key === "icon") return "アイコン";
+    if ((GAME_LOOK_TEXT_KEYS as readonly string[]).includes(key)) return GAME_LOOK_TEXT_LABEL[key as GameLookTextKey];
+    const text = (stageRef.current?.querySelector(`[data-move="${key}"]`)?.textContent ?? "").replace(/\s+/g, " ").trim();
+    const where = key.startsWith("blk:") ? "クリア画面" : "プレイ中の画面";
+    return text ? `${where}：${text.length > 18 ? `${text.slice(0, 18)}…` : text}` : `${where}の部品`;
+  }
   // キーボード：⌘Z で元に戻す・⌘⇧Z でやり直し・矢印で少しずつ動かす・Delete で消す・Esc で選ぶのをやめる。
   const keyRef = useRef<(event: KeyboardEvent) => void>(() => {});
   const onKeyNow = (event: KeyboardEvent) => {
@@ -761,6 +789,12 @@ export function GamePhonePreview({
     if ((key === "delete" || key === "backspace") && isAddedKey(activeMove)) {
       event.preventDefault();
       deleteAdded(activeMove);
+      return;
+    }
+    // もともとある部品は、消さずに隠す（「隠した部品」から戻せる）。
+    if ((key === "delete" || key === "backspace") && canHide(activeMove)) {
+      event.preventDefault();
+      hidePart(activeMove);
       return;
     }
     if (key === "escape") selectLook(null);
@@ -855,6 +889,36 @@ export function GamePhonePreview({
             <Redo2 aria-hidden />
             やり直し
           </button>
+          {(look.hidden ?? []).length > 0 ? (
+            <div className="wizard-preview__hidden">
+              <button
+                type="button"
+                aria-expanded={Boolean(hiddenList)}
+                onClick={() =>
+                  setHiddenList((open) => (open ? null : (look.hidden ?? []).map((key) => ({ key, label: hiddenLabel(key) }))))
+                }
+              >
+                <EyeOff aria-hidden />
+                隠した部品（{(look.hidden ?? []).length}）
+              </button>
+              {hiddenList ? (
+                <div className="wizard-preview__hidden-list" role="dialog" aria-label="隠した部品">
+                  <p>押すと、もとの場所に戻ります</p>
+                  {hiddenList.map((item) => (
+                    <button key={item.key} type="button" onClick={() => showPart(item.key)}>
+                      <Eye aria-hidden />
+                      <span>{item.label}</span>
+                    </button>
+                  ))}
+                  {hiddenList.length > 1 ? (
+                    <button type="button" className="is-all" onClick={() => showPart(null)}>
+                      ぜんぶ戻す
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
       <PreviewZoom scale={scale} zoomed={zoomed} setZoom={setZoom} />
@@ -1381,6 +1445,8 @@ export function GamePhonePreview({
           onLayer={(front) => layerAdded(activeMove, front)}
           onResetPosition={() => setOffset(activeMove, null)}
           onDelete={() => deleteAdded(activeMove)}
+          hideable={LOOK_HIDE_KEY.test(activeMove)}
+          onHide={() => hidePart(activeMove)}
           onClose={() => selectLook(null)}
         />
       ) : null}
@@ -1430,6 +1496,8 @@ function PartToolbar({
   onLayer,
   onResetPosition,
   onDelete,
+  hideable,
+  onHide,
   onClose,
 }: {
   anchorKey: string;
@@ -1443,9 +1511,14 @@ function PartToolbar({
   onLayer: (front: boolean) => void;
   onResetPosition: () => void;
   onDelete: () => void;
+  /** もともとある部品で、隠せる種類か（ボタンなど必要な部品かは、画面の印 data-keep で見る）。 */
+  hideable: boolean;
+  onHide: () => void;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const [required, setRequired] = useState(false);
+  const requiredRef = useRef(false);
   const getRef = useRef(getAnchor);
   useLayoutEffect(() => {
     getRef.current = getAnchor;
@@ -1455,6 +1528,11 @@ function PartToolbar({
     const place = () => {
       const box = ref.current;
       const anchor = getRef.current()?.getBoundingClientRect();
+      const keep = (getRef.current() as HTMLElement | null)?.dataset?.keep === "1";
+      if (keep !== requiredRef.current) {
+        requiredRef.current = keep;
+        setRequired(keep);
+      }
       if (box && anchor) {
         const width = box.offsetWidth;
         const height = box.offsetHeight;
@@ -1522,6 +1600,18 @@ function PartToolbar({
       {added ? (
         <button type="button" className="part-bar__danger" title="削除（Delete）" aria-label="削除" onClick={onDelete}>
           <Trash2 aria-hidden />
+        </button>
+      ) : null}
+      {hideable ? (
+        <button
+          type="button"
+          className="part-bar__text"
+          disabled={required}
+          title={required ? "ゲームに必要な部品なので隠せません" : "隠す（Delete）・上の「隠した部品」から戻せます"}
+          onClick={onHide}
+        >
+          <EyeOff aria-hidden />
+          隠す
         </button>
       ) : null}
       <span className="part-bar__sep" aria-hidden />

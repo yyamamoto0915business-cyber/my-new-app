@@ -175,6 +175,8 @@ export function GameStartHeader({
       : undefined,
   });
   const order: GameLookMoveKey[] = ["icon", "kicker", "title", "desc", "meta"];
+  // 主催者が隠した部品は出さない（編集中も。戻すのは「隠した部品」から）。
+  const hidden = new Set(value.hidden ?? []);
   const dockStyle = moveStyle("button");
   const slots: GameStartFormSlots = {
     // 入力欄は白い板（.play-join__fields）ごと包むので、動かすと板もいっしょに動く。
@@ -199,7 +201,7 @@ export function GameStartHeader({
     <div ref={headRef} className={cn("play-look-head", edit && "is-editing", dragging && "is-dragging", guide && "is-guide")}>
       {order.map((key) => {
         const part = parts[key];
-        if (part == null) return null;
+        if (part == null || hidden.has(key)) return null;
         if (key === "icon") return movable(key, part);
         const style = value.texts[key];
         const fine = style && !fineIsDefault(style) ? fineStyle(style) : null;
@@ -327,6 +329,12 @@ function clearBlocks(container: HTMLElement): HTMLElement[] {
 const NO_DRAG = ".rally-map, .leaflet-container, .quiz-edit__text";
 /** その場で文字を打つ欄。 */
 const TYPE_IN = "textarea.quiz-edit__text";
+/** ゲームを進めるのに必要な部品（ボタン・入力欄・地図など）。主催者が隠しても出したままにする。 */
+const REQUIRED_PART =
+  "button, a[href], input, select, form, textarea:not(.quiz-edit__text), .rally-map, .leaflet-container, .play-dock";
+function isRequiredPart(el: HTMLElement): boolean {
+  return el.matches(REQUIRED_PART) || Boolean(el.querySelector(REQUIRED_PART));
+}
 
 /**
  * 部品ごとのキー。クリアは上から数えた順（blk:<番号>）。
@@ -389,7 +397,8 @@ export function ClearLayer({
   const hasSettings =
     Boolean(edit) ||
     Object.keys(look?.offsets ?? {}).some((key) => key.startsWith(prefix)) ||
-    Object.keys(look?.blocks ?? {}).some((key) => key.startsWith(prefix));
+    Object.keys(look?.blocks ?? {}).some((key) => key.startsWith(prefix)) ||
+    (look?.hidden ?? []).some((key) => key.startsWith(prefix));
 
   useLayoutEffect(() => {
     const container = ref.current;
@@ -406,6 +415,10 @@ export function ClearLayer({
         const style = current?.blocks?.[key];
         const fine = style ? fineStyle(style) : null;
         el.dataset.move = key;
+        // 隠せない部品には印を付ける（プレビューの道具のバーで「隠す」を出さないため）。
+        const required = isRequiredPart(el);
+        if (required) el.dataset.keep = "1";
+        else delete el.dataset.keep;
         // 部品がもともと持っている見た目（特典の札など）は残し、その上に主催者の設定を重ねる。
         restoreBlock(el);
         const saved = new Map<string, string>();
@@ -422,6 +435,7 @@ export function ClearLayer({
           if (getComputedStyle(el).position === "static") set("position", "relative");
           set("z-index", 2);
         }
+        if (!required && current?.hidden?.includes(key)) set("display", "none");
         set("color", style?.color);
         if (style?.bg) {
           set("background", style.bg);
@@ -462,6 +476,7 @@ export function ClearLayer({
       touched.forEach((el) => {
         restoreBlock(el);
         delete el.dataset.move;
+        delete el.dataset.keep;
       });
     };
   }, [enabled, screen, hasSettings, look, edit?.active, Boolean(edit)]);

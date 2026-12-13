@@ -253,6 +253,11 @@ export type GameLook = {
   clearIcon: GameLookIcon | "none" | "";
   /** スタート画面の上の帯。 */
   band: GameBand;
+  /**
+   * 主催者が隠した、もともとある部品（icon・kicker・title・desc・meta・blk:<番号>・pblk:<種類>.<番号>）。
+   * 参加・答えるボタンや入力欄など、ゲームに必要な部品は、ここに入っていても隠さない（GameLook.tsx の ClearLayer）。
+   */
+  hidden?: string[];
 };
 
 export type GameClearWords = { congrats: string; title: string };
@@ -343,6 +348,7 @@ export const DEFAULT_GAME_LOOK: GameLook = {
   clearWords: { congrats: "", title: "" },
   clearIcon: "",
   band: DEFAULT_GAME_BAND,
+  hidden: [],
 };
 
 /** 色は #rrggbb だけ通す（ワードのように自由に選べる）。 */
@@ -401,7 +407,16 @@ export function readGameLook(raw: unknown): GameLook {
     clearWords: readClearWords(row.clearWords),
     clearIcon: row.clearIcon === "none" ? "none" : oneOf(row.clearIcon, GAME_LOOK_ICONS, "" as GameLookIcon),
     band: readBand(row.band),
+    hidden: readHidden(row.hidden),
   };
+}
+
+/** 隠せる部品のキー（足したものは隠さずに消す）。 */
+export const LOOK_HIDE_KEY = /^(icon|kicker|title|desc|meta|blk:\d{1,2}|pblk:[A-Za-z0-9_-]{1,40}\.\d{1,2})$/;
+
+function readHidden(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return Array.from(new Set(raw.filter((key): key is string => typeof key === "string" && LOOK_HIDE_KEY.test(key)))).slice(0, 40);
 }
 
 function readClearWords(raw: unknown): GameClearWords {
