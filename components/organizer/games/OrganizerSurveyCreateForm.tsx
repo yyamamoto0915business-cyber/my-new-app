@@ -3,7 +3,15 @@
 import { useGameBasicsCarry } from "@/components/organizer/games/GamePlayStyleSwitch";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, ClipboardList, PenLine, Plus, Rocket, Sparkles, Trash2 } from "lucide-react";
+import { ClipboardList, PenLine, Rocket, Sparkles, Trash2 } from "lucide-react";
+import {
+  ITEM_BUILDER_CSS,
+  ItemBuilderEditor,
+  ItemBuilderList,
+  ItemEditSheet,
+  reorderByDrop,
+  useWideBuilder,
+} from "@/components/organizer/games/ItemBuilder";
 import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { GameCreateShell, type GameCreateStep } from "@/components/organizer/games/GameCreateShell";
 import { GameCardSetup, gameCardItem } from "@/components/organizer/games/GameCardSetup";
@@ -135,72 +143,52 @@ function SurveyPhonePreview({ name, survey }: { name: string; survey: SurveySett
   );
 }
 
-/** 質問ひとつの編集 */
-function QuestionEditor({
-  q,
-  index,
-  total,
-  onChange,
-  onMove,
-  onRemove,
-}: {
-  q: SurveyQuestion;
-  index: number;
-  total: number;
-  onChange: (patch: Partial<SurveyQuestion>) => void;
-  onMove: (dir: -1 | 1) => void;
-  onRemove: () => void;
-}) {
+/** 質問ひとつの編集欄（質問文・答え方・選択肢）。PC は右の欄、スマホは全画面で開く。 */
+function SurveyQuestionFields({ q, onChange }: { q: SurveyQuestion; onChange: (patch: Partial<SurveyQuestion>) => void }) {
   const options = q.options ?? [];
   return (
-    <li className="space-y-2.5 rounded-2xl border border-[#e8ece6] bg-[#fbfcfa] p-3">
-      <div className="flex items-start gap-1.5">
-        <span className="mt-2.5 w-6 shrink-0 text-center text-[12px] font-bold text-[#3a7bd5]">Q{index + 1}</span>
-        <input
+    <div className="space-y-3">
+      <label className={labelCls}>
+        質問文
+        <textarea
+          autoFocus={!q.label}
           value={q.label}
-          onChange={(e) => onChange({ label: e.target.value.slice(0, SURVEY_LABEL_MAX) })}
+          onChange={(e) => onChange({ label: e.target.value.replace(/\n/g, "").slice(0, SURVEY_LABEL_MAX) })}
           placeholder="例：イベントの満足度を教えてください"
-          className={`${field} mt-0 min-w-0 flex-1`}
-          aria-label={`質問${index + 1}`}
+          rows={2}
+          className={`${field} resize-none`}
         />
-        <div className="flex shrink-0 flex-col">
-          <button type="button" onClick={() => onMove(-1)} disabled={index === 0} aria-label="上へ" className="p-0.5 text-[#8a978f] disabled:opacity-30">
-            <ArrowUp className="h-3.5 w-3.5" aria-hidden />
-          </button>
-          <button type="button" onClick={() => onMove(1)} disabled={index === total - 1} aria-label="下へ" className="p-0.5 text-[#8a978f] disabled:opacity-30">
-            <ArrowDown className="h-3.5 w-3.5" aria-hidden />
-          </button>
+      </label>
+      <div>
+        <p className={labelCls}>答え方</p>
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+          {(Object.keys(SURVEY_TYPE_LABELS) as SurveyQuestionType[]).map((type) => (
+            <button
+              key={type}
+              type="button"
+              aria-pressed={q.type === type}
+              onClick={() =>
+                onChange({
+                  type,
+                  options: type === "choice" || type === "multi" ? (options.length >= 2 ? options : ["", ""]) : undefined,
+                })
+              }
+              className={`rounded-full border px-3 py-1.5 text-[12.5px] font-semibold ${
+                q.type === type ? "border-[#3a7bd5] bg-[#eef4fb] text-[#2a5ea8]" : "border-[#e3e8e2] bg-white text-[#4a5a50]"
+              }`}
+            >
+              {SURVEY_TYPE_LABELS[type]}
+            </button>
+          ))}
         </div>
-        <button type="button" onClick={onRemove} aria-label={`質問${index + 1}を消す`} className="mt-1.5 shrink-0 rounded-full p-1.5 text-[#8a978f] hover:text-[#b91c1c]">
-          <Trash2 className="h-4 w-4" aria-hidden />
-        </button>
       </div>
-      <div className="flex flex-wrap items-center gap-1.5 pl-7">
-        {(Object.keys(SURVEY_TYPE_LABELS) as SurveyQuestionType[]).map((type) => (
-          <button
-            key={type}
-            type="button"
-            aria-pressed={q.type === type}
-            onClick={() =>
-              onChange({
-                type,
-                options: type === "choice" || type === "multi" ? (options.length >= 2 ? options : ["", ""]) : undefined,
-              })
-            }
-            className={`rounded-full border px-2.5 py-1 text-[12px] font-semibold ${
-              q.type === type ? "border-[#3a7bd5] bg-[#eef4fb] text-[#2a5ea8]" : "border-[#e3e8e2] bg-white text-[#4a5a50]"
-            }`}
-          >
-            {SURVEY_TYPE_LABELS[type]}
-          </button>
-        ))}
-        <label className="ml-1 flex items-center gap-1.5 text-[12px] text-[#4a5a50]">
-          <input type="checkbox" checked={q.required} onChange={(e) => onChange({ required: e.target.checked })} className="h-3.5 w-3.5 accent-[#2e8a5a]" />
-          必須
-        </label>
-      </div>
+      <label className="flex items-center gap-2 text-[13px] text-[#1e3828]">
+        <input type="checkbox" checked={q.required} onChange={(e) => onChange({ required: e.target.checked })} className="h-4 w-4 accent-[#2e8a5a]" />
+        答えるのを必須にする
+      </label>
       {q.type === "choice" || q.type === "multi" ? (
-        <div className="space-y-1.5 pl-7">
+        <div className="space-y-1.5">
+          <p className={labelCls}>選択肢</p>
           {options.map((option, oi) => (
             <div key={oi} className="flex items-center gap-1.5">
               <input
@@ -218,25 +206,33 @@ function QuestionEditor({
                 onClick={() => onChange({ options: options.filter((_, i) => i !== oi) })}
                 disabled={options.length <= 2}
                 aria-label={`選択肢${oi + 1}を消す`}
-                className="shrink-0 p-1 text-[#8a978f] disabled:opacity-30"
+                className="shrink-0 p-1.5 text-[#8a978f] disabled:opacity-30"
               >
-                <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                <Trash2 className="h-4 w-4" aria-hidden />
               </button>
             </div>
           ))}
           {options.length < SURVEY_OPTION_MAX ? (
-            <button type="button" onClick={() => onChange({ options: [...options, ""] })} className="text-[12px] font-semibold text-[#3a7bd5]">
+            <button type="button" onClick={() => onChange({ options: [...options, ""] })} className="py-1 text-[12.5px] font-semibold text-[#3a7bd5]">
               ＋ 選択肢を足す
             </button>
           ) : null}
         </div>
       ) : q.type === "scale" ? (
-        <p className="pl-7 text-[11.5px] text-[#6a7a70]">
+        <p className="text-[11.5px] text-[#6a7a70]">
           1（{SURVEY_SCALE_LABELS[0]}）〜 5（{SURVEY_SCALE_LABELS[4]}）から選んでもらい、平均も出します
         </p>
       ) : null}
-    </li>
+    </div>
   );
+}
+
+/** 一覧の行に出す、答え方と選択肢の短いまとめ。 */
+function surveyQuestionSummary(q: SurveyQuestion): string {
+  const kind = SURVEY_TYPE_LABELS[q.type];
+  const opts = (q.options ?? []).filter((o) => o.trim());
+  const more = (q.type === "choice" || q.type === "multi") && opts.length > 0 ? `・${opts.slice(0, 3).join("／")}${opts.length > 3 ? "…" : ""}` : "";
+  return `${kind}${q.required ? "・必須" : ""}${more}`;
 }
 
 /** アンケートの作成。質問 → 期間など → 公開。結果はゲームの管理画面で見る */
@@ -301,6 +297,33 @@ export function OrganizerSurveyCreateForm() {
       [qs[index], qs[next]] = [qs[next], qs[index]];
       return { ...prev, questions: qs };
     });
+  }
+
+  /** PC（900px 以上）の質問の手順は「左に一覧・右に編集欄」。スマホは一覧から全画面で開く。 */
+  const wide = useWideBuilder();
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const editingFound = survey.questions.find((q) => q.id === editingId) ?? null;
+  const editingQ = wide ? (editingFound ?? survey.questions[0] ?? null) : editingFound;
+  function addQuestion() {
+    const id = newSurveyQuestionId();
+    setSurvey((prev) => ({ ...prev, questions: [...prev.questions, { id, label: "", type: "scale", required: false }] }));
+    setEditingId(id);
+  }
+  function duplicateQuestion(id: string) {
+    const copyId = newSurveyQuestionId();
+    setSurvey((prev) => {
+      const index = prev.questions.findIndex((q) => q.id === id);
+      if (index < 0 || prev.questions.length >= SURVEY_QUESTION_MAX) return prev;
+      const source = prev.questions[index];
+      const qs = [...prev.questions];
+      qs.splice(index + 1, 0, { ...source, id: copyId, options: source.options ? [...source.options] : undefined });
+      return { ...prev, questions: qs };
+    });
+    setEditingId(copyId);
+  }
+  function removeQuestion(id: string) {
+    setSurvey((prev) => ({ ...prev, questions: prev.questions.filter((q) => q.id !== id) }));
+    if (editingId === id) setEditingId(null);
   }
 
   function applyTemplate(t: (typeof TEMPLATES)[number]) {
@@ -430,33 +453,60 @@ export function OrganizerSurveyCreateForm() {
               ))}
             </div>
 
-            <ol className="space-y-2.5">
-              {survey.questions.map((q, index) => (
-                <QuestionEditor
-                  key={q.id}
-                  q={q}
-                  index={index}
-                  total={survey.questions.length}
-                  onChange={(patch) => updateQuestion(q.id, patch)}
-                  onMove={(dir) => moveQuestion(index, dir)}
-                  onRemove={() => setSurvey((prev) => ({ ...prev, questions: prev.questions.filter((x) => x.id !== q.id) }))}
-                />
-              ))}
-            </ol>
-            {survey.questions.length < SURVEY_QUESTION_MAX ? (
-              <button
-                type="button"
-                onClick={() =>
-                  setSurvey((prev) => ({
-                    ...prev,
-                    questions: [...prev.questions, { id: newSurveyQuestionId(), label: "", type: "scale", required: false }],
-                  }))
+            <style>{ITEM_BUILDER_CSS}</style>
+            {survey.questions.length > 0 ? (
+              <p className="text-[12px] text-[#6a7a70]">
+                {wide ? "左で選んで、右で中身を書きます。行をつまんで動かすと順番が変わります。" : "押すと、その質問を書けます。"}
+              </p>
+            ) : null}
+            <div className={wide ? "mb__split" : undefined}>
+              <ItemBuilderList
+                label="質問"
+                selectedKey={wide ? (editingQ?.id ?? null) : null}
+                rows={survey.questions.map((q) => ({
+                  key: q.id,
+                  lead: null,
+                  title: q.label,
+                  emptyTitle: "質問文を入れてください",
+                  sub: surveyQuestionSummary(q),
+                  todo:
+                    (q.type === "choice" || q.type === "multi") && (q.options ?? []).filter((o) => o.trim()).length < 2
+                      ? "選択肢を2つ以上"
+                      : null,
+                }))}
+                onSelect={setEditingId}
+                onReorder={(from, to) =>
+                  setSurvey((prev) => ({ ...prev, questions: reorderByDrop(prev.questions, (q) => q.id, from, to) }))
                 }
-                className="inline-flex items-center gap-1 rounded-xl border border-dashed border-[#c7d3cb] px-3.5 py-2 text-[13px] font-semibold text-[#2e8a5a]"
+                onDuplicate={duplicateQuestion}
+                onRemove={removeQuestion}
+                canDuplicate={survey.questions.length < SURVEY_QUESTION_MAX}
+                add={
+                  survey.questions.length < SURVEY_QUESTION_MAX
+                    ? { label: `質問を足す（あと${SURVEY_QUESTION_MAX - survey.questions.length}問）`, onClick: addQuestion }
+                    : undefined
+                }
+              />
+              {wide && editingQ ? (
+                <ItemBuilderEditor number={survey.questions.findIndex((q) => q.id === editingQ.id) + 1} title="質問の中身">
+                  <SurveyQuestionFields key={editingQ.id} q={editingQ} onChange={(patch) => updateQuestion(editingQ.id, patch)} />
+                </ItemBuilderEditor>
+              ) : null}
+            </div>
+            {!wide && editingQ ? (
+              <ItemEditSheet
+                label="質問"
+                index={survey.questions.findIndex((q) => q.id === editingQ.id)}
+                total={survey.questions.length}
+                onIndex={(index) => setEditingId(survey.questions[index]?.id ?? null)}
+                onClose={() => setEditingId(null)}
+                onMove={(delta) => moveQuestion(survey.questions.findIndex((q) => q.id === editingQ.id), delta)}
+                onDuplicate={() => duplicateQuestion(editingQ.id)}
+                onRemove={() => removeQuestion(editingQ.id)}
+                canDuplicate={survey.questions.length < SURVEY_QUESTION_MAX}
               >
-                <Plus className="h-4 w-4" aria-hidden />
-                質問を足す（あと{SURVEY_QUESTION_MAX - survey.questions.length}問）
-              </button>
+                <SurveyQuestionFields key={editingQ.id} q={editingQ} onChange={(patch) => updateQuestion(editingQ.id, patch)} />
+              </ItemEditSheet>
             ) : null}
 
             <label className={labelCls}>
