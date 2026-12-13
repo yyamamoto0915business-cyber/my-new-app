@@ -411,7 +411,11 @@
 }
 
 .slideInfo {
-  flex-shrink: 0;
+  /* 本文を広げても写真をつぶさない：あふれた分はこの中でスクロール */
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0.15rem 0.95rem 0;
 }
 
@@ -448,10 +452,13 @@
   font-size: 14px;
   line-height: 1.7;
   text-align: left;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 .slideBodyExpanded {
-  -webkit-line-clamp: 12;
+  display: block;
+  -webkit-line-clamp: unset;
 }
 
 .viewerAuthor {

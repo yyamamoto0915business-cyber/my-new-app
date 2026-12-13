@@ -249,6 +249,8 @@ function ViewerSlide({
           style={{
             aspectRatio: String(ratio),
             maxWidth: `calc(64vh * ${ratio})`,
+            // 本文を広げても、写真が細い帯にならないよう最低の高さを残す
+            minHeight: `min(40vh, calc(min(100vw, 560px) / ${ratio}))`,
             marginInline: "auto",
           }}
           onClick={handleMediaTap}
