@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  Bell,
   ChevronLeft,
   ChevronRight,
   HandHeart,
@@ -27,6 +28,7 @@ const GROUPS: Group[] = [
     rows: [
       { href: "/profile/edit", icon: UserRound, title: "プロフィール設定", sub: "名前・アイコン・自己紹介" },
       { href: "/profile/privacy", icon: Lock, title: "公開 / 非公開", sub: "見せる範囲を選ぶ" },
+      { href: "/profile/settings", icon: Bell, title: "お知らせの設定", sub: "地域の出店・イベント" },
       { href: "/profile/account", icon: ShieldCheck, title: "アカウント・削除", sub: "メール・パスワード・退会" },
     ],
   },

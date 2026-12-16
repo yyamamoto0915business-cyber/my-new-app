@@ -1,5 +1,7 @@
 "use client";
 
+import { findPrefecture } from "@/lib/area-digest";
+import { PREFECTURES } from "@/lib/prefectures";
 import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, Loader2, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { KitActions, KitChoice, KitLabel, KitMore, KitSheet, kitInputCls } from "@/components/organizer/stores/store-form-kit";
@@ -59,6 +61,7 @@ function ScheduleEditForm({
   const [startTime, setStartTime] = useState(initial?.startTime ?? "");
   const [endTime, setEndTime] = useState(initial?.endTime ?? "");
   const [stallArea, setStallArea] = useState(initial?.stallArea ?? "");
+  const [prefecture, setPrefecture] = useState(initial?.prefecture ?? last?.prefecture ?? "");
   const current: StoreScheduleStatus = initial?.status ?? "scheduled";
   const [customDate, setCustomDate] = useState(() => Boolean(initial?.eventDate) && !dateChoiceOf(initial!.eventDate).startsWith("d:"));
   const [customTime, setCustomTime] = useState(() => Boolean(initial?.startTime || initial?.endTime) && timeChoiceOf(initial?.startTime ?? "", initial?.endTime ?? "") === "custom");
@@ -92,6 +95,8 @@ function ScheduleEditForm({
           startTime: startTime || null,
           endTime: endTime || null,
           stallArea: stallArea.trim() || null,
+          // 選んでいなければ、場所の文字から都道府県を読み取る
+          prefecture: prefecture || findPrefecture(location, eventName) || null,
           status,
         }),
       });
@@ -147,6 +152,7 @@ function ScheduleEditForm({
             setEventName(last.eventName);
             setLocation(last.location ?? "");
             setStallArea(last.stallArea ?? "");
+            setPrefecture(last.prefecture ?? "");
             setStartTime(last.startTime ?? "");
             setEndTime(last.endTime ?? "");
             setCustomTime(timeChoiceOf(last.startTime ?? "", last.endTime ?? "") === "custom");
@@ -188,6 +194,23 @@ function ScheduleEditForm({
       <label className="block">
         <KitLabel required>どこに出る？</KitLabel>
         <input value={eventName} onChange={(e) => setEventName(e.target.value)} maxLength={120} placeholder="例：まちフェス2026・代々木公園" className={kitInputCls} />
+      </label>
+
+      <label className="block">
+        <KitLabel>都道府県</KitLabel>
+        <select
+          value={prefecture}
+          onChange={(e) => setPrefecture(e.target.value)}
+          className={cn(kitInputCls, "max-w-[240px]")}
+        >
+          <option value="">{findPrefecture(location, eventName) ? `${findPrefecture(location, eventName)}（場所から）` : "選ぶ"}</option>
+          {PREFECTURES.map((p) => (
+            <option key={p} value={p}>
+              {p}
+            </option>
+          ))}
+        </select>
+        <p className="mt-1.5 text-[11.5px] text-[#8a968c]">前日の夕方に、この地域の人へお知らせが届きます（施設名は出さなくて大丈夫です）</p>
       </label>
 
       <div>

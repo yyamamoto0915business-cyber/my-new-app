@@ -17,6 +17,7 @@ import { AbortErrorRecovery } from "@/components/abort-error-recovery";
 import { TouchTapGuard } from "@/components/touch-tap-guard";
 import { NativeAppBridge } from "@/components/native/NativeAppBridge";
 import { PushRegistration } from "@/components/native/PushRegistration";
+import { HomeAreaSync } from "@/components/region/HomeAreaSync";
 import "./globals.css";
 import localFont from "next/font/local";
 import { cn } from "@/lib/utils";
@@ -135,6 +136,7 @@ export default function RootLayout({
           <TapToPayWarmup />
           <NativeAppBridge />
           <PushRegistration />
+          <HomeAreaSync />
           <OrganizerProGlobalSyncer />
           <SplashScreen />
           <MapBackground />

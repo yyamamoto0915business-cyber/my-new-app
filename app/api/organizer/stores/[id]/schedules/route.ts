@@ -1,3 +1,4 @@
+import { isPrefecture } from "@/lib/area-digest";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getApiUser } from "@/lib/api-auth";
@@ -71,6 +72,9 @@ function parseScheduleBody(body: Record<string, unknown>): {
       startTime: typeof body.startTime === "string" ? body.startTime : null,
       endTime: typeof body.endTime === "string" ? body.endTime : null,
       stallArea: typeof body.stallArea === "string" ? body.stallArea : null,
+      ...(body.prefecture !== undefined
+        ? { prefecture: isPrefecture(body.prefecture) ? body.prefecture : null }
+        : {}),
       status,
       eventId: typeof body.eventId === "string" ? body.eventId : null,
     },

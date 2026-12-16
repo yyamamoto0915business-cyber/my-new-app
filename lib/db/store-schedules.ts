@@ -28,6 +28,7 @@ function mapRow(r: Record<string, unknown>): StoreScheduleRecord {
     startTime: (r.start_time as string | null) ?? null,
     endTime: (r.end_time as string | null) ?? null,
     stallArea: (r.stall_area as string | null) ?? null,
+    prefecture: (r.prefecture as string | null) ?? null,
     status,
     eventId: (r.event_id as string | null) ?? null,
     createdAt: String(r.created_at),
@@ -83,6 +84,7 @@ export async function createStoreSchedule(
     end_time:
       normalizeTimeInput(input.endTime) ?? (input.endTime?.trim() || null),
     stall_area: input.stallArea?.trim() || null,
+    ...(input.prefecture !== undefined ? { prefecture: input.prefecture || null } : {}),
     status,
     event_id: input.eventId ?? null,
   };
@@ -128,6 +130,9 @@ export async function updateStoreSchedule(
   }
   if (patch.stallArea !== undefined) {
     updates.stall_area = patch.stallArea?.trim() || null;
+  }
+  if (patch.prefecture !== undefined) {
+    updates.prefecture = patch.prefecture || null;
   }
   if (patch.status !== undefined && isStoreScheduleStatus(patch.status)) {
     updates.status = patch.status;

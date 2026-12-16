@@ -338,6 +338,8 @@ export type StoreScheduleRecord = {
   startTime: string | null;
   endTime: string | null;
   stallArea: string | null;
+  /** 都道府県（その地域の人へ前日にお知らせが届く） */
+  prefecture?: string | null;
   status: StoreScheduleStatus;
   eventId: string | null;
   createdAt: string;
@@ -351,6 +353,7 @@ export type StoreScheduleInput = {
   startTime?: string | null;
   endTime?: string | null;
   stallArea?: string | null;
+  prefecture?: string | null;
   status?: StoreScheduleStatus;
   eventId?: string | null;
 };

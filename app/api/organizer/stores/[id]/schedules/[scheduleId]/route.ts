@@ -1,3 +1,4 @@
+import { isPrefecture } from "@/lib/area-digest";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getApiUser } from "@/lib/api-auth";
@@ -69,6 +70,9 @@ function parsePatch(body: Record<string, unknown>): StoreScheduleInput {
   if (body.stallArea !== undefined) {
     patch.stallArea =
       typeof body.stallArea === "string" ? body.stallArea : null;
+  }
+  if (body.prefecture !== undefined) {
+    patch.prefecture = isPrefecture(body.prefecture) ? body.prefecture : null;
   }
   if (isStoreScheduleStatus(body.status)) patch.status = body.status;
   if (body.eventId !== undefined) {
