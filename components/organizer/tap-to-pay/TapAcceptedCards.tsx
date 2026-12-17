@@ -1,10 +1,9 @@
 /**
  * iPhone のタッチ決済で「使える／使えない」払い方の表示（レジ・かざし方の説明で同じものを使う）。
- * 主催者の受取アカウントで受けるので、JCB はまだ使えない（受取アカウントに jcb_payments が付けられないため・2026-12-08）。
- * JCB が使えるようになったら USABLE に足して、UNUSABLE から外す。
+ * JCB は受取アカウントの jcb_payments で受ける（card_payments を申し込むと Stripe が自動で申し込む・2026-12-17 有効を確認）。
  */
-const USABLE = ["Visa", "Mastercard", "American Express"];
-const UNUSABLE = ["JCB", "Suica などの交通系", "iD", "QUICPay", "PayPay"];
+const USABLE = ["Visa", "Mastercard", "JCB", "American Express"];
+const UNUSABLE = ["Suica などの交通系", "iD", "QUICPay", "PayPay"];
 
 export function TapAcceptedCards({ className = "" }: { className?: string }) {
   return (
@@ -22,7 +21,7 @@ export function TapAcceptedCards({ className = "" }: { className?: string }) {
   );
 }
 
-/** 使えない種類のカード（JCB など）を読んだときの Stripe の文か */
+/** 使えない種類のカードを読んだときの Stripe の文か */
 export function isUnsupportedCardMessage(message?: string): boolean {
   const m = (message ?? "").toLowerCase();
   return m.includes("not supported") || m.includes("card_not_supported");
@@ -32,7 +31,7 @@ export function isUnsupportedCardMessage(message?: string): boolean {
 export function tapFailureMessage(message?: string): string {
   const m = (message ?? "").toLowerCase();
   if (isUnsupportedCardMessage(message)) {
-    return `このカードは使えません。JCB は「スマホ払い」に切りかえると使えます。${USABLE.join("・")} なら、このままかざせます。`;
+    return `このカードは使えません。${USABLE.join("・")} なら、このままかざせます。ほかの払い方は「スマホ払い」に切りかえてください。`;
   }
   if (m.includes("insufficient")) return "カードの残高・利用枠が足りないため、払えませんでした。ほかのカードか、ほかの払い方でお願いしてください。";
   if (m.includes("expired")) return "カードの有効期限が切れているため、払えませんでした。ほかのカードでお願いしてください。";

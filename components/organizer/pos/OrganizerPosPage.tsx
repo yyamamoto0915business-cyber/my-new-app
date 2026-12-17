@@ -167,7 +167,7 @@ export function OrganizerPosPage() {
   const tapStage = useSyncExternalStore(subscribeTapStage, getTapStage, getTapStage);
   /** カードタッチがうまくいかなかったときの説明（もう一度かざせる） */
   const [tapProblem, setTapProblem] = useState<string | null>(null);
-  /** 使えない種類のカード（JCB など）を読んだ：スマホ払いへの切りかえを出す */
+  /** 使えない種類のカードを読んだ：スマホ払いへの切りかえを出す */
   const [tapUnsupported, setTapUnsupported] = useState(false);
   const [switchingToWallet, setSwitchingToWallet] = useState(false);
   const [tapRunning, setTapRunning] = useState(false);
@@ -586,7 +586,7 @@ export function OrganizerPosPage() {
     }
   }
 
-  /** 使えないカード（JCB など）のとき：今のタッチ決済の会計をやめて、同じ品物でスマホ払いの QR を出す */
+  /** 使えないカードのとき：今のタッチ決済の会計をやめて、同じ品物でスマホ払いの QR を出す */
   async function switchTapToWallet() {
     if (switchingToWallet) return;
     setSwitchingToWallet(true);
@@ -1526,7 +1526,7 @@ export function OrganizerPosPage() {
                     <p className="org-pos__tap-help-title">お客様のカードやスマホを、このiPhoneにかざしてもらう決済です</p>
                     <p>
                       {posTapConfigured
-                        ? "「会計する」を押すと読み取りの画面が出ます。iPhone の上のほうに、カード・Apple Pay などをかざしてもらってください。使えるのは Visa・Mastercard・American Express です（JCB・Suica・iD・QUICPay は使えません）。"
+                        ? "「会計する」を押すと読み取りの画面が出ます。iPhone の上のほうに、カード・Apple Pay などをかざしてもらってください。使えるのは Visa・Mastercard・JCB・American Express です（Suica・iD・QUICPay は使えません）。"
                         : "iPhone のタッチ決済の店舗設定がまだです。いまはスマホ払いを使ってください。"}
                     </p>
                     <button type="button" className="org-pos__tap-howto-btn" onClick={() => void openTapHowTo()}>

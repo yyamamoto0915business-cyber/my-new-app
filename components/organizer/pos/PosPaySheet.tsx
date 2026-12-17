@@ -35,7 +35,7 @@ export function PosPaySheet(
         /** 会計中の段階（準備中・かざす・処理中）と準備の進み具合 */
         tapStage?: { stage: string | null; progress: number | null } | null;
         onRetry?: () => void;
-        /** 使えないカード（JCB など）のとき：同じ会計をスマホ払いに切りかえる */
+        /** 使えないカードのとき：同じ会計をスマホ払いに切りかえる */
         onSwitchToWallet?: (() => void) | null;
         switching?: boolean;
         /** 領収書を作るための会計 ID（読み取れなかったときも領収書を渡せるように） */
@@ -165,7 +165,7 @@ export function PosPaySheet(
                         className="mt-2.5 flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[#1f7a4a] text-[14.5px] font-bold text-white disabled:opacity-50"
                       >
                         <Smartphone className="h-4 w-4" aria-hidden />
-                        {props.switching ? "切りかえています…" : "スマホ払いに切りかえる（JCB も使える）"}
+                        {props.switching ? "切りかえています…" : "スマホ払いに切りかえる"}
                       </button>
                     ) : null}
                     {props.onRetry ? (
