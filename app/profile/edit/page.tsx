@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useSupabaseUser } from "@/hooks/use-supabase-user";
 import { PREFECTURES, REGIONS } from "@/lib/prefectures";
+import { prepareProfilePhoto } from "@/lib/profile/prepare-photo";
 
 type ProfileTab = "participant" | "organizer";
 
@@ -663,38 +664,42 @@ function ProfileEditPageInner() {
     return () => { cancelled = true; };
   }, []);
 
-  const uploadToStorage = useCallback(async (bucket: string, path: string, file: File): Promise<string> => {
+  const uploadToStorage = useCallback(async (bucket: string, pathFor: (ext: string) => string, original: File): Promise<string> => {
     const supabase = createClient();
     if (!supabase) throw new Error("ストレージが利用できません");
-    const { error } = await supabase.storage.from(bucket).upload(path, file, { upsert: true });
+    // iPhone の写真は保存先の上限より大きいので、送る前に縮める
+    const { file, ext } = await prepareProfilePhoto(bucket, original);
+    const path = pathFor(ext);
+    const { error } = await supabase.storage.from(bucket).upload(path, file, { upsert: true, contentType: file.type });
     if (error) throw error;
-    return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+    // 同じ名前で上書きするので、?v= を付けないと前の写真がキャッシュから出る
+    return `${supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
   }, []);
 
   const handlePAvatarFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]; e.target.value = "";
     if (!file || !user?.id) return;
+    setPError(null);
     try {
-      const ext = file.name.split(".").pop() || "jpg";
-      const url = await uploadToStorage("avatars", `${user.id}/participant/avatar.${ext}`, file);
+      const url = await uploadToStorage("avatars", (ext) => `${user.id}/participant/avatar.${ext}`, file);
       setPAvatarUrl(url);
     } catch (err) { setPError(err instanceof Error ? err.message : "アップロードに失敗しました"); }
   };
   const handleOrgAvatarFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]; e.target.value = "";
     if (!file || !user?.id) return;
+    setOError(null);
     try {
-      const ext = file.name.split(".").pop() || "jpg";
-      const url = await uploadToStorage("organizer-avatars", `${user.id}/organizer-avatar.${ext}`, file);
+      const url = await uploadToStorage("organizer-avatars", (ext) => `${user.id}/organizer-avatar.${ext}`, file);
       setOrgAvatarUrl(url);
     } catch (err) { setOError(err instanceof Error ? err.message : "アップロードに失敗しました"); }
   };
   const handleOrgCoverFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]; e.target.value = "";
     if (!file || !user?.id) return;
+    setOError(null);
     try {
-      const ext = file.name.split(".").pop() || "jpg";
-      const url = await uploadToStorage("organizer-covers", `${user.id}/organizer-cover.${ext}`, file);
+      const url = await uploadToStorage("organizer-covers", (ext) => `${user.id}/organizer-cover.${ext}`, file);
       setCoverImageUrl(url);
     } catch (err) { setOError(err instanceof Error ? err.message : "アップロードに失敗しました"); }
   };
@@ -707,8 +712,7 @@ function ProfileEditPageInner() {
     try {
       const urls: string[] = [];
       for (const file of toUpload) {
-        const ext = file.name.split(".").pop() || "jpg";
-        const url = await uploadToStorage("organizer-gallery", `${user.id}/${Date.now()}-${Math.random().toString(16).slice(2)}.${ext}`, file);
+        const url = await uploadToStorage("organizer-gallery", (ext) => `${user.id}/${Date.now()}-${Math.random().toString(16).slice(2)}.${ext}`, file);
         urls.push(url);
       }
       setGalleryImages(prev => [...prev, ...urls].slice(0, 6));

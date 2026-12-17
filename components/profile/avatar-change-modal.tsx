@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { ProfileAvatarRole } from "@/lib/profile-avatar";
+import { prepareProfilePhoto } from "@/lib/profile/prepare-photo";
 
 type Props = {
   isOpen: boolean;
@@ -40,27 +41,26 @@ export function AvatarChangeModal({
     setUploading(true);
     setError(null);
     try {
-      const ext = file.name.split(".").pop() || "jpg";
+      const { file: photo, ext } = await prepareProfilePhoto("avatars", file);
       const path = `${userId}/${role}/avatar.${ext}`;
       const avatarColumn =
         role === "organizer" ? "organizer_avatar_url" : "participant_avatar_url";
 
       const { error: uploadError } = await supabase.storage
         .from("avatars")
-        .upload(path, file, { upsert: true });
+        .upload(path, photo, { upsert: true, contentType: photo.type });
 
       if (uploadError) throw uploadError;
 
-      const { data: urlData } = supabase.storage
-        .from("avatars")
-        .getPublicUrl(path);
+      // 同じ名前で上書きするので、?v= を付けないと前の写真がキャッシュから出る
+      const publicUrl = `${supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
 
       const { error: updateError } = await supabase
         .from("profiles")
         .update({
-          [avatarColumn]: urlData.publicUrl,
+          [avatarColumn]: publicUrl,
           // 参加者アイコンは旧 avatar_url も同期（ナビ等のフォールバック用）
-          ...(role === "participant" ? { avatar_url: urlData.publicUrl } : {}),
+          ...(role === "participant" ? { avatar_url: publicUrl } : {}),
           active_profile_role: role,
           updated_at: new Date().toISOString(),
         })
@@ -72,7 +72,7 @@ export function AvatarChangeModal({
           const { error: legacyError } = await supabase
             .from("profiles")
             .update({
-              avatar_url: urlData.publicUrl,
+              avatar_url: publicUrl,
               updated_at: new Date().toISOString(),
             })
             .eq("id", userId);
@@ -82,7 +82,7 @@ export function AvatarChangeModal({
         }
       }
 
-      onAvatarChange(urlData.publicUrl);
+      onAvatarChange(publicUrl);
       if (typeof window !== "undefined") {
         window.dispatchEvent(new CustomEvent("mg:profile-avatar-updated"));
       }
