@@ -1,5 +1,6 @@
 import { isEventEndedBy } from "@/lib/event-dates";
 import { notFound } from "next/navigation";
+import { smartAppBanner } from "@/lib/smart-app-banner";
 import Link from "next/link";
 import Image from "next/image";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -38,6 +39,8 @@ import { getCachedAuthUser } from "@/lib/supabase/get-cached-auth-user";
 import { buildOrganizerProfileDisplay } from "@/lib/organizer/organizer-display";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = smartAppBanner();
 
 type Props = {
   params: Promise<{ id: string }>;

@@ -1,7 +1,10 @@
 import { Suspense } from "react";
+import { smartAppBanner } from "@/lib/smart-app-banner";
 import { HomeOtonami } from "@/components/home-otonami";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = smartAppBanner();
 
 function HomeFallback() {
   return (

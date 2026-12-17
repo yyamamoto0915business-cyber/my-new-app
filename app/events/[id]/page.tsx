@@ -2,6 +2,7 @@ import { getEventForPublicPage } from "@/lib/get-event-for-page";
 import { OrganizerOtherEventsSection } from "@/components/events/OrganizerOtherEventsSection";
 import { getEventStatus } from "@/lib/events";
 import { notFound } from "next/navigation";
+import { smartAppBanner } from "@/lib/smart-app-banner";
 import { EventDetailTabs } from "./event-detail-tabs";
 import { EventPrimaryActions } from "./event-detail-cta-block";
 import { CompactEventListSection } from "@/components/events/CompactEventListSection";
@@ -17,6 +18,8 @@ import { getPlayDb } from "@/lib/organizer/play";
 
 const SITE_BASE =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://my-new-app-self-iota.vercel.app";
+
+export const metadata = smartAppBanner();
 
 type Props = {
   params: Promise<{ id: string }>;

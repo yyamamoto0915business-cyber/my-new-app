@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { smartAppBanner } from "@/lib/smart-app-banner";
 import { StoreHomepage } from "@/components/stores/detail/StoreHomepage";
 import { listPublicStoreCoupons } from "@/lib/stores/coupons";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -14,6 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const data = await getStoreForPublicPage(id);
   return {
+    ...smartAppBanner(),
     title: data ? `${data.store.name} | まちのは` : "キッチンカー | まちのは",
     description: data?.store.tagline ?? data?.store.description ?? undefined,
   };
