@@ -374,10 +374,13 @@ export async function POST(request: NextRequest) {
           subscription?: string;
           subscription_details?: { subscription?: string };
         };
+        // 契約 ID の場所は Stripe の API の版で違う。いまの版は parent の中、古い版は直下
+        const parentSub = invoice.parent?.subscription_details?.subscription;
         const subId =
-          typeof invoice.subscription === "string"
+          (typeof parentSub === "string" ? parentSub : parentSub?.id) ??
+          (typeof invoice.subscription === "string"
             ? invoice.subscription
-            : invoice.subscription_details?.subscription;
+            : invoice.subscription_details?.subscription);
         if (subId) {
           const sub = await stripe.subscriptions.retrieve(subId);
           const organizerId = sub.metadata?.organizer_id as string;
