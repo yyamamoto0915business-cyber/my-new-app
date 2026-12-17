@@ -68,8 +68,13 @@ export function isIosBrowser(): boolean {
   return /iPhone|iPad|iPod/.test(ua) || (ua.includes("Macintosh") && navigator.maxTouchPoints > 1);
 }
 
+/**
+ * 戻り先として使ってよい「このサイトの中の道すじ」だけを返す。それ以外は "/"。
+ * ブラウザは "\" を "/" と同じに扱うので、"/\evil.com" は外部サイトへ飛ばされる。改行やタブも URL の解釈を変えるので弾く。
+ */
 export function safeInAppPath(raw: string | null | undefined): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/";
+  if (raw.includes("\\") || /[\u0000-\u001f\u007f]/.test(raw)) return "/";
   return raw;
 }
 

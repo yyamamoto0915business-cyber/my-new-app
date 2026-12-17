@@ -6,6 +6,7 @@ import { createClient as createJwtClient } from "@supabase/supabase-js";
 import { headers } from "next/headers";
 import { getAuth } from "@/lib/get-auth";
 import { getCachedAuthUser } from "@/lib/supabase/get-cached-auth-user";
+import { isAuthDisabled as isAuthDisabledByEnv } from "@/lib/auth-disabled";
 
 export type ApiUser = {
   id: string;
@@ -63,8 +64,7 @@ export async function getApiUser(): Promise<ApiUser | null> {
 
   // Supabase 未設定 or 未ログイン時: AUTH_DISABLED なら開発ユーザー
   const isAuthDisabled =
-    process.env.AUTH_DISABLED === "true" ||
-    (process.env.NODE_ENV === "development" && process.env.AUTH_DISABLED !== "false");
+    isAuthDisabledByEnv();
 
   if (isAuthDisabled) {
     const session = await getAuth();

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import { sessionIsPasswordRecovery } from "@/lib/auth-session";
+import { safeInAppPath } from "@/lib/native/app-shell";
 import { AuthPageHeader } from "@/components/auth/auth-result-screen";
 
 function recoveryFromUrl(): boolean {
@@ -59,8 +60,9 @@ export default function AuthCallbackPage() {
         return;
       }
       const next = new URLSearchParams(window.location.search).get("next");
-      if (next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/auth")) {
-        go(next);
+      const safeNext = safeInAppPath(next);
+      if (safeNext !== "/" && !safeNext.startsWith("/auth")) {
+        go(safeNext);
         return;
       }
       go("/auth/verified");

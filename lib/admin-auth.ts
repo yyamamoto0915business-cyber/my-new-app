@@ -3,6 +3,7 @@ import type { User } from "@supabase/supabase-js";
 import { getAuth } from "@/lib/get-auth";
 import { getCachedAuthUser } from "@/lib/supabase/get-cached-auth-user";
 import { createClient } from "@/lib/supabase/server";
+import { isAuthDisabled as isAuthDisabledByEnv } from "@/lib/auth-disabled";
 
 type MaybeUser =
   | (Partial<User> & {
@@ -105,9 +106,7 @@ export async function getDeveloperAdminContext(): Promise<DeveloperAdminContext 
   }
 
   const isAuthDisabled =
-    process.env.AUTH_DISABLED === "true" ||
-    (process.env.NODE_ENV === "development" &&
-      process.env.AUTH_DISABLED !== "false");
+    isAuthDisabledByEnv();
 
   if (isAuthDisabled) {
     const session = await getAuth();

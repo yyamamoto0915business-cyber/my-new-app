@@ -5,11 +5,11 @@ import { isSupabaseAuthCookieName } from "@/lib/supabase/auth-cookie";
 import { createProxySupabase, mergeSupabaseCookies } from "@/lib/supabase/proxy";
 import { parsePassOnlinePreviewMode } from "@/lib/pass-online-preview";
 import { isDevPublishSuccessPreviewPath } from "@/lib/dev-publish-success-preview";
+import { isAuthDisabled as isAuthDisabledByEnv } from "@/lib/auth-disabled";
 
 function isAuthDisabled(): boolean {
   return (
-    process.env.AUTH_DISABLED === "true" ||
-    (process.env.NODE_ENV === "development" && process.env.AUTH_DISABLED !== "false")
+    isAuthDisabledByEnv()
   );
 }
 

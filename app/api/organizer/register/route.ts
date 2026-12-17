@@ -5,6 +5,7 @@ import { getOwnOrganizerId } from "@/lib/organizer/team";
 import { createOrganizerWithGrants } from "@/lib/db/organizers-with-grants";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { truncateShortBio } from "@/lib/organizer/organizer-display";
+import { isAuthDisabled as isAuthDisabledByEnv } from "@/lib/auth-disabled";
 
 type RegisterBody = {
   organizationName?: string;
@@ -16,8 +17,7 @@ type RegisterBody = {
 
 function isAuthDisabled(): boolean {
   return (
-    process.env.AUTH_DISABLED === "true" ||
-    (process.env.NODE_ENV === "development" && process.env.AUTH_DISABLED !== "false")
+    isAuthDisabledByEnv()
   );
 }
 

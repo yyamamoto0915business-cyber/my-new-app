@@ -6,6 +6,7 @@ import { useSearchParamsNoSuspend } from "@/lib/use-search-params-no-suspend";
 import { createClient } from "@/lib/supabase/client";
 import { signUpWithEmail } from "@/app/auth/actions";
 import { SIGNUP_NEXT_KEY } from "@/lib/signup-next";
+import { safeInAppPath } from "@/lib/native/app-shell";
 import { AuthPcPageLayout } from "@/components/auth/pc/AuthPcPageLayout";
 import { AuthPcHeroPanel } from "@/components/auth/pc/AuthPcHeroPanel";
 import { AuthPcFormContent } from "@/components/auth/pc/AuthPcFormContent";
@@ -21,7 +22,9 @@ function AuthPageContent() {
   const router = useRouter();
   const searchParams = useSearchParamsNoSuspend();
   const nextParam = searchParams.get("next") ?? searchParams.get("returnTo") ?? searchParams.get("redirect") ?? searchParams.get("callbackUrl");
-  const returnTo = nextParam && nextParam !== "/auth" && !nextParam.startsWith("/auth") ? nextParam : "/";
+  // 戻り先はこのサイトの中だけ（外部サイトや javascript: へ飛ばされないように）
+  const safeNext = safeInAppPath(nextParam);
+  const returnTo = safeNext.startsWith("/auth") ? "/" : safeNext;
   const tabParam = searchParams.get("tab");
   const [tab, setTab] = useState<Tab>(tabParam === "signup" ? "signup" : "login");
 

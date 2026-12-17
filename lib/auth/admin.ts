@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getAuth } from "@/lib/get-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { isAuthDisabled as isAuthDisabledByEnv } from "@/lib/auth-disabled";
 
 export type AdminProfile = {
   id: string;
@@ -77,9 +78,7 @@ async function getCurrentUserProfileWithSupabase(
 
   if (error || !user) {
     const isAuthDisabled =
-      process.env.AUTH_DISABLED === "true" ||
-      (process.env.NODE_ENV === "development" &&
-        process.env.AUTH_DISABLED !== "false");
+      isAuthDisabledByEnv();
     if (isAuthDisabled && supabase) {
       const session = await getAuth();
       const authUser = session?.user;

@@ -3,6 +3,25 @@ import { withSentryConfig } from "@sentry/nextjs";
 
 const nextConfig: NextConfig = {
   compress: true,
+  // ブラウザに「安全な使い方」を指示するヘッダー（全ページ共通）。
+  // CSP と Permissions-Policy は Stripe の埋め込み・地図・カメラに影響するので、別に確かめてから入れる。
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          // ファイルの種類をブラウザが勝手に推測して、画像を実行してしまうのを防ぐ
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          // 他のサイトの中に、このサイトを埋め込まれて操作をだまし取られる（クリックジャッキング）のを防ぐ
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          // 他のサイトへ移るとき、URL の細かい中身（?以降）を送らない
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          // 常に https で開かせる（1年。サブドメインには広げない）
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       { source: "/rankings", destination: "/discover?tab=ranking", permanent: false },

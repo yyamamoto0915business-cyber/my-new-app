@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { isAuthDisabled as isAuthDisabledByEnv } from "@/lib/auth-disabled";
 
 const DEV_USER = {
   id: "dev-user",
@@ -9,8 +10,7 @@ const DEV_USER = {
 
 function isAuthDisabled(): boolean {
   return (
-    process.env.AUTH_DISABLED === "true" ||
-    (process.env.NODE_ENV === "development" && process.env.AUTH_DISABLED !== "false")
+    isAuthDisabledByEnv()
   );
 }
 
