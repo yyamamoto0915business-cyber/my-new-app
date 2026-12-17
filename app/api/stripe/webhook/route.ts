@@ -51,15 +51,14 @@ async function updateOrganizerSubscription(
         updated_at: now,
       })
       .eq("id", organizerId);
-    if (userId) {
-      await supabase
-        .from("organizer_subscriptions")
-        .update({
-          status: "canceled",
-          updated_at: now,
-        })
-        .eq("organizer_id", organizerId);
-    }
+    // 解約のときは subscription が null なので userId は取れない。organizer_id だけで更新する
+    await supabase
+      .from("organizer_subscriptions")
+      .update({
+        status: "canceled",
+        updated_at: now,
+      })
+      .eq("organizer_id", organizerId);
     return;
   }
 
@@ -158,13 +157,15 @@ export async function POST(request: NextRequest) {
             const eventId = meta.eventId as string;
             const userId = meta.userId as string;
             if (eventId && userId) {
-              const { data: existing } = await supabase
+              const { data: existing, error: supportLookupError } = await supabase
                 .from("support_payments")
                 .select("id")
                 .eq("stripe_checkout_session_id", session.id)
                 .maybeSingle();
+              if (supportLookupError) throw supportLookupError;
               if (!existing) {
-                await supabase.from("support_payments").insert({
+                // 保存に失敗したら 500 を返して、Stripe に送り直してもらう
+                const { error: supportError } = await supabase.from("support_payments").insert({
                   user_id: userId,
                   event_id: eventId,
                   stripe_checkout_session_id: session.id,
@@ -172,6 +173,7 @@ export async function POST(request: NextRequest) {
                   amount: amountJpy,
                   status: "paid",
                 });
+                if (supportError) throw supportError;
               }
             }
           } else if (type === "event") {
@@ -222,13 +224,14 @@ export async function POST(request: NextRequest) {
             const platformFeeJpy = parseInt(pi.metadata?.platformFeeJpy ?? "0", 10);
             if (eventId && organizerId) {
               const organizerNetJpy = amountJpy - platformFeeJpy;
-              const { data: existing } = await supabase
+              const { data: existing, error: sponsorLookupError } = await supabase
                 .from("sponsorships")
                 .select("id")
                 .eq("stripe_checkout_session_id", session.id)
                 .maybeSingle();
+              if (sponsorLookupError) throw sponsorLookupError;
               if (existing) {
-                await supabase
+                const { error: sponsorUpdateError } = await supabase
                   .from("sponsorships")
                   .update({
                     status: "paid",
@@ -239,8 +242,9 @@ export async function POST(request: NextRequest) {
                     stripe_payment_intent_id: piId,
                   })
                   .eq("id", existing.id);
+                if (sponsorUpdateError) throw sponsorUpdateError;
               } else {
-                await supabase.from("sponsorships").insert({
+                const { error: sponsorInsertError } = await supabase.from("sponsorships").insert({
                   event_id: eventId,
                   organizer_id: organizerId,
                   amount_jpy: amountJpy,
@@ -254,6 +258,7 @@ export async function POST(request: NextRequest) {
                   status: "paid",
                   receipt_url: session.url ?? null,
                 });
+                if (sponsorInsertError) throw sponsorInsertError;
               }
             }
           }
@@ -328,7 +333,19 @@ export async function POST(request: NextRequest) {
         const sub = event.data.object as Stripe.Subscription;
         const organizerId = sub.metadata?.organizer_id as string;
         if (organizerId) {
-          await updateOrganizerSubscription(supabase, organizerId, null);
+          // 解約→再契約のあとに、古い契約の「削除」通知が遅れて届くことがある。
+          // いま覚えている契約と同じ ID のときだけ、無料に戻す（新しい契約を巻きこまない）
+          const { data: org, error: orgError } = await supabase
+            .from("organizers")
+            .select("stripe_subscription_id")
+            .eq("id", organizerId)
+            .maybeSingle();
+          if (orgError) throw orgError;
+          if (org?.stripe_subscription_id === sub.id) {
+            await updateOrganizerSubscription(supabase, organizerId, null);
+          } else {
+            console.warn("[stripe-webhook] ignore deleted event for stale subscription", sub.id, organizerId);
+          }
         }
         break;
       }
