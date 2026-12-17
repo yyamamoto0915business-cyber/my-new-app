@@ -41,6 +41,10 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>MGTapToPayEnabled</key>
+	<true/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>レジのカード読み取りの部品（Stripe）が、近くの読み取り機を探すために使うことがあります。iPhone のタッチ決済だけを使うときは、Bluetooth はつながりません。</string>
 	<key>NSCameraUsageDescription</key>
 	<string>プロフィール写真や投稿の写真を撮影するときと、イベント受付・スタンプラリーのQRコードを読み取るときにカメラを使います。</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
