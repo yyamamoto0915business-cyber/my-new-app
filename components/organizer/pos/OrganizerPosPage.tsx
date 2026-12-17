@@ -1604,7 +1604,8 @@ export function OrganizerPosPage() {
                           ? "受取設定が必要です"
                           : !posTapConfigured
                             ? "店舗設定が必要です"
-                            : `${formatYen(payYen)}でカードを待つ${pointsUsed > 0 ? `（${pointsUsed}pt 使う）` : ""}`
+                            : /* Apple の指定（2026-12-18 の許可のメール）：最後の会計ボタンは「iPhoneのタッチ決済」そのまま。金額は上の合計に出ている */
+                              "iPhoneのタッチ決済"
                         : stripeReady
                           ? `${formatYen(payYen)}のQRを出す${pointsUsed > 0 ? `（${pointsUsed}pt 使う）` : ""}`
                           : "受取設定が必要です"}
