@@ -26,12 +26,31 @@ async function isAppleManagedOrganizer(
   return data?.subscription_provider === "apple";
 }
 
+async function currentStripeSubscriptionId(
+  supabase: NonNullable<ReturnType<typeof createAdminClient>>,
+  organizerId: string
+): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("organizers")
+    .select("stripe_subscription_id")
+    .eq("id", organizerId)
+    .maybeSingle();
+  if (error) throw error;
+  return (data?.stripe_subscription_id as string | null | undefined) ?? null;
+}
+
+/** プランを使える状態（支払いの遅れ past_due のあいだも使える） */
+function isLiveSubscriptionStatus(status: Stripe.Subscription.Status): boolean {
+  return status === "active" || status === "trialing" || status === "past_due";
+}
+
 async function updateOrganizerSubscription(
   supabase: NonNullable<ReturnType<typeof createAdminClient>>,
   organizerId: string,
-  subscription: Stripe.Subscription | null
+  subscription: Stripe.Subscription,
+  { deleted = false }: { deleted?: boolean } = {}
 ) {
-  const userId = subscription?.metadata?.user_id as string | undefined;
+  const userId = subscription.metadata?.user_id as string | undefined;
   const now = new Date().toISOString();
 
   // App 内課金（Apple）で契約中の主催者は、Stripe 側の古い契約のイベントで上書きしない
@@ -40,7 +59,18 @@ async function updateOrganizerSubscription(
     return;
   }
 
-  if (!subscription) {
+  // 解約→再契約のあとに、古い契約の通知（解約・更新）が遅れて届くことがある。古い契約の通知で、今の契約を書きかえない。
+  // ID が違っても有効な契約なら、新しく契約したということなので通す
+  const currentId = await currentStripeSubscriptionId(supabase, organizerId);
+  const stale = deleted
+    ? currentId !== subscription.id
+    : currentId !== null && currentId !== subscription.id && !isLiveSubscriptionStatus(subscription.status);
+  if (stale) {
+    console.warn("[stripe-webhook] ignore event for stale subscription", subscription.id, organizerId);
+    return;
+  }
+
+  if (deleted) {
     await supabase
       .from("organizers")
       .update({
@@ -51,7 +81,7 @@ async function updateOrganizerSubscription(
         updated_at: now,
       })
       .eq("id", organizerId);
-    // 解約のときは subscription が null なので userId は取れない。organizer_id だけで更新する
+    // user_id の有無に頼らず、organizer_id だけで更新する
     await supabase
       .from("organizer_subscriptions")
       .update({
@@ -78,7 +108,7 @@ async function updateOrganizerSubscription(
       stripe_customer_id: subscription.customer as string,
       current_period_end: periodEnd,
       plan:
-        status === "active" || status === "trialing" || status === "past_due"
+        isLiveSubscriptionStatus(status)
           ? organizerPlanColumnForPrice(priceId)
           : "free",
       updated_at: now,
@@ -321,7 +351,8 @@ export async function POST(request: NextRequest) {
 
       case "customer.subscription.created":
       case "customer.subscription.updated": {
-        const sub = event.data.object as Stripe.Subscription;
+        // 通知の中身は送られた時点のもの。古い通知に「有効」と書かれていることもあるので、今の状態を Stripe に聞き直す
+        const sub = await stripe.subscriptions.retrieve((event.data.object as Stripe.Subscription).id);
         const organizerId = sub.metadata?.organizer_id as string;
         if (organizerId) {
           await updateOrganizerSubscription(supabase, organizerId, sub);
@@ -333,19 +364,7 @@ export async function POST(request: NextRequest) {
         const sub = event.data.object as Stripe.Subscription;
         const organizerId = sub.metadata?.organizer_id as string;
         if (organizerId) {
-          // 解約→再契約のあとに、古い契約の「削除」通知が遅れて届くことがある。
-          // いま覚えている契約と同じ ID のときだけ、無料に戻す（新しい契約を巻きこまない）
-          const { data: org, error: orgError } = await supabase
-            .from("organizers")
-            .select("stripe_subscription_id")
-            .eq("id", organizerId)
-            .maybeSingle();
-          if (orgError) throw orgError;
-          if (org?.stripe_subscription_id === sub.id) {
-            await updateOrganizerSubscription(supabase, organizerId, null);
-          } else {
-            console.warn("[stripe-webhook] ignore deleted event for stale subscription", sub.id, organizerId);
-          }
+          await updateOrganizerSubscription(supabase, organizerId, sub, { deleted: true });
         }
         break;
       }
@@ -362,7 +381,12 @@ export async function POST(request: NextRequest) {
         if (subId) {
           const sub = await stripe.subscriptions.retrieve(subId);
           const organizerId = sub.metadata?.organizer_id as string;
-          if (organizerId && !(await isAppleManagedOrganizer(supabase, organizerId))) {
+          // 古い契約の支払い失敗で、今の契約を「支払い遅れ」にしない
+          if (
+            organizerId &&
+            !(await isAppleManagedOrganizer(supabase, organizerId)) &&
+            (await currentStripeSubscriptionId(supabase, organizerId)) === subId
+          ) {
             await supabase
               .from("organizers")
               .update({
