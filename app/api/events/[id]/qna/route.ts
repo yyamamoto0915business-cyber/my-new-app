@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getDeveloperAdminContext } from "@/lib/admin-auth";
 import {
   getPublicQnAsByEvent,
   getQnAsByEvent,
@@ -23,6 +24,10 @@ export async function GET(
 }
 
 export async function POST(request: Request, { params }: Params) {
+  // 見本のデータ（サーバーのメモリ）を書きかえるので、運営だけ（だれでも公開ページを書きかえられないように）
+  if (!(await getDeveloperAdminContext())) {
+    return NextResponse.json({ error: "権限がありません" }, { status: 403 });
+  }
   const { id: eventId } = await params;
   const body = await request.json().catch(() => ({}));
   const question = (body.question as string)?.trim();

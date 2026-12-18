@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getApiUser } from "@/lib/api-auth";
 import { createGiftCode } from "../../../lib/gift-codes-store";
 
 export async function POST(request: NextRequest) {
+  if (!(await getApiUser())) {
+    return NextResponse.json({ error: "ログインが必要です" }, { status: 401 });
+  }
   try {
     const body = await request.json();
     const { eventId, recipientEmail, recipientName, message, expiresInDays } = body;

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getDeveloperAdminContext } from "@/lib/admin-auth";
 import {
   getArticleById,
   updateArticle,
@@ -24,6 +25,10 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Params }
 ) {
+  // 見本のデータ（サーバーのメモリ）を書きかえるので、運営だけ（だれでも公開ページを書きかえられないように）
+  if (!(await getDeveloperAdminContext())) {
+    return NextResponse.json({ error: "権限がありません" }, { status: 403 });
+  }
   const { id } = await params;
   const article = getArticleById(id);
   if (!article) {
