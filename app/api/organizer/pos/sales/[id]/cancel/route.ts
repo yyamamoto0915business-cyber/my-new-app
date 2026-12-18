@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { getApiUser } from "@/lib/api-auth";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getOrganizerIdByProfileId } from "@/lib/db/recruitments-mvp";
 import { getPosSaleById } from "@/lib/db/pos";
 import { getStripeSecretKey } from "@/lib/stripe";
@@ -28,7 +29,8 @@ export async function POST(_request: NextRequest, { params }: Params) {
     if (!sale) return NextResponse.json({ error: "会計が見つかりません" }, { status: 404 });
     const key = getStripeSecretKey();
     const stripe = key ? new Stripe(key) : null;
-    const outcome = await settlePendingPosSale(supabase, stripe, sale);
+    // Stripe に確かめて支払い済みにすることがあるので service_role で書く（カード払いの記録は本人が直接変えられない）
+    const outcome = await settlePendingPosSale(createAdminClient() ?? supabase, stripe, sale);
     const after = await getPosSaleById(supabase, organizerId, id);
     const pts = sale.pointsUsed > 0 ? `${sale.pointsUsed}ptを戻しました。` : "";
     if (outcome === "cancelled") {
