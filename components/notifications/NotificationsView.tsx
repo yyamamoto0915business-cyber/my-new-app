@@ -1,5 +1,6 @@
 "use client";
 
+import { safeNotificationLink } from "@/lib/notification-link";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
@@ -373,7 +374,7 @@ export function NotificationsView({
                   : n.body
             }
             createdAt={n.created_at}
-            href={!isAction ? n.link : null}
+            href={!isAction ? safeNotificationLink(n.link) : null}
             formUrl={pending?.formUrl ?? null}
             showActionButtons={Boolean(pending) && isAction && !deferred}
             showFollowButtons={Boolean(follow)}

@@ -1,5 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { applicationFormPath } from "@/lib/recruitment-application-form";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { safeNotificationLink } from "@/lib/notification-link";
 
 export type NotificationType =
   | "new_message"
@@ -38,22 +40,25 @@ export async function createNotification(
   options?: { body?: string; link?: string; audience?: NotificationAudience }
 ): Promise<Notification | null> {
   const audience = options?.audience ?? "user";
+  const link = safeNotificationLink(options?.link);
+  // お知らせを作る関数は service_role だけが呼べる（だれでも他人にお知らせを送れないように）
+  const db = createAdminClient() ?? supabase;
   const { data, error } =
     audience === "organizer"
-      ? await supabase.rpc("create_notification_with_audience", {
+      ? await db.rpc("create_notification_with_audience", {
           p_user_id: userId,
           p_type: type,
           p_title: title,
           p_body: options?.body ?? null,
-          p_link: options?.link ?? null,
+          p_link: link,
           p_audience: audience,
         })
-      : await supabase.rpc("create_notification_for_user", {
+      : await db.rpc("create_notification_for_user", {
           p_user_id: userId,
           p_type: type,
           p_title: title,
           p_body: options?.body ?? null,
-          p_link: options?.link ?? null,
+          p_link: link,
         });
 
   if (error || !data) return null;
@@ -63,7 +68,7 @@ export async function createNotification(
         mod.sendPushToUser(userId, {
           title,
           body: options?.body,
-          link: options?.link,
+          link,
         })
       )
       .catch((err) => {
