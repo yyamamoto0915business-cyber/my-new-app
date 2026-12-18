@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getApiUser } from "@/lib/api-auth";
 import { getOwnOrganizerId } from "@/lib/organizer/team";
 import { getOrganizerByProfileId } from "@/lib/db/organizers";
@@ -72,7 +73,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: `Stripe 連携エラー: ${msg}` }, { status: 400 });
   }
 
-  await supabase
+  // 受取アカウントの列は本人が直接書きかえられない（DB で止めている）ので、オーナーを確かめたうえで service_role で書く
+  await (createAdminClient() ?? supabase)
     .from("organizers")
     .update({
       stripe_account_id: account.id,

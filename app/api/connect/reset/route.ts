@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getApiUser } from "@/lib/api-auth";
 import { getOwnOrganizerId } from "@/lib/organizer/team";
 
@@ -23,7 +24,8 @@ export async function POST(_request: NextRequest) {
   }
 
   const now = new Date().toISOString();
-  const { error } = await supabase
+  // 受取アカウントの列は本人が直接書きかえられない（DB で止めている）ので、オーナーを確かめたうえで service_role で書く
+  const { error } = await (createAdminClient() ?? supabase)
     .from("organizers")
     .update({
       stripe_account_id: null,

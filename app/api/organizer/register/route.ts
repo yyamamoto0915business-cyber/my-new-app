@@ -114,7 +114,12 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const organizer = await createOrganizerWithGrants(supabase, {
+    // 主催者の行は service_role で作る（プラン・お試しの期間を本人が直接入れられないよう、DB で止めているため）
+    const organizerWriter = createAdminClient();
+    if (!organizerWriter) {
+      return NextResponse.json({ error: "データベースに接続できません" }, { status: 503 });
+    }
+    const organizer = await createOrganizerWithGrants(organizerWriter, {
       profileId: userId,
       organizationName,
       contactEmail,
