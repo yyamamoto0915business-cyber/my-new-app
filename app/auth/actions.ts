@@ -64,8 +64,17 @@ export async function signUpWithEmail(formData: {
   const rate = checkSignupRateLimit({ ip, email });
   if (!rate.ok) return rate;
 
-  const captcha = await verifyTurnstileToken(formData.captchaToken, ip);
-  if (!captcha.ok) return captcha;
+  // Supabase 側でもロボット確認をオンにしているときは、確認のしるしを Supabase に任せる
+  // （しるしは1回しか使えないので、ここで先に使うと Supabase での確認が失敗する）
+  const supabaseChecksCaptcha = process.env.SUPABASE_AUTH_CAPTCHA_ENABLED === "true";
+  if (supabaseChecksCaptcha) {
+    if (isTurnstileConfigured() && !formData.captchaToken?.trim()) {
+      return { ok: false, message: "認証の確認が完了していません。もう一度お試しください。" };
+    }
+  } else {
+    const captcha = await verifyTurnstileToken(formData.captchaToken, ip);
+    if (!captcha.ok) return captcha;
+  }
 
   const emailRedirectTo = await getSignupEmailRedirectToServer();
 

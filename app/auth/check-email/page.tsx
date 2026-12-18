@@ -8,6 +8,7 @@ import { mapAuthEmailError } from "@/lib/auth-email-errors";
 import { AuthResultScreen, authResultButtonClass } from "@/components/auth/auth-result-screen";
 import { getSignupEmailRedirectTo } from "@/lib/site-url";
 import { isIosAppShell } from "@/lib/native/app-shell";
+import { TurnstileWidget, isTurnstileEnabledOnClient } from "@/components/auth/TurnstileWidget";
 
 function CheckEmailContent() {
   const searchParams = useSearchParams();
@@ -16,6 +17,10 @@ function CheckEmailContent() {
   const [resendLoading, setResendLoading] = useState(false);
   const [emailInput, setEmailInput] = useState("");
   const [justSentEmail, setJustSentEmail] = useState<string | null>(null);
+  // ロボット確認（キーがあるときだけ）。しるしは1回しか使えないので、送るたびに出し直す
+  const turnstileEnabled = isTurnstileEnabledOnClient();
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
   // サーバーでは分からないので、画面が出てから見る（初めの表示がずれないように）
   const [inApp, setInApp] = useState(false);
   useEffect(() => {
@@ -32,6 +37,13 @@ function CheckEmailContent() {
       setError("メールアドレスを入力してください。");
       return;
     }
+    if (turnstileEnabled && !captchaToken) {
+      setError("下の認証チェックを完了してください。");
+      return;
+    }
+    const token = captchaToken ?? undefined;
+    setCaptchaToken(null);
+    setCaptchaResetKey((k) => k + 1);
     setError(null);
     setResendLoading(true);
     const supabase = createClient();
@@ -45,6 +57,7 @@ function CheckEmailContent() {
       email,
       options: {
         emailRedirectTo: getSignupEmailRedirectTo(),
+        captchaToken: token,
       },
     });
     setResendLoading(false);
@@ -90,6 +103,7 @@ function CheckEmailContent() {
       <Link href="/auth" className={authResultButtonClass.primary}>
         ログイン画面に戻る
       </Link>
+      <TurnstileWidget key={`resend-${captchaResetKey}`} onToken={setCaptchaToken} className="flex justify-center" />
       <button
         type="button"
         onClick={handleResend}
