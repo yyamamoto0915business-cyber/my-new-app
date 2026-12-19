@@ -30,11 +30,41 @@ type Props = {
 
 const SCRIPT_ID = "cf-turnstile-script";
 
+// 読みこみ待ちの描画を全部覚えておく（PC 用とスマホ用が同時にあるため、1つだけだと片方が描かれない）
+const pendingRenders = new Set<() => void>();
+
+function whenTurnstileReady(render: () => void): () => void {
+  if (window.turnstile) {
+    render();
+    return () => {};
+  }
+  pendingRenders.add(render);
+  window.onTurnstileLoad = () => {
+    const list = [...pendingRenders];
+    pendingRenders.clear();
+    list.forEach((fn) => fn());
+  };
+  if (!document.getElementById(SCRIPT_ID)) {
+    const script = document.createElement("script");
+    script.id = SCRIPT_ID;
+    script.src =
+      "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit";
+    script.async = true;
+    script.defer = true;
+    document.head.appendChild(script);
+  }
+  return () => {
+    pendingRenders.delete(render);
+  };
+}
+
 export function TurnstileWidget({ onToken, className }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
   const onTokenRef = useRef(onToken);
-  onTokenRef.current = onToken;
+  useEffect(() => {
+    onTokenRef.current = onToken;
+  }, [onToken]);
 
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? "";
 
@@ -64,24 +94,11 @@ export function TurnstileWidget({ onToken, className }: Props) {
       });
     };
 
-    const existing = document.getElementById(SCRIPT_ID);
-    if (window.turnstile) {
-      render();
-    } else if (existing) {
-      window.onTurnstileLoad = render;
-    } else {
-      window.onTurnstileLoad = render;
-      const script = document.createElement("script");
-      script.id = SCRIPT_ID;
-      script.src =
-        "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit";
-      script.async = true;
-      script.defer = true;
-      document.head.appendChild(script);
-    }
+    const stopWaiting = whenTurnstileReady(render);
 
     return () => {
       cancelled = true;
+      stopWaiting();
       if (widgetIdRef.current && window.turnstile) {
         try {
           window.turnstile.remove(widgetIdRef.current);
