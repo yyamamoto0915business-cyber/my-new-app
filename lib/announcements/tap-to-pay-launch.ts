@@ -4,11 +4,11 @@ import { sendPushToUser } from "@/lib/push/send";
 /**
  * iPhone のタッチ決済の公開のお知らせ（Apple の決まり 6.3：公開時に対象の人へプッシュ通知）。
  * 主催者（持ち主と、チームの管理者・編集者）へ、主催者向けのベル＋プッシュで1回だけ送る。
- * 文面は Apple の Marketing Toolkit の文に合わせる（TODO: Toolkit の Push Notification の文に差しかえ）。
+ * 文面は Apple の Marketing Toolkit（JP、Copydeck の「プッシュ通知のコピー／価値提案」）の文をそのまま使う。変えないこと。
  */
 export const TAP_TO_PAY_LAUNCH = {
-  title: "iPhoneのタッチ決済が使えるようになりました",
-  body: "iPhone だけで、タッチ決済のカードやスマホでの支払いを受け付けられます。アプリを最新にして、設定から始めましょう。",
+  title: "iPhone のタッチ決済で、支払いに直接対応できます。",
+  body: "物理的なデビットカードやクレジットカードから、Apple Pay や様々なデジタルウォレットまで。iPhone であらゆる非接触決済に対応できます。規約が適用されます。",
   link: "/organizer/settings/tap-to-pay",
 } as const;
 
