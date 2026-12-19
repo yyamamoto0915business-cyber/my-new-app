@@ -36,6 +36,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/admin/passes", label: "参加パス・決済", icon: "passes" },
   { href: "/admin/support", label: "問い合わせ・通報", icon: "support" },
   { href: "/admin/proxy", label: "代わりに掲載", icon: "accounts" },
+  { href: "/admin/announcements", label: "公開のお知らせ", icon: "support" },
   { href: "/admin/settings", label: "管理ログ・設定", icon: "settings" },
 ];
 
