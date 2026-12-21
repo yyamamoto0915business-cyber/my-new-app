@@ -19,11 +19,14 @@ import { getPlayDb } from "@/lib/organizer/play";
 const SITE_BASE =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://my-new-app-self-iota.vercel.app";
 
-export const metadata = smartAppBanner();
-
 type Props = {
   params: Promise<{ id: string }>;
 };
+
+export async function generateMetadata({ params }: Props) {
+  const { id } = await params;
+  return smartAppBanner(`/events/${id}`);
+}
 
 function receptionLabel(isAvailable: boolean, status: ReturnType<typeof getEventStatus>) {
   if (!isAvailable) {

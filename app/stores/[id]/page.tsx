@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const data = await getStoreForPublicPage(id);
   return {
-    ...smartAppBanner(),
+    ...smartAppBanner(`/stores/${id}`),
     title: data ? `${data.store.name} | まちのは` : "店舗 | まちのは",
     description: data?.store.tagline ?? data?.store.description ?? undefined,
   };

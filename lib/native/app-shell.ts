@@ -34,8 +34,9 @@ export function nativeAuthRedirect(returnTo: string): string {
 }
 
 const APP_SCHEME = "jp.machiglyph.app://";
-/** アプリの中でそのまま開く画面（apple-app-site-association と同じ一覧） */
-const IN_APP_LINK = /^\/team\/join\/[A-Za-z0-9_-]{8,128}\/?$/;
+/** アプリの中でそのまま開く画面（チームの招待は Universal Link でも。ホーム・イベント・お店・キッチンカー・主催者は「アプリで開く」と Safari の帯から） */
+const IN_APP_LINK =
+  /^\/(?:|team\/join\/[A-Za-z0-9_-]{8,128}\/?|(?:events|stores|kitchen-cars|organizers)\/[A-Za-z0-9_-]{1,64}\/?)$/;
 
 /**
  * アプリで開くリンクのうち、アプリの中で開く画面の道。それ以外は null。

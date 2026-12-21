@@ -40,11 +40,14 @@ import { buildOrganizerProfileDisplay } from "@/lib/organizer/organizer-display"
 
 export const dynamic = "force-dynamic";
 
-export const metadata = smartAppBanner();
-
 type Props = {
   params: Promise<{ id: string }>;
 };
+
+export async function generateMetadata({ params }: Props) {
+  const { id } = await params;
+  return smartAppBanner(`/organizers/${id}`);
+}
 
 async function fetchParticipantCounts(
   supabase: SupabaseClient,

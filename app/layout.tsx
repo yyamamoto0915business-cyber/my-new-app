@@ -16,6 +16,7 @@ import { OrganizerProGlobalSyncer } from "@/components/organizer/OrganizerProGlo
 import { AbortErrorRecovery } from "@/components/abort-error-recovery";
 import { TouchTapGuard } from "@/components/touch-tap-guard";
 import { NativeAppBridge } from "@/components/native/NativeAppBridge";
+import { OpenInAppBar } from "@/components/native/OpenInAppBar";
 import { PushRegistration } from "@/components/native/PushRegistration";
 import { HomeAreaSync } from "@/components/region/HomeAreaSync";
 import "./globals.css";
@@ -135,6 +136,9 @@ export default function RootLayout({
           <NavCommitGate />
           <TapToPayWarmup />
           <NativeAppBridge />
+          <Suspense fallback={null}>
+            <OpenInAppBar />
+          </Suspense>
           <PushRegistration />
           <HomeAreaSync />
           <OrganizerProGlobalSyncer />
