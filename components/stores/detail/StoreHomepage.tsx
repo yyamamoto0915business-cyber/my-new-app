@@ -283,7 +283,6 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
     }
   }
 
-  const descStructured = useMemo(() => Boolean(store.description && splitDescription(store.description)), [store.description]);
   const accessLead = (store.accessNote ?? "").split(/[。\n]/)[0]?.trim().slice(0, 60) || null;
 
   // ひと目で分かる情報：営業時間・場所（市町村まで）・料金の目安・設備
@@ -669,18 +668,6 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
           {/* 紹介 */}
           <section id="sh-about" aria-labelledby="sh-about-h" className="scroll-mt-[120px]">
             <SectionHead en="ABOUT" title={isKitchen ? "このキッチンカーについて" : "このお店について"} id="sh-about-h" />
-            {store.description && descStructured ? (
-              <ExpandableText
-                text={store.description}
-                aside={
-                  photos[1] ? (
-                    <button type="button" onClick={() => setLightbox(1)} className="relative hidden aspect-[4/3] overflow-hidden rounded-[18px] tablet:block">
-                      <Image src={photos[1]} alt="" fill sizes="260px" className="object-cover" unoptimized />
-                    </button>
-                  ) : null
-                }
-              />
-            ) : (
             <div className={cn("grid gap-4", photos[1] && "tablet:grid-cols-[minmax(0,1fr)_260px] tablet:gap-7")}>
               {store.description ? (
                 <ExpandableText text={store.description} />
@@ -693,7 +680,6 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                 </button>
               ) : null}
             </div>
-            )}
           </section>
 
           {/* メニュー・料金 */}
@@ -929,144 +915,17 @@ function InfoRow({ icon, label, children }: { icon: React.ReactNode; label: stri
   );
 }
 
-/**
- * 紹介文を【見出し】ごとに分ける。見出しのない文章はそのまま（これまでどおり）。
- * 「・項目：中身」は表に、「・」は箇条書きに、「※」は注意書きにする
- */
-type DescBlock = { title: string | null; lines: string[] };
-function splitDescription(text: string): DescBlock[] | null {
-  if (!/^【[^】\n]{1,40}】\s*$/m.test(text)) return null;
-  const blocks: DescBlock[] = [];
-  let cur: DescBlock = { title: null, lines: [] };
-  for (const raw of text.split("\n")) {
-    const line = raw.trim();
-    const h = line.match(/^【([^】]{1,40})】$/);
-    if (h) {
-      if (cur.title || cur.lines.some(Boolean)) blocks.push(cur);
-      cur = { title: h[1]!, lines: [] };
-    } else if (line.startsWith("※") && cur.title) {
-      if (cur.title || cur.lines.some(Boolean)) blocks.push(cur);
-      cur = { title: null, lines: [line] };
-    } else cur.lines.push(line);
-  }
-  if (cur.title || cur.lines.some(Boolean)) blocks.push(cur);
-  return blocks.map((b) => ({ ...b, lines: trimEmpty(b.lines) })).filter((b) => b.title || b.lines.length > 0);
-}
-function trimEmpty(lines: string[]) {
-  let a = 0;
-  let z = lines.length;
-  while (a < z && !lines[a]) a++;
-  while (z > a && !lines[z - 1]) z--;
-  return lines.slice(a, z);
-}
-
-function DescBody({ lines }: { lines: string[] }) {
-  const out: React.ReactNode[] = [];
-  let i = 0;
-  while (i < lines.length) {
-    const line = lines[i]!;
-    if (line.startsWith("・")) {
-      const items: string[] = [];
-      while (i < lines.length && lines[i]!.startsWith("・")) items.push(lines[i++]!.slice(1).trim());
-      const kv = items.map((t) => t.match(/^([^：:]{1,8})[：:]\s*(.+)$/));
-      out.push(
-        <ul key={i} className="my-1 space-y-0 divide-y divide-dashed divide-[#ebe3cc]">
-          {items.map((t, j) => {
-            const m = kv[j];
-            return m ? (
-              <li key={j} className="grid grid-cols-[5.5em_minmax(0,1fr)] gap-3 py-2 first:pt-0.5 last:pb-0.5">
-                <span className="text-[12.5px] font-bold leading-[1.9] text-[#9a7b2c]">{m[1]}</span>
-                <span className="text-[14px] font-semibold leading-[1.75] text-[#1f3428]">{m[2]}</span>
-              </li>
-            ) : (
-              <li key={j} className="flex gap-2 py-2 text-[14px] leading-[1.75] text-[#2b3a31] first:pt-0.5 last:pb-0.5">
-                <Check className="mt-[5px] size-3.5 shrink-0 text-[#b0913f]" strokeWidth={3} aria-hidden />
-                <span>{t}</span>
-              </li>
-            );
-          })}
-        </ul>,
-      );
-      continue;
-    }
-    if (!line) {
-      i++;
-      continue;
-    }
-    const para: string[] = [];
-    while (i < lines.length && lines[i] && !lines[i]!.startsWith("・")) para.push(lines[i++]!);
-    out.push(
-      <p key={i} className="text-[14px] leading-[1.9] text-[#2b3a31]">
-        {para.join("\n")}
-      </p>,
-    );
-  }
-  return <div className="space-y-2 whitespace-pre-line">{out}</div>;
-}
-
-function ExpandableText({ text, aside }: { text: string; aside?: React.ReactNode }) {
-  const blocks = useMemo(() => splitDescription(text), [text]);
+function ExpandableText({ text }: { text: string }) {
   const long = text.length > 160;
   const [open, setOpen] = useState(false);
-  if (!blocks) {
-    return (
-      <div>
-        <p className={cn("whitespace-pre-line text-[15px] leading-[1.95] text-[#2b3a31]", long && !open && "line-clamp-5 tablet:line-clamp-none")}>{text}</p>
-        {long ? (
-          <button type="button" onClick={() => setOpen((v) => !v)} className="mt-1.5 text-[13px] font-bold text-[#1f5e3a] tablet:hidden">
-            {open ? "閉じる" : "続きを読む"}
-          </button>
-        ) : null}
-      </div>
-    );
-  }
-  const lead = blocks[0] && !blocks[0].title && !blocks[0].lines[0]?.startsWith("※") ? blocks[0] : null;
-  const rest = lead ? blocks.slice(1) : blocks;
-  const sections = rest.filter((b) => b.title);
-  const notes = rest.filter((b) => !b.title);
-  // スマホは最初の2つだけ見せて「続きを読む」
-  const shown = open ? sections.length : 2;
   return (
-    <div className="space-y-4 tablet:space-y-5">
-      {lead || aside ? (
-        <div className={cn("grid gap-4", aside && "tablet:grid-cols-[minmax(0,1fr)_260px] tablet:items-center tablet:gap-7")}>
-          {lead ? (
-            <p className="whitespace-pre-line border-l-2 border-[#d9bc6e] pl-4 text-[15px] leading-[2] text-[#1f3428] tablet:text-[16px]" style={{ fontFamily: SERIF }}>
-              {lead.lines.join("\n")}
-            </p>
-          ) : <div />}
-          {aside}
-        </div>
-      ) : null}
-      {sections.length > 0 ? (
-        <div className="space-y-3 tablet:columns-2 tablet:gap-3.5 tablet:space-y-0">
-          {sections.map((b, i) => (
-            <section
-              key={b.title! + i}
-              className={cn(
-                "rounded-[18px] border border-[#ece5d2] bg-white px-4 py-3.5 shadow-[0_2px_10px_rgba(22,56,40,0.04)] tablet:mb-3.5 tablet:break-inside-avoid tablet:px-5 tablet:py-4",
-                i >= shown && "hidden tablet:block",
-              )}
-            >
-              <h3 className="mb-2 flex items-center gap-2 text-[14px] font-bold text-[#173f2c] tablet:text-[15px]" style={{ fontFamily: SERIF }}>
-                <span className="h-3.5 w-[3px] rounded-full bg-gradient-to-b from-[#e6c872] to-[#b0913f]" aria-hidden />
-                {b.title}
-              </h3>
-              <DescBody lines={b.lines} />
-            </section>
-          ))}
-        </div>
-      ) : null}
-      {sections.length > 2 ? (
-        <button type="button" onClick={() => setOpen((v) => !v)} className="text-[13px] font-bold text-[#1f5e3a] tablet:hidden">
+    <div>
+      <p className={cn("whitespace-pre-line text-[15px] leading-[1.95] text-[#2b3a31]", long && !open && "line-clamp-5 tablet:line-clamp-none")}>{text}</p>
+      {long ? (
+        <button type="button" onClick={() => setOpen((v) => !v)} className="mt-1.5 text-[13px] font-bold text-[#1f5e3a] tablet:hidden">
           {open ? "閉じる" : "続きを読む"}
         </button>
       ) : null}
-      {notes.map((b, i) => (
-        <p key={i} className={cn("whitespace-pre-line text-[12px] leading-relaxed text-[#7a857e]", !open && sections.length > 2 && "hidden tablet:block")}>
-          {b.lines.join("\n")}
-        </p>
-      ))}
     </div>
   );
 }
