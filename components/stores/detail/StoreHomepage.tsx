@@ -23,6 +23,7 @@ import {
   Navigation,
   Phone,
   Share2,
+  Sparkles,
   Store,
   Truck,
   Armchair,
@@ -82,6 +83,8 @@ type Props = {
   coupons?: PublicStoreCoupon[];
   /** プレビュー（公開前）：クーポンは受け取れない */
   preview?: boolean;
+  /** 運営が代わりに作り、予約リンクがアフィリエイトのとき：PR を出す（lib/stores/editorial-pr.ts） */
+  editorialPr?: boolean;
 };
 
 type SectionId = "about" | "menu" | "photos" | "news" | "schedule" | "events" | "access" | "owner";
@@ -143,7 +146,7 @@ function SectionHead({ en, title, id }: { en: string; title: string; id: string 
   );
 }
 
-export function StoreHomepage({ store, news, menu, events = [], schedules = [], organizer = null, coupons = [], preview = false }: Props) {
+export function StoreHomepage({ store, news, menu, events = [], schedules = [], organizer = null, coupons = [], preview = false, editorialPr = false }: Props) {
   const isKitchen = store.kind === "kitchen_car";
   const { fav, toggle: toggleFav } = useStoreFavorite(store.id);
   const [copied, setCopied] = useState(false);
@@ -430,6 +433,14 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
           <div className="rounded-[22px] border border-[#e6ebe5] bg-white px-4 py-4 shadow-[0_10px_30px_rgba(22,56,40,0.10)] tablet:px-6 tablet:py-5">
             <div className="flex flex-col gap-3 tablet:gap-4">
               <div className="min-w-0">
+                {editorialPr ? (
+                  <p className="mb-2">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#d9bc6e] bg-[linear-gradient(110deg,#f6e3a3_0%,#e6c872_35%,#fff6d8_50%,#e6c872_65%,#f6e3a3_100%)] bg-[length:200%_100%] px-2 py-0.5 text-[10.5px] font-bold tracking-[0.12em] text-[#3b2f0b] shadow-[0_2px_8px_rgba(176,145,63,0.3)] motion-safe:animate-[org-badge-shimmer_3.2s_linear_infinite]">
+                      <Sparkles className="size-3" aria-hidden />
+                      PR
+                    </span>
+                  </p>
+                ) : null}
                 {category ? (
                   <p className="flex items-center gap-2 text-[11px] font-bold tracking-[0.24em] text-[#b0913f]">
                     <span className="h-px w-7 bg-gradient-to-r from-[#d9bc6e] to-transparent" aria-hidden />
@@ -493,6 +504,11 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                     </a>
                   ) : null}
                 </div>
+              ) : null}
+              {editorialPr && bookingUrl ? (
+                <p className="-mt-0.5 text-[11.5px] leading-relaxed text-[#7a857e]">
+                  予約は外部のサイトで行います。このリンクから予約されると、まちのはに紹介料が支払われることがあります。
+                </p>
               ) : null}
               <div ref={actionsRef} className="flex gap-1.5 tablet:gap-2">
                 {mapsUrl ? (

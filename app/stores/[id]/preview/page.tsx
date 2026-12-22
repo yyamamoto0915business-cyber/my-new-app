@@ -8,6 +8,7 @@ import { listOrganizerAccesses } from "@/lib/organizer/team";
 import { loadStorePreviewById } from "@/lib/stores/store-preview";
 import { StoreHomepage } from "@/components/stores/detail/StoreHomepage";
 import { listPublicStoreCoupons } from "@/lib/stores/coupons";
+import { shouldShowEditorialPr } from "@/lib/stores/editorial-pr";
 
 /**
  * お店・キッチンカーの管理画面の「プレビューを見る」。
@@ -38,7 +39,10 @@ export default async function StoreOwnerPreviewPage({ params }: { params: Promis
   const data = await loadStorePreviewById(admin, id);
   if (!data) notFound();
   const isPublic = data.store.status === "public";
-  const coupons = await listPublicStoreCoupons(admin, id);
+  const [coupons, editorialPr] = await Promise.all([
+    listPublicStoreCoupons(admin, id),
+    shouldShowEditorialPr(admin, data.store).catch(() => false),
+  ]);
 
   return (
     <main className="min-h-[70vh] bg-[#f7f9f6]">
@@ -49,7 +53,7 @@ export default async function StoreOwnerPreviewPage({ params }: { params: Promis
           <span className="font-semibold text-[#9a8550]">（あなたにだけ見えています）</span>
         </p>
       </div>
-      <StoreHomepage store={data.store} news={data.news} menu={data.menu} schedules={data.schedules} organizer={data.organizer} coupons={coupons} preview />
+      <StoreHomepage store={data.store} news={data.news} menu={data.menu} schedules={data.schedules} organizer={data.organizer} coupons={coupons} preview editorialPr={editorialPr} />
     </main>
   );
 }

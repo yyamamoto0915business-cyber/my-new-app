@@ -6,6 +6,7 @@ import { listPublicStoreCoupons } from "@/lib/stores/coupons";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStoreHomepageOrganizer } from "@/lib/stores/store-homepage-organizer";
 import { getStoreForPublicPage } from "@/lib/stores/get-store-for-public-page";
+import { shouldShowEditorialPr } from "@/lib/stores/editorial-pr";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -31,9 +32,10 @@ export default async function PublicStorePage({ params }: Props) {
     redirect(`/kitchen-cars/${id}`);
   }
   const admin = createAdminClient();
-  const [organizer, coupons] = await Promise.all([
+  const [organizer, coupons, editorialPr] = await Promise.all([
     getStoreHomepageOrganizer(data.store.organizerId),
     admin ? listPublicStoreCoupons(admin, data.store.id) : Promise.resolve([]),
+    shouldShowEditorialPr(admin, data.store).catch(() => false),
   ]);
 
   return (
@@ -46,6 +48,7 @@ export default async function PublicStorePage({ params }: Props) {
         events={data.events}
         organizer={organizer}
         coupons={coupons}
+        editorialPr={editorialPr}
       />
     </main>
   );
