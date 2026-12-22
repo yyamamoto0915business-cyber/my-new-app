@@ -199,7 +199,8 @@ export function storeToMachiItem(store: StoreRecord): MachiFeedItem {
     title: store.name,
     href: publicPathForKind(store.kind, store.id),
     imageUrl: store.coverImageUrl,
-    kindLabel: isKitchen ? "キッチンカー" : isSale ? "特売" : "店舗",
+    // お店はカテゴリ（「体験・教室」「宿・観光」など）を札に。入っていなければ「店舗」
+    kindLabel: isKitchen ? "キッチンカー" : isSale ? "特売" : store.category?.trim().slice(0, 10) || "店舗",
     statusLabel: isKitchen ? "出店中" : isSale ? "本日限定" : "営業中",
     metaLabel: dateLabel
       ? `掲載 ${dateLabel}`

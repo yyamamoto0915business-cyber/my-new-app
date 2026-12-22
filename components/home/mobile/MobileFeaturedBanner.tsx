@@ -100,12 +100,31 @@ export function selectFeaturedItems(
   const feed = buildRecommendedFeed(events, stores, volunteers, {
     areaPreference,
     categoryPrefs,
-    limit: 12,
+    limit: 40,
     games,
   });
   const withImage = feed.filter((i) => i.imageUrl);
   const without = feed.filter((i) => !i.imageUrl);
-  return [...withImage, ...without].slice(0, BANNER_COUNT);
+  // 同じ名前のお店（「いち瑠 仙台校」「いち瑠 高崎校」…）は1件だけ。いろいろなお店が並ぶように
+  const seen = new Set<string>();
+  const picked: MachiFeedItem[] = [];
+  for (const item of [...withImage, ...without]) {
+    const key = featuredBrandKey(item);
+    if (key) {
+      if (seen.has(key)) continue;
+      seen.add(key);
+    }
+    picked.push(item);
+    if (picked.length >= BANNER_COUNT) break;
+  }
+  return picked;
+}
+
+/** お店・キッチンカーの「ブランド」：名前に空白があれば、その前の部分（「いち瑠 仙台校」→「いち瑠」） */
+function featuredBrandKey(item: MachiFeedItem): string | null {
+  if (item.kind !== "store" && item.kind !== "kitchen_car") return null;
+  const head = item.title.trim().split(/[\s\u3000]+/)[0] ?? "";
+  return head.length >= 2 && head !== item.title.trim() ? `${item.kind}:${head}` : `${item.kind}:${item.title.trim()}`;
 }
 
 /** まちの情報（スマホ）：「注目のまち情報」。2枚ずつ見えるカードを横にスクロールする（5件まで） */
