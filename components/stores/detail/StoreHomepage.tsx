@@ -283,6 +283,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
     }
   }
 
+  const descStructured = useMemo(() => Boolean(store.description && splitDescription(store.description)), [store.description]);
   const accessLead = (store.accessNote ?? "").split(/[。\n]/)[0]?.trim().slice(0, 60) || null;
 
   // ひと目で分かる情報：営業時間・場所（市町村まで）・料金の目安・設備
@@ -668,6 +669,18 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
           {/* 紹介 */}
           <section id="sh-about" aria-labelledby="sh-about-h" className="scroll-mt-[120px]">
             <SectionHead en="ABOUT" title={isKitchen ? "このキッチンカーについて" : "このお店について"} id="sh-about-h" />
+            {store.description && descStructured ? (
+              <ExpandableText
+                text={store.description}
+                aside={
+                  photos[1] ? (
+                    <button type="button" onClick={() => setLightbox(1)} className="relative aspect-[4/3] overflow-hidden rounded-[18px]">
+                      <Image src={photos[1]} alt="" fill sizes="280px" className="object-cover" unoptimized />
+                    </button>
+                  ) : null
+                }
+              />
+            ) : (
             <div className={cn("grid gap-4", photos[1] && "tablet:grid-cols-[minmax(0,1fr)_260px] tablet:gap-7")}>
               {store.description ? (
                 <ExpandableText text={store.description} />
@@ -680,6 +693,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                 </button>
               ) : null}
             </div>
+            )}
           </section>
 
           {/* メニュー・料金 */}
@@ -915,17 +929,190 @@ function InfoRow({ icon, label, children }: { icon: React.ReactNode; label: stri
   );
 }
 
-function ExpandableText({ text }: { text: string }) {
+/**
+ * 紹介文を【見出し】ごとに分ける（見出しがなければ null＝これまでどおりの文章）。
+ * 「・項目：中身」は線だけの表、「・」は印つきの箇条書き、「※」は小さな注意書き
+ */
+type DescBlock = { title: string | null; lines: string[] };
+function splitDescription(text: string): DescBlock[] | null {
+  if (!/^【[^】\n]{1,40}】\s*$/m.test(text)) return null;
+  const blocks: DescBlock[] = [];
+  let cur: DescBlock = { title: null, lines: [] };
+  const push = () => {
+    let a = 0;
+    let z = cur.lines.length;
+    while (a < z && !cur.lines[a]) a++;
+    while (z > a && !cur.lines[z - 1]) z--;
+    const lines = cur.lines.slice(a, z);
+    if (cur.title || lines.length > 0) blocks.push({ title: cur.title, lines });
+  };
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    const h = line.match(/^【([^】]{1,40})】$/);
+    if (h) {
+      push();
+      cur = { title: h[1]!, lines: [] };
+    } else if (line.startsWith("※") && cur.title) {
+      push();
+      cur = { title: null, lines: [line] };
+    } else cur.lines.push(line);
+  }
+  push();
+  return blocks;
+}
+
+function DescBody({ lines }: { lines: string[] }) {
+  const out: React.ReactNode[] = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i]!;
+    if (!line) {
+      i++;
+      continue;
+    }
+    if (line.startsWith("・")) {
+      const items: string[] = [];
+      while (i < lines.length && lines[i]!.startsWith("・")) items.push(lines[i++]!.slice(1).trim());
+      out.push(
+        <ul key={i} className="divide-y divide-dashed divide-[#e6dcc0] rounded-[14px] bg-white/70 px-4 ring-1 ring-[#ece5d2]">
+          {items.map((t, j) => {
+            const m = t.match(/^([^：:]{1,8})[：:]\s*(.+)$/);
+            return m ? (
+              <li key={j} className="grid grid-cols-[4.8em_minmax(0,1fr)] gap-3 py-2.5 tablet:grid-cols-[6em_minmax(0,1fr)]">
+                <span className="text-[12px] font-bold leading-[1.9] tracking-[0.08em] text-[#9a7b2c] tablet:text-[12.5px]">{m[1]}</span>
+                <span className="text-[14px] font-semibold leading-[1.75] text-[#1f3428] tablet:text-[15.5px]">{m[2]}</span>
+              </li>
+            ) : (
+              <li key={j} className="flex gap-2.5 py-2.5 text-[14px] leading-[1.75] text-[#2b3a31] tablet:text-[15px]">
+                <Check className="mt-[5px] size-3.5 shrink-0 text-[#b0913f]" strokeWidth={3} aria-hidden />
+                <span>{t}</span>
+              </li>
+            );
+          })}
+        </ul>,
+      );
+      continue;
+    }
+    // 「○○先生・△△先生・…」のような名前の並びは札にする
+    const names = line.replace(/\s*ほか$/, "").split("・");
+    if (names.length >= 3 && !/[。、]/.test(line) && names.every((n) => n.length > 0 && n.length <= 10)) {
+      out.push(
+        <div key={i} className="flex flex-wrap gap-2">
+          {names.map((n) => (
+            <span key={n} className="rounded-full border border-[#e3d7b4] bg-[#fbf7ea] px-3 py-1 text-[13.5px] font-semibold text-[#3a4a3f]">
+              {n}
+            </span>
+          ))}
+          {/ほか$/.test(line) ? <span className="self-center text-[13px] text-[#8a968c]">ほか</span> : null}
+        </div>,
+      );
+      i++;
+      continue;
+    }
+    const para: string[] = [];
+    while (i < lines.length && lines[i] && !lines[i]!.startsWith("・")) para.push(lines[i++]!);
+    out.push(
+      <p key={i} className="whitespace-pre-line text-[14.5px] leading-[1.95] text-[#2b3a31] tablet:text-[15.5px] tablet:leading-[2]">
+        {para.join("\n")}
+      </p>,
+    );
+  }
+  return <div className="space-y-3">{out}</div>;
+}
+
+function ExpandableText({ text, aside }: { text: string; aside?: React.ReactNode }) {
+  const blocks = useMemo(() => splitDescription(text), [text]);
   const long = text.length > 160;
   const [open, setOpen] = useState(false);
+  if (!blocks) {
+    return (
+      <div>
+        <p className={cn("whitespace-pre-line text-[15px] leading-[1.95] text-[#2b3a31]", long && !open && "line-clamp-5 tablet:line-clamp-none")}>{text}</p>
+        {long ? (
+          <button type="button" onClick={() => setOpen((v) => !v)} className="mt-1.5 text-[13px] font-bold text-[#1f5e3a] tablet:hidden">
+            {open ? "閉じる" : "続きを読む"}
+          </button>
+        ) : null}
+      </div>
+    );
+  }
+  // スマホはこれまでどおりの文章。タブレット・PC は見出しと表で読みやすく
   return (
     <div>
-      <p className={cn("whitespace-pre-line text-[15px] leading-[1.95] text-[#2b3a31]", long && !open && "line-clamp-5 tablet:line-clamp-none")}>{text}</p>
-      {long ? (
-        <button type="button" onClick={() => setOpen((v) => !v)} className="mt-1.5 text-[13px] font-bold text-[#1f5e3a] tablet:hidden">
-          {open ? "閉じる" : "続きを読む"}
-        </button>
-      ) : null}
+      {/* スマホ：見出しの下に中身。途中まで見せて下をぼかし「続きを読む」 */}
+      <div className="tablet:hidden">
+        <div className={cn("relative", long && !open && "max-h-[360px] overflow-hidden")}>
+          <div className="space-y-6">
+            {blocks.map((b, i) =>
+              b.title ? (
+                <section key={i} className={cn(i > 0 && "border-t border-[#ece5d2] pt-5")}>
+                  <h3 className="mb-2.5 flex items-center gap-2 text-[16px] font-bold tracking-[0.04em] text-[#173f2c]" style={{ fontFamily: SERIF }}>
+                    <span className="h-px w-4 bg-[#c9a44c]" aria-hidden />
+                    {b.title}
+                  </h3>
+                  <DescBody lines={b.lines} />
+                </section>
+              ) : i === 0 && !b.lines[0]?.startsWith("※") ? (
+                <p key={i} className="whitespace-pre-line text-[15.5px] leading-[2] text-[#1f3428]" style={{ fontFamily: SERIF }}>
+                  {b.lines.join("\n")}
+                </p>
+              ) : (
+                <p key={i} className="whitespace-pre-line text-[12px] leading-relaxed text-[#7a857e]">
+                  {b.lines.join("\n")}
+                </p>
+              ),
+            )}
+          </div>
+          {long && !open ? <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#faf8f2] to-transparent" aria-hidden /> : null}
+        </div>
+        {long ? (
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            className="mt-3 inline-flex items-center gap-1 rounded-full border border-[#d9cfae] bg-white px-4 py-2 text-[13px] font-bold text-[#1f5e3a]"
+          >
+            {open ? "閉じる" : "続きを読む"}
+            <ChevronRight className={cn("size-3.5 transition", open ? "-rotate-90" : "rotate-90")} aria-hidden />
+          </button>
+        ) : null}
+      </div>
+      <div className="hidden tablet:block">
+        {(() => {
+          const leadBlock = blocks[0] && !blocks[0].title && !blocks[0].lines[0]?.startsWith("※") ? blocks[0] : null;
+          const rest = leadBlock ? blocks.slice(1) : blocks;
+          return (
+            <>
+              {leadBlock || aside ? (
+                <div className={cn("grid gap-7", aside && "grid-cols-[minmax(0,1fr)_280px] items-center")}>
+                  {leadBlock ? (
+                    <p className="whitespace-pre-line text-[17px] leading-[2.05] text-[#1f3428]" style={{ fontFamily: SERIF }}>
+                      {leadBlock.lines.join("\n")}
+                    </p>
+                  ) : <div />}
+                  {aside}
+                </div>
+              ) : null}
+              <div className="mt-8 border-t border-[#e6dcc0]">
+                {rest.map((b, i) =>
+                  b.title ? (
+                    <section key={i} className="grid grid-cols-[150px_minmax(0,1fr)] gap-8 border-b border-[#ece5d2] py-6 min-[900px]:grid-cols-[180px_minmax(0,1fr)]">
+                      <h3 className="flex items-start gap-2.5 pt-0.5 text-[17px] font-bold leading-snug tracking-[0.04em] text-[#173f2c]" style={{ fontFamily: SERIF }}>
+                        <span className="mt-[11px] h-px w-4 shrink-0 bg-[#c9a44c]" aria-hidden />
+                        {b.title}
+                      </h3>
+                      <DescBody lines={b.lines} />
+                    </section>
+                  ) : (
+                    <p key={i} className="mt-5 whitespace-pre-line text-[12.5px] leading-relaxed text-[#7a857e]">
+                      {b.lines.join("\n")}
+                    </p>
+                  ),
+                )}
+              </div>
+            </>
+          );
+        })()}
+      </div>
     </div>
   );
 }
