@@ -464,6 +464,25 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                   ) : null}
                 </div>
                 {store.tagline ? <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#4f6157] tablet:mt-2 tablet:text-[16px]" style={{ fontFamily: SERIF }}>{store.tagline}</p> : null}
+                {/* 主催者のページ（投稿・プロフィール）へ。インスタのお店のアカウントのように、アイコンから行ける */}
+                {organizer ? (
+                  <Link
+                    href={`/organizers/${organizer.id}`}
+                    className="mt-3 inline-flex max-w-full items-center gap-2 rounded-full border border-[#e3d7b4] bg-white py-1 pl-1 pr-3 text-[12.5px] font-bold text-[#2f4a3b] shadow-[0_1px_4px_rgba(22,56,40,0.05)] transition hover:border-[#c9a44c] tablet:mt-4 tablet:text-[13px]"
+                  >
+                    <span className="relative size-7 shrink-0 overflow-hidden rounded-full border border-[#ecdcae] bg-[#fbf7ea]">
+                      {organizer.avatarUrl ? (
+                        <Image src={organizer.avatarUrl} alt="" fill sizes="28px" className="object-cover" unoptimized />
+                      ) : (
+                        <span className="flex h-full items-center justify-center text-[12px] font-bold text-[#b0913f]">{organizer.name.slice(0, 1)}</span>
+                      )}
+                    </span>
+                    <span className="min-w-0 truncate">
+                      {organizer.name.replace(/\s/g, "") === store.name.replace(/\s/g, "") ? "投稿とプロフィールを見る" : `${organizer.name}の投稿とプロフィール`}
+                    </span>
+                    <ChevronRight className="size-3.5 shrink-0 text-[#b0913f]" aria-hidden />
+                  </Link>
+                ) : null}
               </div>
               <div className="flex flex-col gap-3 min-[900px]:flex-row min-[900px]:items-center min-[900px]:justify-between">
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
