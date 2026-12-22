@@ -436,7 +436,24 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
         <div className="relative z-[1] -mt-7 px-3 tablet:-mt-10 tablet:px-6 min-[900px]:px-10">
           <div className="rounded-[22px] border border-[#e6ebe5] bg-white px-4 py-4 shadow-[0_10px_30px_rgba(22,56,40,0.10)] tablet:px-6 tablet:py-5">
             <div className="flex flex-col gap-3 tablet:gap-4">
-              <div className="min-w-0">
+              <div className="flex min-w-0 items-center gap-3.5 tablet:gap-5">
+                {/* インスタのアカウントのように、名前の左に主催者のアイコン（押すと投稿とプロフィール） */}
+                {organizer ? (
+                  <Link
+                    href={`/organizers/${organizer.id}`}
+                    aria-label={`${organizer.name}の投稿とプロフィール`}
+                    className="group shrink-0 rounded-full bg-gradient-to-br from-[#f6e3a3] via-[#c9a44c] to-[#2f6a4a] p-[2px] shadow-[0_4px_14px_rgba(176,145,63,0.25)] transition active:scale-95"
+                  >
+                    <span className="relative block size-[58px] overflow-hidden rounded-full border-[3px] border-white bg-[#fbf7ea] tablet:size-[84px] min-[900px]:size-[92px]">
+                      {organizer.avatarUrl ? (
+                        <Image src={organizer.avatarUrl} alt="" fill sizes="92px" className="object-cover transition duration-500 group-hover:scale-105" unoptimized />
+                      ) : (
+                        <span className="flex h-full items-center justify-center text-[22px] font-bold text-[#b0913f]" style={{ fontFamily: SERIF }}>{organizer.name.slice(0, 1)}</span>
+                      )}
+                    </span>
+                  </Link>
+                ) : null}
+              <div className="min-w-0 flex-1">
                 {editorialPr ? (
                   <p className="mb-2">
                     <span className="inline-flex items-center gap-1 rounded-full border border-[#d9bc6e] bg-[linear-gradient(110deg,#f6e3a3_0%,#e6c872_35%,#fff6d8_50%,#e6c872_65%,#f6e3a3_100%)] bg-[length:200%_100%] px-2 py-0.5 text-[10.5px] font-bold tracking-[0.12em] text-[#3b2f0b] shadow-[0_2px_8px_rgba(176,145,63,0.3)] motion-safe:animate-[org-badge-shimmer_3.2s_linear_infinite]">
@@ -464,25 +481,18 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                   ) : null}
                 </div>
                 {store.tagline ? <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#4f6157] tablet:mt-2 tablet:text-[16px]" style={{ fontFamily: SERIF }}>{store.tagline}</p> : null}
-                {/* 主催者のページ（投稿・プロフィール）へ。インスタのお店のアカウントのように、アイコンから行ける */}
                 {organizer ? (
                   <Link
                     href={`/organizers/${organizer.id}`}
-                    className="mt-3 inline-flex max-w-full items-center gap-2 rounded-full border border-[#e3d7b4] bg-white py-1 pl-1 pr-3 text-[12.5px] font-bold text-[#2f4a3b] shadow-[0_1px_4px_rgba(22,56,40,0.05)] transition hover:border-[#c9a44c] tablet:mt-4 tablet:text-[13px]"
+                    className="mt-1.5 inline-flex max-w-full items-center gap-1 text-[12.5px] font-bold text-[#9a7b2c] underline-offset-4 hover:underline tablet:mt-2 tablet:text-[13px]"
                   >
-                    <span className="relative size-7 shrink-0 overflow-hidden rounded-full border border-[#ecdcae] bg-[#fbf7ea]">
-                      {organizer.avatarUrl ? (
-                        <Image src={organizer.avatarUrl} alt="" fill sizes="28px" className="object-cover" unoptimized />
-                      ) : (
-                        <span className="flex h-full items-center justify-center text-[12px] font-bold text-[#b0913f]">{organizer.name.slice(0, 1)}</span>
-                      )}
-                    </span>
                     <span className="min-w-0 truncate">
-                      {organizer.name.replace(/\s/g, "") === store.name.replace(/\s/g, "") ? "投稿とプロフィールを見る" : `${organizer.name}の投稿とプロフィール`}
+                      {organizer.name.replace(/\s/g, "") === store.name.replace(/\s/g, "") ? "投稿とプロフィール" : `${organizer.name}の投稿とプロフィール`}
                     </span>
-                    <ChevronRight className="size-3.5 shrink-0 text-[#b0913f]" aria-hidden />
+                    <ChevronRight className="size-3.5 shrink-0" aria-hidden />
                   </Link>
                 ) : null}
+              </div>
               </div>
               <div className="flex flex-col gap-3 min-[900px]:flex-row min-[900px]:items-center min-[900px]:justify-between">
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
