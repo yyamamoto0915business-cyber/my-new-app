@@ -1039,40 +1039,23 @@ function ExpandableText({ text, aside }: { text: string; aside?: React.ReactNode
         </div>
       ) : null}
       {sections.length > 0 ? (
-        (() => {
-          // 大きいカード：最初の見出しと、表・箇条書きのある見出し（横幅いっぱい・上から順に）
-          // 小さいカード：そのほかの短い見出し（下に横並び）
-          const isMajor = (b: DescBlock, i: number) => i === 0 || b.lines.some((l) => l.startsWith("・"));
-          const indexed = sections.map((b, i) => ({ b, i }));
-          const major = indexed.filter(({ b, i }) => isMajor(b, i));
-          const minor = indexed.filter(({ b, i }) => !isMajor(b, i));
-          const card = ({ b, i }: { b: DescBlock; i: number }, small: boolean) => (
+        <div className="space-y-3 tablet:columns-2 tablet:gap-3.5 tablet:space-y-0">
+          {sections.map((b, i) => (
             <section
               key={b.title! + i}
               className={cn(
-                "rounded-[18px] border border-[#ece5d2] bg-white px-4 py-3.5 shadow-[0_2px_10px_rgba(22,56,40,0.04)]",
-                small ? "tablet:px-4 tablet:py-4" : "tablet:px-6 tablet:py-5",
+                "rounded-[18px] border border-[#ece5d2] bg-white px-4 py-3.5 shadow-[0_2px_10px_rgba(22,56,40,0.04)] tablet:mb-3.5 tablet:break-inside-avoid tablet:px-5 tablet:py-4",
                 i >= shown && "hidden tablet:block",
               )}
             >
-              <h3 className={cn("mb-2 flex items-center gap-2 font-bold text-[#173f2c]", small ? "text-[14px]" : "text-[14px] tablet:text-[16px]")} style={{ fontFamily: SERIF }}>
+              <h3 className="mb-2 flex items-center gap-2 text-[14px] font-bold text-[#173f2c] tablet:text-[15px]" style={{ fontFamily: SERIF }}>
                 <span className="h-3.5 w-[3px] rounded-full bg-gradient-to-b from-[#e6c872] to-[#b0913f]" aria-hidden />
                 {b.title}
               </h3>
               <DescBody lines={b.lines} />
             </section>
-          );
-          return (
-            <div className="space-y-3 tablet:space-y-3.5">
-              {major.map((x) => card(x, false))}
-              {minor.length > 0 ? (
-                <div className={cn("grid gap-3 tablet:gap-3.5", minor.length >= 3 ? "tablet:grid-cols-3" : minor.length === 2 ? "tablet:grid-cols-2" : "")}>
-                  {minor.map((x) => card(x, true))}
-                </div>
-              ) : null}
-            </div>
-          );
-        })()
+          ))}
+        </div>
       ) : null}
       {sections.length > 2 ? (
         <button type="button" onClick={() => setOpen((v) => !v)} className="text-[13px] font-bold text-[#1f5e3a] tablet:hidden">
