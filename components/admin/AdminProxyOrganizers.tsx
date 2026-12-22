@@ -88,6 +88,13 @@ export function AdminProxyOrganizers() {
     void load();
   }, [load]);
 
+  // 楽天トラベルから作ったら、一覧を読み直す
+  useEffect(() => {
+    const onReload = () => void load();
+    window.addEventListener("proxy-organizers:reload", onReload);
+    return () => window.removeEventListener("proxy-organizers:reload", onReload);
+  }, [load]);
+
   const counts = useMemo(() => {
     const c = { all: 0, prep: 0, sent: 0, done: 0 };
     for (const r of rows ?? []) {

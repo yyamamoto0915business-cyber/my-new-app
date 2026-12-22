@@ -508,6 +508,15 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
               {editorialPr && bookingUrl ? (
                 <p className="-mt-0.5 text-[11.5px] leading-relaxed text-[#7a857e]">
                   予約は外部のサイトで行います。このリンクから予約されると、まちのはに紹介料が支払われることがあります。
+                  {/* 楽天ウェブサービスのデータを出すときのクレジット（規約） */}
+                  {/rakuten\.co\.jp/.test(bookingUrl) ? (
+                    <>
+                      {" "}
+                      <a href="https://developers.rakuten.com/" target="_blank" rel="noopener noreferrer" className="underline">
+                        Supported by Rakuten Developers
+                      </a>
+                    </>
+                  ) : null}
                 </p>
               ) : null}
               <div ref={actionsRef} className="flex gap-1.5 tablet:gap-2">

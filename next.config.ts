@@ -57,6 +57,9 @@ const nextConfig: NextConfig = {
         hostname: "i.imgur.com",
         pathname: "/**",
       },
+      // 楽天トラベルの宿の写真（楽天の URL のまま出す）
+      { protocol: "https", hostname: "img.travel.rakuten.co.jp", pathname: "/**" },
+      { protocol: "https", hostname: "trvimg.r10s.jp", pathname: "/**" },
       // env 未読込時でも Supabase Storage 画像を許可（主催者アイコン等）
       {
         protocol: "https",
