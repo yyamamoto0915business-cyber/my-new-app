@@ -25,6 +25,7 @@ import {
   Share2,
   Sparkles,
   Store,
+  TrainFront,
   Truck,
   Armchair,
   Wifi,
@@ -282,6 +283,8 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
     }
   }
 
+  const accessLead = (store.accessNote ?? "").split(/[。\n]/)[0]?.trim().slice(0, 60) || null;
+
   // ひと目で分かる情報：営業時間・場所（市町村まで）・料金の目安・設備
   const area = (() => {
     const src = isKitchen ? (featuredSchedule ? formatScheduleLocationOnly(featuredSchedule) : null) : store.address;
@@ -294,7 +297,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
   const facts: { label: string; value: string; icon: React.ReactNode }[] = [];
   if (store.hoursLabel) facts.push({ label: "営業時間", value: store.hoursLabel, icon: <Clock className="size-3.5" aria-hidden /> });
   if (area) facts.push({ label: isKitchen ? "出店場所" : "場所", value: area, icon: <MapPin className="size-3.5" aria-hidden /> });
-  if (minPrice != null) facts.push({ label: "料金の目安", value: `¥${minPrice.toLocaleString("ja-JP")}〜`, icon: <CreditCard className="size-3.5" aria-hidden /> });
+  if (minPrice != null) facts.push({ label: "料金の目安", value: minPrice === 0 ? "無料〜" : `¥${minPrice.toLocaleString("ja-JP")}〜`, icon: <CreditCard className="size-3.5" aria-hidden /> });
   if (features.length > 0)
     facts.push({
       label: "設備・特徴",
@@ -484,6 +487,13 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                         {todaySchedule ? "今日：" : `${scheduleDateShortLabel(featuredSchedule.eventDate)}：`}
                         {formatScheduleLocationOnly(featuredSchedule)}
                       </span>
+                    </span>
+                  ) : null}
+                  {/* 行き方のはじめの一文（最寄り駅から何分か）。名前の下が空かないように */}
+                  {!isKitchen && accessLead ? (
+                    <span className="inline-flex min-w-0 items-center gap-1.5 text-[13px] font-semibold text-[#2f4a3b]">
+                      <TrainFront className="size-3.5 shrink-0 text-[#b0913f]" aria-hidden />
+                      <span className="min-w-0">{accessLead}</span>
                     </span>
                   ) : null}
                 </div>
@@ -952,7 +962,7 @@ function MenuList({ items }: { items: StoreMenuRecord[] }) {
             <div className="p-3">
               <h3 className="line-clamp-2 text-[14px] font-bold leading-snug text-[#163828]">{m.name}</h3>
               {m.description ? <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-[#6b776f]">{m.description}</p> : null}
-              <p className="mt-1.5 text-[15px] font-bold tabular-nums text-[#7a5f1c]">¥{m.priceYen.toLocaleString("ja-JP")}</p>
+              <p className="mt-1.5 text-[15px] font-bold tabular-nums text-[#7a5f1c]">{m.priceYen === 0 ? "無料" : `¥${m.priceYen.toLocaleString("ja-JP")}`}</p>
             </div>
           </article>
         ))}
@@ -984,8 +994,7 @@ function MenuList({ items }: { items: StoreMenuRecord[] }) {
                     <div className="flex items-baseline justify-between gap-3 tablet:items-start">
                       <p className="min-w-0 text-[14px] font-bold leading-snug text-[#163828]">{strip}</p>
                       <p className="shrink-0 text-[17px] font-bold leading-none tabular-nums text-[#173f2c] tablet:hidden" style={{ fontFamily: SERIF }}>
-                        <span className="mr-0.5 text-[12px]">¥</span>
-                        {m.priceYen.toLocaleString("ja-JP")}
+                        {m.priceYen === 0 ? "無料" : <><span className="mr-0.5 text-[12px]">¥</span>{m.priceYen.toLocaleString("ja-JP")}</>}
                         {g.title === "月額プラン" ? <span className="ml-0.5 text-[11px] font-semibold text-[#8a968c]">/月</span> : null}
                       </p>
                       {m.imageUrl ? (
@@ -995,8 +1004,7 @@ function MenuList({ items }: { items: StoreMenuRecord[] }) {
                       ) : null}
                     </div>
                     <p className="mt-1.5 hidden text-[22px] font-bold leading-none tabular-nums text-[#173f2c] tablet:block" style={{ fontFamily: SERIF }}>
-                      <span className="mr-0.5 text-[14px]">¥</span>
-                      {m.priceYen.toLocaleString("ja-JP")}
+                      {m.priceYen === 0 ? "無料" : <><span className="mr-0.5 text-[14px]">¥</span>{m.priceYen.toLocaleString("ja-JP")}</>}
                       {g.title === "月額プラン" ? <span className="ml-0.5 text-[12px] font-semibold text-[#8a968c]">/月</span> : null}
                     </p>
                     {m.description ? <p className="mt-1 text-[12px] leading-relaxed text-[#6b776f] tablet:mt-2 tablet:border-t tablet:border-dashed tablet:border-[#ebe3cc] tablet:pt-2">{m.description}</p> : null}
