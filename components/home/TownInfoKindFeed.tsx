@@ -18,9 +18,11 @@ import { FeedLoadError } from "@/components/home/FeedLoadError";
 type Props = {
   kind: "store" | "volunteer" | "kitchen" | "game";
   searchQuery: string;
+  /** 上の絞りこみで選んだ都道府県（空ならすべて） */
+  area?: string;
 };
 
-export function TownInfoKindFeed({ kind, searchQuery }: Props) {
+export function TownInfoKindFeed({ kind, searchQuery, area = "" }: Props) {
   const [stores, setStores] = useState<StoreRecord[]>([]);
   const [volunteers, setVolunteers] = useState<VolunteerRoleWithEvent[]>([]);
   const [games, setGames] = useState<PublicOrganizerGame[]>([]);
@@ -89,6 +91,7 @@ export function TownInfoKindFeed({ kind, searchQuery }: Props) {
       return games
         .map(gameToMachiItem)
         .filter((item) => {
+          if (area && !item.areaLabel.includes(area)) return false;
           if (!q) return true;
           const hay = `${item.title} ${item.areaLabel} ${item.tags.join(" ")}`.toLowerCase();
           return hay.includes(q);
@@ -99,6 +102,7 @@ export function TownInfoKindFeed({ kind, searchQuery }: Props) {
       const q = searchQuery.trim().toLowerCase();
       return feed.filter((item) => {
         if (item.kind !== "kitchen_car") return false;
+        if (area && !item.areaLabel.includes(area)) return false;
         if (!q) return true;
         const hay = `${item.title} ${item.areaLabel} ${item.tags.join(" ")}`.toLowerCase();
         return hay.includes(q);
@@ -107,11 +111,11 @@ export function TownInfoKindFeed({ kind, searchQuery }: Props) {
     return filterMachiFeed(feed, {
       chip: "all",
       category: "",
-      area: "",
+      area,
       query: searchQuery,
       kindTab,
     });
-  }, [kind, stores, volunteers, games, searchQuery, kindTab]);
+  }, [kind, stores, volunteers, games, searchQuery, kindTab, area]);
 
   const title =
     kind === "store"

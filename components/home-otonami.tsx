@@ -323,6 +323,7 @@ export function HomeOtonami() {
               <TownInfoKindFeed
                 kind={activeChip as "store" | "volunteer" | "kitchen" | "game"}
                 searchQuery={searchQuery}
+                area={selectedArea}
               />
             ) : (
               <>
@@ -420,6 +421,7 @@ export function HomeOtonami() {
           <TownInfoKindFeed
             kind={activeChip as "store" | "volunteer" | "kitchen" | "game"}
             searchQuery={searchQuery}
+            area={selectedArea}
           />
         ) : (
           <>
