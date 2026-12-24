@@ -10,7 +10,7 @@ import type { CategoryKey } from "@/lib/categories";
 import type { StoreRecord } from "@/lib/stores/types";
 import type { VolunteerRoleWithEvent } from "@/lib/volunteer-utils";
 import type { PublicOrganizerGame } from "@/lib/organizer/public-games";
-import { buildRecommendedFeed, type MachiFeedItem } from "@/lib/machi/feed";
+import { buildRecommendedFeed, machiBrandKey, type MachiFeedItem } from "@/lib/machi/feed";
 
 const BANNER_COUNT = 5;
 
@@ -109,7 +109,7 @@ export function selectFeaturedItems(
   const seen = new Set<string>();
   const picked: MachiFeedItem[] = [];
   for (const item of [...withImage, ...without]) {
-    const key = featuredBrandKey(item);
+    const key = machiBrandKey(item);
     if (key) {
       if (seen.has(key)) continue;
       seen.add(key);
@@ -118,13 +118,6 @@ export function selectFeaturedItems(
     if (picked.length >= BANNER_COUNT) break;
   }
   return picked;
-}
-
-/** お店・キッチンカーの「ブランド」：名前に空白があれば、その前の部分（「いち瑠 仙台校」→「いち瑠」） */
-function featuredBrandKey(item: MachiFeedItem): string | null {
-  if (item.kind !== "store" && item.kind !== "kitchen_car") return null;
-  const head = item.title.trim().split(/[\s\u3000]+/)[0] ?? "";
-  return head.length >= 2 && head !== item.title.trim() ? `${item.kind}:${head}` : `${item.kind}:${item.title.trim()}`;
 }
 
 /** まちの情報（スマホ）：「注目のまち情報」。2枚ずつ見えるカードを横にスクロールする（5件まで） */

@@ -191,7 +191,7 @@ export function MachiHubClient() {
       setLoading(true);
       try {
         const [storesRes, rolesRes] = await Promise.all([
-          fetchWithTimeout("/api/stores?limit=50"),
+          fetchWithTimeout("/api/stores?limit=300"),
           fetchWithTimeout("/api/volunteer/roles"),
         ]);
         const storesJson = storesRes.ok ? await storesRes.json() : [];

@@ -10,6 +10,7 @@ import type { PublicOrganizerGame } from "@/lib/organizer/public-games";
 import {
   eventsToMachiItems,
   gameToMachiItem,
+  spreadSameBrand,
   storeToMachiItem,
   volunteerToMachiItem,
   type MachiFeedItem,
@@ -90,11 +91,12 @@ export function PcTownKindColumns({
       .map(storeToMachiItem)
       .sort((a, b) => b.sortAt - a.sortAt)
       .slice(0, 2);
-    const storeItems = stores
-      .filter((s) => s.kind !== "kitchen_car")
-      .map(storeToMachiItem)
-      .sort((a, b) => b.sortAt - a.sortAt)
-      .slice(0, 2);
+    const storeItems = spreadSameBrand(
+      stores
+        .filter((s) => s.kind !== "kitchen_car")
+        .map(storeToMachiItem)
+        .sort((a, b) => b.sortAt - a.sortAt),
+    ).slice(0, 2);
     const volunteerItems = volunteers
       .map(volunteerToMachiItem)
       .sort((a, b) => b.sortAt - a.sortAt)

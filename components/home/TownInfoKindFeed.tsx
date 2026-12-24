@@ -10,6 +10,7 @@ import {
   buildMachiFeed,
   filterMachiFeed,
   gameToMachiItem,
+  spreadSameBrand,
   type MachiKindTab,
 } from "@/lib/machi/feed";
 import { MachiFeedCard } from "@/components/machi/MachiFeedCard";
@@ -20,9 +21,13 @@ type Props = {
   searchQuery: string;
   /** 上の絞りこみで選んだ都道府県（空ならすべて） */
   area?: string;
+  /** 上の絞りこみの期間（お店・教室にはあてはまらないので、選ばれていたらそう伝える） */
+  timeRange?: string;
 };
 
-export function TownInfoKindFeed({ kind, searchQuery, area = "" }: Props) {
+export function TownInfoKindFeed({ kind, searchQuery, area = "", timeRange = "all" }: Props) {
+  /** お店・教室のカテゴリ（体験・教室・カフェなど）。空ならすべて */
+  const [storeCategory, setStoreCategory] = useState("");
   const [stores, setStores] = useState<StoreRecord[]>([]);
   const [volunteers, setVolunteers] = useState<VolunteerRoleWithEvent[]>([]);
   const [games, setGames] = useState<PublicOrganizerGame[]>([]);
@@ -39,7 +44,7 @@ export function TownInfoKindFeed({ kind, searchQuery, area = "" }: Props) {
 
     if (kind === "store" || kind === "kitchen") {
       tasks.push(
-        fetchJsonArray<StoreRecord>("/api/stores?limit=50").then((result) => {
+        fetchJsonArray<StoreRecord>("/api/stores?limit=300").then((result) => {
           if (cancelled) return result.ok;
           if (result.ok) setStores(result.data);
           return result.ok;
@@ -85,7 +90,7 @@ export function TownInfoKindFeed({ kind, searchQuery, area = "" }: Props) {
   const kindTab: MachiKindTab =
     kind === "store" ? "store" : kind === "volunteer" ? "volunteer" : "all";
 
-  const items = useMemo(() => {
+  const baseItems = useMemo(() => {
     if (kind === "game") {
       const q = searchQuery.trim().toLowerCase();
       return games
@@ -117,6 +122,23 @@ export function TownInfoKindFeed({ kind, searchQuery, area = "" }: Props) {
     });
   }, [kind, stores, volunteers, games, searchQuery, kindTab, area]);
 
+  /** いま出ているお店のカテゴリ（多い順）。2つ以上あるときだけ札を出す */
+  const storeCategories = useMemo(() => {
+    if (kind !== "store") return [];
+    const counts = new Map<string, number>();
+    for (const item of baseItems) counts.set(item.kindLabel, (counts.get(item.kindLabel) ?? 0) + 1);
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+  }, [kind, baseItems]);
+
+  const activeStoreCategory = storeCategories.some(([c]) => c === storeCategory) ? storeCategory : "";
+  const items = useMemo(
+    () =>
+      kind === "store"
+        ? spreadSameBrand(activeStoreCategory ? baseItems.filter((i) => i.kindLabel === activeStoreCategory) : baseItems)
+        : baseItems,
+    [kind, baseItems, activeStoreCategory],
+  );
+
   const title =
     kind === "store"
       ? "お店・教室"
@@ -145,6 +167,33 @@ export function TownInfoKindFeed({ kind, searchQuery, area = "" }: Props) {
           </Link>
         ) : null}
       </div>
+      {kind === "store" && !loading && storeCategories.length >= 2 ? (
+        // カテゴリで絞りこむ札（横にすべらせる）
+        <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none]" role="group" aria-label="カテゴリで絞りこむ">
+          {[["", baseItems.length] as [string, number], ...storeCategories].map(([cat, count]) => {
+            const on = activeStoreCategory === cat;
+            return (
+              <button
+                key={cat || "all"}
+                type="button"
+                onClick={() => setStoreCategory(cat)}
+                aria-pressed={on}
+                className={
+                  on
+                    ? "inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-[#173f2c] px-3 text-[12.5px] font-bold text-[#f6ebc8]"
+                    : "inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[#dfe5dd] bg-white px-3 text-[12.5px] font-semibold text-[#2f4a3b]"
+                }
+              >
+                {cat || "すべて"}
+                <span className={on ? "text-[11px] text-[#f6ebc8]/80" : "text-[11px] text-[#8a9088]"}>{count}</span>
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+      {kind === "store" && timeRange !== "all" ? (
+        <p className="text-[11.5px] text-[#8a9088]">お店・教室はいつでも行けるので、期間では絞りこまずに出しています。</p>
+      ) : null}
       {loading ? (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (

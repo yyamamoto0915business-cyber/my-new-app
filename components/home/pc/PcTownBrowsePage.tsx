@@ -131,7 +131,7 @@ export function PcTownBrowsePage() {
       else setEventsError(true);
       setEventsLoading(false);
     });
-    void fetchJsonArray<StoreRecord>("/api/stores?limit=50").then((result) => {
+    void fetchJsonArray<StoreRecord>("/api/stores?limit=300").then((result) => {
       if (cancelled) return;
       if (result.ok) setStores(result.data);
       else setStoresError(true);

@@ -139,7 +139,7 @@ export function HomeOtonami() {
       setEventsLoading(false);
     });
 
-    void fetchJsonArray<StoreRecord>("/api/stores?limit=50").then((result) => {
+    void fetchJsonArray<StoreRecord>("/api/stores?limit=300").then((result) => {
       if (cancelled) return;
       if (result.ok) {
         setStores(result.data);
@@ -324,6 +324,7 @@ export function HomeOtonami() {
                 kind={activeChip as "store" | "volunteer" | "kitchen" | "game"}
                 searchQuery={searchQuery}
                 area={selectedArea}
+                timeRange={timeRange}
               />
             ) : (
               <>
@@ -422,6 +423,7 @@ export function HomeOtonami() {
             kind={activeChip as "store" | "volunteer" | "kitchen" | "game"}
             searchQuery={searchQuery}
             area={selectedArea}
+            timeRange={timeRange}
           />
         ) : (
           <>

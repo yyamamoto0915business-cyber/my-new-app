@@ -351,12 +351,44 @@ function mergeRecommendedItems(
     .filter((item) => !usedIds.has(item.id))
     .sort((a, b) => b.sortAt - a.sortAt);
 
+  // 同じ名前のお店（いち瑠の教室など）は、まず1件ずつ。足りないときだけ2件目から足す
+  const brands = new Set(result.map(machiBrandKey).filter((k): k is string => k != null));
+  for (const item of rest) {
+    if (result.length >= limit) break;
+    const key = machiBrandKey(item);
+    if (key && brands.has(key)) continue;
+    if (key) brands.add(key);
+    add(item);
+  }
   for (const item of rest) {
     if (result.length >= limit) break;
     add(item);
   }
 
   return result;
+}
+
+/** お店・キッチンカーの「ブランド」：名前に空白があれば、その前の部分（「いち瑠 仙台校」→「いち瑠」）。ほかの種類は null */
+export function machiBrandKey(item: MachiFeedItem): string | null {
+  if (item.kind !== "store" && item.kind !== "kitchen_car") return null;
+  const title = item.title.trim();
+  const head = title.split(/[\s\u3000]+/)[0] ?? "";
+  return `${item.kind}:${head.length >= 2 ? head : title}`;
+}
+
+/**
+ * 同じ名前のお店（いち瑠の49教室など）が続かないように並べなおす。
+ * 各ブランドの1件目を先に（もとの順のまま）、2件目はその後ろ…と回す。ブランドのないものは1件目と同じ扱い。
+ */
+export function spreadSameBrand<T extends MachiFeedItem>(items: T[]): T[] {
+  const seen = new Map<string, number>();
+  const ranked = items.map((item, index) => {
+    const key = machiBrandKey(item);
+    const rank = key ? (seen.get(key) ?? 0) : 0;
+    if (key) seen.set(key, rank + 1);
+    return { item, index, rank };
+  });
+  return ranked.sort((a, b) => a.rank - b.rank || a.index - b.index).map((r) => r.item);
 }
 
 /** 街の情報ホーム「おすすめ」用：イベント・店舗・ボランティア・キッチンカーを混在 */
@@ -381,14 +413,18 @@ export function buildRecommendedFeed(
     ? events
     : events.filter((e) => getEventStatus(e) !== "ended");
 
-  const storeItems = stores
-    .filter((s) => s.kind !== "kitchen_car")
-    .map(storeToMachiItem)
-    .sort((a, b) => b.sortAt - a.sortAt);
-  const kitchenItems = stores
-    .filter((s) => s.kind === "kitchen_car")
-    .map(storeToMachiItem)
-    .sort((a, b) => b.sortAt - a.sortAt);
+  const storeItems = spreadSameBrand(
+    stores
+      .filter((s) => s.kind !== "kitchen_car")
+      .map(storeToMachiItem)
+      .sort((a, b) => b.sortAt - a.sortAt),
+  );
+  const kitchenItems = spreadSameBrand(
+    stores
+      .filter((s) => s.kind === "kitchen_car")
+      .map(storeToMachiItem)
+      .sort((a, b) => b.sortAt - a.sortAt),
+  );
   // 活動日が過ぎた募集は出さない（イベントと同じ扱い）
   const today = getJstTodayYmd();
   const volunteerItems = volunteers

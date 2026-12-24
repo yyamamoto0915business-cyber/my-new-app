@@ -10,6 +10,7 @@ import type { PublicOrganizerGame } from "@/lib/organizer/public-games";
 import {
   buildMachiFeed,
   eventsToMachiItems,
+  machiBrandKey,
   type MachiFeedItem,
 } from "@/lib/machi/feed";
 import { cn } from "@/lib/utils";
@@ -76,7 +77,17 @@ export function PcTownSidebar({
       ...eventsToMachiItems(events),
       ...buildMachiFeed(stores, volunteers, games),
     ].sort((a, b) => b.sortAt - a.sortAt);
-    return items.slice(0, 4);
+    // 同じ名前のお店は1件だけ（いろいろなお店が並ぶように）
+    const seen = new Set<string>();
+    return items
+      .filter((item) => {
+        const key = machiBrandKey(item);
+        if (!key) return true;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .slice(0, 4);
   }, [events, stores, volunteers, games]);
 
   return (
