@@ -150,7 +150,7 @@ export default async function AdminVolunteersPage({
                     </span>
                   ) : null}
                 </td>
-                <td data-label="定員" className="px-3 py-1.5 tabular-nums">
+                <td data-label="定員" className="adm-sp-hide px-3 py-1.5 tabular-nums">
                   {rec.capacity ?? "—"}
                 </td>
                 <td className="px-3 py-1.5">

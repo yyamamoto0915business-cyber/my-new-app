@@ -10,7 +10,7 @@ import { CLAIM_GIFT_DAYS, CLAIM_GIFT_PLAN } from "@/lib/organizer/claim-gift";
  */
 
 export const CLAIM_LINK_DAYS = 7;
-const PROXY_EMAIL_DOMAIN = "proxy.machiglyph.jp";
+export const PROXY_EMAIL_DOMAIN = "proxy.machiglyph.jp";
 
 export type ProxyOrganizerRow = {
   organizerId: string;

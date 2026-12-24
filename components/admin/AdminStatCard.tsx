@@ -29,7 +29,7 @@ export function AdminStatCard({
 
   return (
     <div
-      className={`flex flex-col gap-0.5 rounded-lg border px-3 py-2.5 shadow-sm ${TONE_BORDER[tone]}`}
+      className={`adm-stat flex flex-col gap-0.5 rounded-lg border px-3 py-2.5 shadow-sm ${TONE_BORDER[tone]}`}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="text-[11px] font-medium text-[#7a9888]">{label}</div>

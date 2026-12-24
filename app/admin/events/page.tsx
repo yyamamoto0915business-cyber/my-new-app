@@ -120,11 +120,11 @@ export default async function AdminEventsPage({
                 <td data-label="開催日" className="whitespace-nowrap px-3 py-1.5 text-[#5a7868]">
                   {ev.date}
                 </td>
-                <td data-label="地域" className="max-w-[100px] truncate px-3 py-1.5 text-[#5a7868]">
+                <td data-label="地域" className="adm-sp-hide max-w-[100px] truncate px-3 py-1.5 text-[#5a7868]">
                   {[ev.prefecture, ev.city].filter(Boolean).join(" ") || "—"}
                 </td>
                 <td data-label="申込" className="px-3 py-1.5 tabular-nums">{ev.participantCount}</td>
-                <td data-label="チェックイン" className="px-3 py-1.5 tabular-nums">{ev.checkinCount}</td>
+                <td data-label="チェックイン" className="adm-sp-hide px-3 py-1.5 tabular-nums">{ev.checkinCount}</td>
                 <td className="px-3 py-1.5">
                   <AdminStatusBadge tone={statusTone(ev.status)}>
                     {statusLabel(ev.status)}

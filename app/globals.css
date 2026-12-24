@@ -40384,6 +40384,34 @@ button.mg-album-place {
   .mg-admin table.adm-cards td:last-child:not([data-label]):not([data-title]) { margin-left: auto; }
 }
 
+/* 管理者画面（スマホ）：カードでは要らない列を隠す・長い文は2行まで・数字の箱は1行の小さな札に */
+@media (max-width: 767px) {
+  .mg-admin table.adm-cards td.adm-sp-hide { display: none; }
+  .mg-admin table.adm-cards td[data-title] .line-clamp-3,
+  .mg-admin table.adm-cards td[data-title] .line-clamp-2 { -webkit-line-clamp: 2; line-clamp: 2; }
+  .mg-admin table.adm-cards td[data-label] > div[class*="max-w-"] { max-width: 100%; }
+  .mg-admin div:has(> .adm-stat) {
+    display: flex !important;
+    flex-wrap: nowrap;
+    gap: 0.4rem !important;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-bottom: 0.6rem;
+  }
+  .mg-admin .adm-stat {
+    flex: 0 0 auto;
+    flex-direction: row !important;
+    align-items: baseline;
+    gap: 0.4rem !important;
+    padding: 0.35rem 0.7rem !important;
+    border-radius: 999px !important;
+    box-shadow: none !important;
+  }
+  .mg-admin .adm-stat > div:first-child { white-space: nowrap; }
+  .mg-admin .adm-stat .text-xl { font-size: 15px !important; }
+  .mg-admin .adm-stat > div:nth-child(3) { display: none; }
+}
+
 /* ゲームのデータ：クリアのないゲーム（投票など）は数字の箱を2つに */
 .org-ga__kpis.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 /* 投票などの結果への入口 */
@@ -41670,4 +41698,3 @@ html.mg-app img {
     display: none;
   }
 }
-

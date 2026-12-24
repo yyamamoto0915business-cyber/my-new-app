@@ -1,3 +1,4 @@
+import { PROXY_EMAIL_DOMAIN } from "@/lib/organizer/proxy-claims";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -42,6 +43,7 @@ export default async function AdminAccountsPage({
     q?: string;
     role?: string;
     page?: string;
+    who?: string;
   }>;
 }) {
   const sp = await searchParams;
@@ -157,6 +159,13 @@ export default async function AdminAccountsPage({
   if (sp.role && sp.role !== "all") {
     listQuery = listQuery.eq("role", sp.role);
   }
+  // 代わりに掲載で作ったアカウント（仮のメール）は、ふだんは分けて出す
+  const who = sp.who === "proxy" || sp.who === "all" ? sp.who : "people";
+  if (who === "proxy") {
+    listQuery = listQuery.ilike("email", `%@${PROXY_EMAIL_DOMAIN}`);
+  } else if (who === "people") {
+    listQuery = listQuery.or(`email.is.null,email.not.ilike.%@${PROXY_EMAIL_DOMAIN}`);
+  }
   if (q) {
     const escaped = q.replace(/[%_,]/g, "");
     listQuery = listQuery.or(
@@ -168,7 +177,7 @@ export default async function AdminAccountsPage({
     { data: profileRows, count: filteredCount, error: profileError },
     { data: organizerRows },
     { count: totalCount },
-    { count: organizerRoleCount },
+    { count: proxyCount },
   ] = await Promise.all([
     listQuery,
     supabase.from("organizers").select("profile_id, organization_name"),
@@ -176,7 +185,7 @@ export default async function AdminAccountsPage({
     supabase
       .from("profiles")
       .select("id", { count: "exact", head: true })
-      .eq("role", "organizer"),
+      .ilike("email", `%@${PROXY_EMAIL_DOMAIN}`),
   ]);
 
   const orgNameByProfileId = new Map(
@@ -188,7 +197,6 @@ export default async function AdminAccountsPage({
 
   const profiles = (profileRows ?? []) as ProfileRow[];
   const total = filteredCount ?? profiles.length;
-  const suspended = 0;
 
   return (
     <div>
@@ -198,21 +206,14 @@ export default async function AdminAccountsPage({
       />
       <AdminTabs tabs={tabs} activeId="users" />
 
-      <div className="mb-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-        <AdminStatCard label="総アカウント数" value={totalCount ?? 0} />
-        <AdminStatCard label="本人確認済み" value="—" helper="準備中" />
+      <div className="mb-2 grid grid-cols-3 gap-2">
+        <AdminStatCard label="アカウント" value={totalCount ?? 0} />
         <AdminStatCard
-          label="主催者登録"
-          value={organizerRoleCount ?? 0}
+          label="主催者"
+          value={(organizerRows ?? []).length}
           tone="info"
         />
-        <AdminStatCard label="このページ" value={profiles.length} />
-        <AdminStatCard
-          label="停止中"
-          value={suspended}
-          tone="danger"
-          helper="準備中"
-        />
+        <AdminStatCard label="代わりに掲載" value={proxyCount ?? 0} tone="warning" />
       </div>
 
       <AdminFilterBar action="/admin/accounts">
@@ -230,6 +231,15 @@ export default async function AdminAccountsPage({
           <option value="user">参加者</option>
           <option value="organizer">主催者</option>
           <option value="developer_admin">管理者</option>
+        </select>
+        <select
+          name="who"
+          defaultValue={who}
+          className="h-8 rounded-md border border-[#c8dcd0] bg-white px-2 text-xs"
+        >
+          <option value="people">自分で登録</option>
+          <option value="proxy">代わりに掲載</option>
+          <option value="all">すべて</option>
         </select>
       </AdminFilterBar>
 
@@ -300,6 +310,7 @@ export default async function AdminAccountsPage({
               tab: "users",
               q: q || undefined,
               role: sp.role && sp.role !== "all" ? sp.role : undefined,
+              who: who !== "people" ? who : undefined,
             }}
           />
         </>
