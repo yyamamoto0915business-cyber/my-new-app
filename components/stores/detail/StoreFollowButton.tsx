@@ -66,14 +66,15 @@ export function StoreFollowButton({ targetUserId, className }: { targetUserId: s
       disabled={busy}
       aria-pressed={followed}
       className={cn(
-        "inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-3.5 text-[12.5px] font-bold transition active:scale-[0.96] disabled:opacity-70",
+        // フォロー／フォロー中で幅を変えない（幅が変わると横の名前が押されて2行になる）
+        "inline-flex h-8 w-[5.5rem] shrink-0 items-center justify-center gap-1 rounded-full px-2 text-[12px] font-bold whitespace-nowrap transition active:scale-[0.96] disabled:opacity-70 tablet:w-[7rem] tablet:text-[12.5px]",
         followed
           ? "border border-[#d5e0d8] bg-white text-[#173f2c]"
           : "bg-[#173f2c] text-[#f6ebc8] shadow-[0_2px_8px_rgba(14,42,29,0.18)]",
         className,
       )}
     >
-      {followed ? <Check className="size-3.5" aria-hidden /> : null}
+      {followed ? <Check className="hidden size-3.5 tablet:block" aria-hidden /> : null}
       {followed ? "フォロー中" : "フォロー"}
     </button>
   );

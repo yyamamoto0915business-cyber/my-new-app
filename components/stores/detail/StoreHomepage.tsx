@@ -435,8 +435,9 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
         {/* ── お店のカード（写真に少し重ねる） ───────────── */}
         <div className="relative z-[1] -mt-7 px-3 tablet:-mt-10 tablet:px-6 min-[900px]:px-10">
           <div className="rounded-[22px] border border-[#e6ebe5] bg-white px-4 py-4 shadow-[0_10px_30px_rgba(22,56,40,0.10)] tablet:px-6 tablet:py-5">
-            <div className="flex flex-col gap-3 tablet:gap-4">
-              <div className="flex min-w-0 items-center gap-3.5 tablet:gap-5">
+            {/* 広い PC（1180px〜）は2列：左に名前と行き方、右に申し込みとボタン（左右の重さをそろえる） */}
+            <div className="flex flex-col gap-3 tablet:gap-4 min-[1180px]:grid min-[1180px]:grid-cols-[minmax(0,1fr)_440px] min-[1180px]:items-center min-[1180px]:gap-x-12 min-[1180px]:gap-y-4">
+              <div className="flex min-w-0 items-center gap-3.5 tablet:gap-5 min-[1180px]:col-start-1 min-[1180px]:row-start-1">
                 {/* インスタのアカウントのように、名前の左に主催者のアイコン（押すと投稿とプロフィール） */}
                 {organizer ? (
                   <Link
@@ -468,34 +469,32 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                     {category}
                   </p>
                 ) : null}
-                <div className="mt-1 flex items-start gap-3">
-                  <h1
-                    className="min-w-0 flex-1 text-[23px] font-semibold leading-snug text-[#163828] [overflow-wrap:anywhere] [text-wrap:balance] [word-break:keep-all] tablet:text-[30px] min-[900px]:text-[34px]"
-                    style={{ fontFamily: SERIF }}
-                  >
-                    {store.name}
-                  </h1>
-                  {/* インスタのお店のアカウントと同じく、名前の横にフォロー（フォローするのは運営のアカウント） */}
-                  {!preview && organizer?.ownerProfileId ? (
-                    <StoreFollowButton targetUserId={organizer.ownerProfileId} className="mt-1 tablet:mt-2" />
-                  ) : null}
-                </div>
-                {store.tagline ? <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#4f6157] tablet:mt-2 tablet:text-[16px]" style={{ fontFamily: SERIF }}>{store.tagline}</p> : null}
+                <h1
+                  className="mt-1 text-[23px] font-semibold leading-snug text-[#163828] [overflow-wrap:anywhere] [text-wrap:balance] [word-break:keep-all] tablet:text-[30px] min-[900px]:text-[34px]"
+                  style={{ fontFamily: SERIF }}
+                >
+                  {store.name}
+                </h1>
+                {store.tagline ? <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#4f6157] [overflow-wrap:anywhere] [word-break:keep-all] tablet:mt-2 tablet:text-[16px]" style={{ fontFamily: SERIF }}>{store.tagline}</p> : null}
+                {/* 投稿とプロフィールの横にフォロー（名前の横に置くと、名前が押されて2行になる・PC は右の列とぶつかる） */}
                 {organizer ? (
-                  <Link
-                    href={`/organizers/${organizer.id}`}
-                    className="mt-1.5 inline-flex max-w-full items-center gap-1 text-[12.5px] font-bold text-[#9a7b2c] underline-offset-4 hover:underline tablet:mt-2 tablet:text-[13px]"
-                  >
-                    <span className="min-w-0 truncate">
-                      {organizer.name.replace(/\s/g, "") === store.name.replace(/\s/g, "") ? "投稿とプロフィール" : `${organizer.name}の投稿とプロフィール`}
-                    </span>
-                    <ChevronRight className="size-3.5 shrink-0" aria-hidden />
-                  </Link>
+                  <div className="mt-2 flex min-w-0 items-center gap-3 tablet:mt-2.5">
+                    {!preview && organizer.ownerProfileId ? <StoreFollowButton targetUserId={organizer.ownerProfileId} /> : null}
+                    <Link
+                      href={`/organizers/${organizer.id}`}
+                      className="inline-flex min-w-0 items-center gap-1 text-[12.5px] font-bold text-[#9a7b2c] underline-offset-4 hover:underline tablet:text-[13px]"
+                    >
+                      <span className="min-w-0 truncate">
+                        {organizer.name.replace(/\s/g, "") === store.name.replace(/\s/g, "") ? "投稿とプロフィール" : `${organizer.name}の投稿とプロフィール`}
+                      </span>
+                      <ChevronRight className="size-3.5 shrink-0" aria-hidden />
+                    </Link>
+                  </div>
                 ) : null}
               </div>
               </div>
-              <div className="flex flex-col gap-3 min-[900px]:flex-row min-[900px]:items-center min-[900px]:justify-between">
-                <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <div className="flex flex-col gap-3 min-[1180px]:contents">
+                <div className={cn("flex min-w-0 flex-wrap items-center gap-2 min-[1180px]:col-start-1 min-[1180px]:row-start-2 min-[1180px]:self-start", organizer && "min-[1180px]:pl-[116px]")}>
                   {isOpen === true ? (
                     <span className="inline-flex items-center gap-2 rounded-full bg-[#e6f4ea] px-3 py-1 text-[12px] font-bold text-[#1f6a42]">
                       <span className="relative flex size-2" aria-hidden>
@@ -528,7 +527,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                   ) : null}
                 </div>
 
-              <div className="flex shrink-0 flex-col gap-2 min-[900px]:w-[440px]">
+              <div className="flex shrink-0 flex-col gap-2 min-[1180px]:col-start-2 min-[1180px]:row-span-2 min-[1180px]:row-start-1">
               {bookingUrl || lineUrl ? (
                 <div className="flex gap-2">
                   {bookingUrl ? (
