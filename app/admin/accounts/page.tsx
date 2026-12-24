@@ -12,6 +12,7 @@ import { AdminFilterBar, AdminSearchInput } from "@/components/admin/AdminFilter
 import { AdminPagination } from "@/components/admin/AdminPagination";
 import {
   OrganizersTable,
+  isProxyOrganizer,
   type OrganizerRow,
 } from "@/app/admin/organizers/OrganizersTable";
 
@@ -120,14 +121,6 @@ export default async function AdminAccountsPage({
       })
       .filter((r): r is OrganizerRow => r != null);
 
-    const paid = rows.filter((r) => r.currentPlan !== "free").length;
-    const now = Date.now();
-    const manualActive = rows.filter((r) => {
-      if (!r.manualGrantActive) return false;
-      if (!r.manualGrantExpiresAt) return true;
-      return new Date(r.manualGrantExpiresAt).getTime() > now;
-    }).length;
-
     return (
       <div>
         <AdminPageHeader
@@ -136,18 +129,10 @@ export default async function AdminAccountsPage({
         />
         <AdminTabs tabs={tabs} activeId="organizers" />
         <div className="mb-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <AdminStatCard label="主催者数" value={rows.length} />
-          <AdminStatCard label="有料プラン" value={paid} tone="success" />
-          <AdminStatCard
-            label="無料プラン"
-            value={rows.length - paid}
-            tone="info"
-          />
-          <AdminStatCard
-            label="手動付与中"
-            value={manualActive}
-            tone="warning"
-          />
+          <AdminStatCard label="主催者" value={rows.length} />
+          <AdminStatCard label="自分で登録" value={rows.filter((r) => !isProxyOrganizer(r)).length} tone="info" />
+          <AdminStatCard label="Stripe で支払い中" value={rows.filter((r) => r.billingSource === "stripe").length} tone="success" />
+          <AdminStatCard label="代わりに掲載" value={rows.filter((r) => isProxyOrganizer(r)).length} tone="warning" />
         </div>
         {error ? (
           <p className="text-sm text-red-700">{error.message}</p>

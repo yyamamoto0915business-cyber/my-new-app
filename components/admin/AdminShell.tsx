@@ -21,24 +21,98 @@ type NavIconId =
   | "support"
   | "settings";
 
-type NavItem = {
+type NavTab = {
   href: string;
   label: string;
-  icon: NavIconId;
+  /** href と同じときだけ（/admin のまとめ） */
+  exact?: boolean;
+  /** このタブとして扱うほかのページ（詳細ページなど） */
+  also?: string[];
 };
 
-const NAV_ITEMS: NavItem[] = [
-  { href: "/admin", label: "ダッシュボード", icon: "dashboard" },
-  { href: "/admin/accounts", label: "アカウント管理", icon: "accounts" },
-  { href: "/admin/reviews", label: "審査・本人確認", icon: "reviews" },
-  { href: "/admin/events", label: "イベント管理", icon: "events" },
-  { href: "/admin/volunteers", label: "ボランティア管理", icon: "volunteers" },
-  { href: "/admin/passes", label: "参加パス・決済", icon: "passes" },
-  { href: "/admin/support", label: "問い合わせ・通報", icon: "support" },
-  { href: "/admin/proxy", label: "代わりに掲載", icon: "accounts" },
-  { href: "/admin/announcements", label: "公開のお知らせ", icon: "support" },
-  { href: "/admin/settings", label: "管理ログ・設定", icon: "settings" },
+type NavGroup = {
+  label: string;
+  icon: NavIconId;
+  href: string;
+  tabs: NavTab[];
+};
+
+/**
+ * 管理画面のメニュー。見るところを5つにまとめ、中のページはタブで切りかえる（2026-12-24）。
+ * ページの URL は変えていない。
+ */
+const NAV_GROUPS: NavGroup[] = [
+  {
+    label: "やること",
+    icon: "dashboard",
+    href: "/admin",
+    tabs: [
+      { href: "/admin", label: "まとめ", exact: true },
+      { href: "/admin/support", label: "問い合わせ・通報", also: ["/admin/inquiries"] },
+    ],
+  },
+  {
+    label: "人",
+    icon: "accounts",
+    href: "/admin/accounts",
+    tabs: [
+      { href: "/admin/accounts", label: "ユーザー・主催者", also: ["/admin/organizers"] },
+      { href: "/admin/reviews", label: "審査・本人確認" },
+    ],
+  },
+  {
+    label: "掲載",
+    icon: "events",
+    href: "/admin/events",
+    tabs: [
+      { href: "/admin/events", label: "イベント" },
+      { href: "/admin/volunteers", label: "募集・ボランティア" },
+      { href: "/admin/proxy", label: "代わりに掲載" },
+      { href: "/admin/announcements", label: "公開のお知らせ" },
+    ],
+  },
+  { label: "お金", icon: "passes", href: "/admin/passes", tabs: [{ href: "/admin/passes", label: "参加パス・決済" }] },
+  {
+    label: "設定",
+    icon: "settings",
+    href: "/admin/settings",
+    tabs: [{ href: "/admin/settings", label: "管理ログ・設定", also: ["/admin/logs", "/admin/others"] }],
+  },
 ];
+
+function tabMatches(tab: NavTab, pathname: string): boolean {
+  if (tab.exact) return pathname === tab.href;
+  return [tab.href, ...(tab.also ?? [])].some((h) => pathname === h || pathname.startsWith(`${h}/`));
+}
+
+function activeGroupOf(pathname: string): NavGroup | null {
+  return NAV_GROUPS.find((g) => g.tabs.some((t) => tabMatches(t, pathname))) ?? null;
+}
+
+/** いま開いているまとまりの中のタブ（2つ以上あるときだけ） */
+function AdminSectionTabs({ pathname }: { pathname: string }) {
+  const group = activeGroupOf(pathname);
+  if (!group || group.tabs.length < 2) return null;
+  return (
+    <nav aria-label={`${group.label}の中`} className="-mx-1 mb-3 flex gap-1 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none]">
+      {group.tabs.map((tab) => {
+        const on = tabMatches(tab, pathname);
+        return (
+          <Link
+            key={tab.href}
+            href={tab.href}
+            aria-current={on ? "page" : undefined}
+            className={`shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition ${
+              on ? "bg-[#173f2c] text-[#f6ebc8]" : "bg-white text-[#2f4a3b] ring-1 ring-[#dfe5dd] hover:bg-[#f3f7f4]"
+            }`}
+          >
+            {tab.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
 
 function NavIcon({ icon, active }: { icon: NavIconId; active: boolean }) {
   const stroke = active ? "#f6ebc8" : "rgba(255,255,255,0.55)";
@@ -116,10 +190,7 @@ function NavIcon({ icon, active }: { icon: NavIconId; active: boolean }) {
 export function AdminSidebar() {
   const pathname = usePathname();
 
-  const isActive = (href: string) => {
-    if (href === "/admin") return pathname === "/admin";
-    return pathname === href || pathname.startsWith(`${href}/`);
-  };
+  const activeGroup = activeGroupOf(pathname ?? "");
 
   return (
     <aside className="hidden w-56 shrink-0 self-start lg:sticky lg:top-[calc(var(--mg-pc-top-nav-h,52px)+3rem)] flex-col overflow-hidden rounded-xl shadow-sm ring-1 ring-[#e6e2d6] lg:flex" style={{ background: "#173f2c" }}>
@@ -136,12 +207,13 @@ export function AdminSidebar() {
       </div>
 
       <nav className="flex-1 space-y-0.5 p-1.5" aria-label="管理者メニュー">
-        {NAV_ITEMS.map((item) => {
-          const active = isActive(item.href);
+        {NAV_GROUPS.map((item) => {
+          const active = activeGroup === item;
           return (
             <Link
               key={item.href}
               href={item.href}
+              aria-current={active ? "page" : undefined}
               className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-[14px] transition-colors ${
                 active
                   ? "bg-[#0e2a1d] font-medium text-white"
@@ -209,17 +281,14 @@ export function AdminShell({
       <div className="mx-auto flex max-w-[1400px] flex-col gap-2 px-2 py-2 md:px-3 md:py-3 lg:flex-row lg:gap-0">
         <div className="w-full overflow-x-auto rounded-lg bg-[#173f2c] p-1.5 lg:hidden">
           <div className="flex gap-1">
-            {NAV_ITEMS.map((item) => {
-              const active =
-                item.href === "/admin"
-                  ? pathname === "/admin"
-                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
+            {NAV_GROUPS.map((item) => {
+              const active = activeGroupOf(pathname) === item;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold ${
+                  className={`flex-1 shrink-0 whitespace-nowrap rounded-full px-2 py-1.5 text-center text-[13px] font-semibold ${
                     active ? "bg-[#f6ebc8] text-[#173f2c]" : "text-white/85 hover:bg-white/10"
                   }`}
                 >
@@ -237,6 +306,7 @@ export function AdminShell({
           style={{ background: "#f4faf6" }}
         >
           <main className="flex-1 overflow-x-hidden px-3 py-3 pb-[calc(84px+env(safe-area-inset-bottom,0px))] md:px-5 md:py-4 min-[900px]:pb-4">
+            <AdminSectionTabs pathname={pathname} />
             {children}
           </main>
         </div>
