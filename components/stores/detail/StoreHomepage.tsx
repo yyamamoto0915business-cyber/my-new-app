@@ -182,6 +182,17 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
   const payments = splitChips(store.paymentMethods);
   const instagram = organizer?.instagramUrl?.trim() || null;
   const bookingUrl = normalizeLinkUrl(store.bookingUrl);
+  /** 予約・LINE のボタンが押されたことを数える（どのページから申し込みに進んだか。プレビューは数えない） */
+  const trackLink = (link: "booking" | "line") => {
+    if (preview) return;
+    const body = JSON.stringify({ storeId: store.id, link });
+    try {
+      if (navigator.sendBeacon?.("/api/clicks", body)) return;
+    } catch {
+      /* sendBeacon が使えないときは下で送る */
+    }
+    void fetch("/api/clicks", { method: "POST", body, keepalive: true }).catch(() => {});
+  };
   const lineUrl = normalizeLinkUrl(store.lineUrl);
   const bookingLabel = store.bookingLabel?.trim() || DEFAULT_BOOKING_LABEL;
   const category = store.category?.trim()
@@ -531,13 +542,13 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
               {bookingUrl || lineUrl ? (
                 <div className="flex gap-2">
                   {bookingUrl ? (
-                    <a href={bookingUrl} target="_blank" rel="noopener noreferrer" className="flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[14px] border border-[#d9bc6e] bg-gradient-to-b from-[#f6e3a3] to-[#e6c872] px-3 text-[13.5px] font-bold text-[#3b2f0b] shadow-[0_3px_10px_rgba(176,145,63,0.25)]">
+                    <a href={bookingUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackLink("booking")} className="flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[14px] border border-[#d9bc6e] bg-gradient-to-b from-[#f6e3a3] to-[#e6c872] px-3 text-[13.5px] font-bold text-[#3b2f0b] shadow-[0_3px_10px_rgba(176,145,63,0.25)]">
                       <CalendarCheck className="size-4 shrink-0" aria-hidden />
                       <span className="truncate">{bookingLabel}</span>
                     </a>
                   ) : null}
                   {lineUrl ? (
-                    <a href={lineUrl} target="_blank" rel="noopener noreferrer" className="flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-[14px] border border-[#bfe3cb] bg-[#f1faf4] px-4 text-[13.5px] font-bold text-[#1a7a43]">
+                    <a href={lineUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackLink("line")} className="flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-[14px] border border-[#bfe3cb] bg-[#f1faf4] px-4 text-[13.5px] font-bold text-[#1a7a43]">
                       <MessageCircle className="size-4" aria-hidden />
                       LINE
                     </a>
@@ -871,13 +882,13 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
               {store.hoursLabel ? <p className="mt-2 text-[13px] text-white/80">{store.hoursLabel}</p> : null}
               <div className="mx-auto mt-6 flex max-w-[420px] flex-col gap-2.5 tablet:flex-row">
                 {bookingUrl ? (
-                  <a href={bookingUrl} target="_blank" rel="noopener noreferrer" className="flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-[14px] bg-gradient-to-b from-[#f6e3a3] to-[#e6c872] px-4 tablet:flex-1 text-[14px] font-bold text-[#3b2f0b] shadow-[0_6px_18px_rgba(0,0,0,0.2)]">
+                  <a href={bookingUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackLink("booking")} className="flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-[14px] bg-gradient-to-b from-[#f6e3a3] to-[#e6c872] px-4 tablet:flex-1 text-[14px] font-bold text-[#3b2f0b] shadow-[0_6px_18px_rgba(0,0,0,0.2)]">
                     <CalendarCheck className="size-4" aria-hidden />
                     {bookingLabel}
                   </a>
                 ) : null}
                 {lineUrl && !bookingUrl ? (
-                  <a href={lineUrl} target="_blank" rel="noopener noreferrer" className="flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-[14px] border border-white/40 tablet:flex-1 text-[14px] font-bold text-white backdrop-blur-sm hover:bg-white/10">
+                  <a href={lineUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackLink("line")} className="flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-[14px] border border-white/40 tablet:flex-1 text-[14px] font-bold text-white backdrop-blur-sm hover:bg-white/10">
                     <MessageCircle className="size-4" aria-hidden />
                     LINE
                   </a>
