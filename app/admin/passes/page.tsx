@@ -179,7 +179,7 @@ async function PassesTab({
         />
       </AdminFilterBar>
       <div className="overflow-x-auto rounded-xl border border-[#d8e8dc] bg-white shadow-sm">
-        <table className="min-w-full text-sm">
+        <table className="adm-cards min-w-full text-sm">
           <thead className="border-b border-[#e0ece4] bg-[#f4faf6] text-[11px] uppercase text-[#7a9888]">
             <tr>
               <th className="px-4 py-3 text-left font-medium">パスID</th>
@@ -193,17 +193,17 @@ async function PassesTab({
           <tbody>
             {items.map((row) => (
               <tr key={row.id} className="border-b border-[#eef4f0] last:border-0">
-                <td className="px-4 py-3.5 font-mono text-xs text-[#5a7868]">
+                <td data-label="パスID" className="px-4 py-3.5 font-mono text-xs text-[#5a7868]">
                   {row.id.slice(0, 8)}…
                 </td>
-                <td className="px-4 py-3.5 font-medium">{row.eventTitle ?? "—"}</td>
-                <td className="px-4 py-3.5">
+                <td data-title className="px-4 py-3.5 font-medium">{row.eventTitle ?? "—"}</td>
+                <td data-label="購入者" className="px-4 py-3.5">
                   <div>{row.userName ?? "—"}</div>
                   <div className="text-[11px] text-[#7a9888]">
                     {row.userEmail ?? ""}
                   </div>
                 </td>
-                <td className="px-4 py-3.5">
+                <td data-label="支払い" className="px-4 py-3.5">
                   <AdminStatusBadge tone={paymentTone(row.paymentStatus)}>
                     {paymentLabel(row.paymentStatus)}
                   </AdminStatusBadge>
@@ -213,12 +213,12 @@ async function PassesTab({
                     </div>
                   ) : null}
                 </td>
-                <td className="px-4 py-3.5">
+                <td data-label="チェックイン" className="px-4 py-3.5">
                   <AdminStatusBadge tone={row.checkedIn ? "success" : "neutral"}>
                     {row.checkedIn ? "済み" : "未"}
                   </AdminStatusBadge>
                 </td>
-                <td className="px-4 py-3.5 text-[#7a9888]">
+                <td data-label="発行" className="px-4 py-3.5 text-[#7a9888]">
                   {row.createdAt
                     ? new Date(row.createdAt).toLocaleString("ja-JP")
                     : "—"}
@@ -264,7 +264,7 @@ async function OrdersTab({
   return (
     <>
       <div className="overflow-x-auto rounded-xl border border-[#d8e8dc] bg-white shadow-sm">
-        <table className="min-w-full text-sm">
+        <table className="adm-cards min-w-full text-sm">
           <thead className="border-b border-[#e0ece4] bg-[#f4faf6] text-[11px] uppercase text-[#7a9888]">
             <tr>
               <th className="px-4 py-3 text-left font-medium">決済ID</th>
@@ -278,17 +278,17 @@ async function OrdersTab({
           <tbody>
             {items.map((row) => (
               <tr key={row.id} className="border-b border-[#eef4f0] last:border-0">
-                <td className="px-4 py-3.5 font-mono text-xs">
+                <td data-label="決済ID" className="px-4 py-3.5 font-mono text-xs">
                   {row.id.slice(0, 8)}…
                 </td>
-                <td className="px-4 py-3.5">
+                <td data-label="購入者" className="px-4 py-3.5">
                   <div>{row.userName ?? "—"}</div>
                   <div className="text-[11px] text-[#7a9888]">
                     {row.userEmail ?? ""}
                   </div>
                 </td>
-                <td className="px-4 py-3.5">{row.eventTitle ?? "—"}</td>
-                <td className="px-4 py-3.5">
+                <td data-title className="px-4 py-3.5">{row.eventTitle ?? "—"}</td>
+                <td data-label="金額" className="px-4 py-3.5">
                   ¥{row.amount.toLocaleString("ja-JP")}
                 </td>
                 <td className="px-4 py-3.5">
@@ -296,7 +296,7 @@ async function OrdersTab({
                     {paymentLabel(row.status)}
                   </AdminStatusBadge>
                 </td>
-                <td className="px-4 py-3.5 text-[#7a9888]">
+                <td data-label="日時" className="px-4 py-3.5 text-[#7a9888]">
                   {row.createdAt
                     ? new Date(row.createdAt).toLocaleString("ja-JP")
                     : "—"}

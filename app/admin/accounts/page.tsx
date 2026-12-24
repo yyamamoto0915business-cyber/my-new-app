@@ -238,7 +238,7 @@ export default async function AdminAccountsPage({
       ) : (
         <>
           <div className="overflow-x-auto rounded-lg border border-[#d8e8dc] bg-white shadow-sm">
-            <table className="min-w-full text-xs">
+            <table className="adm-cards min-w-full text-xs">
               <thead className="border-b border-[#e0ece4] bg-[#f4faf6] text-[10px] uppercase text-[#7a9888]">
                 <tr>
                   <th className="px-3 py-1.5 text-left font-medium">ユーザー</th>
@@ -253,7 +253,7 @@ export default async function AdminAccountsPage({
                     key={p.id}
                     className="border-b border-[#eef4f0] last:border-0"
                   >
-                    <td className="px-3 py-1.5">
+                    <td data-title className="px-3 py-1.5">
                       <div className="font-medium text-[#0e1610]">
                         {p.display_name?.trim() || "（未設定）"}
                       </div>
@@ -274,10 +274,10 @@ export default async function AdminAccountsPage({
                         {roleLabel(p.role)}
                       </AdminStatusBadge>
                     </td>
-                    <td className="px-3 py-1.5 text-[#5a7868]">
+                    <td data-label="主催者" className="px-3 py-1.5 text-[#5a7868]">
                       {orgNameByProfileId.get(p.id) ?? "—"}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-1.5 text-[#7a9888]">
+                    <td data-label="登録日" className="whitespace-nowrap px-3 py-1.5 text-[#7a9888]">
                       {new Date(p.created_at).toLocaleDateString("ja-JP")}
                     </td>
                   </tr>

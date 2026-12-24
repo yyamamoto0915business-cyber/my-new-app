@@ -107,7 +107,7 @@ export default async function AdminVolunteersPage({
       </AdminFilterBar>
 
       <div className="overflow-x-auto rounded-lg border border-[#d8e8dc] bg-white shadow-sm">
-        <table className="min-w-full text-xs">
+        <table className="adm-cards min-w-full text-xs">
           <thead className="border-b border-[#e0ece4] bg-[#f4faf6] text-[10px] uppercase text-[#7a9888]">
             <tr>
               <th className="px-3 py-1.5 text-left font-medium">募集名</th>
@@ -123,7 +123,7 @@ export default async function AdminVolunteersPage({
           <tbody>
             {items.map((rec) => (
               <tr key={rec.id} className="border-b border-[#eef4f0] last:border-0">
-                <td className="max-w-[220px] px-3 py-1.5 font-medium text-[#0e1610]">
+                <td data-title className="max-w-[220px] px-3 py-1.5 font-medium text-[#0e1610]">
                   <span className="line-clamp-1" title={rec.title}>
                     {rec.title}
                   </span>
@@ -133,16 +133,16 @@ export default async function AdminVolunteersPage({
                     </span>
                   ) : null}
                 </td>
-                <td className="max-w-[120px] truncate px-3 py-1.5 text-[#5a7868]">
+                <td data-label="主催者" className="max-w-[120px] truncate px-3 py-1.5 text-[#5a7868]">
                   {rec.organizerName ?? "—"}
                 </td>
-                <td className="whitespace-nowrap px-3 py-1.5 text-[#5a7868]">
+                <td data-label="種別" className="whitespace-nowrap px-3 py-1.5 text-[#5a7868]">
                   {typeLabel(rec.type)}
                 </td>
-                <td className="whitespace-nowrap px-3 py-1.5 text-[#5a7868]">
+                <td data-label="開催日" className="whitespace-nowrap px-3 py-1.5 text-[#5a7868]">
                   {formatDate(rec.startAt)}
                 </td>
-                <td className="px-3 py-1.5 tabular-nums">
+                <td data-label="応募" className="px-3 py-1.5 tabular-nums">
                   {rec.applicationCount}
                   {rec.approvedCount > 0 ? (
                     <span className="ml-0.5 text-[10px] text-[#7a9888]">
@@ -150,7 +150,7 @@ export default async function AdminVolunteersPage({
                     </span>
                   ) : null}
                 </td>
-                <td className="px-3 py-1.5 tabular-nums">
+                <td data-label="定員" className="px-3 py-1.5 tabular-nums">
                   {rec.capacity ?? "—"}
                 </td>
                 <td className="px-3 py-1.5">

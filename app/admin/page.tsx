@@ -231,7 +231,7 @@ export default async function AdminDashboardPage() {
           </Link>
         </div>
         <div className="overflow-x-auto">
-          <table className="min-w-full text-xs">
+          <table className="adm-cards min-w-full text-xs">
             <thead className="border-b border-[#e0ece4] text-[10px] uppercase text-[#7a9888]">
               <tr>
                 <th className="px-2 py-1.5 text-left font-medium">イベント名</th>
@@ -245,14 +245,14 @@ export default async function AdminDashboardPage() {
             <tbody>
               {data.recentEvents.slice(0, 5).map((ev) => (
                 <tr key={ev.id} className="border-b border-[#eef4f0] last:border-0">
-                  <td className="px-2 py-2 font-medium text-[#0e1610]">
+                  <td data-title className="px-2 py-2 font-medium text-[#0e1610]">
                     {ev.title}
                   </td>
-                  <td className="px-2 py-2 text-[#5a7868]">
+                  <td data-label="主催者" className="px-2 py-2 text-[#5a7868]">
                     {ev.organizerName ?? "—"}
                   </td>
-                  <td className="px-2 py-2 text-[#5a7868]">{ev.date}</td>
-                  <td className="px-2 py-2">{ev.participantCount}</td>
+                  <td data-label="開催日" className="px-2 py-2 text-[#5a7868]">{ev.date}</td>
+                  <td data-label="申込" className="px-2 py-2">{ev.participantCount}</td>
                   <td className="px-2 py-2">
                     <AdminStatusBadge tone={eventStatusTone(ev.status)}>
                       {eventStatusLabel(ev.status)}

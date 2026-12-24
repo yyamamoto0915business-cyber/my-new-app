@@ -40337,6 +40337,53 @@ button.mg-album-place {
   }
 }
 
+/*
+ * 管理者画面（スマホ）：表は横にスクロールすると見づらいので、1行を1枚のカードにする。
+ * data-title の列をカードの見出しに、data-label の列は「名前 値」で並べる。
+ */
+@media (max-width: 767px) {
+  .mg-admin table.adm-cards,
+  .mg-admin table.adm-cards tbody { display: block; width: 100%; min-width: 0; }
+  .mg-admin table.adm-cards thead { display: none; }
+  .mg-admin table.adm-cards tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.9rem;
+    row-gap: 0.3rem;
+    padding: 0.75rem 0.9rem;
+    border-bottom: 1px solid #eef4f0;
+  }
+  .mg-admin table.adm-cards tr:last-child { border-bottom: 0; }
+  .mg-admin table.adm-cards td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.35rem;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0 !important;
+    white-space: normal;
+    overflow: visible;
+    font-size: 12.5px;
+    color: #5a7868;
+  }
+  .mg-admin table.adm-cards td:empty { display: none; }
+  .mg-admin table.adm-cards td[data-title] {
+    order: -1;
+    flex: 0 0 100%;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #0e1610;
+  }
+  .mg-admin table.adm-cards td[data-label]::before {
+    content: attr(data-label);
+    font-size: 11px;
+    color: #94aa9c;
+  }
+  .mg-admin table.adm-cards td:last-child:not([data-label]):not([data-title]) { margin-left: auto; }
+}
+
 /* ゲームのデータ：クリアのないゲーム（投票など）は数字の箱を2つに */
 .org-ga__kpis.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 /* 投票などの結果への入口 */
@@ -41623,3 +41670,4 @@ html.mg-app img {
     display: none;
   }
 }
+

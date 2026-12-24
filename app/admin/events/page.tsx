@@ -93,7 +93,7 @@ export default async function AdminEventsPage({
       </AdminFilterBar>
 
       <div className="overflow-x-auto rounded-lg border border-[#d8e8dc] bg-white shadow-sm">
-        <table className="min-w-full text-xs">
+        <table className="adm-cards min-w-full text-xs">
           <thead className="border-b border-[#e0ece4] bg-[#f4faf6] text-[10px] uppercase text-[#7a9888]">
             <tr>
               <th className="px-3 py-1.5 text-left font-medium">イベント名</th>
@@ -109,22 +109,22 @@ export default async function AdminEventsPage({
           <tbody>
             {items.map((ev) => (
               <tr key={ev.id} className="border-b border-[#eef4f0] last:border-0">
-                <td className="max-w-[220px] px-3 py-1.5 font-medium text-[#0e1610]">
+                <td data-title className="max-w-[220px] px-3 py-1.5 font-medium text-[#0e1610]">
                   <span className="line-clamp-1" title={ev.title}>
                     {ev.title}
                   </span>
                 </td>
-                <td className="max-w-[120px] truncate px-3 py-1.5 text-[#5a7868]">
+                <td data-label="主催者" className="max-w-[120px] truncate px-3 py-1.5 text-[#5a7868]">
                   {ev.organizerName ?? "—"}
                 </td>
-                <td className="whitespace-nowrap px-3 py-1.5 text-[#5a7868]">
+                <td data-label="開催日" className="whitespace-nowrap px-3 py-1.5 text-[#5a7868]">
                   {ev.date}
                 </td>
-                <td className="max-w-[100px] truncate px-3 py-1.5 text-[#5a7868]">
+                <td data-label="地域" className="max-w-[100px] truncate px-3 py-1.5 text-[#5a7868]">
                   {[ev.prefecture, ev.city].filter(Boolean).join(" ") || "—"}
                 </td>
-                <td className="px-3 py-1.5 tabular-nums">{ev.participantCount}</td>
-                <td className="px-3 py-1.5 tabular-nums">{ev.checkinCount}</td>
+                <td data-label="申込" className="px-3 py-1.5 tabular-nums">{ev.participantCount}</td>
+                <td data-label="チェックイン" className="px-3 py-1.5 tabular-nums">{ev.checkinCount}</td>
                 <td className="px-3 py-1.5">
                   <AdminStatusBadge tone={statusTone(ev.status)}>
                     {statusLabel(ev.status)}

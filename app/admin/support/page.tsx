@@ -181,7 +181,7 @@ export default async function AdminSupportPage({
         />
       ) : (
         <div className="overflow-x-auto rounded-xl border border-[#d8e8dc] bg-white shadow-sm">
-          <table className="min-w-full text-sm">
+          <table className="adm-cards min-w-full text-sm">
             <thead className="border-b border-[#e0ece4] bg-[#f4faf6] text-[11px] uppercase text-[#7a9888]">
               <tr>
                 <th className="px-4 py-3 text-left font-medium">受付日時</th>
@@ -198,16 +198,16 @@ export default async function AdminSupportPage({
                   key={row.id}
                   className="border-b border-[#eef4f0] last:border-0"
                 >
-                  <td className="px-4 py-3.5 text-[#7a9888]">
+                  <td data-label="受付" className="px-4 py-3.5 text-[#7a9888]">
                     {new Date(row.created_at).toLocaleString("ja-JP")}
                   </td>
-                  <td className="px-4 py-3.5 font-medium text-[#0e1610]">
+                  <td data-title className="px-4 py-3.5 font-medium text-[#0e1610]">
                     {row.subject}
                   </td>
-                  <td className="px-4 py-3.5 text-[#5a7868]">
+                  <td data-label="区分" className="px-4 py-3.5 text-[#5a7868]">
                     {contactCategoryLabel(row.category)}
                   </td>
-                  <td className="px-4 py-3.5">
+                  <td data-label="送信者" className="px-4 py-3.5">
                     <div>
                       {row.profile?.display_name ?? row.guest_name ?? "—"}
                       {!row.user_id && (
@@ -361,7 +361,7 @@ async function AdminReportsList({ showAll }: { showAll: boolean }) {
         />
       ) : (
         <div className="overflow-x-auto rounded-xl border border-[#d8e8dc] bg-white shadow-sm">
-          <table className="min-w-full text-sm">
+          <table className="adm-cards min-w-full text-sm">
             <thead className="border-b border-[#e0ece4] bg-[#f4faf6] text-[11px] uppercase text-[#7a9888]">
               <tr>
                 <th className="px-4 py-3 text-left font-medium">受付日時</th>
@@ -378,16 +378,16 @@ async function AdminReportsList({ showAll }: { showAll: boolean }) {
                 const p = preview(row);
                 return (
                   <tr key={row.id} className="border-b border-[#eef4f0] align-top last:border-0">
-                    <td className="whitespace-nowrap px-4 py-3.5 text-[#7a9888]">
+                    <td data-label="受付" className="whitespace-nowrap px-4 py-3.5 text-[#7a9888]">
                       {new Date(row.created_at).toLocaleString("ja-JP")}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3.5">
+                    <td data-label="対象" className="whitespace-nowrap px-4 py-3.5">
                       {REPORT_TARGET_LABELS[row.target_type]}
                       <div className="text-[11px] text-[#7a9888]">
                         {row.target_user?.display_name ?? "—"}
                       </div>
                     </td>
-                    <td className="max-w-[320px] px-4 py-3.5">
+                    <td data-title className="max-w-[320px] px-4 py-3.5">
                       {p.href ? (
                         <Link href={p.href} target="_blank" className="line-clamp-3 hover:underline">
                           {p.text}
@@ -399,7 +399,7 @@ async function AdminReportsList({ showAll }: { showAll: boolean }) {
                         <div className="mt-1 text-[11px] text-red-700">非表示中</div>
                       ) : null}
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td data-label="理由" className="px-4 py-3.5">
                       {REPORT_REASON_LABELS[row.reason as ReportReason] ?? row.reason}
                       {row.detail ? (
                         <div className="mt-1 max-w-[240px] text-[11px] text-[#5a7868]">
@@ -407,7 +407,7 @@ async function AdminReportsList({ showAll }: { showAll: boolean }) {
                         </div>
                       ) : null}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3.5">
+                    <td data-label="通報した人" className="whitespace-nowrap px-4 py-3.5">
                       {row.reporter?.display_name ?? "—"}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5">

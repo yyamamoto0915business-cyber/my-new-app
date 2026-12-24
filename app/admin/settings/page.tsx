@@ -171,7 +171,7 @@ export default async function AdminSettingsPage({
         <AdminEmptyState title="管理ログはまだありません" />
       ) : (
         <div className="overflow-x-auto rounded-xl border border-[#d8e8dc] bg-white shadow-sm">
-          <table className="min-w-full text-sm">
+          <table className="adm-cards min-w-full text-sm">
             <thead className="border-b border-[#e0ece4] bg-[#f4faf6] text-[11px] uppercase text-[#7a9888]">
               <tr>
                 <th className="px-4 py-3 text-left font-medium">日時</th>
@@ -187,19 +187,19 @@ export default async function AdminSettingsPage({
                   key={log.id}
                   className="border-b border-[#eef4f0] last:border-0"
                 >
-                  <td className="px-4 py-3.5 text-[#7a9888]">
+                  <td data-label="日時" className="px-4 py-3.5 text-[#7a9888]">
                     {new Date(log.created_at).toLocaleString("ja-JP")}
                   </td>
-                  <td className="px-4 py-3.5">
+                  <td data-label="実行者" className="px-4 py-3.5">
                     {log.admin?.display_name ??
                       log.admin?.email ??
                       log.admin_email ??
                       "—"}
                   </td>
-                  <td className="px-4 py-3.5 text-[#5a7868]">
+                  <td data-label="対象" className="px-4 py-3.5 text-[#5a7868]">
                     {log.organizer?.organization_name ?? "—"}
                   </td>
-                  <td className="px-4 py-3.5">
+                  <td data-title className="px-4 py-3.5">
                     <div className="font-medium">
                       {actionLabel(log.action_type)}
                     </div>

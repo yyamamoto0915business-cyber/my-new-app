@@ -410,7 +410,7 @@ export default async function AdminOrganizerDetailPage({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full border-separate border-spacing-y-0.5">
+            <table className="adm-cards min-w-full border-separate border-spacing-y-0.5">
               <thead>
                 <tr className="text-[11px] uppercase tracking-wide text-slate-400">
                   <th className="px-3 py-1 text-left">日時</th>
@@ -426,23 +426,23 @@ export default async function AdminOrganizerDetailPage({
                     key={log.id}
                     className="border-b border-slate-100 text-sm last:border-0"
                   >
-                    <td className="px-3 py-2 align-top text-xs text-slate-500">
+                    <td data-label="日時" className="px-3 py-2 align-top text-xs text-slate-500">
                       {new Date(log.created_at).toLocaleString("ja-JP")}
                     </td>
-                    <td className="px-3 py-2 align-top text-xs text-slate-700">
+                    <td data-label="管理者" className="px-3 py-2 align-top text-xs text-slate-700">
                       {log.admin_name ?? "-"}
                     </td>
-                    <td className="px-3 py-2 align-top">
+                    <td data-title className="px-3 py-2 align-top">
                       <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
                         {log.action_type}
                       </span>
                     </td>
-                    <td className="px-3 py-2 align-top text-xs text-slate-500">
+                    <td data-label="理由" className="px-3 py-2 align-top text-xs text-slate-500">
                       <div className="line-clamp-2">
                         {log.reason ?? "-"}
                       </div>
                     </td>
-                    <td className="px-3 py-2 align-top text-xs text-slate-500">
+                    <td data-label="中身" className="px-3 py-2 align-top text-xs text-slate-500">
                       <div className="line-clamp-2">
                         {JSON.stringify(
                           { before: log.before_value, after: log.after_value },

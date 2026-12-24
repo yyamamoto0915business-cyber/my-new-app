@@ -106,7 +106,7 @@ export default async function AdminReviewsPage({
             ※ 正式な審査キューはありません。下書きイベントを参考表示しています。公開操作はイベント管理から行えます。
           </p>
           <div className="overflow-x-auto rounded-xl border border-[#d8e8dc] bg-white shadow-sm">
-            <table className="min-w-full text-sm">
+            <table className="adm-cards min-w-full text-sm">
               <thead className="border-b border-[#e0ece4] bg-[#f4faf6] text-[11px] uppercase text-[#7a9888]">
                 <tr>
                   <th className="px-4 py-3 text-left font-medium">イベント名</th>
@@ -122,11 +122,11 @@ export default async function AdminReviewsPage({
                     key={ev.id}
                     className="border-b border-[#eef4f0] last:border-0"
                   >
-                    <td className="px-4 py-3.5 font-medium">{ev.title}</td>
-                    <td className="px-4 py-3.5 text-[#5a7868]">
+                    <td data-title className="px-4 py-3.5 font-medium">{ev.title}</td>
+                    <td data-label="主催者" className="px-4 py-3.5 text-[#5a7868]">
                       {ev.organizerName ?? "—"}
                     </td>
-                    <td className="px-4 py-3.5 text-[#5a7868]">{ev.date}</td>
+                    <td data-label="開催日" className="px-4 py-3.5 text-[#5a7868]">{ev.date}</td>
                     <td className="px-4 py-3.5">
                       <AdminStatusBadge tone="warning">下書き</AdminStatusBadge>
                     </td>
