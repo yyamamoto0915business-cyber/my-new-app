@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { readStorePreview } from "@/lib/stores/store-preview";
 import { StoreHomepage } from "@/components/stores/detail/StoreHomepage";
 import { listPublicStoreCoupons } from "@/lib/stores/coupons";
+import { shouldShowEditorialPr } from "@/lib/stores/editorial-pr";
 
 /** 下書きのお店のプレビュー（リンクを知っている人だけ。検索には出さない） */
 export const dynamic = "force-dynamic";
@@ -24,7 +25,10 @@ export default async function StorePreviewPage({ params }: { params: Promise<{ t
   if (!admin) notFound();
   const data = await readStorePreview(admin, token);
   if (!data) notFound();
-  const coupons = await listPublicStoreCoupons(admin, data.store.id);
+  const [coupons, editorialPr] = await Promise.all([
+    listPublicStoreCoupons(admin, data.store.id),
+    shouldShowEditorialPr(admin, data.store).catch(() => false),
+  ]);
 
   return (
     <main className="min-h-[70vh] bg-[#f7f9f6]">
@@ -43,6 +47,7 @@ export default async function StorePreviewPage({ params }: { params: Promise<{ t
         organizer={data.organizer}
         coupons={coupons}
         preview
+        editorialPr={editorialPr}
       />
     </main>
   );
