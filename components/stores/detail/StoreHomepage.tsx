@@ -63,6 +63,16 @@ import { StoreCoupons } from "@/components/stores/detail/StoreCoupons";
  * PC（900px〜）は右にお店の情報と地図をまとめて置く。
  */
 
+/** 外から借りた写真（Google マップなど）の出典。写真の URL ごとに持つ */
+export type StorePhotoCredit = {
+  /** 撮った人の名前 */
+  author: string;
+  /** 撮った人のページ */
+  authorUrl?: string | null;
+  /** 元の写真・お店を Google マップで開くリンク */
+  sourceUrl?: string | null;
+};
+
 export type StoreHomepageOrganizer = {
   id: string;
   name: string;
@@ -86,6 +96,8 @@ type Props = {
   preview?: boolean;
   /** 運営が代わりに作り、予約リンクがアフィリエイトのとき：PR を出す（lib/stores/editorial-pr.ts） */
   editorialPr?: boolean;
+  /** 外から借りた写真の出典（Google マップの写真は、出すところすべてに出典が要る） */
+  photoCredits?: Record<string, StorePhotoCredit>;
 };
 
 type SectionId = "about" | "menu" | "photos" | "news" | "schedule" | "events" | "access" | "owner";
@@ -147,7 +159,7 @@ function SectionHead({ en, title, id }: { en: string; title: string; id: string 
   );
 }
 
-export function StoreHomepage({ store, news, menu, events = [], schedules = [], organizer = null, coupons = [], preview = false, editorialPr = false }: Props) {
+export function StoreHomepage({ store, news, menu, events = [], schedules = [], organizer = null, coupons = [], preview = false, editorialPr = false, photoCredits = {} }: Props) {
   const isKitchen = store.kind === "kitchen_car";
   const { fav, toggle: toggleFav } = useStoreFavorite(store.id);
   const [copied, setCopied] = useState(false);
@@ -416,6 +428,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                   <Image src={src} alt="" fill priority={i === 0} sizes={i === 0 ? "560px" : "280px"} className="object-cover brightness-[1.04] saturate-[1.06] transition duration-[900ms] ease-out group-hover:scale-[1.05]" unoptimized />
                   <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,250,235,0.10),transparent_45%,rgba(11,33,23,0.10))]" aria-hidden />
                   {captions[src] ? <PhotoCaption text={captions[src]} top={i === 0} /> : null}
+                  {photoCredits[src] ? <PhotoCreditTag credit={photoCredits[src]} top={i === 0 || i >= 3} /> : null}
                 </button>
               ))}
             </div>
@@ -424,6 +437,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
             {cover ? (
               <button type="button" onClick={() => setLightbox(0)} className="absolute inset-0" aria-label="写真を大きく見る">
                 <Image src={cover} alt="" fill priority sizes="(max-width: 1120px) 100vw, 1120px" className="object-cover" unoptimized />
+                {photoCredits[cover] ? <PhotoCreditTag credit={photoCredits[cover]} top /> : null}
               </button>
             ) : (
               <div className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle_at_30%_20%,#f6ebc8_0,transparent_45%),linear-gradient(135deg,#245a3e,#0e2a1d)]">
@@ -715,6 +729,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                   photos[1] ? (
                     <button type="button" onClick={() => setLightbox(1)} className="relative aspect-[4/3] overflow-hidden rounded-[18px]">
                       <Image src={photos[1]} alt="" fill sizes="280px" className="object-cover" unoptimized />
+                      {photoCredits[photos[1]] ? <PhotoCreditTag credit={photoCredits[photos[1]]!} /> : null}
                     </button>
                   ) : null
                 }
@@ -729,6 +744,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
               {photos[1] ? (
                 <button type="button" onClick={() => setLightbox(1)} className="relative hidden aspect-[4/3] self-start overflow-hidden rounded-[18px] tablet:block">
                   <Image src={photos[1]} alt="" fill sizes="260px" className="object-cover" unoptimized />
+                  {photoCredits[photos[1]] ? <PhotoCreditTag credit={photoCredits[photos[1]]!} /> : null}
                 </button>
               ) : null}
             </div>
@@ -762,6 +778,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                     >
                       <Image src={src} alt={captions[src] ?? ""} fill sizes="(max-width: 600px) 50vw, 290px" className="object-cover transition duration-[900ms] ease-out group-hover:scale-[1.05]" unoptimized />
                       {captions[src] ? <PhotoCaption text={captions[src]} /> : null}
+                      {photoCredits[src] ? <PhotoCreditTag credit={photoCredits[src]} /> : null}
                     </button>
                   ),
                 )}
@@ -872,7 +889,8 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
       {mapsUrl || instagram ? (
         <section ref={ctaRef} className="mx-auto mt-10 max-w-[1120px] tablet:mt-14 px-4 tablet:px-5 min-[900px]:px-8">
           <div className="relative overflow-hidden rounded-[28px] bg-[#173f2c] px-5 py-8 text-center tablet:px-6 tablet:py-14">
-            {cover ? <Image src={cover} alt="" fill sizes="1120px" className="object-cover opacity-35" unoptimized /> : null}
+            {/* 借りた写真（出典が要る）は飾りの背景には使わない */}
+            {cover && !photoCredits[cover] ? <Image src={cover} alt="" fill sizes="1120px" className="object-cover opacity-35" unoptimized /> : null}
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(217,188,110,0.25),transparent_60%),linear-gradient(180deg,rgba(14,42,29,0.55),rgba(14,42,29,0.85))]" aria-hidden />
             <div className="relative">
               <p className="text-[11px] font-bold tracking-[0.3em] text-[#e9d495]">VISIT</p>
@@ -950,7 +968,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
       ) : null}
 
       {lightbox !== null && photos.length > 0 ? (
-        <Lightbox photos={photos} captions={captions} index={lightbox} onChange={setLightbox} onClose={() => setLightbox(null)} />
+        <Lightbox photos={photos} captions={captions} credits={photoCredits} index={lightbox} onChange={setLightbox} onClose={() => setLightbox(null)} />
       ) : null}
     </div>
   );
@@ -1335,15 +1353,59 @@ function PhotoCaption({ text, top = false }: { text: string; top?: boolean }) {
   );
 }
 
+/** 写真の右下の小さな出典（押せる部品の中に置くのでリンクにはしない。リンクは大きく見る画面で） */
+function PhotoCreditTag({ credit, top = false }: { credit: StorePhotoCredit; top?: boolean }) {
+  // 上の大きな写真は下側がお店の情報の枠に隠れるので、左上に出す
+  return (
+    <span className={cn("pointer-events-none absolute max-w-[calc(100%-12px)]", top ? "left-2 top-2" : "bottom-1.5 right-1.5")}>
+      <span className="flex items-center rounded-full bg-black/40 px-2 py-[3px] text-[10px] font-semibold leading-none text-white/95 backdrop-blur-[2px]">
+        {/* 撮った人の名前は長ければ省くが、「Google Maps」は決まりで省略・翻訳しない */}
+        <span className="min-w-0 truncate">写真：{credit.author}</span>
+        <span className="shrink-0 whitespace-nowrap">
+          {"\u00a0·\u00a0"}
+          <span translate="no">Google Maps</span>
+        </span>
+      </span>
+    </span>
+  );
+}
+
+/** 大きく見る画面の出典（撮った人と元の写真へのリンク） */
+function PhotoCreditLine({ credit }: { credit: StorePhotoCredit }) {
+  const link = "underline decoration-white/40 underline-offset-2 hover:decoration-white";
+  return (
+    <p className="px-4 pt-1 text-center text-[11.5px] text-white/75">
+      写真：
+      {credit.authorUrl ? (
+        <a href={credit.authorUrl} target="_blank" rel="noopener noreferrer" className={link}>
+          {credit.author}
+        </a>
+      ) : (
+        credit.author
+      )}
+      {" · "}
+      {credit.sourceUrl ? (
+        <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className={link} translate="no">
+          Google Maps
+        </a>
+      ) : (
+        <span translate="no">Google Maps</span>
+      )}
+    </p>
+  );
+}
+
 function Lightbox({
   photos,
   captions = {},
+  credits = {},
   index,
   onChange,
   onClose,
 }: {
   photos: string[];
   captions?: Record<string, string>;
+  credits?: Record<string, StorePhotoCredit>;
   index: number;
   onChange: (i: number) => void;
   onClose: () => void;
@@ -1402,6 +1464,7 @@ function Lightbox({
       <p className="min-h-[1.6em] px-4 pt-3 text-center text-[14px] font-bold text-white" aria-live="polite">
         {captions[photos[index]!] ?? ""}
       </p>
+      {credits[photos[index]!] ? <PhotoCreditLine credit={credits[photos[index]!]!} /> : null}
       <div className="flex justify-center gap-1.5 overflow-x-auto px-4 pb-[calc(14px+env(safe-area-inset-bottom,0px))] pt-2">
         {photos.map((src, i) => (
           <button key={src + i} type="button" onClick={() => onChange(i)} aria-label={`写真${i + 1}`} className={cn("relative size-12 shrink-0 overflow-hidden rounded-[8px] border-2", i === index ? "border-[#d9bc6e]" : "border-transparent opacity-60")}>

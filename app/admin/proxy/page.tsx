@@ -2,6 +2,7 @@ import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { AdminProxyOrganizers } from "@/components/admin/AdminProxyOrganizers";
 import { AdminRakutenHotelImport } from "@/components/admin/AdminRakutenHotelImport";
 import { AdminStoreLinkStats } from "@/components/admin/AdminStoreLinkStats";
+import { AdminStoreGooglePhotos } from "@/components/admin/AdminStoreGooglePhotos";
 
 export default function Page() {
   return (
@@ -12,6 +13,7 @@ export default function Page() {
       />
       <AdminStoreLinkStats />
       <AdminRakutenHotelImport />
+      <AdminStoreGooglePhotos />
       <AdminProxyOrganizers />
     </div>
   );
