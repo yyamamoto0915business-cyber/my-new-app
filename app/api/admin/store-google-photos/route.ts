@@ -104,8 +104,12 @@ export async function POST(req: NextRequest) {
     if (error) return NextResponse.json({ error: "保存できませんでした" }, { status: 500 });
   }
   // 文字だけの表紙を外して、Google の1枚目を表紙にする
+  // 写真の一覧に同じ画像が入っていれば、そちらも外す（文字の表紙が2枚目に残らないように）
   if (body?.clearCover === true) {
-    const { error } = await g.admin.from("stores").update({ cover_image_url: null }).eq("id", storeId);
+    const { data: cur } = await g.admin.from("stores").select("cover_image_url, gallery_images").eq("id", storeId).maybeSingle();
+    const row = cur as { cover_image_url: string | null; gallery_images: string[] | null } | null;
+    const gallery = (row?.gallery_images ?? []).filter((u) => u !== row?.cover_image_url);
+    const { error } = await g.admin.from("stores").update({ cover_image_url: null, gallery_images: gallery }).eq("id", storeId);
     if (error) return NextResponse.json({ error: "表紙を外せませんでした" }, { status: 500 });
   }
   return NextResponse.json({ ok: true });
