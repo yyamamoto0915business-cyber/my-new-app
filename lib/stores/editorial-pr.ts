@@ -38,6 +38,26 @@ export async function isUnclaimedProxyOrganizer(
   return !!data && !(data as { claimed_at: string | null }).claimed_at;
 }
 
+/** 代わりに掲載で作られ、まだ受け取られていない主催者の id をまとめて（みんなの投稿の一覧で使う） */
+export async function listUnclaimedProxyOrganizerIds(
+  admin: SupabaseClient | null,
+): Promise<Set<string>> {
+  if (!admin) return new Set();
+  const { data, error } = await admin
+    .from("organizer_claims")
+    .select("organizer_id")
+    .is("claimed_at", null);
+  if (error) {
+    console.error("listUnclaimedProxyOrganizerIds:", error.message);
+    return new Set();
+  }
+  return new Set(
+    ((data ?? []) as { organizer_id: string | null }[])
+      .map((r) => r.organizer_id)
+      .filter((id): id is string => !!id),
+  );
+}
+
 /** お店のページに PR を出すか */
 export async function shouldShowEditorialPr(
   admin: SupabaseClient | null,

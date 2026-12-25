@@ -23,6 +23,7 @@ import {
   PostsFollowingStories,
 } from "@/components/posts/PostsDiscover";
 import { collectPopularTags, postMatchesArea } from "@/lib/posts/area-label";
+import { arrangeFeedWithPromos } from "@/lib/posts/promo-feed";
 import styles from "./PostsExplore.module.css";
 
 /** グリッドに一度に足す件数（3 列 × 8 行） */
@@ -65,13 +66,16 @@ export function PostsHubClient() {
 
   const posts = useMemo(
     () =>
-      applyPostFilters(apiPosts, {
-        category,
-        sort,
-        date: dateKey,
-        // 「#カフェ」でもタグに当たるよう先頭の # は外す
-        query: query.trim().replace(/^[#＃]/, ""),
-      }).filter((post) => postMatchesArea(post, area)),
+      // 人気順で並べたあとも、代わりに掲載の投稿は利用者の投稿の間にはさむ
+      arrangeFeedWithPromos(
+        applyPostFilters(apiPosts, {
+          category,
+          sort,
+          date: dateKey,
+          // 「#カフェ」でもタグに当たるよう先頭の # は外す
+          query: query.trim().replace(/^[#＃]/, ""),
+        }).filter((post) => postMatchesArea(post, area)),
+      ),
     [apiPosts, category, area, sort, dateKey, query],
   );
 

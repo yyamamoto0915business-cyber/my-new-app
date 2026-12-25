@@ -16,12 +16,17 @@ import {
   mapDbCommunityPostToView,
 } from "@/lib/posts/map-community-post";
 import { POST_PHOTO_MAX_COUNT } from "@/lib/posts/post-photos";
+import { arrangeFeedWithPromos } from "@/lib/posts/promo-feed";
+import { listUnclaimedProxyOrganizerIds } from "@/lib/stores/editorial-pr";
 import {
   POST_VIDEO_MAX_DURATION_SEC,
   isVideoDurationValid,
 } from "@/lib/posts/post-video";
 import type { PostCategory } from "@/lib/posts/mock-feed";
 import { parseVisitedRangeInput } from "@/lib/posts/visited-range";
+
+/** 一覧を整える前に DB から取る件数（整えたあと limit 件に切る） */
+const FEED_FETCH_ROWS = 400;
 
 const CATEGORIES = new Set<PostCategory>([
   "spot",
@@ -85,10 +90,12 @@ export async function GET(request: NextRequest) {
   const category =
     categoryParam === "shop" ? "spot" : categoryParam;
   const limitRaw = searchParams.get("limit");
-  const limit = limitRaw ? Math.min(100, Math.max(1, Number(limitRaw))) : 50;
+  const limitNum = limitRaw ? Math.min(200, Math.max(1, Number(limitRaw))) : 120;
+  const limit = Number.isFinite(limitNum) ? limitNum : 120;
 
   try {
-    const [rows, user] = await Promise.all([
+    // 代わりに掲載の投稿は 1 主催者 1 件に絞るので、多めに取ってから整えて limit 件にする
+    const [rows, user, promoOrganizerIds] = await Promise.all([
       listPublicCommunityPosts({
         category:
           category &&
@@ -96,9 +103,11 @@ export async function GET(request: NextRequest) {
           CATEGORIES.has(category as PostCategory)
             ? (category as PostCategory)
             : "all",
-        limit: Number.isFinite(limit) ? limit : 50,
+        // 少なく取ると代わりに掲載の投稿だけで埋まり、利用者の投稿が届かないので、いつも多めに取る
+        limit: FEED_FETCH_ROWS,
       }),
       getApiUser(),
+      listUnclaimedProxyOrganizerIds(createAdminClient()),
     ]);
     const visible = await filterModerated(
       await filterPostsVisibleDespitePrivateAccounts(rows, user?.id ?? null),
@@ -106,7 +115,14 @@ export async function GET(request: NextRequest) {
       "post",
     );
 
-    const views = visible.map(mapDbCommunityPostToView);
+    const views = arrangeFeedWithPromos(
+      visible.map((row) => {
+        const view = mapDbCommunityPostToView(row);
+        return row.organizer_id && promoOrganizerIds.has(row.organizer_id)
+          ? { ...view, isPromo: true }
+          : view;
+      }),
+    ).slice(0, limit);
     if (!user) {
       return NextResponse.json(views, {
         headers: { "Cache-Control": "private, no-store" },

@@ -204,6 +204,11 @@ function ViewerSlide({
         <AuthorAvatar name={post.authorName} src={post.authorAvatarUrl} />
       </span>
       <span className={styles.viewerAuthorName}>{post.authorName}</span>
+      {post.isPromo ? (
+        <span className={styles.viewerPr} title="運営が紹介しているお店の投稿です">
+          PR
+        </span>
+      ) : null}
     </>
   );
 
