@@ -19,6 +19,7 @@ type Props = {
   /** このイベントで遊べるゲームの欄 */
   gamesSlot?: React.ReactNode;
   supportBannerSlot?: React.ReactNode;
+  linkedStoreSlot?: React.ReactNode;
   receptionLabel: string;
   participationReception: string;
 };
@@ -38,6 +39,7 @@ export function EventDetailTabs({
   primaryActionsSlot,
   gamesSlot,
   supportBannerSlot,
+  linkedStoreSlot,
   receptionLabel,
   participationReception,
 }: Props) {
@@ -61,6 +63,7 @@ export function EventDetailTabs({
         primaryActionsSlot={primaryActionsSlot}
         gamesSlot={gamesSlot}
         supportSlot={supportBannerSlot}
+        linkedStoreSlot={linkedStoreSlot}
         receptionLabel={receptionLabel}
         participationReception={participationReception}
       />

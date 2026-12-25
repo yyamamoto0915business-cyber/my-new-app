@@ -15,6 +15,8 @@ import { EventGamesSection } from "@/components/events/detail/EventGamesSection"
 import { EventGameJoinCta } from "@/components/events/detail/EventGameJoinCta";
 import { listPublishedGamesForEvent } from "@/lib/organizer/public-games";
 import { getPlayDb } from "@/lib/organizer/play";
+import { getEventLinkedStore } from "@/lib/stores/event-linked-store";
+import { EventLinkedStoreCard } from "@/components/events/detail/EventLinkedStoreCard";
 
 const SITE_BASE =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://my-new-app-self-iota.vercel.app";
@@ -55,7 +57,10 @@ export default async function EventDetailPage({ params }: Props) {
   }
 
   const playDb = getPlayDb();
-  const linkedGames = playDb ? await listPublishedGamesForEvent(playDb, id) : [];
+  const [linkedGames, linkedStore] = await Promise.all([
+    playDb ? listPublishedGamesForEvent(playDb, id) : Promise.resolve([]),
+    getEventLinkedStore(event.storeId),
+  ]);
   const gamesSection = <EventGamesSection games={linkedGames} eventId={id} />;
 
   const status = getEventStatus(event);
@@ -153,6 +158,7 @@ export default async function EventDetailPage({ params }: Props) {
             primaryActionsSlot={primaryActions}
             gamesSlot={linkedGames.length > 0 ? gamesSection : null}
             supportBannerSlot={<EventDetailSupportBanner eventId={id} />}
+            linkedStoreSlot={linkedStore ? <EventLinkedStoreCard store={linkedStore} /> : null}
             receptionLabel={reception}
             participationReception={participationReception}
           />

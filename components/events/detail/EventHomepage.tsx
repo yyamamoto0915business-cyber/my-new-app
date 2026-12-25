@@ -63,6 +63,8 @@ type Props = {
   gamesSlot?: React.ReactNode;
   /** 応援・協賛の欄 */
   supportSlot?: React.ReactNode;
+  /** ひもづいたお店のカード（お店のページと予約ボタンへ） */
+  linkedStoreSlot?: React.ReactNode;
   receptionLabel: string;
   participationReception: string;
 };
@@ -106,6 +108,7 @@ export function EventHomepage({
   primaryActionsSlot,
   gamesSlot,
   supportSlot,
+  linkedStoreSlot,
   receptionLabel,
   participationReception,
 }: Props) {
@@ -368,6 +371,8 @@ export function EventHomepage({
               </button>
             </div>
             {copied ? <p className="mt-1.5 text-right text-[12px] font-bold text-[#2f9a5a]">ページのURLをコピーしました</p> : null}
+
+            {linkedStoreSlot}
 
             {/* ── ひと目で分かる情報 ───────────── */}
             <dl className="mt-4 grid grid-cols-2 border-t border-[#efe8d6] tablet:mt-5 tablet:grid-cols-4 tablet:pt-1">
