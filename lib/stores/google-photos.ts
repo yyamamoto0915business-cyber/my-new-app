@@ -36,7 +36,7 @@ export async function loadStoreGooglePhotos(admin: SupabaseClient | null, storeI
   return setting.picks.flatMap((k) => {
     const p = byKey.get(k);
     if (!p) return [];
-    return [{ src: `/api/stores/${storeId}/google-photo/${k}`, credit: { author: p.author, authorUrl: p.authorUrl, sourceUrl: place.mapsUrl } }];
+    return [{ src: `/api/stores/${storeId}/google-photo/${k}`, credit: { author: p.author, authorUrl: p.authorUrl, sourceUrl: p.photoUrl ?? place.mapsUrl } }];
   });
 }
 

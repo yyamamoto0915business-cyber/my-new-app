@@ -21,6 +21,8 @@ export type PlacePhoto = {
   height: number;
   author: string;
   authorUrl: string | null;
+  /** その写真を Google マップで開くリンク（出典として出す。決まりで元の写真を見られるようにする） */
+  photoUrl: string | null;
 };
 
 export type PlacePhotos = { mapsUrl: string | null; photos: PlacePhoto[] };
@@ -43,11 +45,17 @@ type RawPhoto = {
   widthPx?: number;
   heightPx?: number;
   authorAttributions?: { displayName?: string; uri?: string }[];
+  googleMapsUri?: string;
 };
 
-/** 撮った人と大きさから作る印。写真の名前は変わる・保存できないので、これで選んだ写真を見分ける */
-export function photoKey(p: { authorUrl: string | null; author: string; width: number; height: number }): string {
-  return createHash("sha256").update(`${p.authorUrl ?? p.author}|${p.width}x${p.height}`).digest("hex").slice(0, 20);
+/**
+ * 選んだ写真を見分ける印。写真の名前は変わる・保存できないので、写真のリンク（googleMapsUri）に入っている
+ * 写真の番号からハッシュを作る。番号がないときだけ、撮った人と大きさを使う。
+ */
+export function photoKey(p: { photoUrl: string | null; authorUrl: string | null; author: string; width: number; height: number }): string {
+  const mediaId = p.photoUrl?.match(/!1s([A-Za-z0-9_-]{10,})/)?.[1];
+  const basis = mediaId ? `m:${mediaId}` : `${p.authorUrl ?? p.author}|${p.width}x${p.height}`;
+  return createHash("sha256").update(basis).digest("hex").slice(0, 20);
 }
 
 /** 名前と住所で場所を探す（管理画面用） */
@@ -89,7 +97,13 @@ export async function getPlacePhotos(placeId: string): Promise<PlacePhotos | nul
   for (const p of json?.photos ?? []) {
     if (!p.name) continue;
     const a = p.authorAttributions?.[0];
-    const base = { author: a?.displayName?.trim() || "Google マップのユーザー", authorUrl: a?.uri ?? null, width: p.widthPx ?? 0, height: p.heightPx ?? 0 };
+    const base = {
+      author: a?.displayName?.trim() || "Google マップのユーザー",
+      authorUrl: a?.uri ?? null,
+      photoUrl: p.googleMapsUri && /^https:\/\//.test(p.googleMapsUri) ? p.googleMapsUri : null,
+      width: p.widthPx ?? 0,
+      height: p.heightPx ?? 0,
+    };
     photos.push({ ...base, name: p.name, key: photoKey(base) });
   }
   return { mapsUrl: placeMapsUrl(placeId), photos };
