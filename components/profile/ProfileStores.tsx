@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { isPartnerImageUrl } from "@/lib/images/partner-image";
 import Link from "next/link";
 import { ChevronRight, Store, Truck } from "lucide-react";
 import type { ProfileStore, ProfileStoreOwner } from "@/app/api/users/[id]/stores/route";
@@ -52,7 +53,7 @@ export function ProfileStoreLinks({ stores }: { stores: ProfileStore[] }) {
           >
             <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-[12px] bg-white">
               {photo ? (
-                <Image src={photo} alt="" fill sizes="44px" className="object-cover" />
+                <Image src={photo} alt="" fill sizes="44px" className="object-cover" unoptimized={isPartnerImageUrl(photo)} />
               ) : (
                 <span className="absolute inset-0 flex items-center justify-center text-[#b0913f]">
                   <Icon className="h-5 w-5" aria-hidden />
@@ -95,7 +96,7 @@ export function ProfileStorePhotos({ stores }: { stores: ProfileStore[] }) {
       <div className="grid grid-cols-3 gap-[2px]">
         {photos.slice(0, 12).map(({ src, store }) => (
           <Link key={src} href={storeHref(store)} className="relative block aspect-[4/5] overflow-hidden bg-[#f1f3f0]" aria-label={`${store.name}のページへ`}>
-            <Image src={src} alt="" fill sizes="(max-width: 760px) 33vw, 250px" className="object-cover" />
+            <Image src={src} alt="" fill sizes="(max-width: 760px) 33vw, 250px" className="object-cover" unoptimized={isPartnerImageUrl(src)} />
           </Link>
         ))}
       </div>

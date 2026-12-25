@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { isPartnerImageUrl } from "@/lib/images/partner-image";
 import type { FeaturedOrganizer } from "@/lib/db/organizers";
 import { CATEGORY_LABELS } from "@/lib/categories";
 
@@ -29,6 +30,7 @@ export function OrganizerCard({ organizer }: OrganizerCardProps) {
                   src={organizer.avatarUrl}
                   alt=""
                   fill
+                  unoptimized={isPartnerImageUrl(organizer.avatarUrl)}
                   className="object-cover"
                   sizes="56px"
                   onError={() => setAvatarError(true)}

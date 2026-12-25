@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { fetchOrganizersForListing } from "@/lib/db/organizers";
 import Link from "next/link";
 import Image from "next/image";
+import { isPartnerImageUrl } from "@/lib/images/partner-image";
 import { Breadcrumb } from "@/components/breadcrumb";
 
 export const dynamic = "force-dynamic";
@@ -63,6 +64,7 @@ export default async function OrganizersPage() {
                           src={org.avatarUrl}
                           alt=""
                           fill
+                          unoptimized={isPartnerImageUrl(org.avatarUrl)}
                           className="object-cover"
                           sizes="56px"
                         />

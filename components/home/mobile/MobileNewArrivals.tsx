@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { isPartnerImageUrl } from "@/lib/images/partner-image";
 import { ChevronRight, MapPin } from "lucide-react";
 import { MobileSectionHeading } from "@/components/home/mobile/MobileSectionHeading";
 import type { Event } from "@/lib/db/types";
@@ -63,7 +64,7 @@ export function MobileNewArrivals({ events, stores, volunteers, games, loading, 
               <Link href={item.href} className="flex items-center gap-3 px-3 py-2.5 active:bg-[#fafcf9]">
                 <span className="relative h-[68px] w-[68px] shrink-0 overflow-hidden rounded-[12px] bg-[#eef3ef]">
                   {item.imageUrl ? (
-                    <Image src={item.imageUrl} alt="" fill sizes="68px" className="object-cover" />
+                    <Image src={item.imageUrl} alt="" fill sizes="68px" className="object-cover" unoptimized={isPartnerImageUrl(item.imageUrl)} />
                   ) : (
                     <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#eef6ef] to-[#dcebdf]" aria-hidden>
                       <Image src="/brand/leaf-mark.png" alt="" width={32} height={32} unoptimized className="h-8 w-8 object-contain opacity-80" />

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
+import { isPartnerImageUrl } from "@/lib/images/partner-image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Bookmark, CalendarDays, Heart, ImageIcon, Play, Store } from "lucide-react";
@@ -324,7 +325,7 @@ function FavoriteStoresPanel() {
             <Link href={`/stores/${store.id}`} className="flex min-w-0 flex-1 items-center gap-3">
               <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[14px] bg-[#f1f3f0]">
                 {photo ? (
-                  <Image src={photo} alt="" fill className="object-cover" sizes="64px" />
+                  <Image src={photo} alt="" fill className="object-cover" sizes="64px" unoptimized={isPartnerImageUrl(photo)} />
                 ) : (
                   <span className="absolute inset-0 flex items-center justify-center text-[#a3aaa5]">
                     <Store className="h-5 w-5" aria-hidden />

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { isPartnerImageUrl } from "@/lib/images/partner-image";
 import { CalendarDays, MapPin } from "lucide-react";
 import { MobileSectionHeading } from "@/components/home/mobile/MobileSectionHeading";
 import type { Event } from "@/lib/db/types";
@@ -51,6 +52,7 @@ function FeaturedCard({ item, priority }: { item: MachiFeedItem; priority: boole
             alt=""
             fill
             priority={priority}
+            unoptimized={isPartnerImageUrl(item.imageUrl)}
             sizes="(min-width: 600px) 33vw, 50vw"
             className="object-cover"
           />

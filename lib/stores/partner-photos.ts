@@ -21,3 +21,20 @@ export async function loadStorePartnerPhotos(admin: SupabaseClient | null, store
     .slice(0, 10)
     .map((src) => ({ src, credit: { author: "じゃらん 遊び・体験予約", authorUrl: link, sourceUrl: null, sourceLabel: null } }));
 }
+
+/**
+ * 一覧（ホームのカードなど）用：表紙がないお店に、提携先の写真の1枚目を表紙として入れて返す。
+ * 写真は保存しない（URL のまま）。カード側は isPartnerImageUrl で最適化を通さずに出す。
+ */
+export async function withPartnerCovers<T extends Pick<StoreRecord, "id" | "coverImageUrl">>(admin: SupabaseClient | null, stores: T[]): Promise<T[]> {
+  const need = stores.filter((s) => !s.coverImageUrl?.trim()).map((s) => s.id);
+  if (!admin || need.length === 0) return stores;
+  const { data } = await admin.from("store_partner_photos").select("store_id, urls").in("store_id", need);
+  const first = new Map(
+    ((data ?? []) as { store_id: string; urls: string[] | null }[])
+      .map((r) => [r.store_id, (r.urls ?? []).find((u) => JALAN_IMAGE.test(u))] as const)
+      .filter((e): e is readonly [string, string] => !!e[1]),
+  );
+  if (first.size === 0) return stores;
+  return stores.map((s) => (first.has(s.id) ? { ...s, coverImageUrl: first.get(s.id)! } : s));
+}
