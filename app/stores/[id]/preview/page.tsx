@@ -11,6 +11,7 @@ import { listPublicStoreCoupons } from "@/lib/stores/coupons";
 import { shouldShowEditorialPr } from "@/lib/stores/editorial-pr";
 import { loadStoreGooglePhotos, withGooglePhotos } from "@/lib/stores/google-photos";
 import { loadStoreInstagramPosts } from "@/lib/stores/instagram-posts";
+import { loadStorePartnerPhotos } from "@/lib/stores/partner-photos";
 
 /**
  * お店・キッチンカーの管理画面の「プレビューを見る」。
@@ -41,13 +42,14 @@ export default async function StoreOwnerPreviewPage({ params }: { params: Promis
   const data = await loadStorePreviewById(admin, id);
   if (!data) notFound();
   const isPublic = data.store.status === "public";
-  const [coupons, editorialPr, googlePhotos, instagramPosts] = await Promise.all([
+  const [coupons, editorialPr, googlePhotos, instagramPosts, partnerPhotos] = await Promise.all([
     listPublicStoreCoupons(admin, id),
     shouldShowEditorialPr(admin, data.store).catch(() => false),
     loadStoreGooglePhotos(admin, id).catch(() => []),
     loadStoreInstagramPosts(admin, id).catch(() => []),
+    loadStorePartnerPhotos(admin, data.store).catch(() => []),
   ]);
-  const { store, photoCredits } = withGooglePhotos(data.store, googlePhotos);
+  const { store, photoCredits } = withGooglePhotos(data.store, [...partnerPhotos, ...googlePhotos]);
 
   return (
     <main className="min-h-[70vh] bg-[#f7f9f6]">

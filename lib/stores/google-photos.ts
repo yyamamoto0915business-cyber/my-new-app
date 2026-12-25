@@ -41,7 +41,7 @@ export async function loadStoreGooglePhotos(admin: SupabaseClient | null, storeI
 }
 
 /**
- * お店の写真に Google の写真を足す。お店の写真（もらった写真）が先、Google の写真はそのあと。
+ * お店の写真に、借りた写真（Google マップ・提携先）を足す。お店の写真（もらった写真）が先、Google の写真はそのあと。
  * お店の写真がなければ、Google の1枚目が表紙になる。
  */
 export function withGooglePhotos(store: StoreRecord, photos: StoreGooglePhoto[]): { store: StoreRecord; photoCredits: Record<string, StorePhotoCredit> } {

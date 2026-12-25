@@ -72,6 +72,8 @@ export type StorePhotoCredit = {
   authorUrl?: string | null;
   /** 元の写真・お店を Google マップで開くリンク */
   sourceUrl?: string | null;
+  /** 出典の名前（省くと「Google Maps」。null なら出さない＝じゃらんなど、author に出典を書くとき） */
+  sourceLabel?: string | null;
 };
 
 export type StoreHomepageOrganizer = {
@@ -1380,10 +1382,12 @@ function PhotoCreditTag({ credit, top = false }: { credit: StorePhotoCredit; top
       <span className="flex items-center rounded-full bg-black/40 px-2 py-[3px] text-[10px] font-semibold leading-none text-white/95 backdrop-blur-[2px]">
         {/* 撮った人の名前は長ければ省くが、「Google Maps」は決まりで省略・翻訳しない */}
         <span className="min-w-0 truncate">写真：{credit.author}</span>
-        <span className="shrink-0 whitespace-nowrap">
-          {"\u00a0·\u00a0"}
-          <span translate="no">Google Maps</span>
-        </span>
+        {credit.sourceLabel !== null ? (
+          <span className="shrink-0 whitespace-nowrap">
+            {"\u00a0·\u00a0"}
+            <span translate="no">{credit.sourceLabel ?? "Google Maps"}</span>
+          </span>
+        ) : null}
       </span>
     </span>
   );
@@ -1402,14 +1406,18 @@ function PhotoCreditLine({ credit }: { credit: StorePhotoCredit }) {
       ) : (
         credit.author
       )}
-      {" · "}
-      {credit.sourceUrl ? (
-        <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className={link} translate="no">
-          Google Maps
-        </a>
-      ) : (
-        <span translate="no">Google Maps</span>
-      )}
+      {credit.sourceLabel !== null ? (
+        <>
+          {" · "}
+          {credit.sourceUrl ? (
+            <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className={link} translate="no">
+              {credit.sourceLabel ?? "Google Maps"}
+            </a>
+          ) : (
+            <span translate="no">{credit.sourceLabel ?? "Google Maps"}</span>
+          )}
+        </>
+      ) : null}
     </p>
   );
 }

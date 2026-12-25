@@ -9,6 +9,7 @@ import { getStoreForPublicPage } from "@/lib/stores/get-store-for-public-page";
 import { shouldShowEditorialPr } from "@/lib/stores/editorial-pr";
 import { loadStoreGooglePhotos, withGooglePhotos } from "@/lib/stores/google-photos";
 import { loadStoreInstagramPosts } from "@/lib/stores/instagram-posts";
+import { loadStorePartnerPhotos } from "@/lib/stores/partner-photos";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -63,14 +64,15 @@ export default async function PublicStorePage({ params }: Props) {
     redirect(`/kitchen-cars/${id}`);
   }
   const admin = createAdminClient();
-  const [organizer, coupons, editorialPr, googlePhotos, instagramPosts] = await Promise.all([
+  const [organizer, coupons, editorialPr, googlePhotos, instagramPosts, partnerPhotos] = await Promise.all([
     getStoreHomepageOrganizer(data.store.organizerId),
     admin ? listPublicStoreCoupons(admin, data.store.id) : Promise.resolve([]),
     shouldShowEditorialPr(admin, data.store).catch(() => false),
     loadStoreGooglePhotos(admin, data.store.id).catch(() => []),
     loadStoreInstagramPosts(admin, data.store.id).catch(() => []),
+    loadStorePartnerPhotos(admin, data.store).catch(() => []),
   ]);
-  const { store, photoCredits } = withGooglePhotos(data.store, googlePhotos);
+  const { store, photoCredits } = withGooglePhotos(data.store, [...partnerPhotos, ...googlePhotos]);
 
   return (
     <main className="min-h-[70vh] bg-[#f7f9f6]">
