@@ -11,11 +11,8 @@ import { AdminStatCard } from "@/components/admin/AdminStatCard";
 import { AdminStatusBadge } from "@/components/admin/AdminStatusBadge";
 import { AdminFilterBar, AdminSearchInput } from "@/components/admin/AdminFilterBar";
 import { AdminPagination } from "@/components/admin/AdminPagination";
-import {
-  OrganizersTable,
-  isProxyOrganizer,
-  type OrganizerRow,
-} from "@/app/admin/organizers/OrganizersTable";
+import { OrganizersTable, type OrganizerRow } from "@/app/admin/organizers/OrganizersTable";
+import { isProxyOrganizer } from "@/app/admin/organizers/proxy-organizer";
 
 const PAGE_SIZE = 20;
 

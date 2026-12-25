@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { isProxyOrganizer } from "./proxy-organizer";
 
 export type OrganizerRow = {
   id: string;
@@ -26,10 +27,6 @@ const PLAN_LABEL: Record<string, string> = {
   team: "TEAM",
 };
 
-/** 運営が代わりに作った主催者ページ（付与の理由に「代わりに」と書いている） */
-export function isProxyOrganizer(o: Pick<OrganizerRow, "manualGrantReason">): boolean {
-  return /代わりに/.test(o.manualGrantReason ?? "");
-}
 
 function daysLeft(iso: string | null): number | null {
   if (!iso) return null;
