@@ -110,11 +110,6 @@ export function TownGallery() {
                   <p className="absolute inset-x-0 bottom-0 line-clamp-2 px-2 pb-1.5 text-[11px] font-medium leading-snug text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
                     {post.title}
                   </p>
-                  {post.isPromo ? (
-                    <span className="pointer-events-none absolute left-1.5 top-1.5 rounded bg-white/90 px-[5px] text-[10px] font-bold leading-[1.5] tracking-[0.04em] text-[#8a5a1c]">
-                      PR
-                    </span>
-                  ) : null}
                   {isVideo && (
                     <>
                       <span

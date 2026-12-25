@@ -115,23 +115,6 @@
   }
 }
 
-/* 代わりに掲載のお店の投稿につける札（左上） */
-.tilePr {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  z-index: 1;
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.9);
-  color: #8a5a1c;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1.5;
-  letter-spacing: 0.04em;
-  pointer-events: none;
-}
-
 .tileIcon {
   position: absolute;
   top: 6px;
@@ -1118,18 +1101,4 @@
   .mobileSearchRow {
     max-width: 560px;
   }
-}
-
-/* ビューアの投稿者名の横につける PR の札 */
-.viewerPr {
-  flex-shrink: 0;
-  margin-left: 6px;
-  padding: 0 5px;
-  border-radius: 4px;
-  border: 1px solid currentColor;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1.5;
-  letter-spacing: 0.04em;
-  opacity: 0.85;
 }

@@ -46,7 +46,7 @@ function GridTile({
         side === "right" && styles.tileFeaturedRight,
       )}
       onClick={() => onOpen(index)}
-      aria-label={`${post.isPromo ? "PR " : ""}${post.title}（${post.areaLabel || "場所なし"}）を開く`}
+      aria-label={`${post.title}（${post.areaLabel || "場所なし"}）を開く`}
     >
       {noPoster && post.videoUrl ? (
         <video src={`${post.videoUrl}#t=0.1`} muted playsInline preload="metadata" />
@@ -61,11 +61,6 @@ function GridTile({
           }}
         />
       )}
-      {post.isPromo ? (
-        <span className={styles.tilePr} title="運営が紹介しているお店の投稿です">
-          PR
-        </span>
-      ) : null}
       {isVideo ? (
         <Play className={cn(styles.tileIcon, "fill-current")} aria-hidden />
       ) : hasGallery ? (

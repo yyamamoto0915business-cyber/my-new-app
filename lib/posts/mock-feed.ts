@@ -26,7 +26,7 @@ export type CommunityPost = {
   authorId?: string | null;
   /** 団体（主催者）として出した投稿の主催者 id。空なら個人の投稿 */
   organizerId?: string | null;
-  /** 運営が代わりに掲載した（まだ受け取られていない）お店の投稿。一覧で PR の札をつけ、数を絞る */
+  /** 運営が代わりに掲載した（まだ受け取られていない）お店の投稿。一覧で数を絞り、利用者の投稿の間にはさむ */
   isPromo?: boolean;
   authorName: string;
   authorAvatarUrl: string | null;
