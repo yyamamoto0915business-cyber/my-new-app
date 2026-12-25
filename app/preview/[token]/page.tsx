@@ -7,6 +7,7 @@ import { StoreHomepage } from "@/components/stores/detail/StoreHomepage";
 import { listPublicStoreCoupons } from "@/lib/stores/coupons";
 import { shouldShowEditorialPr } from "@/lib/stores/editorial-pr";
 import { loadStoreGooglePhotos, withGooglePhotos } from "@/lib/stores/google-photos";
+import { loadStoreInstagramPosts } from "@/lib/stores/instagram-posts";
 
 /** 下書きのお店のプレビュー（リンクを知っている人だけ。検索には出さない） */
 export const dynamic = "force-dynamic";
@@ -26,10 +27,11 @@ export default async function StorePreviewPage({ params }: { params: Promise<{ t
   if (!admin) notFound();
   const data = await readStorePreview(admin, token);
   if (!data) notFound();
-  const [coupons, editorialPr, googlePhotos] = await Promise.all([
+  const [coupons, editorialPr, googlePhotos, instagramPosts] = await Promise.all([
     listPublicStoreCoupons(admin, data.store.id),
     shouldShowEditorialPr(admin, data.store).catch(() => false),
     loadStoreGooglePhotos(admin, data.store.id).catch(() => []),
+    loadStoreInstagramPosts(admin, data.store.id).catch(() => []),
   ]);
   const { store, photoCredits } = withGooglePhotos(data.store, googlePhotos);
 
@@ -51,7 +53,7 @@ export default async function StorePreviewPage({ params }: { params: Promise<{ t
         coupons={coupons}
         preview
         editorialPr={editorialPr}
-        photoCredits={photoCredits}
+        photoCredits={photoCredits} instagramPosts={instagramPosts}
       />
     </main>
   );

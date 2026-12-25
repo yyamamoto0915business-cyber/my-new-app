@@ -1,5 +1,6 @@
 "use client";
 
+import { StoreInstagramPosts } from "./StoreInstagramPosts";
 import { StoreInquiryButton } from "@/components/stores/detail/StoreInquiryButton";
 import { useStoreFavorite } from "@/lib/store-favorites";
 import { StoreFollowButton } from "@/components/stores/detail/StoreFollowButton";
@@ -98,9 +99,11 @@ type Props = {
   editorialPr?: boolean;
   /** 外から借りた写真の出典（Google マップの写真は、出すところすべてに出典が要る） */
   photoCredits?: Record<string, StorePhotoCredit>;
+  /** お店自身のインスタの投稿（公式の埋めこみで出す。lib/stores/instagram-posts.ts） */
+  instagramPosts?: string[];
 };
 
-type SectionId = "about" | "menu" | "photos" | "news" | "schedule" | "events" | "access" | "owner";
+type SectionId = "about" | "menu" | "photos" | "instagram" | "news" | "schedule" | "events" | "access" | "owner";
 
 const SERIF = "var(--font-serif-display), 'Shippori Mincho', serif";
 
@@ -159,7 +162,7 @@ function SectionHead({ en, title, id }: { en: string; title: string; id: string 
   );
 }
 
-export function StoreHomepage({ store, news, menu, events = [], schedules = [], organizer = null, coupons = [], preview = false, editorialPr = false, photoCredits = {} }: Props) {
+export function StoreHomepage({ store, news, menu, events = [], schedules = [], organizer = null, coupons = [], preview = false, editorialPr = false, photoCredits = {}, instagramPosts = [] }: Props) {
   const isKitchen = store.kind === "kitchen_car";
   const { fav, toggle: toggleFav } = useStoreFavorite(store.id);
   const [copied, setCopied] = useState(false);
@@ -175,11 +178,17 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
     setNow(new Date());
   }, []);
 
+  // 借りた写真（Google マップ）が取れなかったとき（1日の枠を使い切ったなど）は、壊れた画像を出さずに外す
+  const [broken, setBroken] = useState<string[]>([]);
+  const onPhotoError = (src: string) => {
+    if (photoCredits[src]) setBroken((b) => (b.includes(src) ? b : [...b, src]));
+  };
   const photos = useMemo(() => {
     const cover = store.coverImageUrl?.trim() || "";
     const gallery = store.galleryImages.filter(Boolean);
-    return cover ? [cover, ...gallery.filter((u) => u !== cover)] : gallery;
-  }, [store.coverImageUrl, store.galleryImages]);
+    const list = cover ? [cover, ...gallery.filter((u) => u !== cover)] : gallery;
+    return broken.length ? list.filter((u) => !broken.includes(u)) : list;
+  }, [store.coverImageUrl, store.galleryImages, broken]);
   const cover = photos[0] ?? null;
   const captions = store.photoCaptions ?? {};
 
@@ -220,16 +229,18 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
   const newsCount = news.length;
   const scheduleCount = schedules.length;
   const eventCount = events.length;
+  const igCount = instagramPosts.length;
   const sections = useMemo(() => {
     const list: { id: SectionId; label: string }[] = [{ id: "about", label: "紹介" }];
     if (menuCount > 0) list.push({ id: "menu", label: isKitchen ? "メニュー" : "メニュー・料金" });
     if (photoCount > 1) list.push({ id: "photos", label: "写真" });
+    if (igCount > 0) list.push({ id: "instagram", label: "インスタ" });
     if (newsCount > 0) list.push({ id: "news", label: "お知らせ" });
     if (isKitchen && scheduleCount > 0) list.push({ id: "schedule", label: "出店予定" });
     if (!isKitchen && eventCount > 0) list.push({ id: "events", label: "イベント" });
     list.push({ id: "access", label: isKitchen ? "出店場所" : "アクセス" });
     return list;
-  }, [menuCount, photoCount, newsCount, scheduleCount, eventCount, isKitchen]);
+  }, [menuCount, photoCount, igCount, newsCount, scheduleCount, eventCount, isKitchen]);
 
   // 見出しの帯：いま見ている場所を光らせる
   useEffect(() => {
@@ -425,7 +436,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                   className={cn("group relative overflow-hidden bg-[#dfe8de]", i === 0 && "col-span-2 row-span-2")}
                   aria-label={`写真${i + 1}を大きく見る`}
                 >
-                  <Image src={src} alt="" fill priority={i === 0} sizes={i === 0 ? "560px" : "280px"} className="object-cover brightness-[1.04] saturate-[1.06] transition duration-[900ms] ease-out group-hover:scale-[1.05]" unoptimized />
+                  <Image src={src} alt="" fill priority={i === 0} onError={() => onPhotoError(src)} sizes={i === 0 ? "560px" : "280px"} className="object-cover brightness-[1.04] saturate-[1.06] transition duration-[900ms] ease-out group-hover:scale-[1.05]" unoptimized />
                   <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,250,235,0.10),transparent_45%,rgba(11,33,23,0.10))]" aria-hidden />
                   {captions[src] ? <PhotoCaption text={captions[src]} top={i === 0} /> : null}
                   {photoCredits[src] ? <PhotoCreditTag credit={photoCredits[src]} top={i === 0 || i >= 3} /> : null}
@@ -436,7 +447,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
           <div className={cn("relative h-[min(56vw,260px)] overflow-hidden bg-[#dfe8de] tablet:h-[340px] tablet:rounded-[28px] min-[900px]:h-[380px]", photos.length >= 5 && "tablet:hidden")}>
             {cover ? (
               <button type="button" onClick={() => setLightbox(0)} className="absolute inset-0" aria-label="写真を大きく見る">
-                <Image src={cover} alt="" fill priority sizes="(max-width: 1120px) 100vw, 1120px" className="object-cover" unoptimized />
+                <Image src={cover} alt="" fill priority onError={() => onPhotoError(cover)} sizes="(max-width: 1120px) 100vw, 1120px" className="object-cover" unoptimized />
                 {photoCredits[cover] ? <PhotoCreditTag credit={photoCredits[cover]} top /> : null}
               </button>
             ) : (
@@ -776,7 +787,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                       )}
                       aria-label={`写真${i + 1}を大きく見る`}
                     >
-                      <Image src={src} alt={captions[src] ?? ""} fill sizes="(max-width: 600px) 50vw, 290px" className="object-cover transition duration-[900ms] ease-out group-hover:scale-[1.05]" unoptimized />
+                      <Image src={src} alt={captions[src] ?? ""} fill onError={() => onPhotoError(src)} sizes="(max-width: 600px) 50vw, 290px" className="object-cover transition duration-[900ms] ease-out group-hover:scale-[1.05]" unoptimized />
                       {captions[src] ? <PhotoCaption text={captions[src]} /> : null}
                       {photoCredits[src] ? <PhotoCreditTag credit={photoCredits[src]} /> : null}
                     </button>
@@ -808,6 +819,14 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
                 <Images className="size-4" aria-hidden />
                 すべての写真を見る（{photos.length}枚）
               </button>
+            </section>
+          ) : null}
+
+          {/* お店のインスタ（公式の埋めこみ） */}
+          {igCount > 0 ? (
+            <section id="sh-instagram" aria-labelledby="sh-instagram-h" className="scroll-mt-[120px]">
+              <SectionHead en="INSTAGRAM" title="お店のインスタから" id="sh-instagram-h" />
+              <StoreInstagramPosts urls={instagramPosts} />
             </section>
           ) : null}
 
