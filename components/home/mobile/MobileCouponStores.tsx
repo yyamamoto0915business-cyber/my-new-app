@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { isPartnerImageUrl } from "@/lib/images/partner-image";
 import { MapPin, Store, Ticket, Truck } from "lucide-react";
 import { MobileSectionHeading } from "@/components/home/mobile/MobileSectionHeading";
 import type { FeaturedCoupon } from "@/lib/stores/coupon-shared";
@@ -51,7 +52,7 @@ export function CouponCard({
       <span className={`relative flex w-[28%] shrink-0 flex-col items-center justify-center bg-gradient-to-br ${tone}`}>
         {c.store.coverImageUrl ? (
           <>
-            <Image src={c.store.coverImageUrl} alt="" fill sizes="80px" className="object-cover" />
+            <Image src={c.store.coverImageUrl} alt="" fill sizes="80px" className="object-cover" unoptimized={isPartnerImageUrl(c.store.coverImageUrl)} />
             <span className="absolute inset-0 bg-[#2a2218]/25" aria-hidden />
             <Ticket className="relative h-6 w-6 text-white drop-shadow" aria-hidden />
           </>

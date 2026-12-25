@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import type { Event } from "@/lib/db/types";
 import { cn } from "@/lib/utils";
+import { isPartnerImageUrl } from "@/lib/images/partner-image";
 import { getEventStatus } from "@/lib/events";
 import { getPrimaryCategory } from "@/lib/inferCategory";
 import { CATEGORY_LABELS } from "@/lib/categories";
@@ -284,6 +285,12 @@ export function EventHomepage({
               <p className="mt-2 text-[11px] font-bold tracking-[0.42em] text-[#e9d495]/80">EVENT</p>
             </div>
           )}
+          {/* 提携先（じゃらん 遊び・体験予約）の写真は出典を添える（お店のページと同じ決まり） */}
+          {isPartnerImageUrl(cover) ? (
+            <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/45 px-2.5 py-1 text-[10.5px] font-semibold text-white tablet:left-4 tablet:top-4">
+              写真：じゃらん 遊び・体験予約
+            </span>
+          ) : null}
           {photos.length > 1 ? (
             <button
               type="button"
@@ -723,6 +730,11 @@ function Lightbox({ photos, index, onChange, onClose }: { photos: string[]; inde
       </div>
       <div className="relative min-h-0 flex-1">
         <Image src={photos[index]!} alt="" fill sizes="100vw" className="object-contain" unoptimized />
+        {isPartnerImageUrl(photos[index]) ? (
+          <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white">
+            写真：じゃらん 遊び・体験予約
+          </span>
+        ) : null}
         {photos.length > 1 ? (
           <>
             <button type="button" onClick={() => onChange((index - 1 + photos.length) % photos.length)} aria-label="前の写真" className="absolute left-3 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white">

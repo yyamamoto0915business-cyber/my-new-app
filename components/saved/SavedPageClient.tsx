@@ -426,7 +426,7 @@ function SavedEventsPanel() {
           <Link href={`/events/${event.id}`} className="flex min-w-0 flex-1 items-center gap-3">
             <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[14px] bg-[#f1f3f0]">
               {event.imageUrl ? (
-                <Image src={event.imageUrl} alt="" fill className="object-cover" sizes="64px" />
+                <Image src={event.imageUrl} alt="" fill className="object-cover" sizes="64px" unoptimized={isPartnerImageUrl(event.imageUrl)} />
               ) : (
                 <span className="absolute inset-0 flex items-center justify-center text-[#a3aaa5]">
                   <CalendarDays className="h-5 w-5" aria-hidden />

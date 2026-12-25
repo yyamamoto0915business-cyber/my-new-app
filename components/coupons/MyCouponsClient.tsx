@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
+import { isPartnerImageUrl } from "@/lib/images/partner-image";
 import Link from "next/link";
 import { ChevronRight, Ticket } from "lucide-react";
 import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
@@ -160,7 +161,7 @@ function Thumb({ item, dim = false }: { item: MyCouponItem; dim?: boolean }) {
   return (
     <span className={cn("relative block size-11 shrink-0 overflow-hidden rounded-[12px] bg-[#f3ecd8]", dim && "opacity-60 grayscale")}>
       {item.store.coverImageUrl ? (
-        <Image src={item.store.coverImageUrl} alt="" fill sizes="44px" className="object-cover" />
+        <Image src={item.store.coverImageUrl} alt="" fill sizes="44px" className="object-cover" unoptimized={isPartnerImageUrl(item.store.coverImageUrl)} />
       ) : (
         <span className="flex size-full items-center justify-center text-[#b0913f]">
           <Ticket className="size-5" aria-hidden />
