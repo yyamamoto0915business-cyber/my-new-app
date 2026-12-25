@@ -57,3 +57,6 @@ ios/App/App/public
 ios/DerivedData
 ios/**/xcuserdata
 *.xcuserstate
+
+# じゃらんの下書きを作る道具のデータ（scripts/jalan-listing）
+/.listing/
