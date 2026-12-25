@@ -84,7 +84,11 @@ export default async function EventDetailPage({ params }: Props) {
     | "none";
 
   const reception = receptionLabel(isAvailable, status);
-  const participationReception = participationReceptionText(participationModeProp);
+  // 予約がお店の予約ボタン（外部のサイト）からのイベントは「当日そのまま」ではないので、そう書く
+  const participationReception =
+    linkedStore?.bookingUrl && participationModeProp !== "required"
+      ? "予約制（下の「このイベントのお店」の予約ボタンから）"
+      : participationReceptionText(participationModeProp);
 
   const primaryActionsProps = {
     eventId: id,
