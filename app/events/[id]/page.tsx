@@ -6,7 +6,6 @@ import { smartAppBanner } from "@/lib/smart-app-banner";
 import { EventDetailTabs } from "./event-detail-tabs";
 import { EventPrimaryActions } from "./event-detail-cta-block";
 import { CompactEventListSection } from "@/components/events/CompactEventListSection";
-import { EventDetailSupportBanner } from "@/components/events/detail/EventDetailSupportBanner";
 import { EventPurchasePrimaryCta } from "@/components/events/detail/purchase/EventPurchasePrimaryCta";
 import { EventApplyConfirmPreviewOverlay } from "@/components/events/detail/EventApplyConfirmPreviewOverlay";
 import { formatEventScheduleLabel } from "@/lib/event-recurrence";
@@ -161,7 +160,8 @@ export default async function EventDetailPage({ params }: Props) {
             organizerName={event.organizerName}
             primaryActionsSlot={primaryActions}
             gamesSlot={linkedGames.length > 0 ? gamesSection : null}
-            supportBannerSlot={<EventDetailSupportBanner eventId={id} />}
+            /* 応援（お金を送る欄）はどのイベントにも出さない（2026-12-25 決定。仕組みは残している） */
+            supportBannerSlot={null}
             linkedStoreSlot={linkedStore ? <EventLinkedStoreCard store={linkedStore} /> : null}
             receptionLabel={reception}
             participationReception={participationReception}
