@@ -29,6 +29,11 @@ function apiKey(): string | null {
   return process.env.GOOGLE_PLACES_API_KEY?.trim() || null;
 }
 
+/** 場所を Google マップで開くリンク（place_id から作る。API で取らないので無料） */
+export function placeMapsUrl(placeId: string): string {
+  return `https://www.google.com/maps/place/?q=place_id:${encodeURIComponent(placeId)}`;
+}
+
 export function placesEnabled(): boolean {
   return apiKey() !== null;
 }
@@ -74,11 +79,12 @@ export async function getPlacePhotos(placeId: string): Promise<PlacePhotos | nul
   const key = apiKey();
   if (!key || !/^[A-Za-z0-9_-]{10,300}$/.test(placeId)) return null;
   const res = await fetch(`${BASE}/places/${encodeURIComponent(placeId)}?languageCode=ja`, {
-    headers: { "X-Goog-Api-Key": key, "X-Goog-FieldMask": "photos,googleMapsUri" },
+    // photos だけなら「IDs Only」の区分で回数の上限なく無料。googleMapsUri を足すと有料の区分になるので、リンクは ID から作る
+    headers: { "X-Goog-Api-Key": key, "X-Goog-FieldMask": "photos" },
     cache: "no-store",
   }).catch(() => null);
   if (!res?.ok) return null;
-  const json = (await res.json().catch(() => null)) as { photos?: RawPhoto[]; googleMapsUri?: string } | null;
+  const json = (await res.json().catch(() => null)) as { photos?: RawPhoto[] } | null;
   const photos: PlacePhoto[] = [];
   for (const p of json?.photos ?? []) {
     if (!p.name) continue;
@@ -86,7 +92,7 @@ export async function getPlacePhotos(placeId: string): Promise<PlacePhotos | nul
     const base = { author: a?.displayName?.trim() || "Google マップのユーザー", authorUrl: a?.uri ?? null, width: p.widthPx ?? 0, height: p.heightPx ?? 0 };
     photos.push({ ...base, name: p.name, key: photoKey(base) });
   }
-  return { mapsUrl: json?.googleMapsUri ?? null, photos };
+  return { mapsUrl: placeMapsUrl(placeId), photos };
 }
 
 /** 写真の名前から、画面に出す画像の URL を取る（キーを含まない URL が返る。保存しない） */

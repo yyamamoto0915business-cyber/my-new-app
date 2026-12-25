@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { StoreRecord } from "@/lib/stores/types";
 import type { StorePhotoCredit } from "@/components/stores/detail/StoreHomepage";
-import { getPhotoImageUrl, getPlacePhotos, placesEnabled } from "@/lib/google/places";
+import { getPlacePhotos, placesEnabled } from "@/lib/google/places";
 
 /**
  * お店のページに出す Google マップの写真（運営が管理画面で選んだもの）。
@@ -20,7 +20,11 @@ export async function readStoreGooglePhotoSetting(admin: SupabaseClient, storeId
   return { placeId: row.place_id, picks: row.picks ?? [] };
 }
 
-/** 選んだ写真を、出す順番で取ってくる。キーがない・Google が答えないときは空（ページはそのまま出る） */
+/**
+ * 選んだ写真を、出す順番で返す。ここでは写真の一覧（撮った人）だけを Google から取る（無料の区分）。
+ * 画像そのものは /api/stores/[id]/google-photo/[key] が、ブラウザが読みこむときにだけ取る。
+ * キーがない・Google が答えないときは空（ページはそのまま出る）。
+ */
 export async function loadStoreGooglePhotos(admin: SupabaseClient | null, storeId: string): Promise<StoreGooglePhoto[]> {
   if (!admin || !placesEnabled()) return [];
   const setting = await readStoreGooglePhotoSetting(admin, storeId).catch(() => null);
@@ -29,14 +33,11 @@ export async function loadStoreGooglePhotos(admin: SupabaseClient | null, storeI
   if (!place) return [];
   const byKey = new Map(place.photos.map((p) => [p.key, p]));
   // Google から消えた写真は飛ばす
-  const chosen = setting.picks.map((k) => byKey.get(k)).filter((p): p is NonNullable<typeof p> => Boolean(p));
-  const urls = await Promise.all(chosen.map((p) => getPhotoImageUrl(p.name, 1600).catch(() => null)));
-  const out: StoreGooglePhoto[] = [];
-  chosen.forEach((p, i) => {
-    const src = urls[i];
-    if (src) out.push({ src, credit: { author: p.author, authorUrl: p.authorUrl, sourceUrl: place.mapsUrl } });
+  return setting.picks.flatMap((k) => {
+    const p = byKey.get(k);
+    if (!p) return [];
+    return [{ src: `/api/stores/${storeId}/google-photo/${k}`, credit: { author: p.author, authorUrl: p.authorUrl, sourceUrl: place.mapsUrl } }];
   });
-  return out;
 }
 
 /**
