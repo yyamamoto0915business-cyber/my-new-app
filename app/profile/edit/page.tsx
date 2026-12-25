@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useSupabaseUser } from "@/hooks/use-supabase-user";
 import { PREFECTURES, REGIONS } from "@/lib/prefectures";
 import { prepareProfilePhoto } from "@/lib/profile/prepare-photo";
+import { resetMypageSummaryPrefetch } from "@/lib/prefetch-mypage-summary";
 
 type ProfileTab = "participant" | "organizer";
 
@@ -512,6 +513,19 @@ function SnsRow({ bg, icon, value, onChange, placeholder }: {
   );
 }
 
+/** 戻った先ですぐ新しい写真が出るよう、先に読んでおく（遅いときは待ちすぎない） */
+function preloadImage(url: string | null | undefined): Promise<void> {
+  if (!url || typeof window === "undefined") return Promise.resolve();
+  return new Promise((resolve) => {
+    const img = new Image();
+    const done = () => resolve();
+    img.onload = done;
+    img.onerror = done;
+    window.setTimeout(done, 1500);
+    img.src = url;
+  });
+}
+
 function ProfileEditPageInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -581,6 +595,12 @@ function ProfileEditPageInner() {
   const orgAvatarRef = useRef<HTMLInputElement>(null);
   const orgCoverRef = useRef<HTMLInputElement>(null);
   const orgGalleryRef = useRef<HTMLInputElement>(null);
+  // アイコンの写真は選んだときに送り始める。送り終わる前に「完了」を押されても、終わるのを待ってから保存する
+  // （前は待たずに古い写真のまま保存してしまい、マイページに反映されないことがあった）
+  const pUploadRef = useRef<Promise<string | null> | null>(null);
+  const oUploadRef = useRef<Promise<string | null> | null>(null);
+  const [pUploading, setPUploading] = useState(false);
+  const [oUploading, setOUploading] = useState(false);
 
   // 「保存しました」は少し見せてから元の「保存する」に戻す
   useEffect(() => {
@@ -680,19 +700,25 @@ function ProfileEditPageInner() {
     const file = e.target.files?.[0]; e.target.value = "";
     if (!file || !user?.id) return;
     setPError(null);
-    try {
-      const url = await uploadToStorage("avatars", (ext) => `${user.id}/participant/avatar.${ext}`, file);
-      setPAvatarUrl(url);
-    } catch (err) { setPError(err instanceof Error ? err.message : "アップロードに失敗しました"); }
+    const job = uploadToStorage("avatars", (ext) => `${user.id}/participant/avatar.${ext}`, file)
+      .then((url) => { setPAvatarUrl(url); return url; })
+      .catch((err) => { setPError(err instanceof Error ? err.message : "アップロードに失敗しました"); return null; });
+    pUploadRef.current = job;
+    setPUploading(true);
+    await job;
+    if (pUploadRef.current === job) { pUploadRef.current = null; setPUploading(false); }
   };
   const handleOrgAvatarFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]; e.target.value = "";
     if (!file || !user?.id) return;
     setOError(null);
-    try {
-      const url = await uploadToStorage("organizer-avatars", (ext) => `${user.id}/organizer-avatar.${ext}`, file);
-      setOrgAvatarUrl(url);
-    } catch (err) { setOError(err instanceof Error ? err.message : "アップロードに失敗しました"); }
+    const job = uploadToStorage("organizer-avatars", (ext) => `${user.id}/organizer-avatar.${ext}`, file)
+      .then((url) => { setOrgAvatarUrl(url); return url; })
+      .catch((err) => { setOError(err instanceof Error ? err.message : "アップロードに失敗しました"); return null; });
+    oUploadRef.current = job;
+    setOUploading(true);
+    await job;
+    if (oUploadRef.current === job) { oUploadRef.current = null; setOUploading(false); }
   };
   const handleOrgCoverFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]; e.target.value = "";
@@ -724,15 +750,23 @@ function ProfileEditPageInner() {
     const supabase = createClient();
     if (!supabase || !user?.id) { setPError("ログインが必要です"); setPSaving(false); return; }
     try {
+      let avatar = pAvatarUrl;
+      if (pUploadRef.current) {
+        const uploaded = await pUploadRef.current;
+        if (!uploaded) return; // 送れなかったときは、出ているエラーを見てもらう
+        avatar = uploaded;
+      }
       const { error } = await supabase.from("profiles").upsert({
         id: user.id, email: email || null, display_name: displayName || null,
         // 主催者のアイコンは主催者モードのプロフィールで設定するので、ここでは書き換えない
-        avatar_url: pAvatarUrl || null, participant_avatar_url: pAvatarUrl || null,
+        avatar_url: avatar || null, participant_avatar_url: avatar || null,
         phone: phone.trim() || null, address: address.trim() || null,
         region: region.trim() || null, bio: bio.trim() || null,
         updated_at: new Date().toISOString(),
       }, { onConflict: "id" });
       if (error) throw error;
+      // マイページは一度読んだ中身を使い回すので、捨てて読み直させる（前は古いアイコンのまま出ていた）
+      resetMypageSummaryPrefetch();
       await supabase.auth.updateUser({ data: { display_name: displayName || undefined } });
       if (typeof window !== "undefined") {
         window.dispatchEvent(new CustomEvent("mg:profile-avatar-updated"));
@@ -743,6 +777,9 @@ function ProfileEditPageInner() {
         router.refresh();
         return;
       }
+      // 保存したらマイページへ戻す。新しい写真を先に読んでおき、戻った瞬間から新しいアイコンが出るようにする
+      await preloadImage(avatar);
+      router.replace("/profile");
     } catch (err) { setPError(err instanceof Error ? err.message : "保存に失敗しました"); }
     finally { setPSaving(false); }
   };
@@ -755,14 +792,20 @@ function ProfileEditPageInner() {
     try {
       const orgName = organizationName.trim();
       if (!orgName) throw new Error(`${orgNameLabel}は必須です`);
+      let orgAvatar = orgAvatarUrl;
+      if (oUploadRef.current) {
+        const uploaded = await oUploadRef.current;
+        if (!uploaded) return;
+        orgAvatar = uploaded;
+      }
       await supabase.from("organizers").update({ organization_name: orgName, updated_at: new Date().toISOString() }).eq("profile_id", user.id);
       // 主催者のアイコンは1つにまとめる：プロフィール画像を、チャットで主催者として話すときのアイコンにも使う
       await supabase
         .from("profiles")
-        .update({ organizer_avatar_url: orgAvatarUrl || null, updated_at: new Date().toISOString() })
+        .update({ organizer_avatar_url: orgAvatar || null, updated_at: new Date().toISOString() })
         .eq("id", user.id);
       const { error } = await supabase.from("organizer_profiles").upsert({
-        organizer_id: organizerId, avatar_url: orgAvatarUrl || null,
+        organizer_id: organizerId, avatar_url: orgAvatar || null,
         short_bio: shortBio.trim() || null, bio: orgBio.trim() || null,
         activity_area: activityArea.trim() || null,
         cover_image_url: coverImageUrl || null, gallery_images: galleryImages,
@@ -772,12 +815,19 @@ function ProfileEditPageInner() {
         show_email: showEmail, show_phone: showPhone, updated_at: new Date().toISOString(),
       }, { onConflict: "organizer_id" });
       if (error) throw error;
+      resetMypageSummaryPrefetch();
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("mg:profile-avatar-updated"));
+      }
       setOSuccess(true);
       if (fromSignup) {
         router.push("/");
         router.refresh();
         return;
       }
+      await preloadImage(orgAvatar);
+      router.replace("/organizer/settings");
+      router.refresh();
     } catch (err) { setOError(err instanceof Error ? err.message : "保存に失敗しました"); }
     finally { setOSaving(false); }
   };
@@ -837,7 +887,7 @@ function ProfileEditPageInner() {
                 disabled={pSaving}
                 className="px-2 py-2 text-[15px] font-[700] text-[#2F8F57] disabled:opacity-50"
               >
-                {pSaving ? "保存中…" : pSuccess ? "保存しました" : "完了"}
+                {pSaving ? (pUploading ? "写真を送信中…" : "保存中…") : "完了"}
               </button>
             ) : fromSignup ? (
               <button type="button" onClick={goBackOrSkip} className="px-2 py-2 text-[12px] font-[500] text-[#8c8a84]">
@@ -850,7 +900,7 @@ function ProfileEditPageInner() {
                 disabled={oSaving}
                 className="px-2 py-2 text-[15px] font-[700] text-[#2F8F57] disabled:opacity-50"
               >
-                {oSaving ? "保存中…" : oSuccess ? "保存しました" : "完了"}
+                {oSaving ? (oUploading ? "写真を送信中…" : "保存中…") : "完了"}
               </button>
             ) : null}
           </div>
@@ -879,6 +929,7 @@ function ProfileEditPageInner() {
                 >
                   <AvatarImg url={pAvatarUrl} size={92} initials={initials} />
                 </button>
+                {pUploading ? <p className="mt-2 text-[12px] text-[#8c8a84]" role="status">写真を送っています…</p> : null}
                 <div className="mt-3 flex items-center gap-2 text-[14px] font-[600] text-[#2F8F57]">
                   <button type="button" onClick={() => pFileRef.current?.click()}>写真を編集</button>
                   <span className="text-[#c5c2ba]" aria-hidden>・</span>
@@ -944,6 +995,7 @@ function ProfileEditPageInner() {
                 <button type="button" onClick={() => orgAvatarRef.current?.click()} className="rounded-full" aria-label="アイコンの写真を変える">
                   <AvatarImg url={orgAvatarUrl} size={92} initials={initials} />
                 </button>
+                {oUploading ? <p className="mt-2 text-[12px] text-[#8c8a84]" role="status">写真を送っています…</p> : null}
                 <div className="mt-3 text-[14px] font-[600] text-[#2F8F57]">
                   <button type="button" onClick={() => orgAvatarRef.current?.click()}>写真を編集</button>
                 </div>

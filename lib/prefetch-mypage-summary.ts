@@ -18,3 +18,8 @@ export function prefetchMypageSummary(): Promise<MypageSummaryResponse | null> {
 export function resetMypageSummaryPrefetch() {
   inflight = null;
 }
+
+// アイコンやプロフィールを変えたら、使い回していた中身を捨てる（次にマイページを開いたとき読み直す）
+if (typeof window !== "undefined") {
+  window.addEventListener("mg:profile-avatar-updated", resetMypageSummaryPrefetch);
+}
