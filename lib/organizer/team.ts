@@ -77,8 +77,38 @@ export async function getOrganizerAccess(
     listOrganizerAccesses(supabase, profileId),
     readOrganizerChoice(supabase, profileId),
   ]);
-  if (list.length === 0) return null;
-  return (chosen ? list.find((a) => a.organizerId === chosen) : undefined) ?? list[0];
+  // 一覧は先頭の10件までなので、選んだチームが入っていないときは直接確かめる
+  // （前は11件目より後のチームを選んでも、黙って1件目のチームになっていた。運営は代わりに掲載で多くのチームに入る）
+  const picked = chosen
+    ? list.find((a) => a.organizerId === chosen) ?? (await getOrganizerAccessFor(supabase, profileId, chosen))
+    : null;
+  return picked ?? list[0] ?? null;
+}
+
+/**
+ * 決まった1つの主催者を、この人がいま使えるか（本人の主催者か、TEAM プランのあいだのメンバーか）。
+ * 一覧（listOrganizerAccesses）は10件までなので、1つだけ確かめたいときはこちらを使う。
+ */
+export async function getOrganizerAccessFor(
+  supabase: SupabaseClient,
+  profileId: string,
+  organizerId: string
+): Promise<OrganizerAccess | null> {
+  const [{ data: own }, { data: member }] = await Promise.all([
+    supabase.from("organizers").select("id").eq("id", organizerId).eq("profile_id", profileId).maybeSingle(),
+    supabase
+      .from("organizer_members")
+      .select("role")
+      .eq("organizer_id", organizerId)
+      .eq("profile_id", profileId)
+      .maybeSingle(),
+  ]);
+  if (own?.id) return { organizerId, role: "owner" };
+  const role = (member as { role: string } | null)?.role;
+  if (role !== "admin" && role !== "editor" && role !== "staff") return null;
+  const { data, error } = await supabase.rpc("organizer_team_plan_active", { p_organizer_id: organizerId });
+  const active = error ? /organizer_team_plan_active|does not exist|Could not find/i.test(error.message ?? "") : data === true;
+  return active ? { organizerId, role } : null;
 }
 
 /** 本人の主催者だけ（プランの変更・売上の受取設定など、お金と契約にかかわる操作はオーナーだけ） */

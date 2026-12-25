@@ -4,7 +4,7 @@ import { Eye } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCachedAuthUser } from "@/lib/supabase/get-cached-auth-user";
-import { listOrganizerAccesses } from "@/lib/organizer/team";
+import { getOrganizerAccessFor } from "@/lib/organizer/team";
 import { loadStorePreviewById } from "@/lib/stores/store-preview";
 import { StoreHomepage } from "@/components/stores/detail/StoreHomepage";
 import { listPublicStoreCoupons } from "@/lib/stores/coupons";
@@ -36,8 +36,7 @@ export default async function StoreOwnerPreviewPage({ params }: { params: Promis
   const { data: row } = await admin.from("stores").select("organizer_id").eq("id", id).maybeSingle();
   const organizerId = (row as { organizer_id: string } | null)?.organizer_id;
   if (!organizerId) notFound();
-  const accesses = await listOrganizerAccesses(supabase, user.id);
-  if (!accesses.some((a) => a.organizerId === organizerId)) notFound();
+  if (!(await getOrganizerAccessFor(supabase, user.id, organizerId))) notFound();
 
   const data = await loadStorePreviewById(admin, id);
   if (!data) notFound();

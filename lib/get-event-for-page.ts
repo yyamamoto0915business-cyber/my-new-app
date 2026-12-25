@@ -12,7 +12,7 @@ import {
   getOrganizerIdByEventId,
   type EventWithOrganizerInfo,
 } from "./db/events";
-import { getOrganizerIdByProfileId } from "./db/recruitments-mvp";
+import { getOrganizerAccessFor } from "@/lib/organizer/team";
 import { getEventById } from "./events";
 import { isPublicEventStatus } from "./public-events";
 
@@ -61,11 +61,10 @@ export async function getEventForPublicPage(id: string): Promise<EventForPublicP
 
       const user = await getApiUser();
       if (user) {
-        const [organizerId, eventOrganizerId] = await Promise.all([
-          getOrganizerIdByProfileId(supabase, user.id),
-          getOrganizerIdByEventId(supabase, id),
-        ]);
-        if (organizerId && eventOrganizerId === organizerId) {
+        // 主催者本人に加え、チームのメンバー（代わりに掲載で入っている運営も）も公開前のイベントを見られる（お店のプレビューと同じ）
+        const eventOrganizerId = await getOrganizerIdByEventId(supabase, id);
+        const access = eventOrganizerId ? await getOrganizerAccessFor(supabase, user.id, eventOrganizerId) : null;
+        if (access) {
           const ownerEvent = await fetchEventWithOrganizerInfo(supabase, id);
           if (ownerEvent) {
             const otherEvents =
