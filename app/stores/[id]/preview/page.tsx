@@ -12,6 +12,7 @@ import { shouldShowEditorialPr } from "@/lib/stores/editorial-pr";
 import { loadStoreGooglePhotos, withGooglePhotos } from "@/lib/stores/google-photos";
 import { loadStoreInstagramPosts } from "@/lib/stores/instagram-posts";
 import { loadStorePartnerPhotos } from "@/lib/stores/partner-photos";
+import { loadStoreBookingPlans } from "@/lib/stores/booking-plans";
 
 /**
  * お店・キッチンカーの管理画面の「プレビューを見る」。
@@ -41,12 +42,13 @@ export default async function StoreOwnerPreviewPage({ params }: { params: Promis
   const data = await loadStorePreviewById(admin, id);
   if (!data) notFound();
   const isPublic = data.store.status === "public";
-  const [coupons, editorialPr, googlePhotos, instagramPosts, partnerPhotos] = await Promise.all([
+  const [coupons, editorialPr, googlePhotos, instagramPosts, partnerPhotos, bookingPlans] = await Promise.all([
     listPublicStoreCoupons(admin, id),
     shouldShowEditorialPr(admin, data.store).catch(() => false),
     loadStoreGooglePhotos(admin, id).catch(() => []),
     loadStoreInstagramPosts(admin, id).catch(() => []),
     loadStorePartnerPhotos(admin, data.store).catch(() => []),
+    loadStoreBookingPlans(admin, id).catch(() => []),
   ]);
   const { store, photoCredits } = withGooglePhotos(data.store, [...partnerPhotos, ...googlePhotos]);
 
@@ -59,7 +61,7 @@ export default async function StoreOwnerPreviewPage({ params }: { params: Promis
           <span className="font-semibold text-[#9a8550]">（あなたにだけ見えています）</span>
         </p>
       </div>
-      <StoreHomepage store={store} news={data.news} menu={data.menu} schedules={data.schedules} organizer={data.organizer} coupons={coupons} preview editorialPr={editorialPr} photoCredits={photoCredits} instagramPosts={instagramPosts} />
+      <StoreHomepage store={store} news={data.news} menu={data.menu} schedules={data.schedules} organizer={data.organizer} coupons={coupons} preview editorialPr={editorialPr} photoCredits={photoCredits} instagramPosts={instagramPosts} bookingPlans={bookingPlans} />
     </main>
   );
 }

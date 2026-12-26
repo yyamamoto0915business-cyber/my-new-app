@@ -6,6 +6,7 @@
  *   npx tsx scripts/jalan-listing/index.mts create 110000 spec.json  文と選んだ写真の番号を書いた spec から下書きを作る
  *   npx tsx scripts/jalan-listing/index.mts review 110000            作った下書きの一覧（HTML）を作る
  *   npx tsx scripts/jalan-listing/index.mts publish 110000 [store_id...]  下書きを公開する（id なしなら、この道具で作った下書き全部）
+ *   npx tsx scripts/jalan-listing/index.mts plans 110000 [--dry | --json out.json]  お店のページの「体験のプラン」を入れ直す（store_booking_plans。終わったプランは外す。--json は入れずにファイルへ）
  *
  * 決まり（docs: メモリ affiliate-store-pages）：
  * - 写真はじゃらんの URL のまま（store_partner_photos source=jalan）。人も手も写っていない写真だけ選ぶ（sheet.jpg を見て人が選ぶ）
@@ -19,6 +20,7 @@ import { join } from "path";
 import sharp, { type OverlayOptions } from "sharp";
 import { createClient } from "@supabase/supabase-js";
 import { createProxyOrganizer } from "@/lib/organizer/proxy-claims";
+import { isAllowedPlanUrl, MAX_BOOKING_PLANS, tidyJalanPlanTitle } from "@/lib/stores/booking-plans";
 
 const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 const ADMIN = "127cba49-a50d-49ab-a7f7-185b293eeab0";
@@ -329,6 +331,68 @@ async function publish(pref: string, only: string[]) {
   }
 }
 
+type LivePlan = { id: string; title: string; price: string; start: string; end: string; duration: string };
+
+/** じゃらんのいまのプランを読む（プランの一覧 → 各プランのページの見出し・料金・期間・時間）。1日1回までにする（plans.json に置く） */
+async function livePlans(pref: string, sid: string, today: string): Promise<LivePlan[] | null> {
+  const cache = join(dir(pref, "spots", sid), "plans.json");
+  const old = readJson<{ at: string; plans: LivePlan[] } | null>(cache, null);
+  if (old?.at === today) return old.plans;
+  const ap = await get(`https://www.jalan.net/kankou/${sid}/activity_plan/`);
+  if (!ap) return null;
+  const ids = [...new Set([...ap.matchAll(/\/activity\/(l[0-9A-F]{9})\//g)].map((m) => m[1]))].slice(0, 12);
+  const out: LivePlan[] = [];
+  for (const id of ids) {
+    const ph = await get(`https://www.jalan.net/kankou/${sid}/activity/${id}/`);
+    if (!ph) continue;
+    const h1 = ph.match(/<h1 class="basicTitle">([^<]+)/)?.[1] ?? "";
+    const title = z2h(h1.replace(/のプラン詳細\s*$/, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").trim());
+    const t = toText(ph);
+    const head = t.slice(Math.max(0, t.indexOf("のプラン詳細")));
+    const pm = head.match(/\n([^\n]{1,14})\n([\d,]+円[〜～]?)/);
+    const days = [...(t.match(/開催期間\n([^\n]{0,60})/)?.[1] ?? "").matchAll(/(\d{4})年(\d{2})月(\d{2})日/g)].map((m) => `${m[1]}-${m[2]}-${m[3]}`);
+    const duration = (t.match(/所要時間\n([^\n]{1,20})/)?.[1] ?? "").trim();
+    if (title) out.push({ id, title, price: pm ? `${pm[1].trim()} ${pm[2]}`.replace(/～/g, "〜") : "", start: days[0] ?? "", end: days[1] ?? "", duration });
+  }
+  writeFileSync(cache, JSON.stringify({ at: today, plans: out }, null, 1));
+  return out;
+}
+
+/** お店のページに並べるプラン：終わったものは外し、同じ名前・料金はまとめる */
+function planRows(sid: string, live: LivePlan[], today: string) {
+  const seen = new Set<string>();
+  const out: { title: string; price: string; duration: string; url: string }[] = [];
+  for (const p of live) {
+    if (p.end && p.end < today) continue;
+    const title = tidyJalanPlanTitle(p.title);
+    const key = `${title}|${p.price}`;
+    if (!title || seen.has(key)) continue;
+    seen.add(key);
+    const url = VC + encodeURIComponent(`https://www.jalan.net/kankou/${sid}/activity/${p.id}/`);
+    if (isAllowedPlanUrl(url)) out.push({ title, price: p.price.slice(0, 30), duration: p.duration.slice(0, 20), url });
+    if (out.length >= MAX_BOOKING_PLANS) break;
+  }
+  return out;
+}
+
+async function plans(pref: string, dry: boolean, jsonOut?: string) {
+  const preview: Record<string, unknown> = {};
+  const created = readJson<{ sid: string; storeId: string; name: string }[]>(join(dir(pref), "created.json"), []);
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  let n = 0;
+  for (const c of created) {
+    const live = await livePlans(pref, c.sid, today);
+    if (!live) { console.log(c.name, "じゃらんのページが読めない（そのまま）"); continue; }
+    const rows = planRows(c.sid, live, today);
+    if (jsonOut) { preview[c.storeId] = rows; continue; }
+    if (dry) { console.log(c.name, rows.length, rows.map((r) => `${r.title}／${r.price}／${r.duration}`).join(" ｜ ")); continue; }
+    const r = await s.from("store_booking_plans").upsert({ store_id: c.storeId, source: "jalan", plans: rows, updated_at: new Date().toISOString() });
+    if (r.error) console.log(c.name, r.error); else n++;
+  }
+  if (jsonOut) { writeFileSync(jsonOut, JSON.stringify(preview, null, 1)); console.log("書き出した", jsonOut); return; }
+  if (!dry) console.log(`${n}件 入れた`);
+}
+
 const [cmd, pref, ...rest] = process.argv.slice(2);
 if (!cmd || !pref) { console.log("使い方はファイルの先頭を見てください"); process.exit(1); }
 if (cmd === "discover") await discover(pref);
@@ -336,4 +400,5 @@ else if (cmd === "gather") await gather(pref, rest);
 else if (cmd === "create") await create(pref, rest[0]);
 else if (cmd === "review") await review(pref);
 else if (cmd === "publish") await publish(pref, rest);
-else console.log("discover / gather / create / review / publish のどれか");
+else if (cmd === "plans") await plans(pref, rest.includes("--dry"), rest.includes("--json") ? rest[rest.indexOf("--json") + 1] : undefined);
+else console.log("discover / gather / create / review / publish / plans のどれか");

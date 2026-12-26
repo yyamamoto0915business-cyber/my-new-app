@@ -33,6 +33,8 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { StoreBookingPlan } from "@/lib/stores/booking-plans";
+import { openBookingInApp } from "@/lib/native/open-booking";
 import { buildGoogleMapsUrl } from "@/lib/maps-url";
 import {
   DEFAULT_BOOKING_LABEL,
@@ -103,9 +105,11 @@ type Props = {
   photoCredits?: Record<string, StorePhotoCredit>;
   /** お店自身のインスタの投稿（公式の埋めこみで出す。lib/stores/instagram-posts.ts） */
   instagramPosts?: string[];
+  /** 体験のプラン（じゃらんなど）。2つ以上あれば予約のボタンはこの欄へ移る（lib/stores/booking-plans.ts） */
+  bookingPlans?: StoreBookingPlan[];
 };
 
-type SectionId = "about" | "menu" | "photos" | "instagram" | "news" | "schedule" | "events" | "access" | "owner";
+type SectionId = "plans" | "about" | "menu" | "photos" | "instagram" | "news" | "schedule" | "events" | "access" | "owner";
 
 const SERIF = "var(--font-serif-display), 'Shippori Mincho', serif";
 
@@ -164,13 +168,13 @@ function SectionHead({ en, title, id }: { en: string; title: string; id: string 
   );
 }
 
-export function StoreHomepage({ store, news, menu, events = [], schedules = [], organizer = null, coupons = [], preview = false, editorialPr = false, photoCredits = {}, instagramPosts = [] }: Props) {
+export function StoreHomepage({ store, news, menu, events = [], schedules = [], organizer = null, coupons = [], preview = false, editorialPr = false, photoCredits = {}, instagramPosts = [], bookingPlans = [] }: Props) {
   const isKitchen = store.kind === "kitchen_car";
   const { fav, toggle: toggleFav } = useStoreFavorite(store.id);
   const [copied, setCopied] = useState(false);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [now, setNow] = useState<Date | null>(null);
-  const [active, setActive] = useState<SectionId>("about");
+  const [active, setActive] = useState<SectionId>(!isKitchen && bookingPlans.length > 0 ? "plans" : "about");
   const navRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
   const ctaRef = useRef<HTMLElement>(null);
@@ -217,7 +221,29 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
     void fetch("/api/clicks", { method: "POST", body, keepalive: true }).catch(() => {});
   };
   const lineUrl = normalizeLinkUrl(store.lineUrl);
+  const plans = isKitchen ? [] : bookingPlans;
+  // プランが2つ以上：予約のボタン（文字はそのまま）はプランの欄へ移り、そこで選ぶ。1つ：そのプランへ直接
+  const choosePlan = plans.length >= 2;
   const bookingLabel = store.bookingLabel?.trim() || DEFAULT_BOOKING_LABEL;
+  const bookingHref = plans.length === 1 ? plans[0].url : bookingUrl;
+  const bookingLinkProps = (extra?: { tabIndex?: number }) =>
+    choosePlan
+      ? { href: "#sh-plans", ...extra }
+      : {
+          href: bookingHref ?? undefined,
+          target: "_blank",
+          rel: "noopener noreferrer",
+          onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
+            trackLink("booking");
+            if (bookingHref) openBookingInApp(e, bookingHref);
+          },
+          ...extra,
+        };
+  // プランのカードの写真：表紙のつぎから順に。出典が要る写真（Google マップ）は小さく出せないので使わない
+  const planPhotos = useMemo(
+    () => photos.filter((src, i) => i > 0 && (!photoCredits[src] || photoCredits[src]!.author.includes("じゃらん"))),
+    [photos, photoCredits],
+  );
   const category = store.category?.trim()
     ? isKitchen && !store.category.includes("キッチンカー")
       ? `キッチンカー・${store.category}`
@@ -232,8 +258,11 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
   const scheduleCount = schedules.length;
   const eventCount = events.length;
   const igCount = instagramPosts.length;
+  const planCount = plans.length;
   const sections = useMemo(() => {
-    const list: { id: SectionId; label: string }[] = [{ id: "about", label: "紹介" }];
+    const list: { id: SectionId; label: string }[] = [];
+    if (planCount > 0) list.push({ id: "plans", label: "プラン" });
+    list.push({ id: "about", label: "紹介" });
     if (menuCount > 0) list.push({ id: "menu", label: isKitchen ? "メニュー" : "メニュー・料金" });
     if (photoCount > 1) list.push({ id: "photos", label: "写真" });
     if (igCount > 0) list.push({ id: "instagram", label: "インスタ" });
@@ -242,7 +271,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
     if (!isKitchen && eventCount > 0) list.push({ id: "events", label: "イベント" });
     list.push({ id: "access", label: isKitchen ? "出店場所" : "アクセス" });
     return list;
-  }, [menuCount, photoCount, igCount, newsCount, scheduleCount, eventCount, isKitchen]);
+  }, [planCount, menuCount, photoCount, igCount, newsCount, scheduleCount, eventCount, isKitchen]);
 
   // 見出しの帯：いま見ている場所を光らせる
   useEffect(() => {
@@ -569,7 +598,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
               {bookingUrl || lineUrl ? (
                 <div className="flex gap-2">
                   {bookingUrl ? (
-                    <a href={bookingUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackLink("booking")} className="flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[14px] border border-[#d9bc6e] bg-gradient-to-b from-[#f6e3a3] to-[#e6c872] px-3 text-[13.5px] font-bold text-[#3b2f0b] shadow-[0_3px_10px_rgba(176,145,63,0.25)]">
+                    <a {...bookingLinkProps()} className="flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[14px] border border-[#d9bc6e] bg-gradient-to-b from-[#f6e3a3] to-[#e6c872] px-3 text-[13.5px] font-bold text-[#3b2f0b] shadow-[0_3px_10px_rgba(176,145,63,0.25)]">
                       <CalendarCheck className="size-4 shrink-0" aria-hidden />
                       <span className="truncate">{bookingLabel}</span>
                     </a>
@@ -732,6 +761,60 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
       {/* ── 中身 ─────────────────────────────── */}
       <div className="mx-auto mt-7 max-w-[880px] px-4 tablet:mt-8 tablet:px-6 min-[900px]:mt-10">
         <div className="min-w-0 space-y-11 tablet:space-y-16">
+          {/* 体験のプラン（じゃらんなど）：選んでから、そのプランの予約ページへ */}
+          {plans.length > 0 ? (
+            <section id="sh-plans" aria-labelledby="sh-plans-h" className="scroll-mt-[120px]">
+              <SectionHead en="PLANS" title="体験のプラン" id="sh-plans-h" />
+              <p className="-mt-1 mb-3 text-[12.5px] leading-relaxed text-[#6b776f]">
+                料金と時間を見てから選べます。予約と支払いは、じゃらん 遊び・体験予約で行います。
+              </p>
+              <ul className="grid gap-2.5 tablet:grid-cols-2 tablet:gap-3">
+                {plans.map((p, i) => {
+                  const img = planPhotos.length ? planPhotos[i % planPhotos.length] : null;
+                  return (
+                    <li key={p.url + i}>
+                      <a
+                        href={p.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => {
+                          trackLink("booking");
+                          openBookingInApp(e, p.url);
+                        }}
+                        className="group flex h-full gap-3 rounded-[16px] border border-[#ece6d6] bg-white p-2.5 transition-colors hover:border-[#d9bc6e]"
+                      >
+                        {img ? (
+                          <span className="relative size-[88px] shrink-0 overflow-hidden rounded-[11px] bg-[#eef3ef] tablet:size-[96px]">
+                            <Image src={img} alt="" fill sizes="96px" className="object-cover" unoptimized />
+                          </span>
+                        ) : null}
+                        <span className="flex min-w-0 flex-1 flex-col">
+                          <span className="line-clamp-2 text-[13.5px] font-bold leading-snug text-[#1a2a20] [overflow-wrap:anywhere]">{p.title}</span>
+                          <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[12px] text-[#6b776f]">
+                            {p.price ? <span className="font-bold text-[#9a5b1e]">{p.price}</span> : null}
+                            {p.duration ? (
+                              <span className="inline-flex items-center gap-0.5">
+                                <Clock className="size-3" aria-hidden />
+                                {p.duration}
+                              </span>
+                            ) : null}
+                          </span>
+                          <span className="mt-auto inline-flex items-center gap-0.5 self-start pt-2 text-[12.5px] font-bold text-[#7a5f1c] group-hover:underline">
+                            このプランを予約
+                            <ChevronRight className="size-3.5" aria-hidden />
+                          </span>
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+              {planPhotos.some((src) => photoCredits[src]) ? (
+                <p className="mt-2 text-[11px] text-[#8a968c]">写真：じゃらん 遊び・体験予約</p>
+              ) : null}
+            </section>
+          ) : null}
+
           {/* 紹介 */}
           <section id="sh-about" aria-labelledby="sh-about-h" className="scroll-mt-[120px]">
             <SectionHead en="ABOUT" title={isKitchen ? "このキッチンカーについて" : "このお店について"} id="sh-about-h" />
@@ -921,7 +1004,7 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
               {store.hoursLabel ? <p className="mt-2 text-[13px] text-white/80">{store.hoursLabel}</p> : null}
               <div className="mx-auto mt-6 flex max-w-[420px] flex-col gap-2.5 tablet:flex-row">
                 {bookingUrl ? (
-                  <a href={bookingUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackLink("booking")} className="flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-[14px] bg-gradient-to-b from-[#f6e3a3] to-[#e6c872] px-4 tablet:flex-1 text-[14px] font-bold text-[#3b2f0b] shadow-[0_6px_18px_rgba(0,0,0,0.2)]">
+                  <a {...bookingLinkProps()} className="flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-[14px] bg-gradient-to-b from-[#f6e3a3] to-[#e6c872] px-4 tablet:flex-1 text-[14px] font-bold text-[#3b2f0b] shadow-[0_6px_18px_rgba(0,0,0,0.2)]">
                     <CalendarCheck className="size-4" aria-hidden />
                     {bookingLabel}
                   </a>
@@ -960,8 +1043,13 @@ export function StoreHomepage({ store, news, menu, events = [], schedules = [], 
           )}
         >
           <div className="flex items-center gap-2 rounded-[18px] border border-[#e6e1d2] bg-white/95 p-1.5 shadow-[0_8px_24px_rgba(22,56,40,0.16)] backdrop-blur-md">
-            {bookingUrl || lineUrl ? (
-              <a href={(bookingUrl ?? lineUrl) as string} target="_blank" rel="noopener noreferrer" tabIndex={showBar ? 0 : -1} className="flex h-10 flex-[1.6] items-center justify-center gap-1.5 rounded-[13px] bg-gradient-to-b from-[#f6e3a3] to-[#e6c872] text-[13px] font-bold text-[#3b2f0b]">
+            {bookingUrl ? (
+              <a {...bookingLinkProps({ tabIndex: showBar ? 0 : -1 })} className="flex h-10 flex-[1.6] items-center justify-center gap-1.5 rounded-[13px] bg-gradient-to-b from-[#f6e3a3] to-[#e6c872] text-[13px] font-bold text-[#3b2f0b]">
+                <CalendarCheck className="size-4" aria-hidden />
+                <span className="truncate">{bookingLabel}</span>
+              </a>
+            ) : lineUrl ? (
+              <a href={lineUrl} target="_blank" rel="noopener noreferrer" tabIndex={showBar ? 0 : -1} className="flex h-10 flex-[1.6] items-center justify-center gap-1.5 rounded-[13px] bg-gradient-to-b from-[#f6e3a3] to-[#e6c872] text-[13px] font-bold text-[#3b2f0b]">
                 {bookingUrl ? <CalendarCheck className="size-4" aria-hidden /> : <MessageCircle className="size-4" aria-hidden />}
                 <span className="truncate">{bookingUrl ? bookingLabel : "LINE"}</span>
               </a>
