@@ -3,6 +3,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { normalizeGalleryImages } from "@/lib/gallery-images";
+import { normalizeGenre } from "@/lib/stores/genres";
 import {
   MAX_STORE_GALLERY_IMAGES,
   normalizeStoreFeatures,
@@ -15,6 +16,11 @@ import {
   type StoreStatus,
 } from "@/lib/stores/types";
 
+function normalizeGenreRow(genre: unknown, sub: unknown): { genre: string | null; genre_sub: string | null } {
+  const g = normalizeGenre(genre, sub);
+  return { genre: g.genre, genre_sub: g.genreSub };
+}
+
 function mapRow(r: Record<string, unknown>): StoreRecord {
   return {
     id: String(r.id),
@@ -22,6 +28,7 @@ function mapRow(r: Record<string, unknown>): StoreRecord {
     kind: normalizeStoreKind(r.kind),
     name: String(r.name ?? ""),
     category: (r.category as string | null) ?? null,
+    ...normalizeGenre(r.genre, r.genre_sub),
     tagline: (r.tagline as string | null) ?? null,
     description: (r.description as string | null) ?? null,
     coverImageUrl: (r.cover_image_url as string | null) ?? null,
@@ -162,6 +169,8 @@ export async function createStore(
     payment_methods: input.paymentMethods ?? null,
     access_note: input.accessNote ?? null,
     website_url: input.websiteUrl ?? null,
+    // 選んだときだけ入れる
+    ...(input.genre ? normalizeGenreRow(input.genre, input.genreSub) : {}),
   };
 
   const { data, error } = await supabase
@@ -186,6 +195,7 @@ export async function updateStore(
 
   if (patch.name !== undefined) updates.name = patch.name.trim() || existing.name;
   if (patch.category !== undefined) updates.category = patch.category;
+  if (patch.genre !== undefined) Object.assign(updates, patch.genre ? normalizeGenreRow(patch.genre, patch.genreSub) : { genre: null, genre_sub: null });
   if (patch.tagline !== undefined) updates.tagline = patch.tagline;
   if (patch.description !== undefined) updates.description = patch.description;
   if (patch.coverImageUrl !== undefined) {

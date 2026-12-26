@@ -949,3 +949,22 @@ export function OrganizerListingsMobile() {
     </div>
   );
 }
+
+/** 新しく掲載するの「作りかけの続き」：下書きだけ（イベント・お店・募集・ゲーム）。掲載管理と同じ読み方 */
+export type DraftListing = Pick<Listing, "id" | "kind" | "title" | "imageUrl" | "href">;
+export async function loadDraftListings(signal: AbortSignal): Promise<DraftListing[]> {
+  const [events, stores, recruitments, games] = await Promise.all([
+    getJson<DashboardResponse>("/api/organizer/dashboard", signal),
+    getJson<{ stores?: StoreRecord[] }>("/api/organizer/stores", signal),
+    getJson<RecruitmentDashboardResponse>("/api/organizer/recruitments-dashboard", signal),
+    getJson<{ games?: OrganizerGame[] }>("/api/organizer/games", signal),
+  ]);
+  return [
+    ...fromEvents((events?.events ?? []).filter((e) => !isArchivedEvent(e))),
+    ...fromStores(stores?.stores ?? null),
+    ...fromRecruitments(recruitments),
+    ...fromGames(games?.games ?? null),
+  ]
+    .filter((x) => x.status === "draft")
+    .map(({ id, kind, title, imageUrl, href }) => ({ id, kind, title, imageUrl, href }));
+}

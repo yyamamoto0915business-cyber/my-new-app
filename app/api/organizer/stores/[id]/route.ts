@@ -1,3 +1,4 @@
+import { normalizeGenre } from "@/lib/stores/genres";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getApiUser } from "@/lib/api-auth";
@@ -32,6 +33,11 @@ function parsePatchBody(body: Record<string, unknown>): StoreIntroUpdateInput {
   if (typeof body.name === "string") patch.name = body.name;
   if (body.category === null || typeof body.category === "string") {
     patch.category = body.category;
+  }
+  if (body.genre === null || typeof body.genre === "string") {
+    const g = normalizeGenre(body.genre, body.genreSub);
+    patch.genre = g.genre;
+    patch.genreSub = g.genreSub;
   }
   if (body.tagline === null || typeof body.tagline === "string") {
     patch.tagline = body.tagline;

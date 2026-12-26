@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { MapPin, ChevronDown, ChevronRight } from "lucide-react";
+import { genreByKey, type StoreGenreKey } from "@/lib/stores/genres";
 import { cn } from "@/lib/utils";
 import { isPartnerImageUrl } from "@/lib/images/partner-image";
 import type { StoreRecord } from "@/lib/stores/types";
@@ -58,16 +59,23 @@ const JAPAN_SUBS = [
   sub("mizuhiki", "水引・和紙", /水引|折形|和紙/),
 ];
 const anyOf = (subs: Sub[]) => (_s: StoreRecord, t: string) => subs.some((x) => x.re.test(t));
+// 名前とアイコンは作る画面と同じもの（lib/stores/genres.ts）。お店がタブを選んでいればそれを使い、なければ言葉から推し量る
+const genreTab = (key: StoreGenreKey, subs: Sub[] | undefined, guess: Tab["match"]): Tab => {
+  const g = genreByKey(key)!;
+  return { key, icon: g.icon, label: g.label, subs, match: (s, t) => (s.genre ? s.genre === key : guess(s, t)) };
+};
 const TABS: Tab[] = [
   { key: "all", icon: "✨", label: "すべて", match: () => true },
-  { key: "craft", icon: "🎨", label: "ものづくり", subs: CRAFT_SUBS, match: (s, t) => s.category === "体験・教室" && (anyOf(CRAFT_SUBS)(s, t) || /ハンドメイド|クラフト|レジン|押し花|押花|ビーズ|パワーストーン|クレイ/.test(t)) },
-  { key: "fruit", icon: "🍓", label: "味覚狩り", subs: FRUIT_SUBS, match: (_s, t) => /いちご狩り|苺狩り|ぶどう狩り|ブルーベリー|果樹園|味覚狩り|いちご農園/.test(t) },
-  { key: "food", icon: "🍳", label: "食の体験", subs: FOOD_SUBS, match: anyOf(FOOD_SUBS) },
-  { key: "spot", icon: "♨️", label: "温泉・観光", subs: SPOT_SUBS, match: (s) => s.category === "宿・観光" },
-  { key: "outdoor", icon: "🛶", label: "アウトドア", subs: OUTDOOR_SUBS, match: (s, t) => s.category !== "宿・観光" && /ラフティング|SUP|カヌー|釣り|釣場|乗馬|キャンプ|グランピング|アスレチック/.test(t) },
-  { key: "japan", icon: "🍵", label: "和の文化", subs: JAPAN_SUBS, match: anyOf(JAPAN_SUBS) },
-  { key: "shop", icon: "☕", label: "カフェ・お店", match: (s, t) => (s.category !== "体験・教室" && s.category !== "宿・観光") || /カフェ|雑貨|ベーカリー|コワーキング/.test(s.category ?? "") || /^(カフェ|パン屋)/.test(t) },
+  genreTab("craft", CRAFT_SUBS, (s, t) => s.category === "体験・教室" && (anyOf(CRAFT_SUBS)(s, t) || /ハンドメイド|クラフト|レジン|押し花|押花|ビーズ|パワーストーン|クレイ/.test(t))),
+  genreTab("fruit", FRUIT_SUBS, (_s, t) => /いちご狩り|苺狩り|ぶどう狩り|ブルーベリー|果樹園|味覚狩り|いちご農園/.test(t)),
+  genreTab("food", FOOD_SUBS, anyOf(FOOD_SUBS)),
+  genreTab("spot", SPOT_SUBS, (s) => s.category === "宿・観光"),
+  genreTab("outdoor", OUTDOOR_SUBS, (s, t) => s.category !== "宿・観光" && /ラフティング|SUP|カヌー|釣り|釣場|乗馬|キャンプ|グランピング|アスレチック/.test(t)),
+  genreTab("japan", JAPAN_SUBS, anyOf(JAPAN_SUBS)),
+  genreTab("shop", undefined, (s, t) => (s.category !== "体験・教室" && s.category !== "宿・観光") || /カフェ|雑貨|ベーカリー|コワーキング/.test(s.category ?? "") || /^(カフェ|パン屋)/.test(t)),
 ];
+/** 小分けに当てはまるか：選んだ種類があればそれ、なければ言葉から */
+const inSub = (s: StoreRecord, t: string, sb: Sub) => (s.genreSub ? s.genreSub === sb.key : sb.re.test(t));
 
 /** 「3,000円くらいから」の一番安い値段 */
 function minYen(t: string): number | null {
@@ -419,7 +427,7 @@ export function MobileDiscoverHub({ stores, loading, pref, activeChip, onChipCli
     }
     const base = inArea.filter((x) => activeTab.match(x.s, x.t));
     const sb = activeTab.subs?.find((x) => x.key === subKey);
-    return { label: sb ? sb.label : activeTab.label, items: sb ? base.filter((x) => sb.re.test(x.t)) : base, base };
+    return { label: sb ? sb.label : activeTab.label, items: sb ? base.filter((x) => inSub(x.s, x.t, sb)) : base, base };
   }, [tab, local, rows, activeTab, inArea, pref, subKey]);
 
   if (loading) return <HubSkeleton pc={pc} />;
@@ -584,7 +592,7 @@ export function MobileDiscoverHub({ stores, loading, pref, activeChip, onChipCli
           {/* 小分けの札（そのタブに小分けがあるとき。0件の札は出さない） */}
           {activeTab.subs && "base" in grid && grid.base ? (
             <div className={cn("mb-3 flex gap-1.5 overflow-x-auto scrollbar-hide", pc ? "flex-wrap" : "-mx-3 px-3")}>
-              {[{ key: "", label: "すべて", n: grid.base.length }, ...activeTab.subs.map((x) => ({ key: x.key, label: x.label, n: grid.base!.filter((y) => x.re.test(y.t)).length }))]
+              {[{ key: "", label: "すべて", n: grid.base.length }, ...activeTab.subs.map((x) => ({ key: x.key, label: x.label, n: grid.base!.filter((y) => inSub(y.s, y.t, x)).length }))]
                 .filter((x) => x.key === "" || x.n > 0)
                 .map((x) => (
                   <button

@@ -8,19 +8,37 @@ import { ORG_SERIF, OrgEyebrow } from "@/components/organizer/mobile/organizer-t
 import { organizerPathForKind } from "@/lib/stores/draft-shell";
 import type { StoreKind, StoreRecord } from "@/lib/stores/types";
 import { HoursPicker } from "@/components/organizer/stores/StoreIntroEditForm";
+import { EXPERIENCE_GENRES, categoryForGenre, genreByKey, type StoreGenreKey } from "@/lib/stores/genres";
 
 type Props = {
   kind?: StoreKind;
+  /** はじめに選んでおく種類（リンクの ?type=） */
+  type?: "experience" | "shop" | "kitchen";
 };
 
-export function OrganizerStoreCreateForm({ kind = "store" }: Props) {
+type Mode = "experience" | "shop" | "kitchen";
+const MODES: { key: Mode; icon: string; label: string; hint: string }[] = [
+  { key: "experience", icon: "🎨", label: "体験・教室", hint: "陶芸・味覚狩り・温泉など" },
+  { key: "shop", icon: "☕", label: "お店・カフェ", hint: "カフェ・飲食店・雑貨" },
+  { key: "kitchen", icon: "🚚", label: "キッチンカー", hint: "出店の予定を出せる" },
+];
+
+export function OrganizerStoreCreateForm({ kind = "store", type }: Props) {
   const router = useRouter();
-  const isKitchen = kind === "kitchen_car";
-  const basePath = organizerPathForKind(kind);
-  const nameLabel = isKitchen ? "キッチンカー名" : "店舗名";
+  // お店・体験・キッチンカーは同じ入口。いちばん上で選ぶ（キッチンカーの作成の画面から来たら最初からキッチンカー）
+  const [mode, setMode] = useState<Mode | null>(kind === "kitchen_car" ? "kitchen" : type ?? null);
+  const isKitchen = mode === "kitchen";
+  const storeKind: StoreKind = isKitchen ? "kitchen_car" : "store";
+  const basePath = organizerPathForKind(storeKind);
+  const nameLabel = isKitchen ? "キッチンカー名" : mode === "experience" ? "教室・体験の名前" : "店舗名";
 
   const [name, setName] = useState("");
   const [category, setCategory] = useState("");
+  // 体験・教室は、ホームのどのタブに出すかも選ぶ
+  const [genre, setGenre] = useState<StoreGenreKey | null>(null);
+  const [genreSub, setGenreSub] = useState<string | null>(null);
+  const isExperience = !isKitchen && mode === "experience";
+  const picked = genreByKey(genre);
   const [tagline, setTagline] = useState("");
   const [hoursLabel, setHoursLabel] = useState("");
   const [saving, setSaving] = useState(false);
@@ -28,8 +46,16 @@ export function OrganizerStoreCreateForm({ kind = "store" }: Props) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!mode) {
+      setError("何を載せるかを選んでください");
+      return;
+    }
     if (!name.trim()) {
       setError(`${nameLabel}を入力してください`);
+      return;
+    }
+    if (isExperience && !genre) {
+      setError("ホームのどこに出すかを選んでください");
       return;
     }
     setSaving(true);
@@ -40,8 +66,9 @@ export function OrganizerStoreCreateForm({ kind = "store" }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: name.trim(),
-          kind,
-          category: category.trim() || null,
+          kind: storeKind,
+          ...(isKitchen ? {} : isExperience ? { genre, genreSub } : { genre: "shop" }),
+          category: (isExperience && genre ? categoryForGenre(genre) : category.trim()) || null,
           tagline: tagline.trim() || null,
           hoursLabel: hoursLabel.trim() || null,
           status: "draft",
@@ -64,7 +91,7 @@ export function OrganizerStoreCreateForm({ kind = "store" }: Props) {
   /** カテゴリの候補（押すと入る。自分で書いてもよい） */
   const categoryChoices = isKitchen
     ? ["カフェ・ドリンク", "軽食", "スイーツ", "ごはん・お弁当", "パン", "お酒"]
-    : ["カフェ", "飲食店", "パン・スイーツ", "雑貨", "体験・教室", "宿・観光"];
+    : ["カフェ", "飲食店", "パン・スイーツ", "雑貨"];
   const fieldLabel = "flex items-center gap-1.5 text-[13px] font-semibold text-[#1f2a24]";
   const fieldInput =
     "mt-1.5 h-12 w-full rounded-[14px] border border-[#e6e2d6] bg-[#fbfaf6] px-3.5 text-[16px] text-[#1f2a24] outline-none transition placeholder:text-[#a3aaa5] focus:border-[#c9a54e] focus:bg-white";
@@ -92,9 +119,9 @@ export function OrganizerStoreCreateForm({ kind = "store" }: Props) {
           掲載管理に戻る
         </Link>
         <div className="flex min-w-0 flex-1 items-baseline justify-center gap-2.5">
-          <OrgEyebrow>{isKitchen ? "KITCHEN CAR" : "SHOP"}</OrgEyebrow>
+          <OrgEyebrow>{isKitchen ? "KITCHEN CAR" : isExperience ? "EXPERIENCE" : "SHOP"}</OrgEyebrow>
           <span className="truncate text-[15px] font-semibold tracking-[0.04em] text-[#173f2c]" style={{ fontFamily: ORG_SERIF }}>
-            {isKitchen ? "キッチンカーを掲載" : "お店を掲載"}
+            {isKitchen ? "キッチンカーを掲載" : isExperience ? "体験・教室を掲載" : "お店を掲載"}
           </span>
           <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#eef4ef] px-2 py-0.5 text-[10.5px] font-bold text-[#2f6b4a]">
             <InfinityIcon className="h-3 w-3" aria-hidden />
@@ -132,9 +159,9 @@ export function OrganizerStoreCreateForm({ kind = "store" }: Props) {
           {isKitchen ? <Truck className="h-6 w-6" /> : <Store className="h-6 w-6" />}
         </span>
         <div className="min-w-0">
-          <OrgEyebrow>{isKitchen ? "KITCHEN CAR" : "SHOP"}</OrgEyebrow>
+          <OrgEyebrow>{isKitchen ? "KITCHEN CAR" : isExperience ? "EXPERIENCE" : "SHOP"}</OrgEyebrow>
           <h1 className="mt-0.5 text-[21px] font-bold leading-tight tracking-[0.04em] text-[#173f2c]" style={{ fontFamily: ORG_SERIF }}>
-            {isKitchen ? "キッチンカーを掲載" : "お店を掲載"}
+            {isKitchen ? "キッチンカーを掲載" : isExperience ? "体験・教室を掲載" : "お店を掲載"}
           </h1>
           <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#eef4ef] px-2 py-0.5 text-[11px] font-bold text-[#2f6b4a]">
             <InfinityIcon className="h-3 w-3" aria-hidden />
@@ -153,6 +180,35 @@ export function OrganizerStoreCreateForm({ kind = "store" }: Props) {
           まず4つだけ。写真やメニュー、{isKitchen ? "出店の予定" : "アクセス"}は、作ったあとに入れられます。下書きで作るので、すぐには公開されません。
         </p>
 
+        <div>
+          <span className={fieldLabel}>
+            何を載せますか
+            <span className="rounded-full bg-[#fbf3e1] px-1.5 py-px text-[10px] font-bold text-[#a3812f]">必須</span>
+          </span>
+          <div className="mt-1.5 grid grid-cols-3 gap-2">
+            {MODES.map((m) => (
+              <button
+                key={m.key}
+                type="button"
+                onClick={() => {
+                  setMode(m.key);
+                  setError(null);
+                }}
+                aria-pressed={mode === m.key}
+                className={
+                  mode === m.key
+                    ? "flex flex-col items-center gap-1 rounded-[14px] border-[1.5px] border-[#173f2c] bg-[#f3f7f4] px-1.5 py-2.5 text-center"
+                    : "flex flex-col items-center gap-1 rounded-[14px] border border-[#e6e2d6] bg-white px-1.5 py-2.5 text-center"
+                }
+              >
+                <span className="text-[24px] leading-none" aria-hidden>{m.icon}</span>
+                <span className="text-[13px] font-bold text-[#173f2c]">{m.label}</span>
+                <span className="text-[10px] leading-tight text-[#7a857e]">{m.hint}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
         <label className="block">
           <span className={fieldLabel}>
             {nameLabel}
@@ -164,12 +220,75 @@ export function OrganizerStoreCreateForm({ kind = "store" }: Props) {
             onChange={(e) => setName(e.target.value)}
             required
             maxLength={80}
-            placeholder={isKitchen ? "例：まちカフェキッチンカー" : "例：まちカフェ練馬"}
-            autoFocus
-            className={fieldInput}
+            placeholder={isKitchen ? "例：まちカフェキッチンカー" : isExperience ? "例：まちの陶芸教室" : "例：まちカフェ練馬"}
+                        className={fieldInput}
           />
         </label>
 
+
+        {!mode ? null : isExperience ? (
+          <div>
+            <span className={fieldLabel}>
+              ホームのどこに出しますか
+              <span className="rounded-full bg-[#fbf3e1] px-1.5 py-px text-[10px] font-bold text-[#a3812f]">必須</span>
+            </span>
+            <p className="mt-0.5 text-[11.5px] text-[#6b776f]">利用者のホームの、同じ名前のタブに出ます。</p>
+            <div className="mt-2 grid grid-cols-2 gap-2 min-[1200px]:grid-cols-3">
+              {EXPERIENCE_GENRES.map((g) => (
+                <button
+                  key={g.key}
+                  type="button"
+                  onClick={() => {
+                    setGenre(g.key);
+                    if (genre !== g.key) setGenreSub(null);
+                  }}
+                  aria-pressed={genre === g.key}
+                  className={
+                    genre === g.key
+                      ? "flex items-center gap-2 rounded-[14px] border-[1.5px] border-[#173f2c] bg-[#f3f7f4] p-2.5 text-left"
+                      : "flex items-center gap-2 rounded-[14px] border border-[#e6e2d6] bg-white p-2.5 text-left"
+                  }
+                >
+                  <span className="text-[22px] leading-none" aria-hidden>{g.icon}</span>
+                  <span className="min-w-0">
+                    <span className="block text-[13.5px] font-bold text-[#173f2c]">{g.label}</span>
+                    <span className="block truncate text-[10.5px] text-[#7a857e]">{g.hint}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+            {picked && picked.subs.length > 0 ? (
+              <div className="mt-3">
+                <span className="text-[12px] font-semibold text-[#3f5146]">
+                  種類<span className="ml-1 text-[10px] font-medium text-[#9aa29c]">任意・あてはまるものがあれば</span>
+                </span>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {picked.subs.map((x) => (
+                    <button
+                      key={x.key}
+                      type="button"
+                      onClick={() => setGenreSub(genreSub === x.key ? null : x.key)}
+                      aria-pressed={genreSub === x.key}
+                      className={
+                        genreSub === x.key
+                          ? "min-h-[34px] rounded-full border border-[#173f2c] bg-[#173f2c] px-3 text-[12.5px] font-bold text-[#f6ebc8]"
+                          : "min-h-[34px] rounded-full border border-[#e6e2d6] bg-white px-3 text-[12.5px] font-semibold text-[#3f5146]"
+                      }
+                    >
+                      {x.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            {picked ? (
+              <p className="mt-3 rounded-[12px] bg-[#f3f7f4] px-3 py-2 text-[12px] font-semibold text-[#2f6b4a]">
+                ホームの「{picked.icon} {picked.label}
+                {genreSub ? ` › ${picked.subs.find((x) => x.key === genreSub)?.label ?? ""}` : ""}」に出ます
+              </p>
+            ) : null}
+          </div>
+        ) : (
         <div>
           <label className="block">
             <span className={fieldLabel}>
@@ -202,7 +321,9 @@ export function OrganizerStoreCreateForm({ kind = "store" }: Props) {
               </button>
             ))}
           </div>
+          {!isKitchen ? <p className="mt-2 text-[11.5px] text-[#6b776f]">ホームの「☕ カフェ・お店」に出ます。</p> : null}
         </div>
+        )}
 
         {/* 広い PC：営業時間とキャッチコピーを横に並べる */}
         <div className="space-y-4 min-[1200px]:grid min-[1200px]:grid-cols-2 min-[1200px]:gap-4 min-[1200px]:space-y-0">
@@ -237,7 +358,7 @@ export function OrganizerStoreCreateForm({ kind = "store" }: Props) {
             type="text"
             value={tagline}
             onChange={(e) => setTagline(e.target.value)}
-            placeholder={isKitchen ? "例：焼きたてクレープを、まちのあちこちで" : "例：駅前の小さなカフェです"}
+            placeholder={isKitchen ? "例：焼きたてクレープを、まちのあちこちで" : isExperience ? "例：はじめてでも、ろくろで器が作れます" : "例：駅前の小さなカフェです"}
             maxLength={120}
             className={fieldInput}
           />
@@ -264,7 +385,7 @@ export function OrganizerStoreCreateForm({ kind = "store" }: Props) {
           <div className="space-y-1.5 p-4">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="rounded-full px-2 py-0.5 text-[10.5px] font-bold" style={{ background: accent.bg, color: accent.color }}>
-                {isKitchen ? "キッチンカー" : "お店・教室"}
+                {isKitchen ? "キッチンカー" : isExperience ? (picked ? `${picked.icon} ${picked.label}` : "体験・教室") : "☕ カフェ・お店"}
               </span>
               {category.trim() ? (
                 <span className="rounded-full border border-[#e6e2d6] px-2 py-0.5 text-[10.5px] font-semibold text-[#5f6d64]">{category.trim()}</span>

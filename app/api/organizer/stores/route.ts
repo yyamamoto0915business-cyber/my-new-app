@@ -1,3 +1,4 @@
+import { normalizeGenre } from "@/lib/stores/genres";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getApiUser } from "@/lib/api-auth";
@@ -82,6 +83,7 @@ export async function POST(request: NextRequest) {
       const store = await createStore(supabase, organizerId, {
         name,
         kind,
+        ...normalizeGenre(body.genre, body.genreSub),
         category: typeof body.category === "string" ? body.category : null,
         tagline: typeof body.tagline === "string" ? body.tagline : null,
         description: typeof body.description === "string" ? body.description : null,

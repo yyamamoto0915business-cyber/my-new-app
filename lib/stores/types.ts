@@ -1,3 +1,4 @@
+import type { StoreGenreKey } from "@/lib/stores/genres";
 /** 店舗ドメインの共有型・定数 */
 
 export type StoreStatus = "draft" | "public" | "private";
@@ -97,6 +98,9 @@ export type StoreRecord = {
   bookingLabel: string | null;
   /** 公式 LINE のリンク */
   lineUrl: string | null;
+  /** ホームのどのタブに出すか（lib/stores/genres.ts）。入れていなければ言葉から推し量る */
+  genre?: StoreGenreKey | null;
+  genreSub?: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -104,6 +108,8 @@ export type StoreRecord = {
 export type StoreIntroUpdateInput = {
   name?: string;
   category?: string | null;
+  genre?: StoreGenreKey | null;
+  genreSub?: string | null;
   tagline?: string | null;
   description?: string | null;
   coverImageUrl?: string | null;
