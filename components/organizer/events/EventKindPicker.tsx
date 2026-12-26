@@ -3,7 +3,6 @@
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { EVENT_KINDS, type EventKindKey } from "@/lib/events/kinds";
-import { ORG_SERIF } from "@/components/organizer/mobile/organizer-theme";
 
 /**
  * イベントの種類（お祭り・マルシェ・フリマ…）。作る画面のいちばん上で選ぶ。
@@ -25,7 +24,7 @@ export function EventKindPicker({
         </span>
         <span className="text-[10.5px] text-[#8a948d]">ホームで種類ごとに探せます</span>
       </div>
-      <div className="mt-1.5 grid grid-cols-4 gap-1.5 tablet:grid-cols-7">
+      <div className="mt-1.5 flex flex-wrap gap-1.5">
         {EVENT_KINDS.map((k) => {
           const on = value === k.key;
           return (
@@ -35,24 +34,18 @@ export function EventKindPicker({
               aria-pressed={on}
               onClick={() => onChange(on ? null : k.key)}
               className={cn(
-                "relative flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-[16px] px-1 py-2 text-center transition duration-200 active:scale-[0.96]",
+                "flex h-8 items-center gap-1 rounded-full px-3 text-[12.5px] font-semibold transition active:scale-[0.96]",
                 on
-                  ? "bg-gradient-to-br from-[#fffaf0] to-[#f6e9c8] shadow-[0_6px_16px_-8px_rgba(14,42,29,0.45)] ring-2 ring-inset ring-[#173f2c]"
-                  : "bg-white shadow-[0_4px_12px_-8px_rgba(22,56,40,0.35)] ring-1 ring-inset ring-[#e6e1d3] hover:-translate-y-0.5",
+                  ? "bg-[#173f2c] text-white shadow-[0_4px_10px_-4px_rgba(14,42,29,0.5)]"
+                  : "bg-white text-[#173f2c] ring-1 ring-inset ring-[#e3ddcc] hover:ring-[#c9a24a]",
                 value && !on && "opacity-60"
               )}
             >
-              {on ? (
-                <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#173f2c] text-[#f6ebc8]" aria-hidden>
-                  <Check className="h-2.5 w-2.5" strokeWidth={3} />
-                </span>
-              ) : null}
-              <span className="text-[20px] leading-none" aria-hidden>
+              <span className="text-[14px] leading-none" aria-hidden>
                 {k.icon}
               </span>
-              <span className="whitespace-nowrap text-[11.5px] font-semibold tracking-[0.02em] text-[#173f2c]" style={{ fontFamily: ORG_SERIF }}>
-                {k.label}
-              </span>
+              <span className="whitespace-nowrap">{k.label}</span>
+              {on ? <Check className="h-3 w-3 text-[#f6ebc8]" strokeWidth={3} aria-hidden /> : null}
             </button>
           );
         })}
