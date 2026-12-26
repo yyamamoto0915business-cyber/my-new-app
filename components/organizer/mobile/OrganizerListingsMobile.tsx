@@ -21,6 +21,7 @@ import {
   Archive,
   ArrowLeft,
   Eye,
+  EyeOff,
   Send,
 } from "lucide-react";
 import type { DashboardEvent, DashboardResponse } from "@/app/api/organizer/dashboard/route";
@@ -370,6 +371,31 @@ function ListingMenu({ item, onClose, onDeleted }: { item: Listing | null; onClo
       setDeleting(false);
     }
   };
+  /** お店・キッチンカー：公開中なら非公開に、非公開ならもう一度公開に（ページとリンクはそのまま残る） */
+  const isStoreItem = item?.kind === "store" || item?.kind === "kitchen";
+  const storeHidden = isStoreItem && item?.status === "ended";
+  const handleStoreVisibility = async () => {
+    if (!item || deleting) return;
+    const next = item.status === "public" ? "private" : "public";
+    if (next === "private" && !window.confirm(`「${item.title}」を非公開にしますか？利用者には見えなくなります。あとでもう一度公開できます。`)) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/organizer/stores/${item.id.replace(/^store-/, "")}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: next }),
+      });
+      const json = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        window.alert(json.error ?? (next === "private" ? "非公開にできませんでした" : "公開できませんでした"));
+        return;
+      }
+      onClose();
+      onDeleted();
+    } finally {
+      setDeleting(false);
+    }
+  };
   const handleDelete = async () => {
     if (!item || deleting) return;
     if (!window.confirm(`「${item.title}」を削除しますか？元に戻せません。`)) return;
@@ -472,6 +498,29 @@ function ListingMenu({ item, onClose, onDeleted }: { item: Listing | null; onClo
             <span className="min-w-0 flex-1">
               <span className="block text-[14.5px] font-bold text-[#163828]">{deleting ? "終了しています…" : "募集を終了する"}</span>
               <span className="block text-[11.5px] text-[#7b877f]">新しい応募を受け付けなくなります</span>
+            </span>
+          </button>
+        ) : null}
+        {isStoreItem && (item.status === "public" || storeHidden) ? (
+          <button
+            type="button"
+            onClick={() => void handleStoreVisibility()}
+            disabled={deleting}
+            className="mt-2 flex min-h-[52px] w-full items-center gap-3 rounded-[16px] border border-[#ebeee8] bg-white px-3.5 text-left active:bg-[#f6f9f5] disabled:opacity-50"
+          >
+            <span
+              className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-full", storeHidden ? "bg-[#eaf4ed] text-[#1f6a42]" : "bg-[#eef0ec] text-[#5f6d64]")}
+              aria-hidden
+            >
+              {storeHidden ? <Eye className="h-[18px] w-[18px]" /> : <EyeOff className="h-[18px] w-[18px]" />}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[14.5px] font-bold text-[#163828]">
+                {deleting ? "変えています…" : storeHidden ? "もう一度公開する" : "非公開にする"}
+              </span>
+              <span className="block text-[11.5px] text-[#7b877f]">
+                {storeHidden ? "利用者のホームや検索に、また出るようになります" : "利用者には見えなくなります。あとで戻せます"}
+              </span>
             </span>
           </button>
         ) : null}
