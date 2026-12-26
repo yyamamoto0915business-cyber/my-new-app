@@ -32,7 +32,17 @@ export type ProxyOrganizerRow = {
 
 export async function createProxyOrganizer(
   admin: SupabaseClient,
-  input: { name: string; contactNote: string | null; adminProfileId: string }
+  input: {
+    name: string;
+    contactNote: string | null;
+    adminProfileId: string;
+    /**
+     * 運営の人の「いま使うチーム」をこの主催者に切りかえるか（既定は切りかえる）。
+     * 管理画面から1件作るときは、すぐ続けて直せるよう切りかえる。まとめて取りこむ道具では切りかえない
+     * （前は取りこむたびに切りかわり、管理者で開くと最後に取りこんだお店の掲載管理になっていた）。
+     */
+    switchTeam?: boolean;
+  }
 ): Promise<{ ok: true; organizerId: string } | { ok: false; error: string }> {
   const name = input.name.trim().slice(0, 80);
   if (!name) return { ok: false, error: "団体名・店名を入れてください" };
@@ -77,9 +87,11 @@ export async function createProxyOrganizer(
     await rollback();
     return { ok: false, error: "運営の人をメンバーにできませんでした" };
   }
-  await admin
-    .from("organizer_choices")
-    .upsert({ profile_id: input.adminProfileId, organizer_id: organizerId, updated_at: new Date().toISOString() });
+  if (input.switchTeam !== false) {
+    await admin
+      .from("organizer_choices")
+      .upsert({ profile_id: input.adminProfileId, organizer_id: organizerId, updated_at: new Date().toISOString() });
+  }
 
   // 4) 受け取りの記録
   const { error: claimError } = await admin.from("organizer_claims").insert({

@@ -252,7 +252,7 @@ async function create(pref: string, specFile: string) {
     const jalan = `https://www.jalan.net/kankou/${sp.sid}/activity_plan/`;
     const note = `${NOTE_PREFIX}（${sp.kind}・${sp.sid}）`;
 
-    const made = await createProxyOrganizer(s, { name, contactNote: note, adminProfileId: ADMIN });
+    const made = await createProxyOrganizer(s, { name, contactNote: note, adminProfileId: ADMIN, switchTeam: false });
     if (!made.ok) { console.error("主催者を作れない", sp.sid, made.error); continue; }
     const oid = made.organizerId;
     const errs: unknown[] = [];

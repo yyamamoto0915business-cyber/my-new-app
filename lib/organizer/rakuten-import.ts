@@ -44,6 +44,8 @@ export async function importRakutenHotel(
     name: hotel.name,
     contactNote: `${NOTE_PREFIX}${hotel.hotelNo}`,
     adminProfileId,
+    // まとめて取りこむので、運営の人の「いま使うチーム」は切りかえない
+    switchTeam: false,
   });
   if (!created.ok) return { ...base, ok: false, error: created.error };
 
