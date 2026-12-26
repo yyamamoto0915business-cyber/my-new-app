@@ -30,7 +30,8 @@ import { EventThumbnail } from "@/components/event-thumbnail";
 import { cn } from "@/lib/utils";
 import { ORG_SERIF, OrgEyebrow } from "@/components/organizer/mobile/organizer-theme";
 import { EventDateTile, eventTiming, todayJst } from "@/components/organizer/mobile/event-date";
-import { LISTING_KINDS, LISTING_KIND_META, type ListingKind } from "@/components/organizer/mobile/listing-kinds";
+import { LISTING_KIND_META, type ListingKind } from "@/components/organizer/mobile/listing-kinds";
+import { genreLabel } from "@/components/organizer/stores/StoreGenrePicker";
 import type { OrganizerGame } from "@/lib/organizer/games";
 
 /** 掲載の種類（ゲームも、ほかの掲載と同じ一覧で管理する） */
@@ -128,6 +129,7 @@ function fromEvents(events: DashboardEvent[]): Listing[] {
 function fromStores(stores: StoreRecord[] | null): Listing[] {
   return (stores ?? []).map((s) => {
     const kitchen = s.kind === "kitchen_car";
+    const home = kitchen ? null : genreLabel(s.genre, s.genreSub);
     const status: Status = s.status === "public" ? "public" : s.status === "draft" ? "draft" : "ended";
     return {
       id: `store-${s.id}`,
@@ -136,7 +138,8 @@ function fromStores(stores: StoreRecord[] | null): Listing[] {
       imageUrl: s.coverImageUrl || s.galleryImages[0] || null,
       status,
       statusLabel: status === "ended" ? "非公開" : "",
-      sub: joinSub(kitchen ? "キッチンカー" : "お店・教室", s.category, s.address?.split(/[\s　]/)[0]),
+      // お店はホームのどのタブに出ているかを先に（選んでいなければカテゴリだけ）
+      sub: joinSub(kitchen ? "キッチンカー" : (home ?? "お店・教室"), home && s.category && home.includes(s.category) ? null : s.category, s.address?.split(/[\s　]/)[0]),
       metric: null,
       href: kitchen ? `/organizer/kitchen-cars/${s.id}` : `/organizer/stores/${s.id}`,
       publicHref: kitchen ? `/kitchen-cars/${s.id}` : `/stores/${s.id}`,
@@ -176,7 +179,7 @@ function fromGames(games: OrganizerGame[] | null): Listing[] {
       statusLabel: status === "ended" ? "終了" : "",
       // 期間は「11/11（水）〜12/20（日）」（前は始まりの日だけで、いつまでか分からなかった）
       sub: joinSub(
-        "ゲーム",
+        "まち歩き",
         g.typeLabel,
         g.startsAt || g.endsAt
           ? `${g.startsAt ? shortDate(g.startsAt.slice(0, 10)) ?? "" : ""}〜${g.endsAt ? shortDate(g.endsAt.slice(0, 10)) ?? "" : ""}`
@@ -230,7 +233,7 @@ function ListingRow({
           <EventDateTile date={item.event.date} status={item.event.status} past={timing.past} />
         ) : (
           <span
-            className="relative h-[46px] w-[46px] shrink-0 overflow-hidden rounded-[12px]"
+            className="relative h-[52px] w-[52px] shrink-0 overflow-hidden rounded-[14px] ring-1 ring-inset ring-black/[0.04]"
             style={item.imageUrl ? undefined : { background: bg, color }}
           >
             {item.imageUrl ? (
@@ -246,7 +249,7 @@ function ListingRow({
           {/* palt：「【」などの左の空きを詰めて、題名の左端をそろえる */}
           <span
             className={cn(
-              "block truncate text-[14px] font-semibold [font-feature-settings:'palt']",
+              "block truncate text-[14.5px] font-semibold [font-feature-settings:'palt']",
               dim ? "text-[#7b877f]" : "text-[#163828]"
             )}
           >
@@ -286,7 +289,7 @@ function ListingRow({
       {item.event || !onMore ? <ChevronRight className="h-4 w-4 shrink-0 text-[#a3ada6]" aria-hidden /> : null}
     </>
   );
-  const rowClass = "flex w-full items-center gap-3 px-3 py-2.5 text-left active:bg-[#f6f9f5]";
+  const rowClass = "flex w-full items-center gap-3 px-3.5 py-3 text-left transition hover:bg-[#fffaf0] active:bg-[#fbf3df]";
   // イベントは、押すとイベントの管理の画面（公開・申し込み・当日の受付・スタッフ募集など）へ。ほかは編集の画面へ
   if (item.event) {
     return (
@@ -493,22 +496,22 @@ function ListingMenu({ item, onClose, onDeleted }: { item: Listing | null; onClo
  * 一覧のまとまり。どれがどの種類か分かるよう、種類ごとに分ける：
  * イベント（開催中・これから）／お店／キッチンカー／ボランティア募集／終わったもの（種類が混ざるので行に種類を出す）
  */
-type GroupId = "upcoming" | "store" | "kitchen" | "volunteer" | "game" | "ended";
+type GroupId = "upcoming" | "store" | "volunteer" | "game" | "ended";
 // 期限のあるもの（イベント・ボランティア募集・ゲーム）→ ずっと載せるもの（お店・キッチンカー）→ 終わったもの
-const GROUP_ORDER: GroupId[] = ["upcoming", "volunteer", "game", "store", "kitchen", "ended"];
+// お店・教室とキッチンカーは、新しく掲載と同じく「ずっと載せる」1つにまとめる（2026-12-26）
+const GROUP_ORDER: GroupId[] = ["upcoming", "volunteer", "game", "store", "ended"];
 /** note：見出しの横の札。期限があるか（いつまで載るか）が一目で分かるように */
 const GROUP_META: Record<GroupId, { title: string; en: string; kind: Kind | null; note: string | null; always?: boolean }> = {
   upcoming: { title: "イベント", en: "EVENTS", kind: "event", note: "開催日まで" },
   volunteer: { title: "募集（スタッフ・出店者）", en: "RECRUIT", kind: "volunteer", note: "締切まで" },
-  store: { title: "お店・教室", en: "SHOPS", kind: "store", note: "期限なし・ずっと掲載", always: true },
-  kitchen: { title: "キッチンカー", en: "KITCHEN CARS", kind: "kitchen", note: "期限なし・ずっと掲載", always: true },
-  game: { title: "ゲーム", en: "GAMES", kind: "game", note: "開催期間まで" },
+  store: { title: "お店・教室", en: "ALWAYS", kind: "store", note: "期限なし・ずっと掲載", always: true },
+  game: { title: "まち歩き（ゲーム）", en: "TOWN WALK", kind: "game", note: "開催期間まで" },
   ended: { title: "終わったもの", en: "ARCHIVE", kind: null, note: null },
 };
 
 function groupOf(item: Listing, today: string): GroupId {
   // お店・キッチンカーは期限なしでずっと載せるもの。非公開にしても「終わったもの」には入れない
-  if (item.kind === "store" || item.kind === "kitchen") return item.kind;
+  if (item.kind === "store" || item.kind === "kitchen") return "store";
   if (item.status === "ended") return "ended";
   if (item.event) return (item.event.endDate ?? item.event.date).slice(0, 10) < today ? "ended" : "upcoming";
   // 募集・ゲームも、期間が過ぎたら「終わったもの」へ（前は公開中のまま上に残っていた）
@@ -518,6 +521,15 @@ function groupOf(item: Listing, today: string): GroupId {
 
 const SERIF = ORG_SERIF;
 
+/** 上の種類の切り替え。お店・教室はキッチンカーも含める（新しく掲載の「ずっと載せる」と同じまとまり） */
+type FilterKind = "all" | "event" | "store" | "volunteer" | "game";
+const FILTER_KINDS: FilterKind[] = ["all", "event", "store", "volunteer", "game"];
+function matchKind(i: Listing, k: FilterKind): boolean {
+  if (k === "all") return true;
+  if (k === "store") return i.kind === "store" || i.kind === "kitchen";
+  return i.kind === k;
+}
+
 /** 種類ごとの管理画面（申込者の確認・CSV など、一覧より細かい操作はここから） */
 
 /** 主催者：掲載管理（スマホ、見本「02_掲載管理」）。種類をまたいで1つの一覧にする */
@@ -525,7 +537,7 @@ export function OrganizerListingsMobile() {
   const [items, setItems] = useState<Listing[] | null>(null);
   const [tab, setTab] = useState<Tab>("all");
   const [query, setQuery] = useState("");
-  const [kindFilter, setKindFilter] = useState<Kind | "all">("all");
+  const [kindFilter, setKindFilter] = useState<FilterKind>("all");
   const [searchOpen, setSearchOpen] = useState(false);
   /** お店・募集の行の「…」で開いているもの */
   const [menuItem, setMenuItem] = useState<Listing | null>(null);
@@ -544,9 +556,8 @@ export function OrganizerListingsMobile() {
   // イベント管理（スマホ）から移ってきたとき（?kind=event）は、イベントだけに絞って開く
   useEffect(() => {
     const kind = new URLSearchParams(window.location.search).get("kind");
-    if (kind && (LISTING_KINDS as string[]).includes(kind)) {
-      setKindFilter(kind as Kind);
-    }
+    if (kind === "kitchen") setKindFilter("store");
+    else if (kind && (FILTER_KINDS as string[]).includes(kind)) setKindFilter(kind as FilterKind);
   }, []);
 
   useEffect(() => {
@@ -607,7 +618,7 @@ export function OrganizerListingsMobile() {
     return (items ?? []).filter(
       (i) =>
         (tab === "all" || tabStatus(i) === tab) &&
-        (kindFilter === "all" || i.kind === kindFilter) &&
+        matchKind(i, kindFilter) &&
         (!q || i.title.toLowerCase().includes(q) || i.sub.toLowerCase().includes(q))
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- tabStatus は today だけで決まる
@@ -618,7 +629,7 @@ export function OrganizerListingsMobile() {
     const q = query.trim().toLowerCase();
     const c: Record<Tab, number> = { all: 0, public: 0, draft: 0, ended: 0 };
     for (const i of items ?? []) {
-      if (kindFilter !== "all" && i.kind !== kindFilter) continue;
+      if (!matchKind(i, kindFilter)) continue;
       if (q && !i.title.toLowerCase().includes(q) && !i.sub.toLowerCase().includes(q)) continue;
       c.all += 1;
       c[tabStatus(i)] += 1;
@@ -630,12 +641,12 @@ export function OrganizerListingsMobile() {
   const kindCounts = useMemo(() => {
     // 状態のタブと検索の文字に合う、種類ごとの件数
     const q = query.trim().toLowerCase();
-    const c: Record<Kind | "all", number> = { all: 0, event: 0, store: 0, kitchen: 0, volunteer: 0, game: 0 };
+    const c: Record<FilterKind, number> = { all: 0, event: 0, store: 0, volunteer: 0, game: 0 };
     for (const i of items ?? []) {
       if (tab !== "all" && tabStatus(i) !== tab) continue;
       if (q && !i.title.toLowerCase().includes(q) && !i.sub.toLowerCase().includes(q)) continue;
       c.all += 1;
-      c[i.kind] += 1;
+      c[i.kind === "kitchen" ? "store" : i.kind] += 1;
     }
     return c;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- tabStatus は today だけで決まる
@@ -643,7 +654,7 @@ export function OrganizerListingsMobile() {
 
   /** まとまりごとに分ける（中の並びは、これから＝日付の近い順・終わったもの＝新しい順） */
   const groups = useMemo(() => {
-    const g: Record<GroupId, Listing[]> = { upcoming: [], store: [], kitchen: [], volunteer: [], game: [], ended: [] };
+    const g: Record<GroupId, Listing[]> = { upcoming: [], store: [], volunteer: [], game: [], ended: [] };
     for (const i of visible) g[groupOf(i, today)].push(i);
     const lastDay = (i: Listing) => (i.event ? (i.event.endDate ?? i.event.date).slice(0, 10) : (i.lastDay ?? ""));
     g.upcoming.sort((a, b) => (a.event?.date ?? "").localeCompare(b.event?.date ?? ""));
@@ -742,11 +753,11 @@ export function OrganizerListingsMobile() {
       {/* 状態の切り替え・検索・種類は、スクロールしても上に残す */}
       <div
         ref={barRef}
-        className="sticky top-[calc(var(--mg-mobile-top-header-h,52px)+env(safe-area-inset-top,0px))] z-20 -mx-4 mt-3 space-y-2 bg-[#f9f9f6]/85 px-4 pb-2.5 pt-2 backdrop-blur-md min-[900px]:static min-[900px]:mx-0 min-[900px]:px-0"
+        className="sticky top-[calc(var(--mg-mobile-top-header-h,52px)+env(safe-area-inset-top,0px))] z-20 -mx-4 mt-3 space-y-2 bg-[#f9f9f6]/85 px-4 pb-2.5 pt-2 backdrop-blur-md min-[900px]:static min-[900px]:mx-0 min-[900px]:bg-transparent min-[900px]:px-0 min-[900px]:backdrop-blur-none"
       >
         {/* 種類（いちばん上の切り替え）。6つを3つずつ2段のタイルにして、名前と件数を横に並べる（1行だと窮屈だった） */}
-        <div role="tablist" aria-label="種類" className="grid grid-cols-3 gap-1.5 tablet:grid-cols-6">
-          {(["all", ...LISTING_KINDS] as const).map((k) => {
+        <div role="tablist" aria-label="種類" className="grid grid-cols-5 gap-1.5">
+          {FILTER_KINDS.map((k) => {
             const on = kindFilter === k;
             const meta = k === "all" ? null : KIND_META[k];
             const Icon = meta ? meta.Icon : LayoutGrid;
@@ -759,18 +770,18 @@ export function OrganizerListingsMobile() {
                 aria-selected={on}
                 onClick={() => setKindFilter(k)}
                 className={cn(
-                  "flex min-h-[46px] min-w-0 items-center gap-1.5 overflow-hidden rounded-[14px] border pl-2 pr-1 text-left transition active:scale-[0.97]",
+                  "flex min-h-[58px] min-w-0 flex-col items-center justify-center gap-1 overflow-hidden rounded-[14px] border px-1 py-1.5 text-center transition active:scale-[0.97] tablet:min-h-[46px] tablet:flex-row tablet:justify-start tablet:gap-1.5 tablet:pl-2 tablet:pr-1 tablet:text-left",
                   on
-                    ? "border-[#173f2c] bg-[#173f2c] text-[#f6ebc8] shadow-[0_4px_10px_rgba(14,42,29,0.2)]"
-                    : "border-[#ebeee8] bg-white text-[#1f2a24] shadow-[0_1px_4px_rgba(22,56,40,0.04)]"
+                    ? "border-[#d9bc6e]/70 bg-[radial-gradient(120%_90%_at_100%_0%,#2f6e4c_0%,#1d4a33_50%,#11301f_100%)] text-[#f6ebc8] shadow-[0_8px_18px_-8px_rgba(14,42,29,0.5)]"
+                    : "border-[#ebe6d8] bg-white/85 text-[#1f2a24] shadow-[0_4px_12px_-8px_rgba(22,56,40,0.25)] hover:border-[#d9bc6e]"
                 )}
               >
                 <span
-                  className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full"
-                  style={on ? { background: "rgba(246,235,200,0.16)", color: "#f6ebc8" } : meta ? { background: meta.bg, color: meta.color } : { background: "#eef3ef", color: "#173f2c" }}
+                  className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full"
+                  style={on ? { background: "#f6ebc8", color: "#173f2c" } : meta ? { background: meta.bg, color: meta.color } : { background: "#eef3ef", color: "#173f2c" }}
                   aria-hidden
                 >
-                  <Icon className="h-[13px] w-[13px]" />
+                  <Icon className="h-[14px] w-[14px]" />
                 </span>
                 {/* 名前は切らずに出し、件数はその下に小さく（横に並べると長い名前と重なった） */}
                 <span className="min-w-0 flex-1">
@@ -789,7 +800,7 @@ export function OrganizerListingsMobile() {
         </div>
 
         {/* 状態（選んだ種類の中での小さな切り替え） */}
-        <div role="tablist" aria-label="掲載の状態" className="flex items-center gap-1">
+        <div role="tablist" aria-label="掲載の状態" className="grid grid-cols-4 gap-0.5 rounded-full bg-white/80 p-1 shadow-[0_4px_12px_-8px_rgba(22,56,40,0.25)] ring-1 ring-inset ring-[#ebe6d8] tablet:inline-grid">
           {TABS.map((t) => {
             const active = tab === t.id;
             return (
@@ -800,12 +811,12 @@ export function OrganizerListingsMobile() {
                 aria-selected={active}
                 onClick={() => setTab(t.id)}
                 className={cn(
-                  "flex min-h-[32px] items-center gap-1 rounded-full px-3 text-[12px] font-bold transition",
-                  active ? "bg-[#e9efe9] text-[#173f2c] ring-1 ring-[#c9d8cd]" : "text-[#6b776f]"
+                  "flex min-h-[32px] items-center justify-center gap-1 rounded-full px-3 text-[12px] font-bold transition",
+                  active ? "bg-[#173f2c] text-[#f6ebc8] shadow-[0_2px_6px_rgba(14,42,29,0.25)]" : "text-[#6b776f] hover:text-[#173f2c]"
                 )}
               >
                 {t.label}
-                {items ? <span className={cn("tabular-nums text-[11px]", active ? "text-[#a3812f]" : "text-[#9aa49d]")}>{counts[t.id]}</span> : null}
+                {items ? <span className={cn("tabular-nums text-[11px]", active ? "text-[#e6d29b]" : "text-[#9aa49d]")}>{counts[t.id]}</span> : null}
               </button>
             );
           })}
@@ -844,13 +855,16 @@ export function OrganizerListingsMobile() {
           items.length === 0 ? (
             <Link
               href="/organizer/new"
-              className="flex flex-col items-center gap-2 rounded-[20px] border border-dashed border-[#cfe0d4] bg-white px-4 py-7 text-center"
+              className="relative flex flex-col items-center gap-2 overflow-hidden rounded-[24px] bg-[radial-gradient(120%_90%_at_100%_0%,#fff8e6_0%,#fbf0d6_50%,#f3e2b8_100%)] px-4 py-8 text-center shadow-[0_10px_28px_-8px_rgba(176,145,63,0.4)] ring-1 ring-inset ring-[#d9bc6e]/60"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#e6f3ea] text-[#1f6a42]">
+              <span className="pointer-events-none absolute -right-2 -top-6 select-none text-[120px] leading-none text-[#b0913f]/[0.12]" style={{ fontFamily: SERIF }} aria-hidden>
+                載
+              </span>
+              <span className="relative flex h-12 w-12 items-center justify-center rounded-full bg-[#173f2c] text-[#f6ebc8] shadow-[0_4px_12px_rgba(14,42,29,0.3)]">
                 <Plus className="h-5 w-5" strokeWidth={2.5} aria-hidden />
               </span>
-              <span className="text-[14px] font-bold text-[#1f6a42]">最初の掲載をはじめる</span>
-              <span className="text-[12px] text-[#6b776f]">イベント・お店・キッチンカー・募集（スタッフ・出店者）・ゲームを載せられます</span>
+              <span className="relative text-[18px] font-semibold tracking-[0.06em] text-[#173f2c]" style={{ fontFamily: SERIF }}>最初の掲載をはじめる</span>
+              <span className="relative text-[12px] text-[#6b776f]">イベント・お店・教室・キッチンカー・募集・まち歩きを載せられます</span>
             </Link>
           ) : (
             <p className="rounded-[20px] border border-dashed border-[#d6e3da] bg-white px-4 py-6 text-center text-[13px] text-[#6b776f]">
@@ -866,40 +880,40 @@ export function OrganizerListingsMobile() {
                 <section key={id} aria-labelledby={`group-${id}`}>
                   {/* まとまりの見出し：上に残る切り替えのすぐ下に残す */}
                   <div
-                    className="sticky z-10 -mx-4 flex items-end gap-2 bg-[#f9f9f6]/90 px-5 pb-1.5 pt-2 backdrop-blur-md min-[900px]:static min-[900px]:mx-0 min-[900px]:px-1"
+                    className="sticky z-10 -mx-4 flex items-center gap-2.5 bg-[#f9f9f6]/90 px-5 pb-2 pt-2.5 backdrop-blur-md min-[900px]:static min-[900px]:mx-0 min-[900px]:bg-transparent min-[900px]:px-1 min-[900px]:backdrop-blur-none"
                     style={{ top: `calc(var(--mg-mobile-top-header-h,52px) + env(safe-area-inset-top,0px) + ${barH}px)` }}
                   >
                     {meta.kind ? (
                       <span
-                        className="mb-[1px] flex h-6 w-6 shrink-0 items-center justify-center self-center rounded-full"
-                        style={{ background: KIND_META[meta.kind].bg, color: KIND_META[meta.kind].color }}
+                        className="flex h-8 w-8 shrink-0 items-center justify-center self-center rounded-full bg-white shadow-[0_3px_8px_rgba(22,56,40,0.12)]"
+                        style={{ color: KIND_META[meta.kind].color }}
                         aria-hidden
                       >
                         {(() => {
                           const KindIcon = KIND_META[meta.kind].Icon;
-                          return <KindIcon className="h-[13px] w-[13px]" />;
+                          return <KindIcon className="h-4 w-4" />;
                         })()}
                       </span>
                     ) : null}
-                    <h2 id={`group-${id}`} className="text-[15px] font-semibold tracking-[0.06em] text-[#173f2c]" style={{ fontFamily: SERIF }}>
-                      {meta.title}
-                    </h2>
-                    <span className="pb-[2px] text-[11.5px] font-bold tabular-nums text-[#a3812f]">{list.length}</span>
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-1.5 text-[9px] font-semibold tracking-[0.26em] text-[#a8873a]">
+                        <span className="h-px w-3 bg-[#b0913f]/70" aria-hidden />
+                        {meta.en}
+                      </span>
+                      <span className="flex items-baseline gap-1.5">
+                        <h2 id={`group-${id}`} className="text-[16px] font-semibold tracking-[0.06em] text-[#173f2c]" style={{ fontFamily: SERIF }}>
+                          {meta.title}
+                        </h2>
+                        <span className="text-[12px] font-bold tabular-nums text-[#a3812f]">{list.length}</span>
+                      </span>
+                    </span>
+                    <span className="mb-[9px] h-px flex-1 self-end bg-gradient-to-r from-[#e6d6a8] to-transparent" aria-hidden />
                     {meta.note ? (
-                      <span
-                        className={cn(
-                          "mb-[1px] shrink-0 self-center rounded-full px-2 py-[2px] text-[10.5px] font-bold",
-                          meta.always ? "bg-[#e6f3ea] text-[#1f6a42]" : "bg-[#fdf1e4] text-[#b0641f]"
-                        )}
-                      >
+                      <span className="mb-[3px] shrink-0 self-end text-[10.5px] font-semibold text-[#8a958d]">
                         {meta.always ? "∞ " : "⏱ "}
                         {meta.note}
                       </span>
                     ) : null}
-                    <span className="mb-[7px] h-px flex-1 bg-gradient-to-r from-[#e6d6a8] to-transparent" aria-hidden />
-                    {meta.note ? null : (
-                      <span className="pb-[2px] text-[9px] font-semibold tracking-[0.22em] text-[#b8a26a]">{meta.en}</span>
-                    )}
                   </div>
                   {folded ? (
                     <button
@@ -913,14 +927,11 @@ export function OrganizerListingsMobile() {
                   ) : (
                     <ul
                       className={cn(
-                        "divide-y divide-[#eef1ec] overflow-hidden rounded-[20px] border border-[#ebeee8] bg-white shadow-[0_3px_12px_rgba(22,56,40,0.05)]",
-                        // 種類のまとまりは、左に種類の色の線（終わったものは種類が混ざるので付けない）
-                        meta.kind && "border-l-[3px]",
+                        "divide-y divide-[#f1ece0] overflow-hidden rounded-[22px] bg-white/95 shadow-[0_10px_26px_-14px_rgba(22,56,40,0.3)] ring-1 ring-inset ring-[#ebe2c6]",
                         // タブレットは2列。1件だけのときは横幅いっぱい（右半分が空かないように）
                         list.length > 1 &&
-                          "tablet:grid tablet:grid-cols-2 tablet:divide-y-0 tablet:[&>li]:border-b tablet:[&>li]:border-[#eef1ec] tablet:[&>li:nth-child(odd)]:border-r"
+                          "tablet:grid tablet:grid-cols-2 tablet:divide-y-0 tablet:[&>li]:border-b tablet:[&>li]:border-[#f1ece0] tablet:[&>li:nth-child(odd)]:border-r"
                       )}
-                      style={meta.kind ? { borderLeftColor: KIND_META[meta.kind].color } : undefined}
                     >
                       {list.map((item) => (
                         <li key={item.id}>

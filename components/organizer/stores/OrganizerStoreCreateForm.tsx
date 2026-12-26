@@ -8,6 +8,7 @@ import { ORG_SERIF, OrgEyebrow } from "@/components/organizer/mobile/organizer-t
 import { organizerPathForKind } from "@/lib/stores/draft-shell";
 import type { StoreKind, StoreRecord } from "@/lib/stores/types";
 import { HoursPicker } from "@/components/organizer/stores/StoreIntroEditForm";
+import { StoreGenrePicker } from "@/components/organizer/stores/StoreGenrePicker";
 import { EXPERIENCE_GENRES, categoryForGenre, genreByKey, type StoreGenreKey } from "@/lib/stores/genres";
 
 type Props = {
@@ -233,60 +234,17 @@ export function OrganizerStoreCreateForm({ kind = "store", type }: Props) {
               <span className="rounded-full bg-[#fbf3e1] px-1.5 py-px text-[10px] font-bold text-[#a3812f]">必須</span>
             </span>
             <p className="mt-0.5 text-[11.5px] text-[#6b776f]">利用者のホームの、同じ名前のタブに出ます。</p>
-            <div className="mt-2 grid grid-cols-2 gap-2 min-[1200px]:grid-cols-3">
-              {EXPERIENCE_GENRES.map((g) => (
-                <button
-                  key={g.key}
-                  type="button"
-                  onClick={() => {
-                    setGenre(g.key);
-                    if (genre !== g.key) setGenreSub(null);
-                  }}
-                  aria-pressed={genre === g.key}
-                  className={
-                    genre === g.key
-                      ? "flex items-center gap-2 rounded-[14px] border-[1.5px] border-[#173f2c] bg-[#f3f7f4] p-2.5 text-left"
-                      : "flex items-center gap-2 rounded-[14px] border border-[#e6e2d6] bg-white p-2.5 text-left"
-                  }
-                >
-                  <span className="text-[22px] leading-none" aria-hidden>{g.icon}</span>
-                  <span className="min-w-0">
-                    <span className="block text-[13.5px] font-bold text-[#173f2c]">{g.label}</span>
-                    <span className="block truncate text-[10.5px] text-[#7a857e]">{g.hint}</span>
-                  </span>
-                </button>
-              ))}
+            <div className="mt-2">
+              <StoreGenrePicker
+                genres={EXPERIENCE_GENRES}
+                genre={genre}
+                genreSub={genreSub}
+                onChange={(g, sub) => {
+                  setGenre(g);
+                  setGenreSub(sub);
+                }}
+              />
             </div>
-            {picked && picked.subs.length > 0 ? (
-              <div className="mt-3">
-                <span className="text-[12px] font-semibold text-[#3f5146]">
-                  種類<span className="ml-1 text-[10px] font-medium text-[#9aa29c]">任意・あてはまるものがあれば</span>
-                </span>
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
-                  {picked.subs.map((x) => (
-                    <button
-                      key={x.key}
-                      type="button"
-                      onClick={() => setGenreSub(genreSub === x.key ? null : x.key)}
-                      aria-pressed={genreSub === x.key}
-                      className={
-                        genreSub === x.key
-                          ? "min-h-[34px] rounded-full border border-[#173f2c] bg-[#173f2c] px-3 text-[12.5px] font-bold text-[#f6ebc8]"
-                          : "min-h-[34px] rounded-full border border-[#e6e2d6] bg-white px-3 text-[12.5px] font-semibold text-[#3f5146]"
-                      }
-                    >
-                      {x.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-            {picked ? (
-              <p className="mt-3 rounded-[12px] bg-[#f3f7f4] px-3 py-2 text-[12px] font-semibold text-[#2f6b4a]">
-                ホームの「{picked.icon} {picked.label}
-                {genreSub ? ` › ${picked.subs.find((x) => x.key === genreSub)?.label ?? ""}` : ""}」に出ます
-              </p>
-            ) : null}
           </div>
         ) : (
         <div>

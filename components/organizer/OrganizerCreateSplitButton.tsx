@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Calendar, ChevronDown, Plus, Store, Truck, Users } from "lucide-react";
+import { Calendar, ChevronDown, Plus, Store, Users } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,17 +27,12 @@ const CREATE_OPTIONS: CreateOption[] = [
     href: "/organizer/events/new",
     Icon: Calendar,
   },
+  // お店・教室・キッチンカーは同じ作る画面（いちばん上で種類を選ぶ）。新しく掲載とそろえて1つに
   {
     id: "store",
-    label: "店舗掲載",
+    label: "お店・教室・キッチンカー",
     href: "/organizer/stores/new",
     Icon: Store,
-  },
-  {
-    id: "kitchen",
-    label: "キッチンカー掲載",
-    href: "/organizer/kitchen-cars/new",
-    Icon: Truck,
   },
   {
     id: "volunteer",

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { StoreGenrePicker, genreLabel } from "@/components/organizer/stores/StoreGenrePicker";
+import { STORE_GENRES, type StoreGenreKey } from "@/lib/stores/genres";
 import Image from "next/image";
 import {
   ArrowLeft,
@@ -65,6 +67,8 @@ function snapshot(v: {
   photos: string[];
   captions: Record<string, string>;
   features: StoreFeatureKey[];
+  genre: StoreGenreKey | null;
+  genreSub: string | null;
 }): string {
   return JSON.stringify({ ...v, features: [...v.features].sort() });
 }
@@ -88,6 +92,8 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
       photos: initialPhotos(store),
       captions: store.photoCaptions ?? {},
       features: store.features,
+      genre: (store.genre ?? null) as StoreGenreKey | null,
+      genreSub: store.genreSub ?? null,
     }),
     // 保存のたびに updatedAt が変わるので、それで作り直す
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -102,6 +108,8 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
   const [photos, setPhotos] = useState<string[]>(initial.photos);
   const [captions, setCaptions] = useState<Record<string, string>>(initial.captions);
   const [features, setFeatures] = useState<StoreFeatureKey[]>(initial.features);
+  const [genre, setGenre] = useState<StoreGenreKey | null>(initial.genre);
+  const [genreSub, setGenreSub] = useState<string | null>(initial.genreSub);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedFlash, setSavedFlash] = useState(false);
@@ -110,7 +118,7 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   // スマホで1つのまとまりを全画面で開いたときの、開いた時点の中身（やめる で戻す）
-  const textNow = { name, category, tagline, description, hoursLabel, features };
+  const textNow = { name, category, tagline, description, hoursLabel, features, genre, genreSub };
   const [openSnap, setOpenSnap] = useState<typeof textNow | null>(null);
   const [resetKey, setResetKey] = useState(0);
   const sheetDirty = openSnap != null && JSON.stringify(openSnap) !== JSON.stringify(textNow);
@@ -130,6 +138,8 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
         setDescription(openSnap.description);
         setHoursLabel(openSnap.hoursLabel);
         setFeatures(openSnap.features);
+        setGenre(openSnap.genre);
+        setGenreSub(openSnap.genreSub);
       }
       setOpenSnap(null);
       setError(null);
@@ -151,6 +161,8 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
     setPhotos(initial.photos);
     setCaptions(initial.captions);
     setFeatures(initial.features);
+    setGenre(initial.genre);
+    setGenreSub(initial.genreSub);
     setError(null);
   }
 
@@ -161,7 +173,7 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
   }, [initial]);
 
   const dirty =
-    snapshot({ name, category, tagline, description, hoursLabel, photos, captions: cleanCaptions(captions, photos), features }) !==
+    snapshot({ name, category, tagline, description, hoursLabel, photos, captions: cleanCaptions(captions, photos), features, genre, genreSub }) !==
     snapshot({ ...initial, captions: cleanCaptions(initial.captions, initial.photos) });
 
   // 保存していない変更があるとき、ページを離れる前に確かめる
@@ -234,6 +246,8 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
       galleryImages: photos.slice(1),
       photoCaptions: cleanCaptions(captions, photos),
       features,
+      // キッチンカーはホームのタブに出さないので、ジャンルは持たない
+      ...(isKitchen ? {} : { genre, genreSub }),
     };
     try {
       const res = await fetch(`/api/organizer/stores/${store.id}`, {
@@ -279,6 +293,7 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
         preview={
           <>
             <PreviewRow label="名前" value={name} />
+            {!isKitchen ? <PreviewRow label="ホーム" value={genreLabel(genre, genreSub)} empty="まだ選んでいません" /> : null}
             <PreviewRow label="カテゴリ" value={category} empty="なし" />
             <PreviewRow label="ひとこと" value={tagline} empty="なし" />
           </>
@@ -298,6 +313,27 @@ export function StoreIntroEditForm({ store, onSaved, onGoAccess }: Props) {
               className={field}
             />
           </Field>
+          {!isKitchen ? (
+            <div className="min-[900px]:col-span-2">
+              {/* Field は label なので、ボタンが並ぶここでは使わない（すき間を押すと最初のボタンが選ばれてしまう） */}
+              <div role="group" aria-label="ホームのどこに出しますか">
+                <span className="mb-1.5 flex flex-col gap-0.5 min-[900px]:flex-row min-[900px]:items-baseline min-[900px]:gap-2">
+                  <span className="text-[12.5px] font-bold text-[#2f4a3b]">ホームのどこに出しますか</span>
+                  <span className="text-[11px] text-[#8a958d]">利用者のホームの、同じ名前のタブに出ます</span>
+                </span>
+                <StoreGenrePicker
+                  genres={STORE_GENRES}
+                  genre={genre}
+                  genreSub={genreSub}
+                  onChange={(g, sub) => {
+                    setGenre(g);
+                    setGenreSub(sub);
+                  }}
+                />
+                {!genre ? <p className="mt-2 text-[11.5px] text-[#9a8550]">まだ選んでいません。今は名前や紹介文から自動で振り分けています。</p> : null}
+              </div>
+            </div>
+          ) : null}
           <div className="min-[900px]:col-span-2">
             <Field label="ひとこと（キャッチコピー）" hint="店名のすぐ下に出ます" count={tagline.length} max={120} goal={40}>
               <AutoGrow value={tagline} onChange={setTagline} placeholder="例：朝6時から使える、アーケード内のコワーキングスペース" maxLength={120} minRows={1} singleLine />
