@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Images, Play } from "lucide-react";
+import { ArrowRight, Play } from "lucide-react";
 import { fetchJsonArray } from "@/lib/fetch-json-array";
 import type { CommunityPost } from "@/lib/posts/mock-feed";
 import { formatVideoDuration } from "@/lib/posts/post-video";
@@ -45,11 +45,8 @@ export function TownGallery() {
     >
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
-          <Images className="h-4 w-4 text-[#b07a3a]" aria-hidden />
-          <h2
-            className="text-[15px] font-semibold text-[#3a2a18]"
-            style={{ fontFamily: "'Shippori Mincho', 'Noto Serif JP', serif" }}
-          >
+          <h2 className="flex items-center gap-1.5 text-[16px] font-bold text-[#1a2a20]">
+            <span aria-hidden>📸</span>
             みんなの投稿
           </h2>
         </div>

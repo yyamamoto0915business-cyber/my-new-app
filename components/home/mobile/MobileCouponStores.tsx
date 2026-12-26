@@ -100,7 +100,7 @@ export function MobileCouponStores({ coupons }: { coupons: FeaturedCoupon[] }) {
   const today = todayJst();
   return (
     <section aria-label="クーポンがあるお店">
-      <MobileSectionHeading eyebrow="COUPON" title="クーポンがあるお店" />
+      <MobileSectionHeading icon="🎟️" title="クーポンがあるお店" />
       <div className="-mx-3 -my-2 flex snap-x scroll-px-3 gap-2 overflow-x-auto px-3 py-2 scrollbar-hide">
         {coupons.map((c, i) => (
           <CouponCard key={c.id} c={c} tone={TONES[i % TONES.length]} today={today} />

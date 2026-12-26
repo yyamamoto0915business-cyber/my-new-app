@@ -153,7 +153,7 @@ export function MobileFeaturedBanner({
 
   return (
     <section aria-label="注目のまち情報">
-      <MobileSectionHeading eyebrow="FEATURED" title="注目のまち情報" />
+      <MobileSectionHeading icon="🌟" title="注目のまち情報" />
       <div
         className="-mx-3 -my-2 flex snap-x scroll-px-3 gap-2.5 overflow-x-auto px-3 py-2 scrollbar-hide"
         onScroll={(e) => {

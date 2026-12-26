@@ -10,7 +10,7 @@ import type { Event } from "@/lib/db/types";
 import type { StoreRecord } from "@/lib/stores/types";
 import type { VolunteerRoleWithEvent } from "@/lib/volunteer-utils";
 import type { PublicOrganizerGame } from "@/lib/organizer/public-games";
-import { buildNewArrivals, listedLabel } from "@/lib/machi/new-arrivals";
+import { buildNewArrivals } from "@/lib/machi/new-arrivals";
 import { CouponBadge } from "@/components/home/CouponBadge";
 
 /** 掲載からこの日数までは NEW を付ける */
@@ -52,7 +52,7 @@ export function MobileNewArrivals({ events, stores, volunteers, games, loading, 
 
   return (
     <section aria-label="新着の掲載">
-      <MobileSectionHeading eyebrow="NEW ARRIVALS" title="新着の掲載" />
+      <MobileSectionHeading icon="🆕" title="新着の掲載" />
       <ul className="overflow-hidden rounded-[18px] border border-[#ebeee8] bg-white shadow-[0_3px_10px_rgba(22,56,40,0.06)]">
         {items.map((item) => {
           const isNew = now - Date.parse(item.listedAt) < NEW_DAYS * 24 * 60 * 60 * 1000;
@@ -80,7 +80,6 @@ export function MobileNewArrivals({ events, stores, volunteers, games, loading, 
                       <span className="shrink-0 rounded-full bg-[#4f7d3a] px-1.5 py-0.5 text-[9.5px] font-bold tracking-wide text-white">NEW</span>
                     ) : null}
                     {hasCoupon ? <CouponBadge /> : null}
-                    <span className="truncate text-[11px] text-[#8a968c]">{listedLabel(item.listedAt, now)}</span>
                   </span>
                   <span className="mt-1 line-clamp-2 text-[14px] font-bold leading-snug text-[#163828] [overflow-wrap:anywhere]">
                     {item.title}

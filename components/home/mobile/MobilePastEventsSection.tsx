@@ -2,7 +2,6 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
-import { Clock } from "lucide-react";
 import type { Event } from "@/lib/db/types";
 import { getPastEvents } from "@/lib/events";
 import { MobileEventCard, MOBILE_EVENT_CARD_WIDTH } from "./MobileEventCard";
@@ -27,11 +26,11 @@ export function MobilePastEventsSection({ events, loading }: Props) {
     <section aria-label="過去のイベント" className="mg-mobile-section">
       <div className="mb-1.5 flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5 shrink-0 text-[#5a7a68]" aria-hidden />
-            <h2 className="mg-mobile-section-title">過去のイベント</h2>
-          </div>
-          <p className="mt-0.5 pl-5 text-[10px] leading-snug text-[#5a6a60]">
+          <h2 className="flex items-center gap-1.5 text-[16px] font-bold text-[#1a2a20]">
+            <span aria-hidden>🕰️</span>
+            過去のイベント
+          </h2>
+          <p className="mt-0.5 pl-[26px] text-[10.5px] leading-snug text-[#5a6a60]">
             地域で開催された体験をふりかえる
           </p>
         </div>

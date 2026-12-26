@@ -71,7 +71,8 @@ export async function listPublicStores(
   supabase: SupabaseClient,
   options?: { limit?: number; kind?: StoreKind },
 ): Promise<StoreRecord[]> {
-  const limit = Math.min(Math.max(options?.limit ?? 50, 1), 100);
+  // まちの情報は全件から絞りこむので、API と同じ上限まで読む（前は100で止まり、古いお店がホームに出なかった）
+  const limit = Math.min(Math.max(options?.limit ?? 50, 1), 500);
   let q = supabase
     .from("stores")
     .select("*")

@@ -102,7 +102,7 @@ export function MobileUpcomingEvents({ events, loading }: Props) {
 
   return (
     <section aria-label="近日開催のイベント">
-      <MobileSectionHeading eyebrow="UPCOMING" title="近日開催のイベント" href="/events" />
+      <MobileSectionHeading icon="📅" title="近日開催のイベント" href="/events" />
 
       {loading ? (
         <div className="flex gap-2">

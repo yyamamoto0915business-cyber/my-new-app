@@ -17,34 +17,22 @@ import {
   getEventsByDateRange,
 } from "@/lib/events";
 import { getPrimaryCategory, inferCategoryKeys } from "@/lib/inferCategory";
-import { PcTownBoardHero } from "@/components/home/pc/PcTownBoardHero";
-import {
-  PcTownKindCards,
-  MobileTownKindCards,
-} from "@/components/home/pc/PcTownKindCards";
-import { PcTownSidebar } from "@/components/home/pc/PcTownSidebar";
+import { MobileCompactSearch } from "@/components/home/mobile/MobileCompactSearch";
+import { MobileDiscoverHub, MobileRegionPill } from "@/components/home/mobile/MobileDiscoverHub";
+import { PcAreaSidebar } from "@/components/home/pc/PcAreaSidebar";
 import {
   PcTownFilterBar,
   type TownTimeRange,
   type TownSortMode,
 } from "@/components/home/pc/PcTownFilterBar";
-import { PcTownKindColumns } from "@/components/home/pc/PcTownKindColumns";
 import { PcRecommendedRow } from "@/components/home/pc/PcRecommendedRow";
-import { PcPastEventsRow } from "@/components/home/pc/PcPastEventsRow";
-import { MobileTownBoardHero } from "@/components/home/mobile/MobileTownBoardHero";
 import { MobileTownFilterBar } from "@/components/home/mobile/MobileTownFilterBar";
 import { MobileRecommendedCarousel } from "@/components/home/mobile/MobileRecommendedCarousel";
-import {
-  MobileFeaturedBanner,
-  selectFeaturedItems,
-} from "@/components/home/mobile/MobileFeaturedBanner";
-import { MobileUpcomingEvents } from "@/components/home/mobile/MobileUpcomingEvents";
+import { MobileFeaturedBanner } from "@/components/home/mobile/MobileFeaturedBanner";
 import { MobileNewArrivals } from "@/components/home/mobile/MobileNewArrivals";
 import { MobileCouponStores } from "@/components/home/mobile/MobileCouponStores";
-import { PcCouponStores } from "@/components/home/pc/PcCouponStores";
 import { ListingStartCard } from "@/components/listing-start/ListingStartCard";
 import type { FeaturedCoupon } from "@/lib/stores/coupon-shared";
-import { MobilePastEventsSection } from "@/components/home/mobile/MobilePastEventsSection";
 import { TownInfoKindFeed } from "@/components/home/TownInfoKindFeed";
 import { TownGallery } from "@/components/home/TownGallery";
 import type { PublicOrganizerGame } from "@/lib/organizer/public-games";
@@ -139,7 +127,7 @@ export function HomeOtonami() {
       setEventsLoading(false);
     });
 
-    void fetchJsonArray<StoreRecord>("/api/stores?limit=300").then((result) => {
+    void fetchJsonArray<StoreRecord>("/api/stores?limit=500").then((result) => {
       if (cancelled) return;
       if (result.ok) {
         setStores(result.data);
@@ -205,6 +193,23 @@ export function HomeOtonami() {
     if (!gamesLoading) counts.game = games.length;
     return counts;
   }, [allEvents, stores, volunteers, games, eventsLoading, storesLoading, volunteersLoading, gamesLoading, todayYmd]);
+  // ホームの地域（スマホ）。保存している都道府県から始め、選んだら覚えておく
+  const [hubPref, setHubPref] = useState("");
+  useEffect(() => {
+    setHubPref(prefecture || savedRegion.prefecture || "");
+  }, [prefecture, savedRegion.prefecture]);
+  const handleHubPrefChange = useCallback((p: string) => {
+    setHubPref(p);
+    setRegionPreference({ prefecture: p, city: "", setAsHome: true });
+  }, []);
+  const areaEvents = useMemo(
+    () => (hubPref ? allEvents.filter((e) => e.prefecture === hubPref || (e.location ?? "").startsWith(hubPref)) : allEvents),
+    [allEvents, hubPref],
+  );
+  const areaStores = useMemo(
+    () => (hubPref ? stores.filter((s) => (s.address ?? "").startsWith(hubPref)) : stores),
+    [stores, hubPref],
+  );
   const townLoadError = eventsError || storesError || volunteersError || gamesError;
 
   const isTownKindView =
@@ -220,15 +225,6 @@ export function HomeOtonami() {
     selectedCategory !== "" ||
     selectedArea !== "" ||
     timeRange !== "all";
-
-  /** スマホ：注目バナーに出したもの（下の「おすすめ」では除く） */
-  const featuredIds = useMemo(
-    () =>
-      selectFeaturedItems(allEvents, stores, volunteers, games, effectiveArea, categoryPrefs).map(
-        (i) => i.id
-      ),
-    [allEvents, stores, volunteers, games, effectiveArea, categoryPrefs]
-  );
 
   const isDefaultFilters =
     activeChip === "all" &&
@@ -296,115 +292,125 @@ export function HomeOtonami() {
 
 
   return (
-    <div className="min-h-screen-dvh min-[900px]:bg-[#f3f4f1]">
-      {/* PC（900px以上） */}
-      <main className="mx-auto hidden max-w-[1280px] space-y-4 bg-[#f3f4f1] px-8 py-4 pb-4 min-[900px]:block">
-        <PcTownBoardHero
-          searchQuery={searchQuery}
-          onSearchQueryChange={setSearchQuery}
-        />
-        <PcTownKindCards activeChip={activeChip} onChipClick={handleChipClick} counts={kindCounts} />
-
-        <div className="grid grid-cols-[minmax(0,1fr)_300px] items-start gap-4">
-          <div className="min-w-0 space-y-4">
-            <PcTownFilterBar
-              selectedArea={selectedArea}
-              onAreaChange={handleSelectArea}
-              timeRange={timeRange}
-              onTimeRangeChange={setTimeRange}
-              sortMode={sortMode}
-              onSortChange={setSortMode}
-              showEnded={showEnded}
-              onShowEndedChange={setShowEnded}
-              onReset={handleResetFilters}
-              isDefault={isDefaultFilters}
-            />
-            {isTownKindView ? (
-              <TownInfoKindFeed
-                kind={activeChip as "store" | "volunteer" | "kitchen" | "game"}
-                searchQuery={searchQuery}
-                area={selectedArea}
-                timeRange={timeRange}
-              />
-            ) : (
-              <>
-                {townLoadError ? (
-                  <FeedLoadError
-                    message={
-                      hasTownItems
-                        ? "一部の情報を読み込めませんでした"
-                        : "まちの情報を読み込めませんでした"
-                    }
-                    onRetry={retryTownData}
-                  />
-                ) : null}
-                {!(townLoadError && !hasTownItems) ? (
-                  <PcRecommendedRow
-                    events={allEvents}
-                    stores={stores}
-                    volunteers={volunteers}
-                    games={games}
-                    filteredEvents={filteredEvents}
-                    hasActiveFilter={hasActiveFilter}
-                    eventOnlyFilter={isEventFocused}
-                    loading={bootLoading}
-                    areaPreference={effectiveArea}
-                    categoryPrefs={categoryPrefs}
-                    searchQuery={searchQuery}
-                    selectedArea={selectedArea}
-                    title="今、まちで見つかる"
-                    columns={4}
-                    hideTabs
-                    sortMode={sortMode}
-                    includeEnded={showEnded}
-                  />
-                ) : null}
-                {activeChip === "all" && !hasActiveFilter ? <PcCouponStores coupons={featuredCoupons} /> : null}
-                {activeChip === "all" && !hasActiveFilter && (
-                  <PcTownKindColumns
-                    events={allEvents}
-                    stores={stores}
-                    volunteers={volunteers}
-                    games={games}
-                    loading={bootLoading}
-                    includeEnded={showEnded}
-                    onChipClick={handleChipClick}
-                    kindLoading={{
-                      event: eventsLoading && allEvents.length === 0,
-                      kitchen: storesLoading && stores.length === 0,
-                      store: storesLoading && stores.length === 0,
-                      volunteer: volunteersLoading && volunteers.length === 0,
-                      game: gamesLoading && games.length === 0,
-                    }}
-                  />
-                )}
-              </>
-            )}
+    <div className="min-h-screen-dvh min-[900px]:bg-[#fbfcf9]">
+      {/* PC（900px以上）：スマホと同じ形（検索と地域 → アイコンのタブ → 目的の列）を広く。右に近日のイベントとクーポン */}
+      <main className="mx-auto hidden max-w-[1280px] space-y-5 bg-[#fbfcf9] px-8 py-5 pb-6 min-[900px]:block">
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 max-w-[620px] flex-1">
+            <MobileCompactSearch searchQuery={searchQuery} onSearchQueryChange={setSearchQuery} />
           </div>
-
-          <div className="space-y-4">
-            <PcTownSidebar
-              events={allEvents}
-              stores={stores}
-              volunteers={volunteers}
-              games={games}
-              loading={bootLoading}
-            />
-            <ListingStartCard compact />
-          </div>
+          <MobileRegionPill stores={stores} pref={hubPref} onPrefChange={handleHubPrefChange} />
         </div>
 
-        <PcPastEventsRow events={allEvents} loading={eventsSectionLoading} />
+        <div className="grid grid-cols-[minmax(0,1fr)_260px] items-start gap-6 min-[1180px]:grid-cols-[minmax(0,1fr)_300px] min-[1180px]:gap-8">
+          <div className="min-w-0 space-y-5">
+            <MobileDiscoverHub
+              pc
+              stores={stores}
+              loading={storesLoading}
+              pref={hubPref}
+              activeChip={activeChip}
+              onChipClick={handleChipClick}
+              kindCounts={kindCounts}
+              tabsOnly={hasActiveFilter}
+            />
+            {/* 種類（イベント・キッチンカーなど）を選んだときと検索中は、前と同じ絞りこみと一覧 */}
+            {activeChip !== "all" || hasActiveFilter ? (
+              <>
+                <PcTownFilterBar
+                  selectedArea={selectedArea}
+                  onAreaChange={handleSelectArea}
+                  timeRange={timeRange}
+                  onTimeRangeChange={setTimeRange}
+                  sortMode={sortMode}
+                  onSortChange={setSortMode}
+                  showEnded={showEnded}
+                  onShowEndedChange={setShowEnded}
+                  onReset={handleResetFilters}
+                  isDefault={isDefaultFilters}
+                />
+                {isTownKindView ? (
+                  <TownInfoKindFeed
+                    kind={activeChip as "store" | "volunteer" | "kitchen" | "game"}
+                    searchQuery={searchQuery}
+                    area={selectedArea}
+                    timeRange={timeRange}
+                  />
+                ) : (
+                  <>
+                    {townLoadError ? (
+                      <FeedLoadError
+                        message={hasTownItems ? "一部の情報を読み込めませんでした" : "まちの情報を読み込めませんでした"}
+                        onRetry={retryTownData}
+                      />
+                    ) : null}
+                    {!(townLoadError && !hasTownItems) ? (
+                      <PcRecommendedRow
+                        events={allEvents}
+                        stores={stores}
+                        volunteers={volunteers}
+                        games={games}
+                        filteredEvents={filteredEvents}
+                        hasActiveFilter={hasActiveFilter}
+                        eventOnlyFilter={isEventFocused}
+                        loading={bootLoading}
+                        areaPreference={effectiveArea}
+                        categoryPrefs={categoryPrefs}
+                        searchQuery={searchQuery}
+                        selectedArea={selectedArea}
+                        title="見つかったもの"
+                        columns={4}
+                        hideTabs
+                        sortMode={sortMode}
+                        includeEnded={showEnded}
+                      />
+                    ) : null}
+                  </>
+                )}
+              </>
+            ) : null}
+          </div>
+
+          <aside className="sticky top-[68px] space-y-6">
+            <PcAreaSidebar events={areaEvents} loading={eventsSectionLoading} coupons={featuredCoupons} />
+            <ListingStartCard compact />
+          </aside>
+        </div>
+
         <TownGallery />
       </main>
 
       {/* モバイル（見本「まちの情報フィード」の並び） */}
       <main className="w-full space-y-4 bg-[#fbfcf9] px-3 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] pt-1 min-[900px]:hidden sm:max-w-none">
-        {/* 作り直し前の掲示板風ヒーロー（検索欄は紙のカードの中） */}
-        <MobileTownBoardHero searchQuery={searchQuery} onSearchQueryChange={setSearchQuery} />
-        <div className="space-y-3.5">
-          <MobileTownKindCards activeChip={activeChip} onChipClick={handleChipClick} counts={kindCounts} />
-          {/* 絞り込みは前と同じく常に見せる（ボタンの奥に隠すと一手間ふえるため） */}
+        {/* 上は1行：検索と地域。その下にタブを1列だけ（種類と体験をまとめる） */}
+        <div className="flex items-center gap-2 pt-1">
+          <div className="min-w-0 flex-1">
+            <MobileCompactSearch searchQuery={searchQuery} onSearchQueryChange={setSearchQuery} />
+          </div>
+          <MobileRegionPill stores={stores} pref={hubPref} onPrefChange={handleHubPrefChange} />
+        </div>
+        <MobileDiscoverHub
+          stores={stores}
+          loading={storesLoading}
+          pref={hubPref}
+          activeChip={activeChip}
+          onChipClick={handleChipClick}
+          kindCounts={kindCounts}
+          tabsOnly={hasActiveFilter}
+          beforeRows={
+            <MobileFeaturedBanner
+              events={areaEvents}
+              stores={areaStores}
+              volunteers={volunteers}
+              games={games}
+              loading={bootLoading}
+              areaPreference={effectiveArea}
+              categoryPrefs={categoryPrefs}
+            />
+          }
+        />
+        {/* 絞りこみは、種類を選んだときと検索中だけ出す */}
+        {activeChip !== "all" || hasActiveFilter ? (
           <MobileTownFilterBar
             selectedCategory={selectedCategory}
             onCategoryChange={handleSelectCategory}
@@ -417,7 +423,7 @@ export function HomeOtonami() {
             onReset={handleResetFilters}
             isDefault={isDefaultFilters}
           />
-        </div>
+        ) : null}
         {isTownKindView ? (
           <TownInfoKindFeed
             kind={activeChip as "store" | "volunteer" | "kitchen" | "game"}
@@ -455,27 +461,6 @@ export function HomeOtonami() {
               />
             ) : (
               <>
-                <MobileFeaturedBanner
-                  events={allEvents}
-                  stores={stores}
-                  volunteers={volunteers}
-                  games={games}
-                  loading={bootLoading}
-                  areaPreference={effectiveArea}
-                  categoryPrefs={categoryPrefs}
-                />
-                {/* 前にあった「おすすめ」の横並び。バナーに出したものは除く */}
-                <MobileRecommendedCarousel
-                  events={allEvents}
-                  stores={stores}
-                  volunteers={volunteers}
-                  games={games}
-                  loading={bootLoading}
-                  areaPreference={effectiveArea}
-                  categoryPrefs={categoryPrefs}
-                  excludeIds={featuredIds}
-                />
-                <MobileUpcomingEvents events={allEvents} loading={eventsSectionLoading} />
                 <MobileCouponStores coupons={featuredCoupons} />
                 <MobileNewArrivals
                   events={allEvents}
@@ -488,10 +473,6 @@ export function HomeOtonami() {
                 <ListingStartCard />
               </>
             )}
-            <MobilePastEventsSection
-              events={allEvents}
-              loading={eventsSectionLoading}
-            />
             <TownGallery />
           </>
         )}

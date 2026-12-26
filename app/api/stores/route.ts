@@ -9,7 +9,7 @@ import { withPartnerCovers } from "@/lib/stores/partner-photos";
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   // まち情報の「お店・教室」は全件から絞りこむので多めに読めるようにする
-  const limit = Math.min(Number(searchParams.get("limit")) || 50, 300);
+  const limit = Math.min(Number(searchParams.get("limit")) || 50, 500);
 
   const idsParam = searchParams.get("ids");
   const ids = idsParam ? idsParam.split(",").filter(Boolean) : null;

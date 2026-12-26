@@ -2,7 +2,6 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
-import { Clock } from "lucide-react";
 import type { Event } from "@/lib/db/types";
 import { getPastEvents } from "@/lib/events";
 import { PcEventCard } from "./PcEventCard";
@@ -31,8 +30,8 @@ export function PcPastEventsRow({ events, loading }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1.5">
-            <Clock className="h-4 w-4 text-[#5a7a68]" aria-hidden />
-            <h2 className="text-[14px] font-semibold text-[#0e1610]">
+            <h2 className="flex items-center gap-1.5 text-[16px] font-bold text-[#1a2a20]">
+              <span aria-hidden>🕰️</span>
               過去のイベント
             </h2>
           </div>
