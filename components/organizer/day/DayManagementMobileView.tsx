@@ -17,6 +17,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import Link from "next/link";
+import { ORG_SERIF } from "@/components/organizer/mobile/organizer-theme";
 import { PlanBadge } from "@/components/organizer/mobile/plan-badge";
 import { cn } from "@/lib/utils";
 import type { DayManageableEvent } from "@/lib/organizer/day-manageable-events";
@@ -169,35 +170,53 @@ export function DayManagementMobileView({
 
       {/* 開催がない日は、使えない道具を並べずに「イベントを選ぶと何ができるか」だけを短く出す */}
       {emptyMode ? (
-        <section className="rounded-[14px] border border-[#e6dcc0] bg-[#fbf7ec] px-4 py-3.5">
-          <p className="text-[14px] font-bold text-[#173f2c]">今日の開催はありません</p>
-          <p className="mt-1 text-[12.5px] leading-relaxed text-[#566358]">
-            {!eventsLoading && allEvents.length === 0
-              ? "イベントを公開すると、当日はここで受付できます。"
-              : "上でイベントを選ぶと、その日の受付を始められます。"}
-          </p>
-          <ul className="mt-2.5 grid grid-cols-3 gap-1.5 text-center">
-            {[
-              { icon: <ScanLine size={16} aria-hidden />, label: "QRで受付" },
-              { icon: <Megaphone size={16} aria-hidden />, label: "一斉に連絡" },
-              { icon: <UserCheck size={16} aria-hidden />, label: "来場の数" },
-            ].map((x) => (
-              <li
-                key={x.label}
-                className="flex flex-col items-center gap-1 rounded-[10px] bg-white/80 px-1 py-2 text-[11px] font-bold text-[#173f2c]"
+        <section className="relative overflow-hidden rounded-[24px] bg-[radial-gradient(120%_90%_at_100%_0%,#fff8e6_0%,#fbf0d6_50%,#f3e2b8_100%)] px-4 pb-4 pt-5 shadow-[0_10px_28px_-8px_rgba(176,145,63,0.4)] ring-1 ring-inset ring-[#d9bc6e]/60">
+          <span className="pointer-events-none absolute -right-2 -top-6 select-none text-[120px] leading-none text-[#b0913f]/[0.12]" style={{ fontFamily: ORG_SERIF }} aria-hidden>
+            今
+          </span>
+          <span className="pointer-events-none absolute inset-[5px] rounded-[20px] border border-white/70" aria-hidden />
+          <div className="relative">
+            <span className="flex items-center gap-1.5 text-[9.5px] font-semibold tracking-[0.28em] text-[#a8873a]">
+              <span className="h-px w-4 bg-[#b0913f]/70" aria-hidden />
+              TODAY
+            </span>
+            <p className="mt-1 text-[19px] font-semibold tracking-[0.06em] text-[#173f2c]" style={{ fontFamily: ORG_SERIF }}>
+              今日の開催はありません
+            </p>
+            <p className="mt-1 text-[12px] leading-relaxed text-[#6f7a72]">
+              {!eventsLoading && allEvents.length === 0
+                ? "イベントを公開すると、当日はここで受付できます。"
+                : "上でイベントを選ぶと、その日の受付を始められます。"}
+            </p>
+            <ul className="mt-3.5 grid grid-cols-3 gap-2 text-center">
+              {[
+                { icon: <ScanLine size={17} aria-hidden />, label: "QRで受付" },
+                { icon: <Megaphone size={17} aria-hidden />, label: "一斉に連絡" },
+                { icon: <UserCheck size={17} aria-hidden />, label: "来場の数" },
+              ].map((x) => (
+                <li key={x.label} className="flex flex-col items-center gap-1.5 rounded-[16px] bg-white/80 px-1 pb-2.5 pt-3 text-[11px] font-bold text-[#173f2c] shadow-[0_4px_10px_-6px_rgba(176,145,63,0.35)]">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#fbf3df] text-[#b08a2e]">{x.icon}</span>
+                  {x.label}
+                </li>
+              ))}
+            </ul>
+            {!eventsLoading && allEvents.length === 0 ? (
+              <Link
+                href="/organizer/events/new"
+                className="mt-3.5 flex min-h-[48px] items-center justify-center gap-1.5 rounded-full bg-[#173f2c] text-[14px] font-bold text-[#f6ebc8] shadow-[0_6px_16px_-6px_rgba(14,42,29,0.55)] active:scale-[0.98]"
               >
-                <span className="text-[#b08a2e]">{x.icon}</span>
-                {x.label}
-              </li>
-            ))}
-          </ul>
-          <Link
-            href="/organizer/listings?kind=event"
-            className="mt-3 flex min-h-[44px] items-center justify-center gap-1 rounded-[12px] border border-[#cfe3d5] bg-white text-[13px] font-bold text-[#173f2c] active:bg-[#f5f8f5]"
-          >
-            掲載管理でイベントを見る
-            <ChevronRight size={15} aria-hidden />
-          </Link>
+                イベントを作る
+                <ChevronRight size={15} aria-hidden />
+              </Link>
+            ) : null}
+            <Link
+              href="/organizer/listings?kind=event"
+              className="mt-2 flex min-h-[44px] items-center justify-center gap-1 rounded-full bg-white/80 text-[13px] font-bold text-[#173f2c] ring-1 ring-inset ring-[#e6d29c] active:bg-white"
+            >
+              掲載管理でイベントを見る
+              <ChevronRight size={15} aria-hidden />
+            </Link>
+          </div>
         </section>
       ) : (
         <>

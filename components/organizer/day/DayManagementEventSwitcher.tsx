@@ -22,7 +22,6 @@ import {
   type EventFormat,
   type OnlineService,
 } from "@/lib/event-online";
-import { OrganizerCreateSplitButton } from "@/components/organizer/OrganizerCreateSplitButton";
 
 function formatEventDateShort(date: string) {
   const d = new Date(`${date}T12:00:00+09:00`);
@@ -242,6 +241,8 @@ export function DayManagementEventSwitcher({
   }
 
   if (variant === "empty") {
+    // 作る入口は「新しく掲載」の1か所にまとめた（2026-12-26）。イベントが1つもないときは、選ぶものもないので出さない
+    if (events.length === 0) return null;
     return (
       <div ref={rootRef} className={`relative ${className}`}>
         {!compact ? (
@@ -333,12 +334,6 @@ export function DayManagementEventSwitcher({
             </div>
           ) : null}
 
-          <OrganizerCreateSplitButton
-            className={cn(
-              "shrink-0",
-              compact ? "min-[900px]:ml-auto min-[900px]:w-[220px]" : "w-full min-[900px]:w-auto",
-            )}
-          />
         </div>
       </div>
     );
