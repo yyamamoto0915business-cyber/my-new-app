@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   UserCheck,
   Users,
@@ -12,6 +12,9 @@ import {
   AlertTriangle,
   FileText,
   Wallet,
+  Send,
+  X,
+  ExternalLink,
 } from "lucide-react";
 import Link from "next/link";
 import { PlanBadge } from "@/components/organizer/mobile/plan-badge";
@@ -137,56 +140,14 @@ export function DayManagementMobileView({
   const realStaff = countRealStaff(staffMembers);
   const staffPresent = emptyMode ? 0 : realStaff.present;
   const staffTotal = emptyMode ? 0 : realStaff.total;
+  // 申し込みなし（当日そのまま・お店の予約ボタンから）のイベントは、受付・QR・来場の数を使わない
+  const noReception = !emptyMode && event.participationMode === "none";
+  // スタッフがいないイベントでは、出勤の数とボランティアの欄を出さない（読みこみ中・失敗のときは出す）
+  const hasStaff = staffLoading || Boolean(staffError) || staffMembers.length > 0;
+  const [contactOpen, setContactOpen] = useState(false);
   const checkinPct = checkin.total > 0 ? Math.round((checkin.checkedIn / checkin.total) * 100) : 0;
   const staffPct = staffTotal > 0 ? Math.round((staffPresent / staffTotal) * 100) : 0;
 
-  const quickActions: {
-    key: ModalType;
-    label: string;
-    icon: ReactNode;
-    iconBg: string;
-    btnClass?: string;
-    labelClass?: string;
-  }[] = [
-    {
-      key: "qr",
-      label: "受付QRコード表示",
-      icon: <QrCode size={14} className="text-[#2D7A4F]" />,
-      iconBg: "bg-[#EAF4ED]",
-    },
-    {
-      key: "qr_scan",
-      label: "受付QRコード読み取り",
-      icon: <ScanLine size={14} className="text-[#2D7A4F]" />,
-      iconBg: "bg-[#EAF4ED]",
-    },
-    {
-      key: "announce",
-      label: "スタッフへ連絡",
-      icon: <Megaphone size={14} className="text-[#2D7A4F]" />,
-      iconBg: "bg-[#EAF4ED]",
-    },
-    {
-      key: "message",
-      label: "来場者へ連絡",
-      icon: <MessageCircle size={14} className="text-[#1976D2]" />,
-      iconBg: "bg-[#E3F2FD]",
-    },
-    {
-      key: "emergency",
-      label: "緊急連絡",
-      icon: <AlertTriangle size={14} className="text-[#E53935]" />,
-      iconBg: "bg-[#FFCDD2]",
-      btnClass: "border-[#FFCDD2] bg-[#FFEBEE]",
-      labelClass: "text-[#E53935]",
-    },
-    {
-      key: "memo",
-      label: "メモ",
-      icon: <FileText size={14} className="text-[#CF9010]" />,
-      iconBg: "bg-[#FDF6E3]",
-    },
-  ];
 
   return (
     <div className="mg-day-mgmt-m -mx-4 flex flex-col gap-2.5 px-4 pb-20 tablet:mx-auto tablet:w-full tablet:max-w-[860px] tablet:px-0">
@@ -240,52 +201,129 @@ export function DayManagementMobileView({
         </section>
       ) : (
         <>
-      {/* 受付の操作。当日いちばん使うので、いちばん上に大きく置く（前は画面のいちばん下だった） */}
-      <section aria-label="受付の操作" className="grid grid-cols-2 gap-2">
-        {(["qr_scan", "qr"] as const)
-          .map((key) => quickActions.find((a) => a.key === key))
-          .filter((action): action is (typeof quickActions)[number] => Boolean(action))
-          .map((action) => (
-            <button
-              key={action.key}
-              type="button"
-              onClick={() => onOpenModal(action.key)}
-              className={cn(
-                "flex min-h-[64px] items-center justify-center gap-2 rounded-[14px] px-3 text-[14px] font-bold shadow-[0_3px_10px_rgba(22,56,40,0.12)] active:scale-[0.98]",
-                action.key === "qr_scan"
-                  ? "border-[1.5px] border-[#d9bc6e] bg-gradient-to-b from-[#245a3e] to-[#173f2c] text-[#f6ebc8]"
-                  : "border border-[#cfe3d5] bg-white text-[#173f2c]"
-              )}
-            >
-              {action.key === "qr_scan" ? <ScanLine size={20} aria-hidden /> : <QrCode size={20} aria-hidden />}
-              {action.key === "qr_scan" ? "QRを読み取る" : "受付QRを表示"}
-            </button>
-          ))}
-      </section>
-      <nav aria-label="連絡と記録" className="grid grid-cols-4 gap-1.5">
-        {quickActions
-          .filter((a) => a.key !== "qr_scan" && a.key !== "qr")
-          .map((action) => (
-            <button
-              key={action.key}
-              type="button"
-              onClick={() => onOpenModal(action.key)}
-              className={cn(
-                "flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-[12px] border border-[#dde8df] bg-white px-1 py-2 text-center active:bg-[#f5f8f5]",
-                action.btnClass
-              )}
-            >
-              <span className={cn("flex h-8 w-8 items-center justify-center rounded-full", action.iconBg)}>
-                {action.icon}
-              </span>
-              <span className={cn("whitespace-nowrap text-[11px] font-bold leading-tight text-[#1A2214]", action.labelClass)}>
-                {action.label}
-              </span>
-            </button>
-          ))}
+      {noReception ? (
+        <section className="rounded-[14px] border border-[#e6dcc0] bg-[#fbf7ec] px-4 py-3">
+          <p className="text-[13.5px] font-bold text-[#173f2c]">
+            {event.hasLinkedStore ? "予約はお店の予約ボタンから受けています" : "申し込みなしで、当日そのまま参加できるイベントです"}
+          </p>
+          <p className="mt-1 text-[12px] leading-relaxed text-[#566358]">
+            受付のQRや来場の数は使いません。参加の受付を始めるときは、イベントの編集で「申し込み」を選んでください。
+          </p>
+          <Link
+            href={`/events/${encodeURIComponent(eventId)}`}
+            className="mt-2.5 flex min-h-[44px] items-center justify-center gap-1.5 rounded-[12px] border border-[#cfe3d5] bg-white text-[13px] font-bold text-[#173f2c] active:bg-[#f5f8f5]"
+          >
+            <ExternalLink size={15} aria-hidden />
+            イベントのページを見る
+          </Link>
+        </section>
+      ) : (
+        /* 受付の操作。当日いちばん使うので、いちばん上に大きく置く */
+        <section aria-label="受付の操作" className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => onOpenModal("qr_scan")}
+            className="flex min-h-[64px] items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-[#d9bc6e] bg-gradient-to-b from-[#245a3e] to-[#173f2c] px-3 text-[14px] font-bold text-[#f6ebc8] shadow-[0_3px_10px_rgba(22,56,40,0.12)] active:scale-[0.98]"
+          >
+            <ScanLine size={20} aria-hidden />
+            QRを読み取る
+          </button>
+          <button
+            type="button"
+            onClick={() => onOpenModal("qr")}
+            className="flex min-h-[64px] items-center justify-center gap-2 rounded-[14px] border border-[#cfe3d5] bg-white px-3 text-[14px] font-bold text-[#173f2c] shadow-[0_3px_10px_rgba(22,56,40,0.12)] active:scale-[0.98]"
+          >
+            <QrCode size={20} aria-hidden />
+            受付QRを表示
+          </button>
+        </section>
+      )}
+
+      {/* よく使う道具を1列に。連絡は3つ（スタッフ・来場者・緊急）を「連絡する」1つにまとめ、押してから選ぶ */}
+      <nav aria-label="連絡と記録" className={cn("grid gap-1.5", noReception ? "grid-cols-3" : "grid-cols-4")}>
+        {[
+          { key: "contact", label: "連絡する", icon: <Send size={15} className="text-[#2D7A4F]" />, bg: "bg-[#EAF4ED]", onClick: () => setContactOpen((v) => !v) },
+          ...(noReception
+            ? []
+            : [{ key: "list", label: "受付リスト", icon: <UserCheck size={15} className="text-[#2D7A4F]" />, bg: "bg-[#EAF4ED]", onClick: () => onOpenModal("checkin_list") }]),
+          { key: "memo", label: "メモ", icon: <FileText size={15} className="text-[#CF9010]" />, bg: "bg-[#FDF6E3]", onClick: () => onOpenModal("memo") },
+        ].map((a) => (
+          <button
+            key={a.key}
+            type="button"
+            onClick={a.onClick}
+            aria-expanded={a.key === "contact" ? contactOpen : undefined}
+            className={cn(
+              "flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-[12px] border border-[#dde8df] bg-white px-1 py-2 text-center active:bg-[#f5f8f5]",
+              a.key === "contact" && contactOpen && "border-[#2D7A4F] bg-[#f3f9f4]"
+            )}
+          >
+            <span className={cn("flex h-8 w-8 items-center justify-center rounded-full", a.bg)}>{a.icon}</span>
+            <span className="whitespace-nowrap text-[11px] font-bold leading-tight text-[#1A2214]">{a.label}</span>
+          </button>
+        ))}
+        {/* 当日はここからレジへ（このイベントの売上として開く） */}
+        <Link
+          href={`/organizer/pos?event=${encodeURIComponent(eventId)}`}
+          className="relative flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-[12px] border border-[#dde8df] bg-white px-1 py-2 text-center active:bg-[#f5f8f5]"
+        >
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EAF4ED]">
+            <Wallet size={15} className="text-[#2D7A4F]" />
+          </span>
+          <span className="inline-flex items-center gap-0.5 whitespace-nowrap text-[11px] font-bold leading-tight text-[#1A2214]">
+            レジ
+            <PlanBadge feature="pos" />
+          </span>
+        </Link>
       </nav>
 
-      <section className="grid grid-cols-2 gap-2">
+      {/* 「連絡する」を押したら、すぐ下に相手を選ぶ欄を開く（もう一度押すと閉じる） */}
+      {contactOpen ? (
+        <section aria-label="だれに連絡しますか" className="rounded-[14px] border border-[#dde8df] bg-white p-2.5">
+          <div className="flex items-center justify-between px-1">
+            <p className="text-[13px] font-bold text-[#1A2214]">だれに連絡しますか</p>
+            <button type="button" aria-label="閉じる" onClick={() => setContactOpen(false)} className="flex h-9 w-9 items-center justify-center rounded-full text-[#566358]">
+              <X size={16} />
+            </button>
+          </div>
+          <div className="mt-0.5 flex flex-col gap-1.5">
+            {(
+              [
+                { key: "announce", label: "スタッフへ連絡", sub: "このイベントのスタッフ・ボランティアに", icon: <Megaphone size={16} className="text-[#2D7A4F]" />, bg: "bg-[#EAF4ED]" },
+                ...(noReception
+                  ? []
+                  : [{ key: "message", label: "来場者へ連絡", sub: "申し込んだ参加者に", icon: <MessageCircle size={16} className="text-[#1976D2]" />, bg: "bg-[#E3F2FD]" }]),
+                { key: "emergency", label: "緊急連絡", sub: "中止・避難など、急ぎで全員に", icon: <AlertTriangle size={16} className="text-[#E53935]" />, bg: "bg-[#FFCDD2]" },
+              ] as { key: ModalType; label: string; sub: string; icon: ReactNode; bg: string }[]
+            ).map((a) => (
+              <button
+                key={a.key}
+                type="button"
+                onClick={() => {
+                  setContactOpen(false);
+                  onOpenModal(a.key);
+                }}
+                className={cn(
+                  "flex min-h-[52px] items-center gap-3 rounded-[10px] border px-3 text-left active:bg-[#f5f8f5]",
+                  a.key === "emergency" ? "border-[#FFCDD2]" : "border-[#eef1ec]"
+                )}
+              >
+                <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-full", a.bg)}>{a.icon}</span>
+                <span className="min-w-0">
+                  <span className={cn("block text-[13.5px] font-bold", a.key === "emergency" ? "text-[#E53935]" : "text-[#1A2214]")}>{a.label}</span>
+                  <span className="block text-[11px] text-[#566358]">{a.sub}</span>
+                </span>
+                <ChevronRight size={16} className="ml-auto text-[#8a958d]" aria-hidden />
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {/* 来場とスタッフの数。使っているものだけ出す */}
+      {!noReception || hasStaff ? (
+      <section className={cn("grid gap-2", !noReception && hasStaff ? "grid-cols-2" : "grid-cols-1")}>
+        {!noReception ? (
         <KpiCard
           icon={
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EAF4ED]">
@@ -295,9 +333,11 @@ export function DayManagementMobileView({
           label="来場者チェックイン"
           value={<span className="text-[22px] font-bold text-[#1A2214]">{checkin.checkedIn}</span>}
           sub={<span className="ml-1 text-[12px] text-[#566358]">/ {checkin.total}人</span>}
-          progress={emptyMode ? 0 : checkinPct}
-          footer={!emptyMode ? <p className="text-right text-[11px] text-[#566358]">{checkinPct}%</p> : null}
+          progress={checkinPct}
+          footer={<p className="text-right text-[11px] text-[#566358]">{checkinPct}%</p>}
         />
+        ) : null}
+        {hasStaff ? (
         <KpiCard
           icon={
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E3F2FD]">
@@ -307,43 +347,19 @@ export function DayManagementMobileView({
           label="スタッフ出勤"
           value={<span className="text-[22px] font-bold text-[#1A2214]">{staffPresent}</span>}
           sub={<span className="ml-1 text-[12px] text-[#566358]">/ {staffTotal}名</span>}
-          progress={emptyMode ? 0 : staffPct}
-          footer={!emptyMode ? <p className="text-right text-[11px] text-[#566358]">{staffPct}%</p> : null}
+          progress={staffPct}
+          footer={<p className="text-right text-[11px] text-[#566358]">{staffPct}%</p>}
         />
+        ) : null}
       </section>
-
-      {/* 受付リストは上の数字のすぐ下から開く（来場の数は上の箱と重なるので、くわしい数字はたたむ） */}
-      {!emptyMode ? (
-        <div className="grid grid-cols-[1fr_auto] gap-2">
-        <button
-          type="button"
-          onClick={() => onOpenModal("checkin_list")}
-          className="flex min-h-[44px] items-center justify-between gap-2 rounded-[12px] border border-[#dde8df] bg-white px-3.5 text-[13px] font-bold text-[#173f2c] active:bg-[#f5f8f5]"
-        >
-          <span className="flex items-center gap-2">
-            <UserCheck size={16} aria-hidden />
-            受付リストを開く
-          </span>
-          <ChevronRight size={16} className="text-[#8a958d]" aria-hidden />
-        </button>
-        {/* 当日はここからレジへ（このイベントの売上として開く） */}
-        <Link
-          href={`/organizer/pos?event=${encodeURIComponent(eventId)}`}
-          className="flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-[#dde8df] bg-white px-3.5 text-[13px] font-bold text-[#173f2c] active:bg-[#f5f8f5]"
-        >
-          <Wallet size={16} aria-hidden />
-          レジ
-          <PlanBadge feature="pos" />
-        </Link>
-        </div>
       ) : null}
-
 
       {/* このイベントのゲーム（あるときだけ）：数字と引き換え・QRポスター */}
       {!emptyMode && eventId ? <DayGamesCard eventId={eventId} variant="mobile" /> : null}
 
       {/* タブレットでは2列：左にチケット・来場状況、右にスタッフとお知らせ */}
       <div className="flex flex-col gap-2.5 tablet:grid tablet:grid-cols-2 tablet:items-start">
+      {!noReception ? (
       <details className="group mg-day-mgmt-m__panel !p-0">
         <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-2 px-3.5 text-[14px] font-bold text-[#1A2214] [&::-webkit-details-marker]:hidden">
           <span>チケット販売・来場のくわしい数字</span>
@@ -363,10 +379,12 @@ export function DayManagementMobileView({
       />
         </div>
       </details>
+      ) : null}
 
       {/* プログラム進行は仮データ（MOCK_SCHEDULE）しかなかったので外した */}
       <div className="flex min-w-0 flex-col gap-2.5">
 
+      {hasStaff ? (
       <StaffStatusCard
         emptyMode={emptyMode}
         dayPhase={dayPhase}
@@ -376,6 +394,7 @@ export function DayManagementMobileView({
         onRetry={() => void reloadStaff()}
         variant="mobile"
       />
+      ) : null}
 
       <section className="mg-day-mgmt-m__panel">
         <PanelHeader
@@ -411,6 +430,7 @@ export function DayManagementMobileView({
       </div>
         </>
       )}
+
     </div>
   );
 }

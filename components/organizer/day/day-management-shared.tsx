@@ -29,6 +29,10 @@ export interface EventInfo {
   onlineService?: OnlineService | null;
   onlineJoinUrl?: string | null;
   onlineLinkDisplayTiming?: string | null;
+  /** 申し込みのしかた。none は申し込みなし（受付・QR を使わない） */
+  participationMode?: "required" | "optional" | "none";
+  /** つないだお店がある（予約はお店の予約ボタンから受けることがある） */
+  hasLinkedStore?: boolean;
 }
 
 export const EMPTY_DAY_EVENT: EventInfo = {

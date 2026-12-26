@@ -101,6 +101,13 @@ export function DayManagementHub({
           onlineService: data.onlineService ?? null,
           onlineJoinUrl: data.onlineJoinUrl ?? null,
           onlineLinkDisplayTiming: data.onlineLinkDisplayTiming ?? null,
+          participationMode:
+            data.participationMode === "required" || data.participationMode === "optional" || data.participationMode === "none"
+              ? data.participationMode
+              : data.requiresRegistration
+                ? "required"
+                : "none",
+          hasLinkedStore: Boolean(data.storeId),
         });
       } catch {
         // mock fallback
