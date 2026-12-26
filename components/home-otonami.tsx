@@ -40,6 +40,14 @@ import type { PublicOrganizerGame } from "@/lib/organizer/public-games";
 
 const KIND_KEYS = new Set(["all", "event", "store", "volunteer", "kitchen", "game"]);
 
+/** ホームの一覧の控え（このタブの中だけ・メモリだけ）。戻ってきたときにすぐ出すため */
+const homeListCache: {
+  events?: Event[];
+  stores?: StoreRecord[];
+  volunteers?: VolunteerRoleWithEvent[];
+  games?: PublicOrganizerGame[];
+} = {};
+
 export function HomeOtonami() {
   const searchParams = useSearchParams();
   const prefecture = searchParams.get("prefecture") ?? "";
@@ -48,16 +56,18 @@ export function HomeOtonami() {
   const { label: savedRegionLabel, preference: savedRegion } = useRegionPreference();
   const effectiveArea = prefecture || city || savedRegionLabel || savedRegion.prefecture;
 
-  const [rawEvents, setAllEvents] = useState<Event[]>([]);
+  // 前に読んだ一覧（お店のページから戻ったとき、読み直しを待たずにすぐ出す。裏で読み直す）
+  const cached = homeListCache;
+  const [rawEvents, setAllEvents] = useState<Event[]>(() => cached.events ?? []);
   // いちご狩りの季節などはお店（味覚狩り）で見せるので、イベントとしては数えない・並べない
   const allEvents = useMemo(() => rawEvents.filter((e) => !isSeasonalPickingEvent(e)), [rawEvents]);
-  const [stores, setStores] = useState<StoreRecord[]>([]);
-  const [volunteers, setVolunteers] = useState<VolunteerRoleWithEvent[]>([]);
-  const [games, setGames] = useState<PublicOrganizerGame[]>([]);
-  const [eventsLoading, setEventsLoading] = useState(true);
-  const [storesLoading, setStoresLoading] = useState(true);
-  const [volunteersLoading, setVolunteersLoading] = useState(true);
-  const [gamesLoading, setGamesLoading] = useState(true);
+  const [stores, setStores] = useState<StoreRecord[]>(() => cached.stores ?? []);
+  const [volunteers, setVolunteers] = useState<VolunteerRoleWithEvent[]>(() => cached.volunteers ?? []);
+  const [games, setGames] = useState<PublicOrganizerGame[]>(() => cached.games ?? []);
+  const [eventsLoading, setEventsLoading] = useState(() => !cached.events);
+  const [storesLoading, setStoresLoading] = useState(() => !cached.stores);
+  const [volunteersLoading, setVolunteersLoading] = useState(() => !cached.volunteers);
+  const [gamesLoading, setGamesLoading] = useState(() => !cached.games);
   const [eventsError, setEventsError] = useState(false);
   const [storesError, setStoresError] = useState(false);
   const [volunteersError, setVolunteersError] = useState(false);
@@ -110,10 +120,11 @@ export function HomeOtonami() {
   useEffect(() => {
     let cancelled = false;
 
-    setEventsLoading(true);
-    setStoresLoading(true);
-    setVolunteersLoading(true);
-    setGamesLoading(true);
+    // 前に読んだ一覧があれば、それを出したまま裏で読み直す（読みこみ中の表示に戻さない）
+    if (!homeListCache.events) setEventsLoading(true);
+    if (!homeListCache.stores) setStoresLoading(true);
+    if (!homeListCache.volunteers) setVolunteersLoading(true);
+    if (!homeListCache.games) setGamesLoading(true);
     setEventsError(false);
     setStoresError(false);
     setVolunteersError(false);
@@ -122,6 +133,7 @@ export function HomeOtonami() {
     void fetchJsonArray<Event>("/api/events?limit=100").then((result) => {
       if (cancelled) return;
       if (result.ok) {
+        homeListCache.events = result.data;
         setAllEvents(result.data);
         setEventsError(false);
       } else {
@@ -133,6 +145,7 @@ export function HomeOtonami() {
     void fetchJsonArray<StoreRecord>("/api/stores?limit=500").then((result) => {
       if (cancelled) return;
       if (result.ok) {
+        homeListCache.stores = result.data;
         setStores(result.data);
         setStoresError(false);
       } else {
@@ -145,6 +158,7 @@ export function HomeOtonami() {
       (result) => {
         if (cancelled) return;
         if (result.ok) {
+          homeListCache.volunteers = result.data;
           setVolunteers(result.data);
           setVolunteersError(false);
         } else {
@@ -157,6 +171,7 @@ export function HomeOtonami() {
     void fetchJsonArray<PublicOrganizerGame>("/api/games?limit=50").then((result) => {
       if (cancelled) return;
       if (result.ok) {
+        homeListCache.games = result.data;
         setGames(result.data);
         setGamesError(false);
       } else {

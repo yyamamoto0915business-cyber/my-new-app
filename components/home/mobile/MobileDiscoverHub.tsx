@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { MapPin, ChevronDown, ChevronRight } from "lucide-react";
@@ -252,6 +252,59 @@ function RowHeading({ icon, title, count, onMore }: { icon: string; title: strin
   );
 }
 
+const HUB_STATE_KEY = "mg-home-hub";
+const HUB_SCROLL_KEY = "mg-home-hub-y";
+/** 最後に「戻る・進む」をした時刻。戻ってきたときだけスクロールの位置を戻すため */
+let lastPopAt = 0;
+if (typeof window !== "undefined") {
+  window.addEventListener("popstate", () => {
+    lastPopAt = Date.now();
+  });
+}
+function readHubState(): { tab: string; sub: string } {
+  if (typeof window === "undefined") return { tab: "all", sub: "" };
+  try {
+    const v = JSON.parse(sessionStorage.getItem(HUB_STATE_KEY) ?? "null") as { tab?: unknown; sub?: unknown } | null;
+    return { tab: typeof v?.tab === "string" ? v.tab : "all", sub: typeof v?.sub === "string" ? v.sub : "" };
+  } catch {
+    return { tab: "all", sub: "" };
+  }
+}
+
+/** 読みこみ中：タブの列と2列のカードの形だけ出す（開いた瞬間に中身が空にならないように） */
+function HubSkeleton({ pc }: { pc?: boolean }) {
+  return (
+    <div className={pc ? "space-y-5" : "space-y-4"} aria-hidden>
+      <div className={cn("flex gap-2 overflow-hidden", pc ? "" : "-mx-3 border-b border-[#ece6d6] px-3 pb-2 pt-1.5")}>
+        {Array.from({ length: 6 }).map((_, i) =>
+          pc ? (
+            <div key={i} className="h-10 w-24 shrink-0 animate-pulse rounded-full bg-[#eceee8]" />
+          ) : (
+            <div key={i} className="flex w-[58px] shrink-0 flex-col items-center gap-1.5">
+              <div className="size-6 animate-pulse rounded-full bg-[#eceee8]" />
+              <div className="h-2.5 w-10 animate-pulse rounded bg-[#eceee8]" />
+            </div>
+          ),
+        )}
+      </div>
+      {Array.from({ length: 2 }).map((_, r) => (
+        <div key={r}>
+          <div className="mb-2 h-4 w-36 animate-pulse rounded bg-[#eceee8]" />
+          <div className={cn("grid", pc ? "grid-cols-4 gap-4" : "grid-cols-2 gap-3")}>
+            {Array.from({ length: pc ? 4 : 2 }).map((_, i) => (
+              <div key={i}>
+                <div className="aspect-[4/3] animate-pulse rounded-[12px] bg-[#eceee8]" />
+                <div className="mt-2 h-3 w-4/5 animate-pulse rounded bg-[#eceee8]" />
+                <div className="mt-1.5 h-2.5 w-1/2 animate-pulse rounded bg-[#eceee8]" />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /**
  * まちの情報（スマホ）見本：地域を選ぶ → アイコンのタブ（何をするか）→
  * 「すべて」のときは目的の列（雨の日・子どもと…）、タブを選んだら2列の一覧。
@@ -261,8 +314,35 @@ export function MobileDiscoverHub({ stores, loading, pref, activeChip, onChipCli
     () => stores.filter((s) => s.kind !== "kitchen_car").map((s) => ({ s, t: textOf(s), ...splitAddress(s.address) })),
     [stores],
   );
-  const [tab, setTab] = useState("all");
-  const [subKey, setSubKey] = useState("");
+  // 選んでいたタブ・小分けは、お店のページから戻ったときにそのまま（このタブの中だけ覚える）
+  const [tab, setTab] = useState(() => readHubState().tab);
+  const [subKey, setSubKey] = useState(() => readHubState().sub);
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(HUB_STATE_KEY, JSON.stringify({ tab, sub: subKey }));
+    } catch {
+      /* 覚えられなくても動く */
+    }
+  }, [tab, subKey]);
+  // スクロールの位置も覚え、「戻る」で来たときだけ元の位置へ（ホームを押して来たときは上から）。
+  // 覚えるのはリンクを押した瞬間（移る途中で上へ戻されたあとの位置を覚えないように）
+  useEffect(() => {
+    if (loading) return;
+    const save = (e: MouseEvent) => {
+      if (window.location.pathname !== "/" || !(e.target as Element | null)?.closest?.("a[href]")) return;
+      try {
+        sessionStorage.setItem(HUB_SCROLL_KEY, String(Math.round(window.scrollY)));
+      } catch {
+        /* 覚えられなくても動く */
+      }
+    };
+    if (Date.now() - lastPopAt < 3000) {
+      const y = Number(sessionStorage.getItem(HUB_SCROLL_KEY) ?? 0);
+      if (y > 0) requestAnimationFrame(() => window.scrollTo(0, y));
+    }
+    document.addEventListener("click", save, true);
+    return () => document.removeEventListener("click", save, true);
+  }, [loading]);
   const today = getJstTodayYmd();
   const upcoming = useMemo<EventItem[]>(
     () =>
@@ -342,7 +422,7 @@ export function MobileDiscoverHub({ stores, loading, pref, activeChip, onChipCli
     return { label: sb ? sb.label : activeTab.label, items: sb ? base.filter((x) => sb.re.test(x.t)) : base, base };
   }, [tab, local, rows, activeTab, inArea, pref, subKey]);
 
-  if (loading) return null;
+  if (loading) return <HubSkeleton pc={pc} />;
 
   const kindActive = activeChip !== "all";
 

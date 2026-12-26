@@ -22,15 +22,29 @@ function HomeFallback() {
           ))}
         </div>
       </div>
-      {/* スマホ：検索バー／種別カード／注目バナー */}
-      <div className="space-y-5 px-3 pt-1 min-[900px]:hidden">
-        <div className="h-12 animate-pulse rounded-full bg-[#e8ede4]" />
-        <div className="flex gap-2 overflow-hidden">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-[92px] w-[80px] shrink-0 animate-pulse rounded-[18px] bg-[#e8ede4]" />
+      {/* スマホ：いまのホームと同じ形（検索と地域の1行／タブの列／2列のカード） */}
+      <div className="space-y-4 px-3 pt-2 min-[900px]:hidden">
+        <div className="flex gap-2">
+          <div className="h-12 flex-1 animate-pulse rounded-full bg-[#eceee8]" />
+          <div className="h-12 w-24 animate-pulse rounded-full bg-[#eceee8]" />
+        </div>
+        <div className="flex gap-3 overflow-hidden pb-1">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="flex w-[58px] shrink-0 flex-col items-center gap-1.5">
+              <div className="size-6 animate-pulse rounded-full bg-[#eceee8]" />
+              <div className="h-2.5 w-10 animate-pulse rounded bg-[#eceee8]" />
+            </div>
           ))}
         </div>
-        <div className="h-[210px] w-full animate-pulse rounded-[18px] bg-[#e8ede4]" />
+        <div className="grid grid-cols-2 gap-3">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i}>
+              <div className="aspect-[4/3] animate-pulse rounded-[12px] bg-[#eceee8]" />
+              <div className="mt-2 h-3 w-4/5 animate-pulse rounded bg-[#eceee8]" />
+              <div className="mt-1.5 h-2.5 w-1/2 animate-pulse rounded bg-[#eceee8]" />
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
