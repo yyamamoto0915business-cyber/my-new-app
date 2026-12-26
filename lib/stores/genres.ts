@@ -85,10 +85,10 @@ export const STORE_GENRES: StoreGenre[] = [
       { key: "mizuhiki", label: "水引・和紙" },
     ],
   },
-  { key: "shop", icon: "☕", label: "カフェ・お店", hint: "カフェ・飲食店・雑貨", subs: [] },
+  { key: "shop", icon: "☕", label: "お店・カフェ", hint: "レストラン・雑貨・パン", subs: [] },
 ];
 
-/** 体験・教室を作るときに選ぶタブ（カフェ・お店は「お店・カフェ」から作る） */
+/** 体験・観光を作るときに選ぶタブ（カフェ・レストランは「お店・カフェ」から作る） */
 export const EXPERIENCE_GENRES = STORE_GENRES.filter((g) => g.key !== "shop");
 
 export function isStoreGenreKey(v: unknown): v is StoreGenreKey {

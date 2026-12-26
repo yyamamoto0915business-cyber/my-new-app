@@ -21,8 +21,8 @@ type Props = {
 type Mode = "experience" | "shop" | "kitchen";
 /** 新しく掲載の「ほかに作れるもの」と同じ作り（やわらかいグラデーション・透かしの一文字・白い丸のアイコン） */
 const MODES: { key: Mode; icon: string; label: string; hint: string; /** スマホで出す短い説明（3つ並ぶと折り返すので） */ short: string; mark: string; from: string; to: string; ring: string }[] = [
-  { key: "experience", icon: "🎨", label: "体験・教室", hint: "陶芸・味覚狩り・温泉", short: "陶芸・温泉", mark: "体", from: "#fffaf0", to: "#f8ecd0", ring: "#ecdcae" },
-  { key: "shop", icon: "☕", label: "お店・カフェ", hint: "カフェ・飲食店・雑貨", short: "カフェ・雑貨", mark: "店", from: "#f4fbf6", to: "#e2f2e8", ring: "#c9e4d3" },
+  { key: "experience", icon: "🎨", label: "体験・観光", hint: "陶芸・温泉・水族館", short: "陶芸・温泉", mark: "体", from: "#fffaf0", to: "#f8ecd0", ring: "#ecdcae" },
+  { key: "shop", icon: "☕", label: "お店・カフェ", hint: "レストラン・雑貨・パン", short: "レストラン・雑貨", mark: "店", from: "#f4fbf6", to: "#e2f2e8", ring: "#c9e4d3" },
   { key: "kitchen", icon: "🚚", label: "キッチンカー", hint: "出店の予定も出せる", short: "出店の予定も", mark: "車", from: "#f3f8fd", to: "#e2eef9", ring: "#c8dcef" },
 ];
 
@@ -33,11 +33,11 @@ export function OrganizerStoreCreateForm({ kind = "store", type }: Props) {
   const isKitchen = mode === "kitchen";
   const storeKind: StoreKind = isKitchen ? "kitchen_car" : "store";
   const basePath = organizerPathForKind(storeKind);
-  const nameLabel = isKitchen ? "キッチンカー名" : mode === "experience" ? "教室・体験の名前" : "店舗名";
+  const nameLabel = isKitchen ? "キッチンカー名" : mode === "experience" ? "体験・施設の名前" : "店舗名";
 
   const [name, setName] = useState("");
   const [category, setCategory] = useState("");
-  // 体験・教室は、ホームのどのタブに出すかも選ぶ
+  // 体験・観光は、ホームのどのタブに出すかも選ぶ
   const [genre, setGenre] = useState<StoreGenreKey | null>(null);
   const [genreSub, setGenreSub] = useState<string | null>(null);
   const isExperience = !isKitchen && mode === "experience";
@@ -101,7 +101,7 @@ export function OrganizerStoreCreateForm({ kind = "store", type }: Props) {
 
   // 作る入口は「新しく掲載」なので、戻るのもそこへ
   const backHref = "/organizer/new";
-  const heading = isKitchen ? "キッチンカーを載せる" : isExperience ? "体験・教室を載せる" : mode === "shop" ? "お店・カフェを載せる" : "お店・教室を載せる";
+  const heading = isKitchen ? "キッチンカーを載せる" : isExperience ? "体験・観光を載せる" : mode === "shop" ? "お店・カフェを載せる" : "お店・教室を載せる";
   const headingEn = isKitchen ? "KITCHEN CAR" : isExperience ? "EXPERIENCE" : mode === "shop" ? "SHOP" : "ALWAYS";
   const laterItems = isKitchen
     ? [
@@ -245,7 +245,7 @@ export function OrganizerStoreCreateForm({ kind = "store", type }: Props) {
             onChange={(e) => setName(e.target.value)}
             required
             maxLength={80}
-            placeholder={isKitchen ? "例：まちカフェキッチンカー" : isExperience ? "例：まちの陶芸教室" : "例：まちカフェ練馬"}
+            placeholder={isKitchen ? "例：まちカフェキッチンカー" : isExperience ? "例：まちの陶芸教室／〇〇温泉" : "例：まちカフェ練馬"}
                         className={fieldInput}
           />
         </label>
@@ -280,7 +280,7 @@ export function OrganizerStoreCreateForm({ kind = "store", type }: Props) {
               type="text"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              placeholder={isKitchen ? "例：カフェ・ドリンク" : "例：カフェ・飲食店"}
+              placeholder={isKitchen ? "例：カフェ・ドリンク" : "例：カフェ・レストラン"}
               maxLength={40}
               className={fieldInput}
             />
@@ -367,7 +367,7 @@ export function OrganizerStoreCreateForm({ kind = "store", type }: Props) {
           <div className="space-y-1.5 p-4">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="rounded-full px-2 py-0.5 text-[10.5px] font-bold" style={{ background: accent.bg, color: accent.color }}>
-                {isKitchen ? "キッチンカー" : isExperience ? (picked ? `${picked.icon} ${picked.label}` : "体験・教室") : "☕ カフェ・お店"}
+                {isKitchen ? "キッチンカー" : isExperience ? (picked ? `${picked.icon} ${picked.label}` : "体験・観光") : "☕ お店・カフェ"}
               </span>
               {category.trim() ? (
                 <span className="rounded-full border border-[#e6e2d6] px-2 py-0.5 text-[10.5px] font-semibold text-[#5f6d64]">{category.trim()}</span>
