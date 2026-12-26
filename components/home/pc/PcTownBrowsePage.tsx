@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { fetchJsonArray } from "@/lib/fetch-json-array";
 import type { Event } from "@/lib/db/types";
+import { isSeasonalPickingEvent } from "@/lib/event-dates";
 import type { CategoryKey } from "@/lib/categories";
 import type { StoreRecord } from "@/lib/stores/types";
 import type { VolunteerRoleWithEvent } from "@/lib/volunteer-utils";
@@ -288,7 +289,8 @@ export function PcTownBrowsePage() {
             .filter((item) => matchesQuery(item, query))
             .filter((item) => !selectedArea || item.areaLabel.includes(selectedArea));
 
-    const eventItems = eventsToMachiItems(events, includeEnded);
+    // いちご狩りの季節などはお店として出ているので、イベントには重ねて出さない
+    const eventItems = eventsToMachiItems(events.filter((e) => !isSeasonalPickingEvent(e)), includeEnded);
     let mixed: MachiFeedItem[];
     if (activeChip === "event") mixed = eventItems;
     else if (activeChip === "kitchen") mixed = storeItems.filter((item) => item.kind === "kitchen_car");

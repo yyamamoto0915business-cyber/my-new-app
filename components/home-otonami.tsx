@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import { fetchJsonArray } from "@/lib/fetch-json-array";
 import type { Event } from "@/lib/db/types";
+import { isSeasonalPickingEvent } from "@/lib/event-dates";
 import type { CategoryKey } from "@/lib/categories";
 import type { StoreRecord } from "@/lib/stores/types";
 import type { VolunteerRoleWithEvent } from "@/lib/volunteer-utils";
@@ -47,7 +48,9 @@ export function HomeOtonami() {
   const { label: savedRegionLabel, preference: savedRegion } = useRegionPreference();
   const effectiveArea = prefecture || city || savedRegionLabel || savedRegion.prefecture;
 
-  const [allEvents, setAllEvents] = useState<Event[]>([]);
+  const [rawEvents, setAllEvents] = useState<Event[]>([]);
+  // いちご狩りの季節などはお店（味覚狩り）で見せるので、イベントとしては数えない・並べない
+  const allEvents = useMemo(() => rawEvents.filter((e) => !isSeasonalPickingEvent(e)), [rawEvents]);
   const [stores, setStores] = useState<StoreRecord[]>([]);
   const [volunteers, setVolunteers] = useState<VolunteerRoleWithEvent[]>([]);
   const [games, setGames] = useState<PublicOrganizerGame[]>([]);

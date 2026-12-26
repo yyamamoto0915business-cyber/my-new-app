@@ -65,3 +65,15 @@ export function normalizeEventEndDate(
   if (end < start) return "invalid";
   return end === start ? null : end;
 }
+
+/**
+ * お店につながった、2週間以上つづく「〜狩り・〜摘み」（いちご狩りの季節など）か。
+ * これは日付の決まった催しではなくお店の体験なので、イベントの一覧には出さず、お店（味覚狩り）として見せる。
+ */
+export function isSeasonalPickingEvent(
+  e: EventDays & { storeId?: string | null; title?: string | null; tags?: string[] | null },
+): boolean {
+  if (!e.storeId || !e.endDate) return false;
+  const days = (Date.parse(`${e.endDate}T00:00:00Z`) - Date.parse(`${e.date}T00:00:00Z`)) / 86400000;
+  return days >= 14 && /狩り|摘み/.test([e.title ?? "", ...(e.tags ?? [])].join(" "));
+}
