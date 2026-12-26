@@ -2,6 +2,7 @@ import { normalizeGenre } from "@/lib/stores/genres";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getApiUser } from "@/lib/api-auth";
+import { requireOrganizerApi } from "@/lib/organizer/require-organizer-api";
 import { getOrganizerIdByProfileId } from "@/lib/db/recruitments-mvp";
 import {
   fetchStoreById,
@@ -209,4 +210,43 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: "店舗が見つかりません" }, { status: 404 });
   }
   return NextResponse.json(updated);
+}
+
+/**
+ * DELETE：下書きのお店・キッチンカーを消す（掲載管理の「…」から）。編集者以上。
+ * 公開したことのあるものは、見ている人やリンクがあるので消さずに非公開にしてもらう。
+ * メニュー・予定・クーポン・写真などは、データベースでいっしょに消える（外部キーの on delete cascade）。
+ */
+export async function DELETE(_request: NextRequest, { params }: Params) {
+  const { id } = await params;
+  const auth = await requireOrganizerApi("editor");
+  if (!auth.ok) return auth.response;
+
+  const { data: store } = await auth.supabase
+    .from("stores")
+    .select("id, status, organizer_id")
+    .eq("id", id)
+    .eq("organizer_id", auth.organizerId)
+    .maybeSingle();
+  if (!store) {
+    return NextResponse.json({ error: "お店が見つかりません" }, { status: 404 });
+  }
+  if ((store as { status: string }).status !== "draft") {
+    return NextResponse.json({ error: "公開したことのあるお店は削除できません。非公開にしてください。" }, { status: 400 });
+  }
+  const { data, error } = await auth.supabase
+    .from("stores")
+    .delete()
+    .eq("id", id)
+    .eq("organizer_id", auth.organizerId)
+    .eq("status", "draft")
+    .select("id");
+  if (error) {
+    console.error("organizer stores/[id] DELETE:", error);
+    return NextResponse.json({ error: "削除に失敗しました" }, { status: 500 });
+  }
+  if (!data || data.length === 0) {
+    return NextResponse.json({ error: "削除できませんでした（権限がないか、すでに消えています）" }, { status: 403 });
+  }
+  return NextResponse.json({ ok: true });
 }

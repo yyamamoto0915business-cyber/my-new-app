@@ -326,7 +326,8 @@ function ListingRow({
 function ListingMenu({ item, onClose, onDeleted }: { item: Listing | null; onClose: () => void; onDeleted: () => void }) {
   const [deleting, setDeleting] = useState(false);
   /** 下書きのゲームは、ここから消せる（下書きがたまっても一覧をすっきりさせる） */
-  const canDelete = item?.kind === "game" && item.status === "draft";
+  // 下書きのお店・キッチンカーも消せる（作りかけのテストなどがたまらないように）。公開したものは非公開にする
+  const canDelete = (item?.kind === "game" || item?.kind === "store" || item?.kind === "kitchen") && item.status === "draft";
   const handleCloseRecruitment = async () => {
     if (!item || deleting) return;
     if (!window.confirm(`「${item.title}」の募集を終了しますか？`)) return;
@@ -374,7 +375,11 @@ function ListingMenu({ item, onClose, onDeleted }: { item: Listing | null; onClo
     if (!window.confirm(`「${item.title}」を削除しますか？元に戻せません。`)) return;
     setDeleting(true);
     try {
-      const res = await fetch(`/api/organizer/games/${item.id.replace(/^game-/, "")}`, { method: "DELETE" });
+      const url =
+        item.kind === "game"
+          ? `/api/organizer/games/${item.id.replace(/^game-/, "")}`
+          : `/api/organizer/stores/${item.id.replace(/^store-/, "")}`;
+      const res = await fetch(url, { method: "DELETE" });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
         window.alert(json.error ?? "削除に失敗しました");
