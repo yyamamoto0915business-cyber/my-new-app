@@ -264,9 +264,13 @@ export function EventHomepage({
 
   return (
     <div className="bg-[linear-gradient(180deg,#fbf9f3_0%,#f7f6f0_40%,#f7f9f6_100%)] pb-12 min-[900px]:pb-16">
-      <div className="mx-auto max-w-[1120px] px-3 pb-2 pt-2 tablet:px-5 min-[900px]:px-8">
-        <Link href="/events" className="inline-flex items-center gap-1 text-[13px] font-bold text-[#1f5e3a]">
-          <ChevronLeft className="size-4" aria-hidden />
+      {/* 戻る：スマホは時計の表示（画面の一番上）と重ならないよう下げ、押しやすい大きさに */}
+      <div className="mx-auto max-w-[1120px] px-3 pb-2 pt-[calc(8px+env(safe-area-inset-top,0px))] tablet:px-5 min-[900px]:px-8 min-[900px]:pt-2">
+        <Link
+          href="/events"
+          className="inline-flex h-10 items-center gap-1 rounded-full border border-[#dfe7e0] bg-white pl-2.5 pr-4 text-[14px] font-bold text-[#1f5e3a] shadow-[0_1px_4px_rgba(22,56,40,0.06)] active:bg-[#f3f7f4] min-[900px]:h-auto min-[900px]:border-0 min-[900px]:bg-transparent min-[900px]:p-0 min-[900px]:text-[13px] min-[900px]:shadow-none"
+        >
+          <ChevronLeft className="size-[18px] min-[900px]:size-4" aria-hidden />
           イベント一覧
         </Link>
       </div>

@@ -221,7 +221,7 @@ type EvSpec = { title: string; date: string; end: string; start: string; endTime
 type Spec = { sid: string; kind: string; name?: string; tagline: string; body: string[]; access?: string; address?: string; hours?: string; photos: number[]; ev?: EvSpec;
   /** 既定は「体験・教室」。温泉・遊園地・ホテル・公共の施設は「宿・観光」 */
   category?: string;
-  /** 既定は「じゃらんで体験を予約する」。温泉の入館券などは「じゃらんで予約する」 */
+  /** 既定は「体験を予約する」。温泉の入館券などは「予約する」 */
   bookingLabel?: string;
   noPhotoOk?: boolean;
   /** お店自身のインスタの投稿（公式の埋めこみ）。6件まで */
@@ -268,7 +268,7 @@ async function create(pref: string, specFile: string) {
     const { data: store, error: se } = await s.from("stores").insert({
       organizer_id: oid, kind: "store", name, category: sp.category ?? "体験・教室", tagline: sp.tagline, description,
       cover_image_url: null, gallery_images: [], status: "draft", address, access_note: access || null,
-      hours_label: sp.hours ?? null, booking_url: VC + encodeURIComponent(jalan), booking_label: sp.bookingLabel ?? "じゃらんで体験を予約する",
+      hours_label: sp.hours ?? null, booking_url: VC + encodeURIComponent(jalan), booking_label: sp.bookingLabel ?? "体験を予約する",
     }).select("id").single();
     if (se || !store) { console.error("お店を作れない", sp.sid, se); continue; }
     const storeId = (store as { id: string }).id;

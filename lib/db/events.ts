@@ -104,8 +104,9 @@ function dbEventToEvent(
     date: db.date,
     endDate: db.end_date ?? null,
     applicationQuestions: sanitizeEventQuestions(db.application_questions),
-    startTime: db.start_time,
-    endTime: db.end_time ?? undefined,
+    // DB は「10:00:00」で返すので、画面ではどこでも「10:00」になるようそろえる
+    startTime: db.start_time ? db.start_time.slice(0, 5) : db.start_time,
+    endTime: db.end_time ? db.end_time.slice(0, 5) : undefined,
     location: db.location,
     address: db.address,
     storeId: db.store_id ?? null,
