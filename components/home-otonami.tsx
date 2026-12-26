@@ -312,6 +312,7 @@ export function HomeOtonami() {
               activeChip={activeChip}
               onChipClick={handleChipClick}
               kindCounts={kindCounts}
+              events={areaEvents}
               tabsOnly={hasActiveFilter}
             />
             {/* 種類（イベント・キッチンカーなど）を選んだときと検索中は、前と同じ絞りこみと一覧 */}
@@ -396,6 +397,7 @@ export function HomeOtonami() {
           activeChip={activeChip}
           onChipClick={handleChipClick}
           kindCounts={kindCounts}
+          events={areaEvents}
           tabsOnly={hasActiveFilter}
           beforeRows={
             <MobileFeaturedBanner

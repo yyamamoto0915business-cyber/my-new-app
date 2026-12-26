@@ -7,6 +7,10 @@ import { MapPin, ChevronDown, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { isPartnerImageUrl } from "@/lib/images/partner-image";
 import type { StoreRecord } from "@/lib/stores/types";
+import type { Event } from "@/lib/db/types";
+import { getEventStatus } from "@/lib/events";
+import { getJstTodayYmd } from "@/lib/jst-date";
+import { EventThumbnail } from "@/components/event-thumbnail";
 
 /** 「埼玉県羽生市…」→ 都道府県と市区町村 */
 function splitAddress(address: string | null): { pref: string; city: string } {
@@ -100,6 +104,8 @@ type Props = {
   tabsOnly?: boolean;
   /** PC（900px以上）：横スクロールをやめ、4列に並べる */
   pc?: boolean;
+  /** 選んだ地域のイベント。「イベント」のタブで、ほかのタブと同じ形の一覧にする */
+  events?: Event[];
 };
 
 /** 種類のタブ（お店・教室以外は、別の一覧に切りかえる） */
@@ -187,6 +193,49 @@ function Card({ s, city, wide, pc }: { s: StoreRecord; city: string; wide?: bool
   );
 }
 
+const WEEKDAY_JA = ["日", "月", "火", "水", "木", "金", "土"] as const;
+const dayNum = (ymd: string) => Math.round(Date.parse(`${ymd}T00:00:00Z`) / 86400000);
+const weekdayOf = (ymd: string) => new Date(`${ymd}T12:00:00+09:00`).getUTCDay();
+/** イベントの小分け：今日・明日・今週末・それより先 */
+type EventItem = { e: Event; ymd: string };
+const EVENT_SUBS: { key: string; label: string; test: (ymd: string, today: string) => boolean }[] = [
+  { key: "today", label: "今日", test: (y, t) => y === t },
+  { key: "tomorrow", label: "明日", test: (y, t) => dayNum(y) - dayNum(t) === 1 },
+  {
+    key: "weekend",
+    label: "今週末",
+    test: (y, t) => {
+      const d = dayNum(y) - dayNum(t);
+      const toSun = (7 - weekdayOf(t)) % 7;
+      const wd = weekdayOf(y);
+      return d >= 0 && d <= toSun && (wd === 6 || wd === 0);
+    },
+  },
+  { key: "later", label: "来週から", test: (y, t) => dayNum(y) - dayNum(t) > (7 - weekdayOf(t)) % 7 },
+];
+
+/** イベントのカード：お店のカードと同じ形。オレンジの行は日付と時刻 */
+function EventCard({ it, pc }: { it: EventItem; pc?: boolean }) {
+  const { e, ymd } = it;
+  const [, m, d] = ymd.split("-").map(Number);
+  const time = e.startTime ? e.startTime.slice(0, 5) : "";
+  return (
+    <Link href={`/events/${e.id}`} className="group block active:opacity-80">
+      <span className="relative block aspect-[4/3] overflow-hidden rounded-[12px] bg-[#eef3ef]">
+        <EventThumbnail imageUrl={e.imageUrl} alt="" rounded="none" fill />
+      </span>
+      <span className={cn("mt-1.5 line-clamp-2 font-bold leading-snug text-[#1a2a20] [overflow-wrap:anywhere]", pc ? "text-[14px]" : "text-[13px]")}>{e.title}</span>
+      <span className="mt-0.5 block truncate text-[11.5px] font-semibold text-[#9a5b1e]">
+        {m}/{d}({WEEKDAY_JA[weekdayOf(ymd)]}){time ? ` ${time}` : ""}
+      </span>
+      <span className="mt-0.5 flex items-center gap-0.5 text-[11px] text-[#6b776f]">
+        <MapPin className="h-3 w-3 shrink-0" aria-hidden />
+        <span className="truncate">{e.location || e.prefecture || "場所未定"}</span>
+      </span>
+    </Link>
+  );
+}
+
 /** 列の見出し：絵文字と太字で読みやすく。右に件数（押すと2列の一覧） */
 function RowHeading({ icon, title, count, onMore }: { icon: string; title: string; count: number; onMore: () => void }) {
   return (
@@ -207,13 +256,22 @@ function RowHeading({ icon, title, count, onMore }: { icon: string; title: strin
  * まちの情報（スマホ）見本：地域を選ぶ → アイコンのタブ（何をするか）→
  * 「すべて」のときは目的の列（雨の日・子どもと…）、タブを選んだら2列の一覧。
  */
-export function MobileDiscoverHub({ stores, loading, pref, activeChip, onChipClick, kindCounts, beforeRows, tabsOnly, pc }: Props) {
+export function MobileDiscoverHub({ stores, loading, pref, activeChip, onChipClick, kindCounts, beforeRows, tabsOnly, pc, events = [] }: Props) {
   const list = useMemo(
     () => stores.filter((s) => s.kind !== "kitchen_car").map((s) => ({ s, t: textOf(s), ...splitAddress(s.address) })),
     [stores],
   );
   const [tab, setTab] = useState("all");
   const [subKey, setSubKey] = useState("");
+  const today = getJstTodayYmd();
+  const upcoming = useMemo<EventItem[]>(
+    () =>
+      events
+        .filter((e) => getEventStatus(e) !== "ended")
+        .map((e) => ({ e, ymd: e.date < today ? today : e.date }))
+        .sort((a, b) => a.ymd.localeCompare(b.ymd) || (a.e.startTime || "").localeCompare(b.e.startTime || "")),
+    [events, today],
+  );
   const month = new Date().getMonth() + 1;
 
   const inArea = useMemo(() => list.filter((x) => !pref || x.pref === pref), [list, pref]);
@@ -294,7 +352,7 @@ export function MobileDiscoverHub({ stores, loading, pref, activeChip, onChipCli
       <nav aria-label="何をする？" className={cn("flex", pc ? "flex-wrap gap-2" : "-mx-3 gap-0.5 overflow-x-auto border-b border-[#ece6d6] px-2 scrollbar-hide")}>
         {[
           { key: "all", icon: "✨", label: "すべて", kind: false },
-          { ...KIND_TABS[0], kind: true },
+          { ...KIND_TABS[0], kind: false },
           ...orderedTabs.slice(1).map((tb) => ({ key: tb.key, icon: tb.icon, label: tb.label, kind: false })),
           ...KIND_TABS.slice(1).filter((k) => (kindCounts?.[k.key] ?? 1) > 0).map((k) => ({ ...k, kind: true })),
         ].map((tb) => {
@@ -332,7 +390,55 @@ export function MobileDiscoverHub({ stores, loading, pref, activeChip, onChipCli
         })}
       </nav>
 
-      {kindActive || tabsOnly ? null : tab === "all" ? (
+      {kindActive || tabsOnly ? null : tab === "event" ? (
+        <section aria-label="イベント">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <p className="text-[15px] font-bold text-[#1a2a20]">
+              イベント
+              <span className="ml-1.5 text-[12px] font-semibold text-[#6f7a72]">{pref ? pref.replace(/[都府県]$/, "") : "全国"}・{upcoming.length}件</span>
+            </p>
+            <button type="button" onClick={() => setTab("all")} className="shrink-0 text-[12px] font-semibold text-[#1f5e3a]">すべてに戻る</button>
+          </div>
+          {upcoming.length > 0 ? (
+            <div className={cn("mb-3 flex gap-1.5 overflow-x-auto scrollbar-hide", pc ? "flex-wrap" : "-mx-3 px-3")}>
+              {[{ key: "", label: "すべて", n: upcoming.length }, ...EVENT_SUBS.map((x) => ({ key: x.key, label: x.label, n: upcoming.filter((y) => x.test(y.ymd, today)).length }))]
+                .filter((x) => x.key === "" || x.n > 0)
+                .map((x) => (
+                  <button
+                    key={x.key || "all"}
+                    type="button"
+                    onClick={() => setSubKey(x.key)}
+                    aria-pressed={subKey === x.key}
+                    className={cn(
+                      "h-8 shrink-0 rounded-full border px-3 text-[12.5px] font-bold",
+                      subKey === x.key ? "border-[#173f2c] bg-[#173f2c] text-white" : "border-[#dfe5df] bg-white text-[#3d4a42]",
+                    )}
+                  >
+                    {x.label}
+                    <span className={cn("ml-1 text-[11px]", subKey === x.key ? "text-white/80" : "text-[#8a958d]")}>{x.n}</span>
+                  </button>
+                ))}
+            </div>
+          ) : null}
+          {upcoming.length === 0 ? (
+            <p className="rounded-[14px] bg-[#f3f6f2] px-4 py-6 text-center text-[13px] text-[#5f6b63]">
+              {pref ? `${pref.replace(/[都府県]$/, "")}のこれからのイベントは、いまはありません` : "これからのイベントは、いまはありません"}
+            </p>
+          ) : (
+            <div className={cn("grid", pc ? "grid-cols-3 gap-x-4 gap-y-6 min-[1180px]:grid-cols-4" : "grid-cols-2 gap-x-3 gap-y-5")}>
+              {upcoming
+                .filter((x) => {
+                  const sb = EVENT_SUBS.find((y) => y.key === subKey);
+                  return sb ? sb.test(x.ymd, today) : true;
+                })
+                .map((x) => <EventCard key={x.e.id} it={x} pc={pc} />)}
+            </div>
+          )}
+          <Link href="/machi?kind=event&ended=1" className="mt-5 block text-center text-[12.5px] font-semibold text-[#1f5e3a]">
+            終わったイベントも見る ›
+          </Link>
+        </section>
+      ) : tab === "all" ? (
         <div className={pc ? "space-y-8" : "space-y-6"}>
           {beforeRows}
           {local ? (
