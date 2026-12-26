@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
 import { EventQuestionsEditor } from "@/components/organizer/events/EventQuestionsEditor";
 import type { EventFormData } from "@/lib/events";
 import { EventImageInput } from "@/components/organizer/events/EventImageInput";
@@ -87,6 +87,27 @@ const infoIcon = (
   </svg>
 );
 
+/** 主催者名・連絡先（固定）。変えるときは主催者の設定から */
+function OrganizerFixedRow({ name, contact }: { name: string; contact: string }) {
+  return (
+    <div className="flex items-center gap-2.5 rounded-[12px] border border-[#ebeee8] bg-[#f7f9f6] px-3 py-2.5">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e6f3ea] text-[#1f6a42]" aria-hidden>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[10.5px] text-[#7b877f]">主催者・連絡先</span>
+        <span className="block truncate text-[13.5px] font-bold text-[#163828]">
+          {name}
+          {contact ? <span className="font-normal text-[#7b877f]">・{contact}</span> : null}
+        </span>
+      </span>
+      <Link href="/organizer/settings" className="shrink-0 text-[11.5px] font-semibold text-[#1f5e3a] underline-offset-2 hover:underline">
+        設定で変える
+      </Link>
+    </div>
+  );
+}
+
 export function EventFormStepContent({
   currentStep,
   form,
@@ -101,9 +122,9 @@ export function EventFormStepContent({
   eventId,
   onOpenPassSettings,
 }: EventFormStepContentProps) {
-  // スマホ：主催者名・連絡先は毎回ほぼ同じなので、ふだんは1行にまとめる（空・エラーのときは開く）
-  const [organizerOpen, setOrganizerOpen] = useState(false);
-  const organizerExpanded = organizerOpen || !form.organizerName?.trim() || Boolean(errors.organizerName);
+    // 主催者名・連絡先は主催者の設定のものを使い、ここでは変えない（プランに関係なく）。
+  // 設定に名前がまだないときだけ、ここで入れられるようにする
+  const organizerFixed = Boolean(form.organizerName?.trim());
 
   if (currentStep === 1) {
     return (
@@ -151,7 +172,11 @@ export function EventFormStepContent({
                 />
                 <EventFormError msg={errors.description} />
               </div>
-              {organizerExpanded ? (
+              {organizerFixed ? (
+                <div className="mb-[11px]">
+                  <OrganizerFixedRow name={form.organizerName ?? ""} contact={form.organizerContact ?? ""} />
+                </div>
+              ) : (
                 <div className="mb-[11px] grid grid-cols-2 gap-[9px]">
                   <div>
                     <EventFormLabel label="主催者名" required />
@@ -174,26 +199,6 @@ export function EventFormStepContent({
                       className={eventFormInpSm}
                     />
                   </div>
-                </div>
-              ) : (
-                <div className="mb-[11px] flex items-center gap-2.5 rounded-[10px] border border-[#ebeee8] bg-[#f7f9f6] px-3 py-2">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#e6f3ea] text-[#1f6a42]" aria-hidden>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[10.5px] text-[#7b877f]">主催者・連絡先</span>
-                    <span className="block truncate text-[13px] font-bold text-[#163828]">
-                      {form.organizerName}
-                      {form.organizerContact ? <span className="font-normal text-[#7b877f]">・{form.organizerContact}</span> : null}
-                    </span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setOrganizerOpen(true)}
-                    className="shrink-0 rounded-full border border-[#e3ece5] bg-white px-3 py-1.5 text-[12px] font-bold text-[#173f2c]"
-                  >
-                    変更
-                  </button>
                 </div>
               )}
               <div className={eventFormFieldM}>
@@ -258,6 +263,11 @@ export function EventFormStepContent({
               />
               <EventFormError msg={errors.description} />
             </div>
+            {organizerFixed ? (
+              <div className="border-t border-[#e8e6e0] pt-3">
+                <OrganizerFixedRow name={form.organizerName ?? ""} contact={form.organizerContact ?? ""} />
+              </div>
+            ) : (
             <div className="grid grid-cols-2 gap-3 border-t border-[#e8e6e0] pt-3">
               <div>
                 <EventFormLabel label="主催者名" required />
@@ -281,6 +291,7 @@ export function EventFormStepContent({
                 />
               </div>
             </div>
+            )}
           </div>
         </div>
 

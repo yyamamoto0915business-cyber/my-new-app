@@ -327,8 +327,9 @@ function NewEventPageContent() {
         const d = data as { organization_name?: string; contact_email?: string; contact_phone?: string };
         setForm(prev => ({
           ...prev,
-          organizerName: prev.organizerName?.trim() ? prev.organizerName : (d.organization_name?.trim() ?? ""),
-          organizerContact: prev.organizerContact?.trim() ? prev.organizerContact : (d.contact_email?.trim() || d.contact_phone?.trim() || ""),
+          // 主催者名・連絡先は主催者の設定のものに固定（設定に名前がないときだけ、入れたものを残す）
+          organizerName: d.organization_name?.trim() || prev.organizerName || "",
+          organizerContact: d.organization_name?.trim() ? (d.contact_email?.trim() || d.contact_phone?.trim() || "") : (prev.organizerContact ?? ""),
         }));
       } catch { /* ignore */ }
     })();
