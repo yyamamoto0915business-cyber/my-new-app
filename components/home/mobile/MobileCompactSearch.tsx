@@ -21,7 +21,7 @@ export function MobileCompactSearch({ searchQuery, onSearchQueryChange }: Props)
         type="search"
         value={searchQuery}
         onChange={(e) => onSearchQueryChange(e.target.value)}
-        placeholder="いちご狩り・陶芸・温泉 などで探す"
+        placeholder="検索"
         className="min-w-0 flex-1 bg-transparent text-[14px] text-[#2a2218] outline-none placeholder:text-[#a89c8c]"
       />
     </form>

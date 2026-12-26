@@ -179,6 +179,16 @@
   }
 }
 
+/*
+ * 画面全体は横に動かさない（iPhone で横にすべらせたとき、ページごと右へずれて戻らなくなるのを防ぐ）。
+ * hidden だと sticky がきかなくなるので clip を使う
+ */
+html,
+body {
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+
 body {
   /* ホーム／認証／ボランティア PC などと同系のライトグレー（旧 #eaf2ec ミントはナビ周りで浮いて見えた） */
   background-color: #f3f4f1;
@@ -271,6 +281,8 @@ a[role="button"]:not([aria-disabled="true"]) {
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
+  /* 横にすべらせて端まで来ても、画面全体が横に引っぱられないようにする（iPhone） */
+  overscroll-behavior-x: contain;
 }
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
