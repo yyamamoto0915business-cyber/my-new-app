@@ -205,7 +205,7 @@ export function NewListingChoices() {
             ring="#d8ccf3"
             en="GAME"
             title="まち歩き"
-            desc={["スタンプラリーや", "クイズを作る"]}
+            desc={["ラリーやクイズ、", "投票などを作る"]}
             mark="歩"
             badge={<PlanBadge feature="games" />}
           />

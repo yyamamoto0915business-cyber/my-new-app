@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Camera, Check, Clock, Infinity as InfinityIcon, Loader2, MapPin, Store, Truck, UtensilsCrossed } from "lucide-react";
 import { ORG_SERIF, OrgEyebrow } from "@/components/organizer/mobile/organizer-theme";
+import { cn } from "@/lib/utils";
 import { organizerPathForKind } from "@/lib/stores/draft-shell";
 import type { StoreKind, StoreRecord } from "@/lib/stores/types";
 import { HoursPicker } from "@/components/organizer/stores/StoreIntroEditForm";
@@ -18,10 +19,11 @@ type Props = {
 };
 
 type Mode = "experience" | "shop" | "kitchen";
-const MODES: { key: Mode; icon: string; label: string; hint: string }[] = [
-  { key: "experience", icon: "🎨", label: "体験・教室", hint: "陶芸・味覚狩り・温泉など" },
-  { key: "shop", icon: "☕", label: "お店・カフェ", hint: "カフェ・飲食店・雑貨" },
-  { key: "kitchen", icon: "🚚", label: "キッチンカー", hint: "出店の予定を出せる" },
+/** 新しく掲載の「ほかに作れるもの」と同じ作り（やわらかいグラデーション・透かしの一文字・白い丸のアイコン） */
+const MODES: { key: Mode; icon: string; label: string; hint: string; /** スマホで出す短い説明（3つ並ぶと折り返すので） */ short: string; mark: string; from: string; to: string; ring: string }[] = [
+  { key: "experience", icon: "🎨", label: "体験・教室", hint: "陶芸・味覚狩り・温泉", short: "陶芸・温泉", mark: "体", from: "#fffaf0", to: "#f8ecd0", ring: "#ecdcae" },
+  { key: "shop", icon: "☕", label: "お店・カフェ", hint: "カフェ・飲食店・雑貨", short: "カフェ・雑貨", mark: "店", from: "#f4fbf6", to: "#e2f2e8", ring: "#c9e4d3" },
+  { key: "kitchen", icon: "🚚", label: "キッチンカー", hint: "出店の予定も出せる", short: "出店の予定も", mark: "車", from: "#f3f8fd", to: "#e2eef9", ring: "#c8dcef" },
 ];
 
 export function OrganizerStoreCreateForm({ kind = "store", type }: Props) {
@@ -97,7 +99,10 @@ export function OrganizerStoreCreateForm({ kind = "store", type }: Props) {
   const fieldInput =
     "mt-1.5 h-12 w-full rounded-[14px] border border-[#e6e2d6] bg-[#fbfaf6] px-3.5 text-[16px] text-[#1f2a24] outline-none transition placeholder:text-[#a3aaa5] focus:border-[#c9a54e] focus:bg-white";
 
-  const backHref = isKitchen ? "/organizer/listings?kind=kitchen" : "/organizer/listings?kind=store";
+  // 作る入口は「新しく掲載」なので、戻るのもそこへ
+  const backHref = "/organizer/new";
+  const heading = isKitchen ? "キッチンカーを載せる" : isExperience ? "体験・教室を載せる" : mode === "shop" ? "お店・カフェを載せる" : "お店・教室を載せる";
+  const headingEn = isKitchen ? "KITCHEN CAR" : isExperience ? "EXPERIENCE" : mode === "shop" ? "SHOP" : "ALWAYS";
   const laterItems = isKitchen
     ? [
         { Icon: Camera, label: "写真" },
@@ -117,12 +122,12 @@ export function OrganizerStoreCreateForm({ kind = "store", type }: Props) {
       <div className="sticky top-0 z-10 -mx-6 -mt-2.5 mb-5 hidden items-center gap-4 border-b border-[#d8d4cc] bg-white px-6 py-2 shadow-[0_1px_0_rgba(15,23,42,0.04)] min-[900px]:flex">
         <Link href={backHref} className="flex shrink-0 items-center gap-1 text-[11px] font-medium text-[#4a4844] hover:text-[#173f2c]">
           <ArrowLeft className="size-3" strokeWidth={2.2} aria-hidden />
-          掲載管理に戻る
+          新しく掲載に戻る
         </Link>
         <div className="flex min-w-0 flex-1 items-baseline justify-center gap-2.5">
-          <OrgEyebrow>{isKitchen ? "KITCHEN CAR" : isExperience ? "EXPERIENCE" : "SHOP"}</OrgEyebrow>
+          <OrgEyebrow>{headingEn}</OrgEyebrow>
           <span className="truncate text-[15px] font-semibold tracking-[0.04em] text-[#173f2c]" style={{ fontFamily: ORG_SERIF }}>
-            {isKitchen ? "キッチンカーを掲載" : isExperience ? "体験・教室を掲載" : "お店を掲載"}
+            {heading}
           </span>
           <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#eef4ef] px-2 py-0.5 text-[10.5px] font-bold text-[#2f6b4a]">
             <InfinityIcon className="h-3 w-3" aria-hidden />
@@ -144,7 +149,7 @@ export function OrganizerStoreCreateForm({ kind = "store", type }: Props) {
         className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#2D7A4F] hover:underline min-[900px]:hidden"
       >
         <ArrowLeft className="size-3.5" strokeWidth={2.4} aria-hidden />
-        掲載管理に戻る
+        新しく掲載に戻る
       </Link>
 
       {/* 見出しと「期限なし・ずっと掲載」を1枚にまとめる（スマホ・PC 共通。イベント・ボランティアの作成と同じ見出しの形） */}
@@ -160,9 +165,9 @@ export function OrganizerStoreCreateForm({ kind = "store", type }: Props) {
           {isKitchen ? <Truck className="h-6 w-6" /> : <Store className="h-6 w-6" />}
         </span>
         <div className="min-w-0">
-          <OrgEyebrow>{isKitchen ? "KITCHEN CAR" : isExperience ? "EXPERIENCE" : "SHOP"}</OrgEyebrow>
+          <OrgEyebrow>{headingEn}</OrgEyebrow>
           <h1 className="mt-0.5 text-[21px] font-bold leading-tight tracking-[0.04em] text-[#173f2c]" style={{ fontFamily: ORG_SERIF }}>
-            {isKitchen ? "キッチンカーを掲載" : isExperience ? "体験・教室を掲載" : "お店を掲載"}
+            {heading}
           </h1>
           <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#eef4ef] px-2 py-0.5 text-[11px] font-bold text-[#2f6b4a]">
             <InfinityIcon className="h-3 w-3" aria-hidden />
@@ -196,15 +201,34 @@ export function OrganizerStoreCreateForm({ kind = "store", type }: Props) {
                   setError(null);
                 }}
                 aria-pressed={mode === m.key}
-                className={
+                className={cn(
+                  "group relative flex min-h-[112px] flex-col items-center justify-center gap-1 overflow-hidden rounded-[20px] px-1.5 pb-3 pt-3.5 text-center ring-inset transition duration-300 active:scale-[0.97]",
                   mode === m.key
-                    ? "flex flex-col items-center gap-1 rounded-[14px] border-[1.5px] border-[#173f2c] bg-[#f3f7f4] px-1.5 py-2.5 text-center"
-                    : "flex flex-col items-center gap-1 rounded-[14px] border border-[#e6e2d6] bg-white px-1.5 py-2.5 text-center"
-                }
+                    ? "shadow-[0_8px_20px_-8px_rgba(14,42,29,0.45)] ring-2 ring-[#173f2c]"
+                    : "shadow-[0_6px_16px_-10px_rgba(22,56,40,0.3)] ring-1 hover:-translate-y-0.5",
+                  mode !== null && mode !== m.key && "opacity-60"
+                )}
+                style={{ background: `radial-gradient(120% 90% at 100% 0%, ${m.from} 0%, ${m.to} 100%)`, ...(mode === m.key ? {} : { ["--tw-ring-color" as string]: m.ring }) }}
               >
-                <span className="text-[24px] leading-none" aria-hidden>{m.icon}</span>
-                <span className="text-[13px] font-bold text-[#173f2c]">{m.label}</span>
-                <span className="text-[10px] leading-tight text-[#7a857e]">{m.hint}</span>
+                <span className="pointer-events-none absolute -bottom-4 -right-1 select-none text-[64px] leading-none text-[#173f2c]/[0.07]" style={{ fontFamily: ORG_SERIF }} aria-hidden>
+                  {m.mark}
+                </span>
+                <span className="pointer-events-none absolute inset-[3px] rounded-[17px] border border-white/70" aria-hidden />
+                {mode === m.key ? (
+                  <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#173f2c] text-[#f6ebc8]" aria-hidden>
+                    <Check className="h-3 w-3" strokeWidth={3} />
+                  </span>
+                ) : null}
+                <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-white text-[22px] leading-none shadow-[0_4px_10px_rgba(22,56,40,0.12)]" aria-hidden>
+                  {m.icon}
+                </span>
+                <span className="relative mt-1 text-[14px] font-semibold tracking-[0.04em] text-[#173f2c]" style={{ fontFamily: ORG_SERIF }}>
+                  {m.label}
+                </span>
+                <span className="relative whitespace-nowrap text-[10px] leading-tight text-[#6f7a72]">
+                  <span className="tablet:hidden">{m.short}</span>
+                  <span className="hidden tablet:inline">{m.hint}</span>
+                </span>
               </button>
             ))}
           </div>

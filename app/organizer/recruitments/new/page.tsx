@@ -987,7 +987,7 @@ function NewRecruitmentPageContent() {
     pcStep === 1
       ? isEdit
         ? `${vocab.recruitLabel}を編集`
-        : "募集を作成"
+        : "募集を作る"
       : pcStep === 2
         ? "応募フォームの設定"
         : isEdit
@@ -1385,7 +1385,7 @@ function NewRecruitmentPageContent() {
               }
               if (pcStep > 1) setPcStep((s) => (s - 1) as PcStep);
               else if (isEdit && editId) router.push(`/organizer/recruitments/${editId}`);
-              else router.push("/organizer/listings?kind=volunteer");
+              else router.push("/organizer/new");
             }}
             className="flex w-[9rem] shrink-0 items-center gap-1 text-left text-[11px] font-medium text-[#4a4844] hover:text-[#173f2c]"
           >
@@ -1399,7 +1399,7 @@ function NewRecruitmentPageContent() {
                 : pcStep === 1
                   ? isEdit
                     ? "募集の管理に戻る"
-                    : "掲載管理に戻る"
+                    : "新しく掲載に戻る"
                   : pcStep === 2
                     ? "基本情報に戻る"
                     : "フォーム設定に戻る"}

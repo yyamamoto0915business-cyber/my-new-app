@@ -443,9 +443,9 @@ export function OrganizerGamesHub({ pickOnly = false }: { pickOnly?: boolean } =
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
             新しく掲載に戻る
           </Link>
-          <OrgEyebrow>NEW GAME</OrgEyebrow>
+          <OrgEyebrow>GAME</OrgEyebrow>
           <h1 className="org-game-pick__title" style={{ fontFamily: ORG_SERIF }}>
-            ゲームを作る
+            まち歩きを作る
           </h1>
         </header>
       ) : null}

@@ -140,7 +140,7 @@ function PcStepBar({
   onNext?: () => void;
   nextLabel?: string;
 }) {
-  const backLabel = backLabelOverride ?? (current === 1 ? "掲載管理に戻る" : ["","基本情報に戻る","開催情報に戻る","詳細情報に戻る",""][current - 1]);
+  const backLabel = backLabelOverride ?? (current === 1 ? "新しく掲載に戻る" : ["","基本情報に戻る","開催情報に戻る","詳細情報に戻る",""][current - 1]);
   const planLabel = planSummary
     ? planSummary.publishLimit === null
       ? "公開枠 無制限"
@@ -493,7 +493,8 @@ function NewEventPageContent() {
       setShowPassSettings(false);
       return;
     }
-    if (currentStep === 1) router.push("/organizer/listings?kind=event");
+    // 作る入口は「新しく掲載」なので、最初の手順から戻るときはそこへ
+    if (currentStep === 1) router.push("/organizer/new");
     else setCurrentStep(s => (s - 1) as Step);
   };
 

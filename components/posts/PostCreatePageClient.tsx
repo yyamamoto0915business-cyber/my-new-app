@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { SHARED_ALBUMS_ENABLED } from "@/lib/posts/shared-albums-flag";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { OrgEyebrow } from "@/components/organizer/mobile/organizer-theme";
 import { ArrowLeft, Images, Leaf, Loader2 } from "lucide-react";
 import { PostCreateForm } from "@/components/posts/PostCreateForm";
 import { PostCreateSidebar } from "@/components/posts/PostCreateSidebar";
@@ -481,6 +482,8 @@ export function PostCreatePageClient({
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div className="posts-create-page__title-wrap">
+            {/* 主催者のときは、ほかの作る画面と同じ英字の小見出しを添える */}
+            {organizer && !isEditMode && !showPublishCard ? <OrgEyebrow>POST</OrgEyebrow> : null}
             <h1 className="posts-create__heading">
               <Leaf className="posts-create-page__leaf" aria-hidden />
               {showPublishCard
@@ -490,7 +493,7 @@ export function PostCreatePageClient({
                 : draftId
                   ? "下書きを編集"
                   : organizer
-                    ? "団体として投稿"
+                    ? "投稿を作る"
                     : "投稿を作成"}
             </h1>
             <p className="posts-create-page__subtitle">
