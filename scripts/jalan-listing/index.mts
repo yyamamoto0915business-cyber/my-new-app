@@ -16,7 +16,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "fs";
 import { join } from "path";
-import sharp from "sharp";
+import sharp, { type OverlayOptions } from "sharp";
 import { createClient } from "@supabase/supabase-js";
 import { createProxyOrganizer } from "@/lib/organizer/proxy-claims";
 
@@ -198,7 +198,7 @@ async function gather(pref: string, only: string[]) {
 /** 写真を番号つきで並べた1枚（人が写っていないものを選ぶため） */
 async function sheet(file: string, urls: string[], title: string) {
   const W = 200, H = 150, cols = 6;
-  const tiles: sharp.OverlayOptions[] = [];
+  const tiles: OverlayOptions[] = [];
   for (let i = 0; i < urls.length; i++) {
     let img: Buffer;
     try {
