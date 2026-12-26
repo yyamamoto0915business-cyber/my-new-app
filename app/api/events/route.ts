@@ -1,3 +1,4 @@
+import { isEventKindKey } from "@/lib/events/kinds";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { mockEvents } from "../../../lib/events-mock";
@@ -125,6 +126,7 @@ export async function POST(request: NextRequest) {
       itemsToBring,
       access,
       childFriendly,
+      kind,
       prefecture,
       city,
       area,
@@ -256,6 +258,7 @@ export async function POST(request: NextRequest) {
       itemsToBring: Array.isArray(itemsToBring) ? itemsToBring : [],
       access: access?.trim() || undefined,
       childFriendly: Boolean(childFriendly),
+      kind: isEventKindKey(kind) ? kind : null,
       prefecture: prefecture?.trim() || undefined,
       city: city?.trim() || undefined,
       area: area?.trim() || undefined,

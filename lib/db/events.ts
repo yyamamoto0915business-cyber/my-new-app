@@ -1,3 +1,4 @@
+import { isEventKindKey } from "@/lib/events/kinds";
 import { getOrganizerAccess, roleAtLeast, type OrganizerRole } from "@/lib/organizer/team";
 import { endedEventsOrFilter, isEventEndedBy, upcomingEventsOrFilter } from "@/lib/event-dates";
 import { sanitizeEventQuestions, type EventAnswers, type EventQuestion } from "@/lib/event-questions";
@@ -118,6 +119,7 @@ function dbEventToEvent(
     itemsToBring: db.items_to_bring ?? undefined,
     access: db.access ?? undefined,
     childFriendly: db.child_friendly ?? false,
+    kind: isEventKindKey(db.kind) ? db.kind : null,
     latitude: db.latitude ?? undefined,
     longitude: db.longitude ?? undefined,
     prefecture: db.prefecture ?? undefined,
@@ -919,6 +921,8 @@ export async function createEvent(
     items_to_bring: form.itemsToBring?.length ? form.itemsToBring : null,
     access: onlinePayload.access,
     child_friendly: form.childFriendly ?? false,
+    // 種類は選んだときだけ書く（00166 を当てる前のデータベースでも作れるように）
+    ...(form.kind !== undefined ? { kind: isEventKindKey(form.kind) ? form.kind : null } : {}),
     latitude: form.latitude ?? null,
     longitude: form.longitude ?? null,
     prefecture: onlinePayload.prefecture,
@@ -1098,6 +1102,8 @@ function formToDb(form: EventFormData): Record<string, unknown> {
     items_to_bring: form.itemsToBring?.length ? form.itemsToBring : null,
     access: onlinePayload.access,
     child_friendly: form.childFriendly ?? false,
+    // 種類は選んだときだけ書く（00166 を当てる前のデータベースでも作れるように）
+    ...(form.kind !== undefined ? { kind: isEventKindKey(form.kind) ? form.kind : null } : {}),
     latitude: form.latitude ?? null,
     longitude: form.longitude ?? null,
     prefecture: onlinePayload.prefecture,

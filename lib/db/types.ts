@@ -1,3 +1,4 @@
+import type { EventKindKey } from "@/lib/events/kinds";
 import type { EventQuestion } from "@/lib/event-questions";
 // DB型定義（Supabase のテーブルに対応）
 
@@ -108,6 +109,8 @@ export type DbEvent = {
   items_to_bring: string[] | null;
   access: string | null;
   child_friendly: boolean;
+  /** イベントの種類（00166）。選んでいなければ null */
+  kind?: string | null;
   latitude: number | null;
   longitude: number | null;
   prefecture?: string | null;
@@ -210,6 +213,8 @@ export type Event = {
   /** 主催者プロフィールへのリンク用（APIレスポンスで付与） */
   organizerId?: string | null;
   childFriendly: boolean;
+  /** イベントの種類（お祭り・マルシェなど。lib/events/kinds.ts）。選んでいなければ null */
+  kind?: EventKindKey | null;
   rainPolicy?: string;
   itemsToBring?: string[];
   access?: string;

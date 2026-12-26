@@ -1,3 +1,4 @@
+import { isEventKindKey } from "@/lib/events/kinds";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getApiUser } from "@/lib/api-auth";
@@ -130,6 +131,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     itemsToBring,
     access,
     childFriendly,
+    kind,
     prefecture,
     city,
     area,
@@ -223,6 +225,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     itemsToBring: Array.isArray(itemsToBring) ? itemsToBring : [],
     access: (typeof access === "string" ? access.trim() : "") || "",
     childFriendly: Boolean(childFriendly),
+    kind: isEventKindKey(kind) ? kind : null,
     prefecture: (typeof prefecture === "string" ? prefecture.trim() : "") || "",
     city: (typeof city === "string" ? city.trim() : "") || "",
     area: (typeof area === "string" ? area.trim() : "") || "",

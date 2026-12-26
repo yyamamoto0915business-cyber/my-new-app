@@ -29,6 +29,7 @@ export function eventToForm(event: Event): EventFormData {
     itemsToBring: event.itemsToBring ?? [],
     access: event.access ?? "",
     childFriendly: event.childFriendly ?? false,
+    kind: event.kind ?? null,
     prefecture: event.prefecture ?? "",
     city: event.city ?? "",
     area: event.area ?? "",

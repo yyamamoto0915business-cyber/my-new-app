@@ -1,5 +1,6 @@
 "use client";
 
+import { EVENT_KINDS, eventKindOf, type EventKindKey } from "@/lib/events/kinds";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -205,7 +206,7 @@ const WEEKDAY_JA = ["日", "月", "火", "水", "木", "金", "土"] as const;
 const dayNum = (ymd: string) => Math.round(Date.parse(`${ymd}T00:00:00Z`) / 86400000);
 const weekdayOf = (ymd: string) => new Date(`${ymd}T12:00:00+09:00`).getUTCDay();
 /** イベントの小分け：今日・明日・今週末・それより先 */
-type EventItem = { e: Event; ymd: string };
+type EventItem = { e: Event; ymd: string; k: EventKindKey | null };
 const EVENT_SUBS: { key: string; label: string; test: (ymd: string, today: string) => boolean }[] = [
   { key: "today", label: "今日", test: (y, t) => y === t },
   { key: "tomorrow", label: "明日", test: (y, t) => dayNum(y) - dayNum(t) === 1 },
@@ -325,6 +326,8 @@ export function MobileDiscoverHub({ stores, loading, pref, activeChip, onChipCli
   // 選んでいたタブ・小分けは、お店のページから戻ったときにそのまま（このタブの中だけ覚える）
   const [tab, setTab] = useState(() => readHubState().tab);
   const [subKey, setSubKey] = useState(() => readHubState().sub);
+  // イベントの種類（お祭り・マルシェ…）。いつ（今日・明日…）と重ねて絞りこむ
+  const [eventKind, setEventKind] = useState<EventKindKey | "">("");
   useEffect(() => {
     try {
       sessionStorage.setItem(HUB_STATE_KEY, JSON.stringify({ tab, sub: subKey }));
@@ -356,7 +359,7 @@ export function MobileDiscoverHub({ stores, loading, pref, activeChip, onChipCli
     () =>
       events
         .filter((e) => getEventStatus(e) !== "ended")
-        .map((e) => ({ e, ymd: e.date < today ? today : e.date }))
+        .map((e) => ({ e, ymd: e.date < today ? today : e.date, k: eventKindOf(e) }))
         .sort((a, b) => a.ymd.localeCompare(b.ymd) || (a.e.startTime || "").localeCompare(b.e.startTime || "")),
     [events, today],
   );
@@ -508,6 +511,38 @@ export function MobileDiscoverHub({ stores, loading, pref, activeChip, onChipCli
                 ))}
             </div>
           ) : null}
+          {(() => {
+            const inWhen = upcoming.filter((x) => {
+              const sb = EVENT_SUBS.find((y) => y.key === subKey);
+              return sb ? sb.test(x.ymd, today) : true;
+            });
+            const kinds = EVENT_KINDS.map((k) => ({ ...k, n: inWhen.filter((x) => x.k === k.key).length })).filter((k) => k.n > 0 || k.key === eventKind);
+            // 種類が1つだけなら「すべて」と同じなので出さない（選んでいるときは外せるように出す）
+            if (kinds.length < 2 && !eventKind) return null;
+            return (
+              <div className={cn("mb-3 flex gap-1.5 overflow-x-auto scrollbar-hide", pc ? "flex-wrap" : "-mx-3 px-3")} role="group" aria-label="イベントの種類">
+                {kinds.map((k) => {
+                  const on = eventKind === k.key;
+                  return (
+                    <button
+                      key={k.key}
+                      type="button"
+                      onClick={() => setEventKind(on ? "" : k.key)}
+                      aria-pressed={on}
+                      className={cn(
+                        "flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-[12.5px] font-semibold",
+                        on ? "bg-[#fbf0d6] text-[#173f2c] ring-2 ring-inset ring-[#c9a24a]" : "bg-[#faf7ef] text-[#3d4a42] ring-1 ring-inset ring-[#ece3cc]",
+                      )}
+                    >
+                      <span aria-hidden>{k.icon}</span>
+                      {k.label}
+                      <span className="text-[11px] text-[#8a958d]">{k.n}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })()}
           {upcoming.length === 0 ? (
             <p className="rounded-[14px] bg-[#f3f6f2] px-4 py-6 text-center text-[13px] text-[#5f6b63]">
               {pref ? `${pref.replace(/[都府県]$/, "")}のこれからのイベントは、いまはありません` : "これからのイベントは、いまはありません"}
@@ -517,7 +552,7 @@ export function MobileDiscoverHub({ stores, loading, pref, activeChip, onChipCli
               {upcoming
                 .filter((x) => {
                   const sb = EVENT_SUBS.find((y) => y.key === subKey);
-                  return sb ? sb.test(x.ymd, today) : true;
+                  return (sb ? sb.test(x.ymd, today) : true) && (!eventKind || x.k === eventKind);
                 })
                 .map((x) => <EventCard key={x.e.id} it={x} pc={pc} />)}
             </div>

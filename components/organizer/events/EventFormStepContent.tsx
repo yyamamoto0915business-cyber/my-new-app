@@ -40,6 +40,7 @@ import {
   eventFormInpSm,
   type EventFormStep,
 } from "@/components/organizer/events/event-form-ui";
+import { EventKindPicker } from "@/components/organizer/events/EventKindPicker";
 import { EventPriceInput } from "@/components/organizer/events/EventPriceInput";
 import { EventFormStoreSelect } from "@/components/organizer/events/EventFormStoreSelect";
 
@@ -119,6 +120,10 @@ export function EventFormStepContent({
             <p className={eventFormPcSectionSub}>
               イベント名・概要・主催者情報を入力してください
             </p>
+          </div>
+
+          <div className="mb-3 min-[900px]:mb-4">
+            <EventKindPicker value={form.kind ?? null} onChange={(kind) => setForm((p) => ({ ...p, kind }))} />
           </div>
 
           <div className="min-[900px]:hidden">
