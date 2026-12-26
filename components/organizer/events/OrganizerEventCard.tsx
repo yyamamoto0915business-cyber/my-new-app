@@ -827,7 +827,7 @@ export function OrganizerEventCard({
       {showPublishConfirm && (
         <>
           <div
-            className="fixed inset-0 z-40 bg-black/50"
+            className="fixed inset-0 z-[48] bg-black/50"
             onClick={() => {
               setShowPublishConfirm(false);
               setPublishAgreed(false);
@@ -885,7 +885,7 @@ export function OrganizerEventCard({
       {showUnpublishConfirm && (
         <>
           <div
-            className="fixed inset-0 z-40 bg-black/50"
+            className="fixed inset-0 z-[48] bg-black/50"
             onClick={() => setShowUnpublishConfirm(false)}
             aria-hidden
           />
@@ -918,7 +918,7 @@ export function OrganizerEventCard({
       {showArchiveConfirm && (
         <>
           <div
-            className="fixed inset-0 z-40 bg-black/50"
+            className="fixed inset-0 z-[48] bg-black/50"
             onClick={() => setShowArchiveConfirm(false)}
             aria-hidden
           />
@@ -951,7 +951,7 @@ export function OrganizerEventCard({
       {showDeleteConfirm && (
         <>
           <div
-            className="fixed inset-0 z-40 bg-black/50"
+            className="fixed inset-0 z-[48] bg-black/50"
             onClick={() => setShowDeleteConfirm(false)}
             aria-hidden
           />
@@ -984,7 +984,7 @@ export function OrganizerEventCard({
       {showBillingModal && (
         <>
           <div
-            className="fixed inset-0 z-40 bg-black/50"
+            className="fixed inset-0 z-[48] bg-black/50"
             onClick={() => setShowBillingModal(false)}
             aria-hidden
           />

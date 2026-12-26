@@ -881,7 +881,7 @@ function NewEventPageContent() {
       {/* ── Publish confirm modal ── */}
       {showPublishConfirm && !publishDone && (
         <>
-          <div className="fixed inset-0 z-40 bg-black/50" onClick={() => setShowPublishConfirm(false)} aria-hidden />
+          <div className="fixed inset-0 z-[48] bg-black/50" onClick={() => setShowPublishConfirm(false)} aria-hidden />
           <div className="fixed left-1/2 top-1/2 z-50 w-full max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-[16px] border border-[#e8e6e0] bg-white p-6 shadow-xl">
             <p className="font-[600] text-[#1a1a1a]">この内容で公開しますか？</p>
             <p className="mt-2 text-[14px] leading-relaxed text-[#888]">公開後も編集できます。</p>

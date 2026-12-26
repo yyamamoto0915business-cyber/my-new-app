@@ -75,7 +75,7 @@ export function SponsorshipCheckoutSection({ eventId }: Props) {
       {modalOpen && selectedTier && (
         <>
           <div
-            className="fixed inset-0 z-40 bg-black/50"
+            className="fixed inset-0 z-[48] bg-black/50"
             onClick={() => setModalOpen(false)}
             aria-hidden
           />
